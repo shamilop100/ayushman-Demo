@@ -1,12 +1,15 @@
 -- DEMO seed for `ayushman_demo`. All text below is synthetic placeholder content.
 -- Expects schema.sql to be loaded first.
 --
--- USERS: password hashes are NOT stored in this file. setup.ps1 sets two session
--- variables before sourcing it:
---     SET @admin_hash      = sha256(<random admin password>);
---     SET @subscriber_hash = sha256(<random subscriber password>);
+-- USERS: password hashes are NOT stored in this file. setup.ps1 must set two
+-- variables IN THE SAME mysql SESSION that sources this file (user variables do
+-- not survive across separate mysql invocations):
+--     SET @admin_hash      = SHA2('<random admin password>', 256);
+--     SET @subscriber_hash = SHA2('<random subscriber password>', 256);
 -- (login_user_credential.PASSWORD must hold sha256(plain); see backend_login.php.)
--- If the variables are unset the user INSERTs fail on purpose.
+-- PASSWORD is NOT NULL, so unset variables make the user INSERT fail loudly.
+
+SELECT IF(DATABASE() <=> 'ayushman_demo', 1, (SELECT 1 UNION ALL SELECT 2)) AS guard_database_is_ayushman_demo;
 
 SET NAMES utf8mb4;
 
@@ -100,10 +103,10 @@ INSERT INTO drug___medical_uses (id, single_drug_id, medical_use_Type, type, dis
  (4, 1, 1, 2, 'Demo sign or symptom D',      'Demo condition four',2, 'Oral',    'Tablet',  '500 mg (demo)',  'Demo reference 4');
 
 INSERT INTO efficency_set_map (ref_id, efficency_id, ref_tableName, context) VALUES
- (1, 1, 'drug___medical_uses', 'MEDICAL USES EFFICENCY SET'),
- (2, 1, 'drug___medical_uses', 'MEDICAL USES EFFICENCY SET'),
- (3, 2, 'drug___medical_uses', 'MEDICAL USES EFFICENCY SET'),
- (4, 3, 'drug___medical_uses', 'MEDICAL USES EFFICENCY SET');
+ (1, 1, 'drug___medical_uses', 'MEDICAL USERS'),
+ (2, 1, 'drug___medical_uses', 'MEDICAL USERS'),
+ (3, 2, 'drug___medical_uses', 'MEDICAL USERS'),
+ (4, 3, 'drug___medical_uses', 'MEDICAL USERS');
 
 INSERT INTO drug___experimental_pharmacology (id, single_drug_id, main_heading) VALUES
  (1, 1, 'Demo experimental heading: antioxidant activity'),
@@ -147,9 +150,12 @@ INSERT INTO notes (heading, notes, link, link_word, photo, photo_tag, ref_tableN
   'https://example.invalid/demo-link-1', 'Link 1', NULL, NULL, 'drug___single_drug', 1, 'SINGLE DRUG NOTES'),
  -- Parts used notes
  ('Parts used', '<p>Placeholder note on parts used (demo).</p>', NULL, NULL, NULL, NULL, 'drug___part_used', 1, 'PARTS USED NOTES'),
+ ('Parts used', '<p>Placeholder note on parts used, row 2 (demo).</p>', NULL, NULL, NULL, NULL, 'drug___part_used', 2, 'PARTS USED NOTES'),
  -- Natural contents notes (one per row)
  ('Note', '<p>Demo note for natural content row 1.</p>', NULL, NULL, NULL, NULL, 'drug___natural_content', 1, 'NATURAL CONTENT'),
+ ('Note', '<p>Demo note for natural content row 2.</p>', NULL, NULL, NULL, NULL, 'drug___natural_content', 2, 'NATURAL CONTENT'),
  ('Note', '<p>Demo note for natural content row 3.</p>', NULL, NULL, NULL, NULL, 'drug___natural_content', 3, 'NATURAL CONTENT'),
+ ('Note', '<p>Demo note for natural content row 4.</p>', NULL, NULL, NULL, NULL, 'drug___natural_content', 4, 'NATURAL CONTENT'),
  -- Medical uses per-row note
  ('Note', '<p>Demo note for a medical use row.</p>', NULL, NULL, NULL, NULL, 'drug___medical_uses', 1, 'MEDICAL USERS'),
  -- Medical uses notes (ref_id = drug id), grouped by heading
@@ -176,5 +182,9 @@ INSERT INTO notes (heading, notes, link, link_word, photo, photo_tag, ref_tableN
  -- Dosage forms / food forms / lab values / legal status
  ('Note', '<p>Demo dosage-form note.</p>',   NULL, NULL, NULL, NULL, 'drug___dosage_form',   1, 'DOSAGE FORM'),
  ('Note', '<p>Demo food-form note.</p>',     NULL, NULL, NULL, NULL, 'drug___food_form_used',1, 'FOOD FORM USED'),
- ('Note', '<p>Demo lab-value note.</p>',     NULL, NULL, NULL, NULL, 'drug___lab_values',    1, 'LAB VALUES'),
- ('Note', '<p>Demo legal-status note.</p>',  NULL, NULL, NULL, NULL, 'drug___legal_status',  1, 'LEGAL STATUS');
+ ('Note', '<p>Demo lab-value note 1.</p>',  NULL, NULL, NULL, NULL, 'drug___lab_values',    1, 'LAB VALUES'),
+ ('Note', '<p>Demo lab-value note 2.</p>',  NULL, NULL, NULL, NULL, 'drug___lab_values',    2, 'LAB VALUES'),
+ ('Note', '<p>Demo lab-value note 3.</p>',  NULL, NULL, NULL, NULL, 'drug___lab_values',    3, 'LAB VALUES'),
+ ('Note', '<p>Demo legal-status note 1.</p>', NULL, NULL, NULL, NULL, 'drug___legal_status', 1, 'LEGAL STATUS'),
+ ('Note', '<p>Demo legal-status note 2.</p>', NULL, NULL, NULL, NULL, 'drug___legal_status', 2, 'LEGAL STATUS'),
+ ('Note', '<p>Demo legal-status note 3.</p>', NULL, NULL, NULL, NULL, 'drug___legal_status', 3, 'LEGAL STATUS');

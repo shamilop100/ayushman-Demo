@@ -6,8 +6,11 @@
 -- code omit columns (e.g. strength), which would fail under MySQL 8 strict mode.
 -- Run only against `ayushman_demo` (setup.ps1 does the USE).
 
+-- Safety guard: abort the whole script unless the connected database is exactly
+-- ayushman_demo (the subquery returns two rows -> error -> mysql stops).
+SELECT IF(DATABASE() <=> 'ayushman_demo', 1, (SELECT 1 UNION ALL SELECT 2)) AS guard_database_is_ayushman_demo;
+
 SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
 
 -- ---------------------------------------------------------------- login ----
 DROP TABLE IF EXISTS login_user_profile_data;
@@ -31,7 +34,7 @@ CREATE TABLE login_user_credential (
   id        INT UNSIGNED NOT NULL AUTO_INCREMENT,            -- inferred
   user_id   INT UNSIGNED DEFAULT NULL,                       -- inferred (FK login_user_profile_data.id)
   login_id  VARCHAR(100) DEFAULT NULL,                       -- inferred
-  `PASSWORD` VARCHAR(255) DEFAULT NULL,                      -- inferred; holds sha256(plain) (see backend_login.php)
+  `PASSWORD` VARCHAR(255) NOT NULL,                          -- inferred; holds sha256(plain) (see backend_login.php); NOT NULL so an unset seed variable fails loudly
   status    VARCHAR(20)  DEFAULT 'Active',                   -- inferred
   PRIMARY KEY (id),
   UNIQUE KEY uq_login_id (login_id),
@@ -142,6 +145,7 @@ CREATE TABLE drug___part (
   PRIMARY KEY (id),
   UNIQUE KEY uq_part (part)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- NOTE: no FOREIGN KEY constraints are declared; the "FK" comments are conventions only (as in the original code).
 
 DROP TABLE IF EXISTS drug___part_used;
 CREATE TABLE drug___part_used (
@@ -314,4 +318,14 @@ CREATE TABLE drug___legal_status (
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-SET FOREIGN_KEY_CHECKS = 1;
+-- Formula-module table that the Drugs "Important Formulations" modal also reads
+-- (SELECT DISTINCT name,id FROM for___general). Created empty; Formula is out of demo scope.
+DROP TABLE IF EXISTS for___general;
+CREATE TABLE for___general (
+  id                INT UNSIGNED NOT NULL AUTO_INCREMENT,    -- inferred
+  name              VARCHAR(500) DEFAULT NULL,               -- inferred
+  division          VARCHAR(255) DEFAULT NULL,               -- inferred
+  dosage_form       VARCHAR(255) DEFAULT NULL,               -- inferred
+  dosage_form_under VARCHAR(255) DEFAULT NULL,               -- inferred
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

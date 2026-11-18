@@ -31,7 +31,8 @@ if (!defined('DEMO_GUARD_LOADED')) {
             return $html;
         }
         // only full pages: fragments returned to AJAX calls have no <head>/<body>
-        if (stripos($html, '<head') === false && stripos($html, '<body') === false) {
+        // (\b so "<header" inside a fragment does not count as "<head")
+        if (!preg_match('/<head\b/i', $html) && !preg_match('/<body\b/i', $html)) {
             return $html;
         }
 

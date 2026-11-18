@@ -16,24 +16,25 @@ $rows = array(
 );
 
 $connected = false;
+$prodVisible = false;
 $serverDb = $visible = $version = $error = '';
 mysqli_report(MYSQLI_REPORT_OFF);
 $con = @mysqli_connect(HOST, USER, PASS, DB);
 if ($con) {
     $connected = true;
     $r = mysqli_query($con, 'SELECT DATABASE(), VERSION()');
-    list($serverDb, $version) = mysqli_fetch_row($r);
+    if ($r) { list($serverDb, $version) = mysqli_fetch_row($r); }
     $dbs = array();
     $r = mysqli_query($con, 'SHOW DATABASES');
-    while ($row = mysqli_fetch_row($r)) { $dbs[] = $row[0]; }
+    if ($r) { while ($row = mysqli_fetch_row($r)) { $dbs[] = $row[0]; } }
     $visible = implode(', ', $dbs);
-    $prodVisible = in_array('ayushman', $dbs, true);
+    $prodVisible = in_array('ayushman', $dbs, true); // production DB name
     mysqli_close($con);
 } else {
     $error = mysqli_connect_error();
 }
 
-function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+function demo_status_h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -50,13 +51,13 @@ function h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 <h1>Ayushman DEMO - isolation status</h1>
 <table>
 <?php foreach ($rows as $k => $v): ?>
- <tr><td><?php echo h($k); ?></td><td><?php echo h($v); ?></td></tr>
+ <tr><td><?php echo demo_status_h($k); ?></td><td><?php echo demo_status_h($v); ?></td></tr>
 <?php endforeach; ?>
- <tr><td>Connection</td><td><?php echo $connected ? '<span class="ok">connected</span>' : '<span class="bad">failed</span> ' . h($error); ?></td></tr>
+ <tr><td>Connection</td><td><?php echo $connected ? '<span class="ok">connected</span>' : '<span class="bad">failed</span> ' . demo_status_h($error); ?></td></tr>
 <?php if ($connected): ?>
- <tr><td>Server says DATABASE()</td><td><?php echo h($serverDb); ?> <?php echo $serverDb === 'ayushman_demo' ? '<span class="ok">OK</span>' : '<span class="bad">UNEXPECTED</span>'; ?></td></tr>
- <tr><td>MySQL version</td><td><?php echo h($version); ?></td></tr>
- <tr><td>Databases visible to demo user</td><td><?php echo h($visible); ?></td></tr>
+ <tr><td>Server says DATABASE()</td><td><?php echo demo_status_h($serverDb); ?> <?php echo $serverDb === 'ayushman_demo' ? '<span class="ok">OK</span>' : '<span class="bad">UNEXPECTED</span>'; ?></td></tr>
+ <tr><td>MySQL version</td><td><?php echo demo_status_h($version); ?></td></tr>
+ <tr><td>Databases visible to demo user</td><td><?php echo demo_status_h($visible); ?></td></tr>
  <tr><td>Production DB `ayushman` visible?</td><td><?php echo $prodVisible ? '<span class="bad">YES - isolation broken</span>' : '<span class="ok">no</span>'; ?></td></tr>
 <?php endif; ?>
 </table>

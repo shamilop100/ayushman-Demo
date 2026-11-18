@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/demo_guard.php'; // DEMO: banner + noindex (also loaded via auto_prepend_file) ?>
 <!doctype html>
 <html lang="en">
 

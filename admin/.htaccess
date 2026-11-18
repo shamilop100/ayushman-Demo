@@ -1,11 +1,10 @@
-# DEMO only (Apache). The PHP built-in server uses router.php + demo_guard.php instead.
+# DEMO (Apache, not the supported setup: use start.ps1 / php -S).
+# Banner + noindex come from demo_guard.php, which header.php files require directly;
+# set auto_prepend_file to the ABSOLUTE path of demo_guard.php in php.ini to cover every page.
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
-<IfModule mod_php7.c>
-  php_value auto_prepend_file demo_guard.php
-</IfModule>
-<FilesMatch "^(env\.php|demo_guard\.php|router\.php|.*\.(sql|log|bak|zip|ini))$">
+<FilesMatch "(?i)^(\..*|env\.php|demo_guard\.php|demo_status\.php|router\.php|error_log|.*\.(sql|log|bak|zip|ini))$">
   Require all denied
 </FilesMatch>
 Options -Indexes

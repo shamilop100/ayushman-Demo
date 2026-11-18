@@ -67,5 +67,13 @@ if ($lower === '/demo-status' || $lower === '/demo-status/') {
     return true;
 }
 
-// 5) everything else: let the built-in server serve the file / PHP script
+// 5) directory without trailing slash -> 301 to "dir/" (what Apache does). Without this,
+//    /Admin/Drugs runs Drugs/index.php, whose relative redirect "front_end/index.php"
+//    then resolves against /Admin/ and 404s.
+if (substr($path, -1) !== '/' && is_dir(__DIR__ . $decoded)) {
+    header('Location: ' . $path . '/' . ($query !== '' ? '?' . $query : ''), true, 301);
+    return true;
+}
+
+// 6) everything else: let the built-in server serve the file / PHP script
 return false;

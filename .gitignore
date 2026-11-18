@@ -1,0 +1,10 @@
+.env
+tools/
+admin/Admin/Drugs/images/*
+!admin/Admin/Drugs/images/.gitkeep
+*.log
+admin/Admin/Settings/myBackups/*
+!admin/Admin/Settings/myBackups/.gitkeep
+admin/Admin/*/images/**
+!admin/Admin/*/images/**/
+!admin/Admin/*/images/**/.gitkeep

@@ -1,0 +1,5 @@
+DataTables 1.13.11 (MIT, https://datatables.net/license)
+  jquery.dataTables.min.js      <- npm datatables.net@1.13.11      /js/jquery.dataTables.min.js
+  dataTables.bootstrap4.min.js  <- npm datatables.net-bs4@1.13.11  /js/dataTables.bootstrap4.min.js
+Downloaded via cdn.jsdelivr.net; sha256 verified against data.jsdelivr.com package metadata.
+Served locally: the demo loads no CDN at runtime.

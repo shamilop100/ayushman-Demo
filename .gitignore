@@ -8,3 +8,4 @@ admin/Admin/Settings/myBackups/*
 admin/Admin/*/images/**
 !admin/Admin/*/images/**/
 !admin/Admin/*/images/**/.gitkeep
+!admin/Admin/Drugs/images/demo_placeholder_plant.png

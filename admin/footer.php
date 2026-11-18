@@ -1,3 +1,4 @@
+<?php if (!isset($ROOT_URI)) { require __DIR__ . '/constant-values.php'; } // DEMO: Admin/login.php includes this footer without constant-values.php ?>
 	<!--   Core JS Files   -->
 
 

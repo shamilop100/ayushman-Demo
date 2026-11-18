@@ -4,11 +4,14 @@
 
 .DESCRIPTION
   - Creates database `ayushman_demo` and user `ayushman_demo` (random password),
-    granting that user rights on ayushman_demo.* ONLY.
-  - Loads schema.sql and seed.sql in ONE mysql session, with freshly generated
-    random passwords for the demo admin and subscriber users (shown once, on screen).
+    granting that user rights on ayushman_demo.* ONLY, and verifies that before
+    any schema/seed SQL is run.
+  - Loads schema.sql and seed.sql (streamed, no SOURCE paths) in ONE mysql session,
+    with freshly generated random passwords for the demo admin and subscriber users
+    (shown once, on screen).
   - Writes demo\.env (DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_URL, ANTHROPIC_API_KEY).
   - Asks for the MySQL root password at run time. It is never written to disk or logged.
+  - Only ever connects to a local MySQL server (127.0.0.1 / localhost / ::1).
 
   Safe to re-run. Re-running RESETS the demo data (schema.sql drops and recreates
   the tables) and asks first when the database already holds tables.
@@ -31,9 +34,12 @@ $ErrorActionPreference = 'Stop'
 
 function Fail([string]$Message) { Write-Host "ERROR: $Message" -ForegroundColor Red; exit 2 }
 
-# ---- hard safety rule: only ever touch ayushman_demo ------------------------
+# ---- hard safety rules: only ever touch ayushman_demo, only ever locally ----
 if ($DbName -cne 'ayushman_demo' -or $DbUser -cne 'ayushman_demo') {
     Fail "Refusing to run: database and user must be exactly 'ayushman_demo' (got db='$DbName', user='$DbUser')."
+}
+if ($DbHost -notin @('127.0.0.1', 'localhost', '::1')) {
+    Fail "Refusing to run: DbHost must be local (127.0.0.1 / localhost / ::1), got '$DbHost'. The demo never connects to a remote server."
 }
 
 $here       = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -48,18 +54,22 @@ foreach ($f in @($schemaFile, $seedFile)) {
 $mysql = (Get-Command mysql -ErrorAction SilentlyContinue).Source
 if (-not $mysql) {
     $candidate = Get-ChildItem 'C:\Program Files\MySQL\MySQL Server *\bin\mysql.exe' -ErrorAction SilentlyContinue |
-        Sort-Object FullName -Descending | Select-Object -First 1
+        Sort-Object { [version]($_.Directory.Parent.Name -replace '^MySQL Server ', '') } -Descending |
+        Select-Object -First 1
     if ($candidate) { $mysql = $candidate.FullName }
 }
 if (-not $mysql) { Fail 'mysql.exe not found. Install MySQL or add it to PATH.' }
 
 # ---- helpers ----------------------------------------------------------------
+# 64-symbol alphabet: 256 % 64 == 0, so mapping random bytes to it has no modulo bias.
+$PasswordAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+$PasswordPattern  = '^[A-Za-z0-9_-]+$'
+
 function New-RandomPassword([int]$Length = 20) {
-    $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'.ToCharArray()
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
     $bytes = New-Object byte[] $Length
     $rng.GetBytes($bytes)
-    -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
+    -join ($bytes | ForEach-Object { $PasswordAlphabet[$_ % 64] })
 }
 
 function Get-Sha256Hex([string]$Text) {
@@ -67,14 +77,24 @@ function Get-Sha256Hex([string]$Text) {
     -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($Text)) | ForEach-Object { $_.ToString('x2') })
 }
 
-# Run SQL text through the mysql client (stdin). Password travels in MYSQL_PWD
-# for the child process only, never on the command line.
+# Run SQL text through the mysql client (stdin). The root password travels in
+# MYSQL_PWD for the child process only, never on the command line.
 function Invoke-Mysql([string]$Sql, [switch]$Scalar) {
     $mysqlArgs = @("--host=$DbHost", "--port=$Port", '--user=root', '--default-character-set=utf8mb4')
     if ($Scalar) { $mysqlArgs += @('--batch', '--skip-column-names') }
-    $out = $Sql | & $mysql @mysqlArgs 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "mysql failed: $($out -join "`n")" }
-    $out
+    # PowerShell 5.1 turns native stderr into errors under 'Stop'. Relax that for this
+    # call only and rely on the exit code (mysql warnings must not abort setup).
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $global:OutputEncoding = New-Object System.Text.UTF8Encoding $false
+        $out = $Sql | & $mysql @mysqlArgs 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+    if ($code -ne 0) { throw "mysql failed (exit $code): $(($out | ForEach-Object { "$_" }) -join "`n")" }
+    $out | ForEach-Object { "$_" }
 }
 
 # ---- root password (runtime only) -------------------------------------------
@@ -101,48 +121,50 @@ try {
         if ($answer -notmatch '^(y|yes)$') { Write-Host 'Cancelled. Nothing changed.'; exit 1 }
     }
 
-    # reuse the existing demo DB password when .env is already there, else make one
+    # reuse the demo DB password from an existing .env (if it is the demo's), else make one
     $dbPass = $null; $anthropic = ''
     if (Test-Path $envFile) {
         foreach ($line in (Get-Content $envFile)) {
             $line = $line.TrimStart([char]0xFEFF).Trim()
+            if ($line -match '^DB_NAME=(.+)$' -and $Matches[1].Trim('"', "'", ' ') -cne $DbName) {
+                Fail "Existing .env points at DB_NAME='$($Matches[1])', not '$DbName'. Refusing to overwrite it; delete or fix .env first."
+            }
             if ($line -match '^DB_PASS=(.+)$') { $dbPass = $Matches[1].Trim('"', "'", ' ') }
             if ($line -match '^ANTHROPIC_API_KEY=(.*)$') { $anthropic = $Matches[1] }
         }
     }
-    if (-not $dbPass) { $dbPass = New-RandomPassword 24 }
+    # Only a plain alphabet is ever put into SQL; anything else (edited .env) is replaced.
+    if (-not $dbPass -or $dbPass -notmatch $PasswordPattern) { $dbPass = New-RandomPassword 24 }
 
     $adminPlain = New-RandomPassword 16
     $subPlain   = New-RandomPassword 16
 
     # 1) database + user + grants (ayushman_demo.* only)
-    $q = $dbPass.Replace("'", "''")
-    Invoke-Mysql @"
-CREATE DATABASE IF NOT EXISTS ``$DbName`` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$DbUser'@'localhost' IDENTIFIED BY '$q';
-CREATE USER IF NOT EXISTS '$DbUser'@'127.0.0.1' IDENTIFIED BY '$q';
-ALTER USER '$DbUser'@'localhost' IDENTIFIED BY '$q';
-ALTER USER '$DbUser'@'127.0.0.1' IDENTIFIED BY '$q';
-GRANT ALL PRIVILEGES ON ``$DbName``.* TO '$DbUser'@'localhost';
-GRANT ALL PRIVILEGES ON ``$DbName``.* TO '$DbUser'@'127.0.0.1';
-FLUSH PRIVILEGES;
-"@ | Out-Null
+    $userStatements = foreach ($h in @('localhost', '127.0.0.1')) {
+        "CREATE USER IF NOT EXISTS '$DbUser'@'$h' IDENTIFIED BY '$dbPass';"
+        "ALTER USER '$DbUser'@'$h' IDENTIFIED BY '$dbPass';"
+        "GRANT ALL PRIVILEGES ON ``$DbName``.* TO '$DbUser'@'$h';"
+    }
+    Invoke-Mysql ((@("CREATE DATABASE IF NOT EXISTS ``$DbName`` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;") + $userStatements + 'FLUSH PRIVILEGES;') -join "`n") | Out-Null
 
-    # 2) schema + seed in ONE session so @admin_hash / @subscriber_hash survive
-    $schemaPath = $schemaFile.Replace('\', '/')
-    $seedPath   = $seedFile.Replace('\', '/')
+    # 2) verify isolation BEFORE any schema/seed SQL runs as root:
+    #    for both host variants, every grant except USAGE must be on ayushman_demo.* only
+    foreach ($h in @('localhost', '127.0.0.1')) {
+        $offGrants = @(Invoke-Mysql "SHOW GRANTS FOR '$DbUser'@'$h';" -Scalar) |
+            Where-Object { $_ -notmatch '^GRANT USAGE ON \*\.\*' -and $_ -notmatch ('ON `' + [regex]::Escape($DbName) + '`\.\*') }
+        if ($offGrants) { throw "Isolation check failed for '$DbUser'@'$h': unexpected grants: $($offGrants -join '; ')" }
+    }
+
+    # 3) schema + seed in ONE session so @admin_hash / @subscriber_hash survive
+    $schemaText = [IO.File]::ReadAllText($schemaFile, [Text.Encoding]::UTF8)
+    $seedText   = [IO.File]::ReadAllText($seedFile,   [Text.Encoding]::UTF8)
     Invoke-Mysql @"
 USE ``$DbName``;
 SET @admin_hash      = '$(Get-Sha256Hex $adminPlain)';
 SET @subscriber_hash = '$(Get-Sha256Hex $subPlain)';
-SOURCE $schemaPath
-SOURCE $seedPath
+$schemaText
+$seedText
 "@ | Out-Null
-
-    # 3) verify the demo user cannot see anything but ayushman_demo
-    $grants = @(Invoke-Mysql "SHOW GRANTS FOR '$DbUser'@'localhost';" -Scalar)
-    $bad = $grants | Where-Object { $_ -match 'ON \*\.\*' -and $_ -notmatch 'GRANT USAGE ON \*\.\*' }
-    if ($bad) { throw "Isolation check failed, demo user has global grants: $($bad -join '; ')" }
 
     # 4) .env (UTF-8 without BOM)
     $envText = @"

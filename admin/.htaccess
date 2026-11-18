@@ -1,0 +1,11 @@
+# DEMO only (Apache). The PHP built-in server uses router.php + demo_guard.php instead.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+<IfModule mod_php7.c>
+  php_value auto_prepend_file demo_guard.php
+</IfModule>
+<FilesMatch "^(env\.php|demo_guard\.php|router\.php|.*\.(sql|log|bak|zip|ini))$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

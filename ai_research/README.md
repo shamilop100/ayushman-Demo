@@ -26,4 +26,24 @@ tools\php\php.exe tools\ai\export_drugs.php --drug 2   # one Drug's JSON to stdo
 
 The exporter runs SELECTs only, inside a read-only transaction, reads the DB login from `demo\.env` (never printed or written), and refuses to run from a browser. Rerun it whenever demo data changes.
 
-Tests: `tools\php\php.exe tests\ai\test_drug_export_assemble.php`
+## Import
+
+Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo DB run `tools\php\php.exe tools\ai\migrate.php`.
+
+```
+tools\php\php.exe tools\ai\import_drugs.php ai_research\out\validated --dry-run   # report only, DB unchanged
+tools\php\php.exe tools\ai\import_drugs.php ai_research\out\validated             # one batch, one transaction per Drug
+tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>                       # remove exactly that batch's rows
+```
+
+- New Drug: named "Common (Scientific)", `ai_generated = 1`, placeholder icon `No_Image.png`, names in every language, description notes, one `logs` row by `ai-importer`.
+- Same scientific name as an existing Drug (author and case ignored) → `skipped-existing`, nothing written (filling existing Drugs comes with ticket 05). A scientific name, synonym or common name that only matches another Drug's synonym or name → `maybe-duplicate`, nothing written. A dry run judges later files in the folder as if earlier ones had been imported, so it reports what a real run would do.
+- Sections other than the description come with tickets 03 and 04. Note HTML is not sanitised yet (ticket 05): do not import unvalidated research output before then.
+- Every inserted row is listed in `ai_import_row`. `--undo` deletes exactly those rows and marks the batch undone; the `ai_import_*` tables keep the audit. Undo refuses if an admin or another batch has added rows to one of the batch's Drugs.
+
+## Tests
+
+```
+tools\php\php.exe tests\ai\test_drug_export_assemble.php   # no DB
+tools\php\php.exe tests\ai\test_import_drugs.php           # imports into the demo DB and undoes every batch
+```

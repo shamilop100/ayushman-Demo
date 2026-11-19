@@ -1,0 +1,58 @@
+-- DEMO migration for `ayushman_demo`: tables and flag used by tools/ai/import_drugs.php.
+--
+--   drug___single_drug.ai_generated  1 = Drug created by an Import batch (GLOSSARY: AI-generated)
+--   ai_import_batch                  one row per real import run (undone_at set by --undo)
+--   ai_import_drug                   outcome of each Drug JSON file in a batch
+--   ai_import_row                    every row a batch inserted; --undo deletes exactly these
+--
+-- Safe to run more than once: adds only what is missing, never drops or changes data.
+-- Run by setup.ps1 after seed.sql. To patch an existing demo database without resetting it:
+--   tools\php\php.exe tools\ai\migrate.php
+
+SELECT IF(DATABASE() <=> 'ayushman_demo', 1, (SELECT 1 UNION ALL SELECT 2)) AS guard_database_is_ayushman_demo;
+
+SET NAMES utf8mb4;
+
+-- MySQL 8.0 has no ADD COLUMN IF NOT EXISTS
+SET @ai_has_flag = (SELECT COUNT(*) FROM information_schema.columns
+                    WHERE table_schema = DATABASE() AND table_name = 'drug___single_drug' AND column_name = 'ai_generated');
+SET @ai_sql = IF(@ai_has_flag = 0,
+                 'ALTER TABLE drug___single_drug ADD COLUMN ai_generated TINYINT(1) NOT NULL DEFAULT 0',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+CREATE TABLE IF NOT EXISTS ai_import_batch (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  started_at DATETIME NOT NULL,
+  source_dir VARCHAR(255) NOT NULL,
+  undone_at  DATETIME NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ai_import_drug (
+  id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  batch_id        INT UNSIGNED NOT NULL,
+  file            VARCHAR(255) NOT NULL,
+  scientific_name VARCHAR(255) NOT NULL,
+  drug_id         INT UNSIGNED NULL,
+  outcome         ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed') NOT NULL,
+  message         TEXT NULL,
+  PRIMARY KEY (id),
+  KEY idx_ai_import_drug_batch (batch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS ai_import_row (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  batch_id   INT UNSIGNED NOT NULL,
+  drug_id    INT UNSIGNED NOT NULL,
+  table_name VARCHAR(64) NOT NULL,
+  row_id     INT UNSIGNED NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_ai_import_row_batch (batch_id),
+  KEY idx_ai_import_row_table (table_name, row_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- outcome values grow with the importer; MODIFY to the full list is a no-op when it is already current
+ALTER TABLE ai_import_drug MODIFY outcome ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed') NOT NULL;

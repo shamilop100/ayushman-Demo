@@ -1,0 +1,317 @@
+<?php
+/*
+ * End-to-end tests for tools/ai/import_drugs.php against the demo database.
+ *
+ * Fixtures are copies of ai_research/examples/manjista.json under a new scientific name, written
+ * to a temp folder. Every batch the tests import is undone again, and the tests check that the
+ * demo database is left with the same table contents it started with.
+ * "Same contents" = CHECKSUM TABLE of every table except the ai_import_* tracking tables
+ * (they keep the audit of each batch and its undo).
+ *
+ * Needs the migration: tools\php\php.exe tools\ai\migrate.php
+ * Run from the demo folder:   tools\php\php.exe tests\ai\test_import_drugs.php
+ * Exit code 0 = pass, 1 = fail.
+ */
+require_once __DIR__ . '/../../admin/env.php';   // dies unless DB_NAME is exactly ayushman_demo
+
+$failures = array();
+$passed = 0;
+function check($name, $cond, $detail = '')
+{
+    global $failures, $passed;
+    if ($cond) { $passed++; return; }
+    $failures[] = $name . ($detail !== '' ? "\n      " . $detail : '');
+}
+function same($name, $expected, $actual)
+{
+    check($name, $expected === $actual,
+        'expected ' . json_encode($expected, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        . "\n      actual   " . json_encode($actual, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+}
+function finish()
+{
+    global $failures, $passed, $fixtureDirs;
+    foreach ($fixtureDirs as $dir) {
+        array_map('unlink', glob($dir . DIRECTORY_SEPARATOR . '*'));
+        rmdir($dir);
+    }
+    if ($failures) {
+        echo 'FAIL (' . count($failures) . "):\n  - " . implode("\n  - ", $failures) . "\n";
+        exit(1);
+    }
+    echo "PASS: $passed checks\n";
+    exit(0);
+}
+
+mysqli_report(MYSQLI_REPORT_OFF);
+$con = @mysqli_connect(HOST, USER, PASS, DB);
+if (!$con) { fwrite(STDERR, "FAIL: cannot connect to the demo database\n"); exit(1); }
+$con->set_charset('utf8mb4');
+
+function rows($sql, array $params = array())
+{
+    global $con;
+    $stmt = $con->prepare($sql);
+    if ($params) {
+        $stmt->bind_param(str_repeat('s', count($params)), ...$params);
+    }
+    $stmt->execute();
+    return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+}
+
+/** CHECKSUM TABLE of every table except ai_import_*. */
+function snapshot()
+{
+    global $con;
+    $sums = array();
+    foreach ($con->query('SHOW TABLES')->fetch_all() as $t) {
+        if (strpos($t[0], 'ai_import_') === 0) {
+            continue;
+        }
+        $sums[$t[0]] = $con->query('CHECKSUM TABLE `' . $t[0] . '`')->fetch_row()[1];
+    }
+    return $sums;
+}
+
+/** AUTO_INCREMENT counter of every table (fresh, not the cached statistics). */
+function counters()
+{
+    global $con;
+    $con->query('SET SESSION information_schema_stats_expiry = 0');
+    $out = array();
+    foreach (rows('SELECT table_name AS t, auto_increment AS a FROM information_schema.tables WHERE table_schema = DATABASE()') as $r) {
+        $out[$r['t']] = $r['a'];
+    }
+    ksort($out);
+    return $out;
+}
+
+/** Tables whose contents differ between two snapshots. */
+function changed_tables(array $before, array $after)
+{
+    $diff = array();
+    foreach ($before + $after as $t => $_) {
+        if (!isset($before[$t], $after[$t]) || $before[$t] !== $after[$t]) {
+            $diff[] = $t;
+        }
+    }
+    return $diff;
+}
+
+/** Run the importer CLI; returns [exit code, stdout + stderr]. */
+function import_cli(array $args)
+{
+    $cmd = array_merge(array(PHP_BINARY, __DIR__ . '/../../tools/ai/import_drugs.php'), $args);
+    $p = proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes, dirname(__DIR__, 2));
+    $out = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    return array(proc_close($p), $out);
+}
+
+function batch_id_from($out)
+{
+    return preg_match('/^Batch (\d+)/m', $out, $m) ? (int) $m[1] : 0;
+}
+
+/** Write Drug JSON fixtures (file name => document) to a fresh temp folder. */
+$fixtureDirs = array();
+function fixture_dir(array $files)
+{
+    global $fixtureDirs;
+    $dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'ai_import_test_' . getmypid() . '_' . mt_rand();
+    mkdir($dir);
+    $fixtureDirs[] = $dir;
+    foreach ($files as $name => $doc) {
+        file_put_contents($dir . DIRECTORY_SEPARATOR . $name, json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    }
+    return $dir;
+}
+
+/** Manjista's real record as a new Drug: blank display name, new common and scientific names. */
+function manjista_as($common, $scientific)
+{
+    $doc = json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true);
+    $doc['drug']['display_name'] = '';
+    $doc['drug']['common_name'] = $common;
+    $doc['drug']['scientific_name'] = $scientific;
+    $doc['drug']['synonyms'] = array();
+    $doc['names']['0'] = array();   // Manjista's common names would make every copy a Maybe-duplicate
+    return $doc;
+}
+
+// ---- preconditions ----------------------------------------------------------
+if (!rows("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'ai_import_row'")) {
+    fwrite(STDERR, "FAIL: run tools\\php\\php.exe tools\\ai\\migrate.php first\n");
+    exit(1);
+}
+$leftover = rows("SELECT id, drug_Name FROM drug___single_drug WHERE drug_Name LIKE '%(Testia %'");
+if ($leftover) {
+    fwrite(STDERR, 'FAIL: test Drugs left from an earlier run: ' . json_encode($leftover) . " - undo their batch first\n");
+    exit(1);
+}
+
+$manjistaDoc = json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true);
+$start = snapshot();
+
+// ---- dry run: reports, writes nothing ---------------------------------------
+$beforeCounters = counters();
+$dir = fixture_dir(array('testia-dryii.json' => manjista_as('Testdry', 'Testia dryii')));
+list($code, $out) = import_cli(array($dir, '--dry-run'));
+same('dry run exits 0', 0, $code);
+check('dry run says so and gives no batch', strpos($out, 'DRY RUN') !== false && batch_id_from($out) === 0, $out);
+check('dry run reports what it would import', preg_match('/^imported \(1\)\R  Testdry \(Testia dryii\)/m', $out) === 1, $out);
+same('dry run leaves every table unchanged', array(), changed_tables($start, snapshot()));
+same('dry run leaves every AUTO_INCREMENT counter unchanged', $beforeCounters, counters());
+
+// ---- import one new Drug, then undo it --------------------------------------
+$doc = manjista_as('Testmadder', 'Testia importii');
+$doc['drug']['synonyms'] = array('Testia oldname');
+// a description note with two sources: the first becomes the note's link, the rest a References line
+$doc['description'][] = array('heading' => 'Habitat', 'html' => '<p>Grows on hills.</p>', 'photo' => '', 'photo_tag' => '',
+    'evidence' => 'evidence-based', 'sources' => array(
+        array('url' => 'https://powo.science.kew.org/a', 'label' => 'POWO'),
+        array('url' => 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label' => 'PMC study'),
+    ));
+$dir = fixture_dir(array('testia-importii.json' => $doc));
+list($code, $out) = import_cli(array($dir));
+same('import exits 0', 0, $code);
+$batch = batch_id_from($out);
+check('import prints its batch id', $batch > 0, $out);
+
+$drug = rows("SELECT * FROM drug___single_drug WHERE drug_Name = 'Testmadder (Testia importii)'");
+same('one Drug named "Common (Scientific)"', 1, count($drug));
+if ($drug) {
+    $d = $drug[0];
+    same('placeholder icon', '../images/No_Image.png', $d['icon_Image']);
+    same('ai_generated flag', 1, (int) $d['ai_generated']);
+    same('origin and family', array('Plant', 'Rubiaceae'), array($d['origin'], $d['family_Name']));
+
+    // names: every language, in order; language 1 = scientific name + synonyms
+    $expected = array();
+    foreach ($doc['names']['0'] as $n) { $expected[] = array('0', $n['value']); }
+    $expected[] = array('1', 'Testia importii');
+    $expected[] = array('1', 'Testia oldname');
+    foreach (array('2', '3', '4', '5', '6') as $lang) {
+        foreach ($doc['names'][$lang] as $n) { $expected[] = array($lang, $n['value']); }
+    }
+    $got = array_map(function ($r) { return array((string) $r['language'], $r['name']); },
+        rows('SELECT language, name FROM drug___single_drug_names WHERE drug_id = ? ORDER BY id', array($d['id'])));
+    same('names in every language, Testmadder added to language 0', array_merge(array(array('0', 'Testmadder')), $expected), $got);
+
+    // description: SINGLE DRUG NOTES on the Drug, same text as Manjista's, link from the first source
+    $notes = rows("SELECT heading, notes, link, link_word, photo, photo_tag FROM notes
+                   WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = ? ORDER BY id", array($d['id']));
+    same('one note per description entry', count($doc['description']), count($notes));
+    $first = $manjistaDoc['description'][0];
+    same('first note copies Manjista', array($first['heading'], $first['html'], $first['sources'][0]['url'], $first['sources'][0]['label']),
+        array($notes[0]['heading'], $notes[0]['notes'], $notes[0]['link'], $notes[0]['link_word']));
+    $last = end($notes);
+    same('blank photo -> placeholder', '../images/No_Image.png', $last['photo']);
+    same('first source -> link, further sources -> References line', array(
+        'https://powo.science.kew.org/a', 'POWO',
+        '<p>Grows on hills.</p><p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
+    ), array($last['link'], $last['link_word'], $last['notes']));
+}
+
+$importOut = $out;
+if ($drug) {
+    $logs = rows("SELECT user_name, module, section, action, table_effected FROM logs
+                  WHERE table_effected = 'drug___single_drug' AND id_of_table = ?", array($drug[0]['id']));
+    same('one audit log row by ai-importer', array(array('user_name' => 'ai-importer', 'module' => 'DRUGS',
+        'section' => 'GENERAL DETAILES', 'action' => 'AI import', 'table_effected' => 'drug___single_drug')), $logs);
+    $line = "Testmadder (Testia importii) [Drug {$drug[0]['id']}]";
+    check('report lists the Drug under imported', preg_match('/^imported \(1\)\R  ' . preg_quote($line, '/') . '/m', $importOut) === 1, $importOut);
+    check('report lists the Drug under the placeholder image', preg_match('/^Using the placeholder image.*\(1\).*\R  ' . preg_quote($line, '/') . '$/m', $importOut) === 1, $importOut);
+}
+
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('undo exits 0', 0, $code);
+same('undo restores every table', array(), changed_tables($start, snapshot()));
+
+// ---- a failure mid-Drug rolls back only that Drug ---------------------------
+$bad = manjista_as('Testbad', 'Testia brokenii');
+$bad['names']['6'][] = array('value' => str_repeat('x', 600), 'sources' => array());   // > VARCHAR(500): fails after the Drug row
+$dir = fixture_dir(array(
+    'a-testia-goodii.json' => manjista_as('Testgood', 'Testia goodii'),
+    'b-testia-brokenii.json' => $bad,
+    'c-manjista.json' => $manjistaDoc,               // scientific name already in the demo
+));
+file_put_contents($dir . '/d-not-json.json', '{ broken');   // not JSON at all
+list($code, $out) = import_cli(array($dir));
+same('a batch with a failed or invalid Drug exits 1', 1, $code);
+$batch = batch_id_from($out);
+same('good Drug imported', 1, count(rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testgood (Testia goodii)'")));
+same('failed Drug left nothing behind', array(), rows("SELECT id FROM drug___single_drug WHERE drug_Name LIKE 'Testbad%'"));
+same('outcome per file', array(
+    array('file' => 'a-testia-goodii.json', 'outcome' => 'imported'),
+    array('file' => 'b-testia-brokenii.json', 'outcome' => 'failed'),
+    array('file' => 'c-manjista.json', 'outcome' => 'skipped-existing'),
+    array('file' => 'd-not-json.json', 'outcome' => 'invalid'),
+), rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER BY id', array($batch)));
+check('report names the failure', strpos($out, 'b-testia-brokenii.json') !== false && preg_match('/^failed \(1\)/m', $out) === 1, $out);
+import_cli(array('--undo', (string) $batch));
+same('undo after a mixed batch restores every table', array(), changed_tables($start, snapshot()));
+
+// ---- identity: exact match, same batch, synonym and common-name matches -------
+$dupA = manjista_as('Testdup', 'Testia duplicatii');
+$dupA['drug']['synonyms'] = array('Testia aliasii');
+$dupB = manjista_as('Testdup two', 'Testia duplicatii L.');
+$syn = manjista_as('Testsyn', 'Testia synonymii');
+$syn['drug']['synonyms'] = array('Rubia cordifolia');                // Manjista's scientific name
+$common = manjista_as('Indian Madder', 'Testia commonii');           // one of Manjista's common names
+$alias = manjista_as('Testalias', 'Testia aliasii');                 // only a synonym of Testdup
+$files = array(
+    'a-manjista.json' => $manjistaDoc,
+    'b-dup-a.json' => $dupA,
+    'c-dup-b.json' => $dupB,
+    'd-synonym.json' => $syn,
+    'e-common.json' => $common,
+    'f-alias.json' => $alias,
+);
+$expectedOutcomes = array(
+    'a-manjista.json' => 'skipped-existing',
+    'b-dup-a.json' => 'imported',
+    'c-dup-b.json' => 'skipped-existing',
+    'd-synonym.json' => 'maybe-duplicate',
+    'e-common.json' => 'maybe-duplicate',
+    'f-alias.json' => 'maybe-duplicate',
+);
+$dir = fixture_dir($files);
+list($code, $dryOut) = import_cli(array($dir, '--dry-run'));
+same('identity dry run exits 0', 0, $code);
+same('identity dry run writes nothing', array(), changed_tables($start, snapshot()));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+$outcomes = array();
+foreach (rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER BY id', array($batch)) as $r) {
+    $outcomes[$r['file']] = $r['outcome'];
+}
+same('outcome per file: exact match skipped, synonym/common-name matches held back', $expectedOutcomes, $outcomes);
+same('only one new Drug written', 1, count(rows("SELECT id FROM drug___single_drug WHERE drug_Name LIKE '%(Testia %'")));
+foreach (array('skipped-existing (2)', 'maybe-duplicate (3)', 'imported (1)') as $heading) {
+    check("dry run and real run agree: $heading", strpos($dryOut, "\n$heading\n") !== false && strpos($out, "\n$heading\n") !== false, $dryOut . "\n----\n" . $out);
+}
+import_cli(array('--undo', (string) $batch));
+same('undo after the identity batch restores every table', array(), changed_tables($start, snapshot()));
+
+// ---- undo never removes what an admin added to an imported Drug -------------
+$dir = fixture_dir(array('testia-guardii.json' => manjista_as('Testguard', 'Testia guardii')));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+$guard = rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testguard (Testia guardii)'");
+$drugId = (int) $guard[0]['id'];
+$con->query("INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES ($drugId, 3, 'admin added')");
+$adminRow = $con->insert_id;
+$beforeUndo = snapshot();
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('undo refuses when an admin added rows to an imported Drug', 1, $code);
+check('undo says which rows block it', strpos($out, 'drug___single_drug_names') !== false, $out);
+same('refused undo changes nothing', array(), changed_tables($beforeUndo, snapshot()));
+$con->query("DELETE FROM drug___single_drug_names WHERE id = $adminRow");
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('undo works once the admin row is gone', 0, $code);
+same('undo after the guard test restores every table', array(), changed_tables($start, snapshot()));
+
+finish();
+

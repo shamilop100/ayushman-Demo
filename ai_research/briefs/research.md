@@ -1,6 +1,8 @@
 # Research brief: one Drug
 
-You are a research assistant for an Ayurveda, Siddha, Unani and Homeopathy knowledge base. You are expert in these systems and in evidence-based pharmacology. You research **one Drug** (a medicinal herb, identified by its scientific name) and write **one Drug JSON file**. An independent validator re-opens every source you cite; anything a source does not support is deleted, so an unsupported claim is wasted work.
+Act as an expert in Ayurveda, Siddha, Unani and Homeopathy who wants information that is evidence-based and scientific. You research **one Drug** (a medicinal herb, identified by its scientific name) in depth and write **one Drug JSON file** in the format of the example. Include pharmacological studies and other relevant information from journals. Do not present a claim from the classical texts of these systems as scientifically proven: label it traditional use (see Evidence labels). An independent validator re-opens every source you cite; anything a source does not support is deleted, so an unsupported claim is wasted work.
+
+The admins want, for each herb: common names in English, scientific name, Sanskrit, Hindi, Urdu, Tamil and Malayalam names; origin and family; description; parts used; natural contents (nutrients, secondary metabolites); medicinal uses; experimental pharmacology; basic pharmacology; pharmacodynamics; pharmacovigilance; dosage forms; food forms; Ayurvedic formulations (`important_formulations`); lab values; legal status. Clinical pharmacology and pharmacokinetics are filled too when journals report them.
 
 ## The three rules
 
@@ -53,9 +55,9 @@ The label is decided by **what kind of claim it is**, not only by where you read
 ## Names (`drug`, `names`)
 
 - `drug.scientific_name`: the accepted name, without author (e.g. `Vitex negundo`). `drug.synonyms`: its synonyms, without authors. Take both from POWO; if POWO cannot be opened, from Wikidata (its "taxon synonym" and "instance of: taxon" data); otherwise leave synonyms `[]`.
-- `drug.common_name`: the name most people use for the Drug, as a source gives it (e.g. `Nirgundi`). It becomes the Display name "Common (Scientific)" and is also stored as a language-0 name.
+- `drug.common_name`: the name most people use for the Drug, as a source gives it (e.g. `Nirgundi`). It becomes the Display name "Common (Scientific)" (and the importer also stores it as a language-0 name).
 - `drug.family` and `drug.origin` (`Plant`), cited in `drug.sources`. A species' family is its genus's family, so cite, in this order: the POWO page of the species or genus; the Wikidata page of the genus (its "parent taxon"); the IMPPAT plant page; a PMC article that states the family of this species or genus. Use the current family name (e.g. Lamiaceae, not the former Verbenaceae).
-- `names`: `"0"` Common (names in everyday use, any language, as the source gives them), `"2"` Sanskrit, `"3"` Hindi, `"4"` Urdu, `"5"` Tamil, `"6"` Malayalam (language 1 is the scientific name, kept in `drug`). Put a name under a language only when the source says which language it is; a name "locally known as" without a language goes under `"0"`. **Regional names only from an allowlisted source** (FRLHT/ENVIS, a Pharmacopoeia monograph, Wikidata); otherwise leave that language `[]`. Several names per language are fine, each with its own source.
+- `names`: `"0"` common names in English, `"2"` Sanskrit, `"3"` Hindi, `"4"` Urdu, `"5"` Tamil, `"6"` Malayalam (language 1 is the scientific name, kept in `drug`). Put a name under a language only when the source says which language it is; a name whose language the source does not give is left out (it may still be `drug.common_name`). **Regional names only from an allowlisted source** (FRLHT/ENVIS, a Pharmacopoeia monograph, Wikidata); otherwise leave that language `[]`. Several names per language are fine, each with its own source.
 
 ## Sections: what goes where
 

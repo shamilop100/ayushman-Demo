@@ -46,8 +46,9 @@ $here       = Split-Path -Parent $MyInvocation.MyCommand.Path
 $schemaFile = Join-Path $here 'schema.sql'
 $seedFile   = Join-Path $here 'seed.sql'
 $ncCatFile  = Join-Path $here 'natural_content_categories.sql'
+$muNotesFile = Join-Path $here 'medical_uses_notes.sql'
 $envFile    = Join-Path $here '.env'
-foreach ($f in @($schemaFile, $seedFile, $ncCatFile)) {
+foreach ($f in @($schemaFile, $seedFile, $ncCatFile, $muNotesFile)) {
     if (-not (Test-Path $f)) { Fail "Missing $f" }
 }
 
@@ -160,6 +161,7 @@ try {
     $schemaText = [IO.File]::ReadAllText($schemaFile, [Text.Encoding]::UTF8)
     $seedText   = [IO.File]::ReadAllText($seedFile,   [Text.Encoding]::UTF8)
     $ncCatText  = [IO.File]::ReadAllText($ncCatFile,  [Text.Encoding]::UTF8)
+    $muNotesText = [IO.File]::ReadAllText($muNotesFile, [Text.Encoding]::UTF8)
     Invoke-Mysql @"
 USE ``$DbName``;
 SET @admin_hash      = '$(Get-Sha256Hex $adminPlain)';
@@ -167,6 +169,7 @@ SET @subscriber_hash = '$(Get-Sha256Hex $subPlain)';
 $schemaText
 $seedText
 $ncCatText
+$muNotesText
 "@ | Out-Null
 
     # 4) .env (UTF-8 without BOM)

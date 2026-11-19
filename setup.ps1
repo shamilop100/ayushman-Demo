@@ -45,8 +45,9 @@ if ($DbHost -notin @('127.0.0.1', 'localhost', '::1')) {
 $here       = Split-Path -Parent $MyInvocation.MyCommand.Path
 $schemaFile = Join-Path $here 'schema.sql'
 $seedFile   = Join-Path $here 'seed.sql'
+$ncCatFile  = Join-Path $here 'natural_content_categories.sql'
 $envFile    = Join-Path $here '.env'
-foreach ($f in @($schemaFile, $seedFile)) {
+foreach ($f in @($schemaFile, $seedFile, $ncCatFile)) {
     if (-not (Test-Path $f)) { Fail "Missing $f" }
 }
 
@@ -158,12 +159,14 @@ try {
     # 3) schema + seed in ONE session so @admin_hash / @subscriber_hash survive
     $schemaText = [IO.File]::ReadAllText($schemaFile, [Text.Encoding]::UTF8)
     $seedText   = [IO.File]::ReadAllText($seedFile,   [Text.Encoding]::UTF8)
+    $ncCatText  = [IO.File]::ReadAllText($ncCatFile,  [Text.Encoding]::UTF8)
     Invoke-Mysql @"
 USE ``$DbName``;
 SET @admin_hash      = '$(Get-Sha256Hex $adminPlain)';
 SET @subscriber_hash = '$(Get-Sha256Hex $subPlain)';
 $schemaText
 $seedText
+$ncCatText
 "@ | Out-Null
 
     # 4) .env (UTF-8 without BOM)

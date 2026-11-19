@@ -90,10 +90,12 @@ INSERT INTO drug___part_used (id, single_drug_id, part_used_id, name_of_partUsed
 
 -- Natural contents: type 0 = Major Nutrients/Chemicals, 1 = Major Phyto Chemical
 INSERT INTO drug___natural_content (id, single_drug_id, type, category, sub_category, phyto_chemical, parts_used, range_of_value) VALUES
- (1, 1, 0, 'Carbohydrate', 'Sugars',        'Demo sugar compound A',     'Root',  '1.0 - 2.0 %'),
- (2, 1, 0, 'Mineral',      'Trace elements','Demo mineral B',            'Root',  '0.1 - 0.3 %'),
- (3, 1, 1, 'Anthraquinone','Glycosides',    'Demo anthraquinone C',      'Root',  '0.5 - 1.5 %'),
- (4, 1, 1, 'Naphthoquinone','Aglycones',    'Demo naphthoquinone D',     'Stem',  'Trace');
+ (1, 1, 0, 'Carbohydrates',       'Sugars',        'Demo sugar compound A',     'Root',  '1.0 - 2.0 %'),
+ (2, 1, 0, 'Micro Nutrients',     'Trace elements','Demo mineral B',            'Root',  '0.1 - 0.3 %'),
+ (3, 1, 1, 'Anthraquinone',       'Glycosides',    'Demo anthraquinone C',      'Root',  '0.5 - 1.5 %'),
+ (4, 1, 1, 'Naphtho hydroquinone','Aglycones',     'Demo naphthoquinone D',     'Stem',  'Trace');
+-- The full category vocabulary (for the Category suggestions) is added by
+-- natural_content_categories.sql, which setup.ps1 runs right after this file.
 
 -- Medical uses: medical_use_Type 0 = Classical, 1 = Pharmacological Study
 INSERT INTO drug___medical_uses (id, single_drug_id, medical_use_Type, type, diseases, disease_condition, part_used_id, ROA, dosage_form, dosage, referene) VALUES

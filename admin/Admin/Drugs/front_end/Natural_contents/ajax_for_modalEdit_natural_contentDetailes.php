@@ -59,12 +59,11 @@ $query_select_natural_content->execute();
                                                         list="category_nc"  value="<?php echo $row_natural_content['category']; ?>">
                                                     <datalist id="category_nc">
                                                         <?php
-													$qry2_nc_category=mysqli_query($con, "SELECT DISTINCT category	 FROM drug___natural_content ");
-													while($rw2_nc_category=mysqli_fetch_array($qry2_nc_category))
+													require_once __DIR__ . '/../../back_end/natural_content_categories.php';
+													foreach (natural_content_categories($con) as $category)
 													{
-														$category=$rw2_nc_category['category'];
 													?>
-                                                        <option value="<?php echo $category; ?>" />
+                                                        <option value="<?php echo htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>" />
                                                         <?php } ?>
                                                     </datalist>
                                                 </div>

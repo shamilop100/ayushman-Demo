@@ -12,7 +12,9 @@ const AI_IMPORT_PLACEHOLDER = '../images/No_Image.png';
 /** Tables the importer may insert into, and so the only tables undo may delete from. */
 const AI_IMPORT_TABLES = array('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'drug___part',
     'efficency_set_map', 'drug___part_used', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
-    'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status');
+    'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status',
+    'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
+    'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance');
 
 /** Tables whose AUTO_INCREMENT counter a dry run uses up and then restores. */
 const AI_IMPORT_COUNTED_TABLES = array(...AI_IMPORT_TABLES, 'ai_import_row');
@@ -277,20 +279,75 @@ function ai_import_structured_sections()
         'legal_status' => array('drug___legal_status', 'LEGAL STATUS', function ($r) {
             return array('legal_status' => $r['legal_status'], 'refrence' => $r['authority'], 'parts_used' => $r['parts_used']);
         }, null),
+        'experimental_pharmacology' => array('drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', function ($r) {
+            return array('main_heading' => $r['heading']);
+        }, null),
+        'basic_pharmacology' => array('drug___basic_pharmacology', 'BASIC PHARMACOLOGY', function ($r) {
+            return array('main__heading' => ai_import_fixed_heading($r['heading'], AI_BASIC_PHARMACOLOGY_HEADINGS, $r['index_sort']),
+                'index_sort' => $r['index_sort']);
+        }, null),
+        'clinical_pharmacology' => array('drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', function ($r) {
+            return array('main_heading' => $r['heading']);
+        }, null),
+        'pharmacokinetics' => array('drug___pharmacokinetics', 'PHARMACOKINETICS', function ($r) {
+            return array('main_heading' => ai_import_fixed_heading($r['heading'], AI_PHARMACOKINETICS_HEADINGS, $r['index_sort']),
+                'index_sort' => $r['index_sort']);
+        }, null),
+        'pharmacodynamics' => array('drug___pharmacodynamics', 'PHARMACODYNAMICS', function ($r) {
+            return array('main_heading' => ai_import_fixed_heading($r['heading'], AI_PHARMACODYNAMICS_HEADINGS, $r['index_sort']),
+                'index_sort' => $r['index_sort'], 'sub_heading' => $r['sub_heading']);
+        }, null),
+        'pharmacovigilance' => array('drug___pharmacovigilance', 'PHARMACOVIGILANCE', function ($r) {
+            // the heading is fixed by the index, exactly as backend_Pharmacovigilance.php stores it
+            return array('main_heading' => AI_PHARMACOVIGILANCE_HEADINGS[$r['index']], 'index_sort' => $r['index'], 'sub_heading' => $r['sub_heading']);
+        }, null),
     );
 }
 
-/** Notes contexts that hang off a section table's rows (undo checks nobody else added any). */
-const AI_SECTION_NOTE_CONTEXTS = array(
-    'drug___part_used' => array('PARTS USED NOTES', 'PARTS USED NOTES ADDITIONAL'),
-    'drug___natural_content' => array('NATURAL CONTENT'),
-    'drug___medical_uses' => array('MEDICAL USERS'),
-    'drug___dosage_form' => array('DOSAGE FORM'),
-    'drug___food_form_used' => array('FOOD FORM USED'),
-    'drug___important_formulations' => array('IMPORTANT FORMULATION'),
-    'drug___lab_values' => array('LAB VALUES'),
-    'drug___legal_status' => array('LEGAL STATUS'),
+/**
+ * Basic pharmacology, pharmacokinetics and pharmacodynamics: the heading as written, or, when blank,
+ * the admin's fixed text for the index (the schema keeps the index inside the admin's list, so the
+ * pages always show the row).
+ */
+function ai_import_fixed_heading($heading, array $fixed, $index)
+{
+    return trim($heading) !== '' ? $heading : $fixed[$index];
+}
+
+/** Fixed headings by index, text as the admin back ends (admin/Admin/Drugs/back_end/backend_*.php) store them. */
+const AI_BASIC_PHARMACOLOGY_HEADINGS = array('General Details', 'Therapeutic Category', 'Dosage', 'Routes Of Administration');
+const AI_PHARMACOKINETICS_HEADINGS = array('Absorption', 'Bio Availability', 'Distribution', 'Plasma Protien Binding',
+    'Biotransformation', 'Effect of First Pass Metabolism', 'Localization/Storage', 'Excertion', 'Drug Clearence',
+    'Plasma Half Life(t 1/2)');
+const AI_PHARMACODYNAMICS_HEADINGS = array('Mechanism of Action', 'Site Therapeutic Action', 'Onset of Action',
+    'Dose-Response Relationship', 'Physiological Effects', 'Relative Efficiency and Potency', 'Drug Interactions',
+    'Food Interaction', 'Duration of Action', 'Time of Peak Action', 'Frequency of Administration',
+    'Factors Modifying the Drug Action', 'Duration of Use');
+
+/** Pharmacovigilance's 10 fixed headings by index (text as admin/Admin/Drugs/back_end/backend_Pharmacovigilance.php stores it). */
+const AI_PHARMACOVIGILANCE_HEADINGS = array(
+    0 => 'Side Effects',
+    1 => 'Other Adverse Drug Reaction(ADR)',
+    2 => 'Toxicity / Over dose',
+    3 => 'Contraindicated in (Diseases or Symptoms)',
+    4 => 'Contraindicated with (Other Medicine)',
+    5 => 'Precautions /Warning (in Diseases)',
+    6 => 'Precautions /Warning (with Other Medicines)',
+    7 => 'Pregnancy Category',
+    8 => 'Breast Feeding Category',
+    9 => 'Elderly/Pediatric Use',
 );
+
+/** Notes contexts that hang off each section table's rows (undo checks nobody else added any). */
+function ai_import_section_note_contexts()
+{
+    $out = array();
+    foreach (ai_import_structured_sections() as $section) {
+        $out[$section[0]] = array($section[1]);
+    }
+    $out['drug___part_used'][] = 'PARTS USED NOTES ADDITIONAL';
+    return $out;
+}
 
 /** Reliability values (efficency_set): indicator => id. */
 function ai_import_reliability(mysqli $con)
@@ -605,7 +662,7 @@ function ai_import_foreign_rows(mysqli $con, $batchId)
             $checks[] = array($owner, $table, "SELECT id FROM `$table` WHERE single_drug_id = ?", $drugId);
         }
     }
-    foreach (AI_SECTION_NOTE_CONTEXTS as $table => $contexts) {
+    foreach (ai_import_section_note_contexts() as $table => $contexts) {
         $in = "'" . implode("', '", $contexts) . "'";   // constants, no user input
         foreach ($ids($table) as $rowId) {
             $checks[] = array("$table row $rowId", 'notes', "SELECT id FROM notes WHERE ref_tableName = '$table' AND context IN ($in) AND ref_id = ?", $rowId);

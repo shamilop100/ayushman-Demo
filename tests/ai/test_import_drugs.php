@@ -328,7 +328,9 @@ same('undo after the guard test restores every table', array(), changed_tables($
 
 // ---- structured sections: a Manjista copy matches the original --------------
 $structured = array('parts_used', 'natural_content', 'medical_uses', 'medical_uses_notes', 'dosage_forms',
-    'food_forms', 'important_formulations', 'lab_values', 'legal_status');
+    'food_forms', 'important_formulations', 'lab_values', 'legal_status',
+    'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
+    'pharmacodynamics', 'pharmacovigilance');
 $dir = fixture_dir(array('testia-sectionii.json' => manjista_as('Testsection', 'Testia sectionii')));
 list($code, $out) = import_cli(array($dir));
 same('section copy imports', 0, $code);
@@ -337,6 +339,10 @@ $copyId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Tests
 $copy = export_drug($copyId);
 foreach ($structured as $section) {
     same("copy matches Manjista: $section", $manjistaDoc[$section], $copy[$section]);
+}
+foreach (array('clinical_pharmacology' => 'drug___clinical_pharmacology', 'pharmacokinetics' => 'drug___pharmacokinetics') as $key => $table) {
+    same("Manjista has no $key (precondition)", array(), $manjistaDoc[$key]);
+    same("blank section writes no rows: $table", array(), rows("SELECT id FROM `$table` WHERE single_drug_id = ?", array($copyId)));
 }
 import_cli(array('--undo', (string) $batch));
 same('undo after the section copy restores every table', array(), changed_tables($start, snapshot()));
@@ -361,6 +367,22 @@ $noLevel['medical_uses'][0]['efficacy'] = array();
 $mixed = manjista_as('Testmixed', 'Testia mixedii');            // evidence-based yet labelled Traditional use
 $mixed['medical_uses'][0]['evidence'] = 'evidence-based';
 $mixed['medical_uses'][0]['efficacy'] = array('Traditional use', 'Clinical evidence');
+$extra['pharmacovigilance'] = array(
+    array('index' => 6, 'heading' => '', 'sub_heading' => '', 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+    array('index' => 0, 'heading' => 'Some other text', 'sub_heading' => 'Mild', 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+);
+$badIndex = manjista_as('Testindex', 'Testia indexii');
+$badIndex['pharmacovigilance'][0]['index'] = 10;
+$extra['pharmacodynamics'] = array(
+    array('heading' => '', 'sub_heading' => '', 'index_sort' => 3, 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+    array('heading' => 'Kept as written', 'sub_heading' => '', 'index_sort' => 4, 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+);
+$extra['basic_pharmacology'] = array(array('heading' => '', 'index_sort' => 3, 'evidence' => '', 'sources' => array(), 'notes' => array()));
+$extra['pharmacokinetics'] = array(array('heading' => '', 'index_sort' => 9, 'evidence' => '', 'sources' => array(), 'notes' => array()));
+$badPd = manjista_as('Testpd', 'Testia pdii');
+$badPd['pharmacodynamics'][0]['index_sort'] = 13;      // the page renders 0-12 only
+$badBasic = manjista_as('Testbasic', 'Testia basicii');
+$badBasic['basic_pharmacology'][0]['index_sort'] = 4;  // admin list is 0-3
 $badLab = manjista_as('Testlab', 'Testia labii');
 $badLab['lab_values'][0]['type'] = 'Smell Test';
 $badLegal = manjista_as('Testlegal', 'Testia legalii');
@@ -368,7 +390,8 @@ $badLegal['legal_status'][0]['authority'] = 'WHO';
 $badReliability = manjista_as('Testrel', 'Testia relii');
 $badReliability['medical_uses'][0]['efficacy'] = array('Very strong');
 $dir = fixture_dir(array('a-extra.json' => $extra, 'b-lab.json' => $badLab, 'c-legal.json' => $badLegal, 'd-rel.json' => $badReliability,
-    'e-nolevel.json' => $noLevel, 'f-mixed.json' => $mixed));
+    'e-nolevel.json' => $noLevel, 'f-mixed.json' => $mixed, 'g-index.json' => $badIndex, 'h-pd.json' => $badPd,
+    'i-basic.json' => $badBasic));
 list($code, $out) = import_cli(array($dir));
 $batch = batch_id_from($out);
 $outcomes = array();
@@ -377,7 +400,8 @@ foreach (rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER
 }
 same('values outside the fixed lists, or evidence that disagrees with Reliability, make the Drug invalid',
     array('a-extra.json' => 'imported', 'b-lab.json' => 'invalid', 'c-legal.json' => 'invalid', 'd-rel.json' => 'invalid',
-        'e-nolevel.json' => 'invalid', 'f-mixed.json' => 'invalid'), $outcomes);
+        'e-nolevel.json' => 'invalid', 'f-mixed.json' => 'invalid', 'g-index.json' => 'invalid', 'h-pd.json' => 'invalid',
+        'i-basic.json' => 'invalid'), $outcomes);
 check('report says which Reliability value is unknown', strpos($out, 'Very strong') !== false, $out);
 $extraId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testextra (Testia extraii)'")[0]['id'];
 $got = export_drug($extraId);
@@ -390,6 +414,14 @@ same('row without a reference column: first source -> its note link, further sou
 ), array($got['natural_content'][1]['notes'][0]['sources'], $got['natural_content'][1]['notes'][0]['html']));
 same('traditional-use claim keeps one Reliability "Traditional use" (no duplicates)', array(array('Traditional use'), 'traditional-use'), array($mu['efficacy'], $mu['evidence']));
 same('new part is created and used', 'Rhizome', $mu['part']);
+same('pharmacovigilance heading comes from its index, whatever the file says', array(
+    array(6, 'Precautions /Warning (with Other Medicines)', ''),
+    array(0, 'Side Effects', 'Mild'),
+), array_map(function ($r) { return array($r['index'], $r['heading'], $r['sub_heading']); }, $got['pharmacovigilance']));
+same('blank pharmacology heading -> admin heading for its index; a written heading is kept', array(
+    array(3, 'Dose-Response Relationship'), array(4, 'Kept as written'), array(3, 'Routes Of Administration'), array(9, 'Plasma Half Life(t 1/2)'),
+), array_map(function ($r) { return array($r['index_sort'], $r['heading']); },
+    array_merge($got['pharmacodynamics'], $got['basic_pharmacology'], $got['pharmacokinetics'])));
 same('first source -> referene, further sources -> References line in the note', array(
     array(array('url' => '', 'label' => 'Charaka Samhita')),
     '<p>References: <a href="https://pubmed.ncbi.nlm.nih.gov/1/" target="_blank">PMC</a></p>',

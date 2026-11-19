@@ -38,6 +38,22 @@ tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-neg
 
   Errors: not schema-valid, wrong file name, a source that does not count or a claim without one, a dosage / pharmacovigilance / legal status claim citing fewer than two different sites, a filled section or name language of an existing Drug researched. A warning (not an error) when a new Drug would be not-enough-evidence. `out/` is committed: it is the audit trail of what the AI produced.
 
+## Validation (one Drug)
+
+The validator agent (`.claude/agents/drug-validator.md`, Opus; WebFetch, Read, Write only; brief `briefs/validator.md`) never sees the researcher's reasoning and never writes Drug content: it only judges each cited source against each claim (supported / unsupported / unreachable + reason). A script applies the verdicts and can only remove.
+
+```
+tools\php\php.exe tools\ai\list_claims.php ai_research\out\research\vitex-negundo.json --out <claims.json>
+  (agent: claims.json -> ai_research\out\verdicts\vitex-negundo.json)
+tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-negundo.json ai_research\out\verdicts\vitex-negundo.json
+```
+
+- Writes `out/validated/<name>.json` and `out/validated/<name>.report.json` (per claim: kept or blanked, each source's verdict and reason; summary counts).
+- Only sources marked supported stay; a claim left without one is blanked; a source without a verdict counts as unsupported; verdicts for claims the research file does not have are ignored and listed.
+- A source counts only if it is supported and on the allowlist. Dosage, pharmacovigilance and legal status need counting sources from two different sites (a dose counts only the medical use's or dosage form's own sources, not its notes'). A dose with only one site: the dosage is blanked and the use stays; a pharmacovigilance or legal-status row with one site is blanked; a claim with no counting source at all is blanked.
+- The Drug's own fields are two claims on `drug.sources`: `drug` (name, common name, synonyms, origin) and `drug.family`. Without a supported source for the name, `drug.sources` and the family are blanked; without one for the family, only the family is.
+- `tests/planted/`: the Vitex negundo file with a planted false claim, a dead link and a single-source dosage, the validator's verdicts on it, and the result (all three removed).
+
 ## Import
 
 Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo DB run `tools\php\php.exe tools\ai\migrate.php`.
@@ -64,4 +80,5 @@ tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>                   
 tools\php\php.exe tests\ai\test_drug_export_assemble.php   # no DB
 tools\php\php.exe tests\ai\test_import_drugs.php           # imports into the demo DB and undoes every batch
 tools\php\php.exe tests\ai\test_check_research.php         # no DB, no web
+tools\php\php.exe tests\ai\test_validation.php             # no DB, no web
 ```

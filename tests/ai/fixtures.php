@@ -77,6 +77,8 @@ function two_sites(array $doc)
     foreach (array('medical_uses', 'dosage_forms') as $key) {
         foreach ($doc[$key] as $i => $r) {
             if (trim($r['dosage']) !== '') {
+                // a dose counts only the row's own sources, so the row itself cites both sites
+                $doc[$key][$i]['sources'][] = array('url' => 'https://pubmed.ncbi.nlm.nih.gov/dose/', 'label' => 'PubMed');
                 $doc[$key][$i]['sources'][] = $who;
             }
         }

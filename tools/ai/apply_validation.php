@@ -1,0 +1,72 @@
+<?php
+/*
+ * Apply the validator agent's verdicts to a research file. Can only remove: unsupported or
+ * unreachable sources are dropped, a claim left without a supporting source is blanked, and
+ * dosage / pharmacovigilance / legal status need two different supporting sites. A source
+ * without a verdict counts as unsupported. Writes <out>/<name>.json and <out>/<name>.report.json.
+ *
+ *   tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-negundo.json \
+ *       ai_research\out\verdicts\vitex-negundo.json [--out ai_research\out\validated]
+ */
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("CLI only.\n");
+}
+require_once __DIR__ . '/lib/drug_validation.php';
+
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\apply_validation.php <research.json> <verdicts.json> [--out <folder>]\n";
+$args = array_slice($argv, 1);
+$files = array();
+$outDir = dirname(__DIR__, 2) . '/ai_research/out/validated';
+for ($i = 0; $i < count($args); $i++) {
+    if ($args[$i] === '--out' && isset($args[$i + 1])) {
+        $outDir = rtrim($args[++$i], '/\\');
+    } elseif (count($files) < 2 && substr($args[$i], 0, 2) !== '--') {
+        $files[] = $args[$i];
+    } else {
+        fwrite(STDERR, $usage);
+        exit(1);
+    }
+}
+if (count($files) !== 2) {
+    fwrite(STDERR, $usage);
+    exit(1);
+}
+list($researchFile, $verdictFile) = $files;
+
+function apply_fail($message)
+{
+    fwrite(STDERR, "apply_validation: $message\n");
+    exit(1);
+}
+$doc = json_decode((string) @file_get_contents($researchFile), true);
+if (!is_array($doc) || drug_schema_validate($doc, drug_schema_load())) {
+    apply_fail("$researchFile is not a valid Drug JSON file (run check_research.php)");
+}
+$verdicts = json_decode((string) @file_get_contents($verdictFile), true);
+if (!is_array($verdicts) || !isset($verdicts['verdicts']) || !is_array($verdicts['verdicts'])) {
+    apply_fail("$verdictFile is not a verdicts file ({\"file\": ..., \"verdicts\": [...]})");
+}
+$name = basename($researchFile);
+if (!isset($verdicts['file']) || $verdicts['file'] !== $name) {
+    apply_fail("$verdictFile is for " . json_encode(isset($verdicts['file']) ? $verdicts['file'] : null) . ", not $name");
+}
+
+list($validated, $report) = drug_validation_apply($doc, $verdicts['verdicts'], drug_clean_allowlist_load());
+if (!is_dir($outDir) && !mkdir($outDir, 0755, true)) {
+    apply_fail("cannot create $outDir");
+}
+$flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+$base = $outDir . DIRECTORY_SEPARATOR . substr($name, 0, -strlen('.json'));
+if (file_put_contents("$base.json", json_encode($validated, $flags) . "\n") === false
+    || file_put_contents("$base.report.json", json_encode(array('file' => $name) + $report, $flags) . "\n") === false) {
+    apply_fail("cannot write to $outDir");
+}
+$s = $report['summary'];
+echo "$name: {$s['claims']} claims, {$s['kept']} kept, {$s['blanked']} blanked "
+    . "(sources: {$s['supported']} supported, {$s['unsupported']} unsupported, {$s['unreachable']} unreachable)\n";
+if ($report['ignored_verdicts']) {
+    echo 'ignored verdicts (for sources the research file does not cite there): ' . implode(', ', $report['ignored_verdicts']) . "\n";
+}
+echo "Wrote $base.json and $base.report.json\n";
+exit(0);

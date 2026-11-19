@@ -1,0 +1,377 @@
+{
+    "file": "vitex-negundo.json",
+    "verdicts": [
+        {
+            "path": "drug",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "supported",
+            "reason": "Taxon name property states Vitex negundo (parent taxon Vitex); nothing contradicts the claim."
+        },
+        {
+            "path": "drug",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review discusses V. negundo L. and says it is locally known as Nirgundi or Sindhvar in India and the Philippines."
+        },
+        {
+            "path": "drug.family",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "unsupported",
+            "reason": "Page gives only parent taxon Vitex; no family is stated."
+        },
+        {
+            "path": "drug.family",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Introduction places Vitex in the Lamiaceae family (formerly Verbenaceae)."
+        },
+        {
+            "path": "names.0[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review states V. negundo is locally known as Nirgundi and refers to the 'Nirgundi plant' throughout."
+        },
+        {
+            "path": "names.0[1]",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "supported",
+            "reason": "English common name 'Chinese chastetree' (USDA Plants) is listed."
+        },
+        {
+            "path": "names.0[2]",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "unsupported",
+            "reason": "Lagundi is listed as the Tagalog name (Malay: Pokok Lagundi), not as an English name."
+        },
+        {
+            "path": "names.0[3]",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "unsupported",
+            "reason": "Legundi is listed as the Indonesian name, not as an English name."
+        },
+        {
+            "path": "names.2[0]",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "supported",
+            "reason": "Sanskrit label is निर्गुण्डिसस्यम्."
+        },
+        {
+            "path": "names.6[0]",
+            "source": "https://www.wikidata.org/wiki/Q14807863",
+            "verdict": "supported",
+            "reason": "Malayalam label is കരിനൊച്ചി."
+        },
+        {
+            "path": "parts_used[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Traditional uses section and Table 1 describe use of the leaf (paste, juice, decoction)."
+        },
+        {
+            "path": "parts_used[1]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Root decoctions are named for gastrointestinal disorders in India and Pakistan."
+        },
+        {
+            "path": "parts_used[2]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Bark decoctions are named for gastrointestinal disorders in India and Pakistan."
+        },
+        {
+            "path": "parts_used[3]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Text says the shoot, fruit and leaf of the Nirgundi plant are used (postpartum)."
+        },
+        {
+            "path": "parts_used[4]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Flower decoctions are named for gastrointestinal disorders in India and Pakistan."
+        },
+        {
+            "path": "parts_used[5]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Text says the shoot, fruit and leaf of the Nirgundi plant are used (postpartum)."
+        },
+        {
+            "path": "natural_content[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists casticin under leaf (and seed)."
+        },
+        {
+            "path": "natural_content[0].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists casticin under leaf."
+        },
+        {
+            "path": "natural_content[1]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists luteolin under leaf (and bark)."
+        },
+        {
+            "path": "natural_content[1].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists luteolin under leaf."
+        },
+        {
+            "path": "natural_content[2]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists artemetin under leaf (and seed)."
+        },
+        {
+            "path": "natural_content[2].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists artemetin under leaf."
+        },
+        {
+            "path": "natural_content[3]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists negundoside under leaf."
+        },
+        {
+            "path": "natural_content[3].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists negundoside under leaf."
+        },
+        {
+            "path": "natural_content[4]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists aucubin under leaf and stem."
+        },
+        {
+            "path": "natural_content[4].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists aucubin under leaf and stem."
+        },
+        {
+            "path": "natural_content[5]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists ursolic acid under leaf."
+        },
+        {
+            "path": "natural_content[5].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists ursolic acid under leaf."
+        },
+        {
+            "path": "natural_content[6]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists betulinic acid under leaf."
+        },
+        {
+            "path": "natural_content[6].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists betulinic acid under leaf."
+        },
+        {
+            "path": "natural_content[7]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists beta-sitosterol under leaf (also bark, root, seed)."
+        },
+        {
+            "path": "natural_content[7].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists beta-sitosterol under bark, leaf, root and seed."
+        },
+        {
+            "path": "natural_content[8]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists limonene under leaf."
+        },
+        {
+            "path": "natural_content[8].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT's leaf entry for limonene cites The Ayurvedic Pharmacopoeia of India Part-1 Volume-9."
+        },
+        {
+            "path": "natural_content[9]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists beta-caryophyllene under leaf (also flower, fruit)."
+        },
+        {
+            "path": "natural_content[9].notes[0]",
+            "source": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
+            "verdict": "supported",
+            "reason": "IMPPAT lists beta-caryophyllene under flower, fruit and leaf."
+        },
+        {
+            "path": "medical_uses[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review reports leaf paste and juice used in Assam on the skin and orally to treat cellulitis and hives."
+        },
+        {
+            "path": "medical_uses[0].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review reports leaf paste and juice used in Assam on the skin and orally to treat cellulitis and hives."
+        },
+        {
+            "path": "medical_uses[1]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says in Ayurveda a leaf decoction with Piper nigrum cures catarrhal fever and muffled hearing."
+        },
+        {
+            "path": "medical_uses[1].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says in Ayurveda a leaf decoction with Piper nigrum cures catarrhal fever and muffled hearing."
+        },
+        {
+            "path": "medical_uses[2]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says root, bark and flower decoctions treat diarrhea, dysentery, flatulence, indigestion and cholera in India and Pakistan."
+        },
+        {
+            "path": "medical_uses[2].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says root, bark and flower decoctions are used in India and Pakistan for these gastrointestinal disorders."
+        },
+        {
+            "path": "medical_uses[3]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says Nirgundi leaves, made into juice, are popular in India, China and Nepal to heal cough and sore throat."
+        },
+        {
+            "path": "medical_uses[3].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says Nirgundi leaf juice is used in India, China and Nepal for cough and sore throat."
+        },
+        {
+            "path": "medical_uses[4]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
+            "verdict": "supported",
+            "reason": "Study gives oral ethanolic leaf extract to rats with thioacetamide-induced liver fibrosis and reports hepatoprotection."
+        },
+        {
+            "path": "medical_uses[4].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
+            "verdict": "supported",
+            "reason": "Methods give 100 and 300 mg/kg orally for 12 weeks; Table 2 shows ALT, AST, ALP and bilirubin lower at 300 mg/kg than TAA alone."
+        },
+        {
+            "path": "medical_uses[5]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
+            "verdict": "supported",
+            "reason": "Study gives oral ethanolic leaf extract to rats with thioacetamide-induced nephrotoxicity and reports nephroprotection."
+        },
+        {
+            "path": "medical_uses[5].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
+            "verdict": "supported",
+            "reason": "Results say VN 300 mg/kg 'resulted in nearly normalized levels' of urea and creatinine; tubular grade fell from 3.33 to 1.16."
+        },
+        {
+            "path": "medical_uses[6]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
+            "verdict": "supported",
+            "reason": "Leaf-derived compound showed anti-inflammatory activity in carrageenan-induced paw edema in Wistar rats."
+        },
+        {
+            "path": "medical_uses[6].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
+            "verdict": "supported",
+            "reason": "TDTBPP isolated from ethyl acetate leaf extract was active at 50 and 70 mg/kg in Wistar rats."
+        },
+        {
+            "path": "medical_uses_notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review says in Ayurveda a leaf decoction with Piper nigrum cures catarrhal fever and muffled hearing."
+        },
+        {
+            "path": "medical_uses_notes[1]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review describes a Unani mixture of V. negundo and sugarcane taken orally to reduce swelling."
+        },
+        {
+            "path": "experimental_pharmacology[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
+            "verdict": "supported",
+            "reason": "Article is a study of the hepatoprotective activity of V. negundo ethanolic leaf extract."
+        },
+        {
+            "path": "experimental_pharmacology[0].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
+            "verdict": "supported",
+            "reason": "Methods: 42 male SD rats in 7 groups, 0.03% TAA 12 weeks, 95% ethanol maceration; Table 4 fibrosis 0.66 vs 5.00; text calls 300 mg/kg similar to silymarin 50 mg/kg and 100 mg/kg marginal."
+        },
+        {
+            "path": "experimental_pharmacology[1]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
+            "verdict": "supported",
+            "reason": "Article is a study of the nephroprotective activity of V. negundo ethanolic leaf extract."
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
+            "verdict": "supported",
+            "reason": "24 male SD rats, 0.03% TAA 12 weeks; MDA lowered, SOD raised; tubular grade 3.33/2.00/1.16; 300 mg/kg nearly normalized urea and creatinine."
+        },
+        {
+            "path": "experimental_pharmacology[2]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
+            "verdict": "supported",
+            "reason": "Article reports anti-inflammatory activity of a compound from V. negundo leaves."
+        },
+        {
+            "path": "experimental_pharmacology[2].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
+            "verdict": "supported",
+            "reason": "TDTBPP from ethyl acetate leaf extract was significant at 50 and 70 mg/kg (p<0.01) in Wistar rats; 'No mortality of rats was observed'."
+        },
+        {
+            "path": "experimental_pharmacology[3]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review states vitegnoside exhibited antifungal activity."
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
+            "verdict": "supported",
+            "reason": "Review states vitegnoside was active on Trichophyton mentagrophytes and Cryptococcus neoformans with MIC 6.25 ug/mL."
+        },
+        {
+            "path": "pharmacodynamics[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
+            "verdict": "supported",
+            "reason": "Article reports sPLA2 docking for the leaf compound (row context for the note)."
+        },
+        {
+            "path": "pharmacodynamics[0].notes[0]",
+            "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
+            "verdict": "supported",
+            "reason": "Docking table gives Glide score -5.0 for 3H1X (D. russelli sPLA2) and -6.8 for 1KVO (human non-pancreatic sPLA2); no enzyme assay reported."
+        }
+    ]
+}

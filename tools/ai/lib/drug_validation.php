@@ -1,0 +1,262 @@
+<?php
+/*
+ * Validation step of the AI research pipeline (spec decision 3, ticket 07).
+ *  - drug_validation_claims(): every claim of a research file with its sources: what the
+ *    validator agent judges, one verdict per (claim, source).
+ *  - drug_validation_apply(): applies those verdicts. It can only remove: a source counts only
+ *    if it is supported AND on the allowlist; a claim left without one is blanked; dosage,
+ *    pharmacovigilance and legal status need two different counting sites. A source without a
+ *    verdict counts as unsupported.
+ */
+require_once __DIR__ . '/drug_clean.php';
+require_once __DIR__ . '/drug_import.php';   // AI_PHARMACOVIGILANCE_HEADINGS
+
+const DRUG_VALIDATION_VERDICTS = array('supported', 'unsupported', 'unreachable');
+
+const DRUG_VALIDATION_LANGUAGES = array('0' => 'Common (English)', '2' => 'Sanskrit', '3' => 'Hindi', '4' => 'Urdu', '5' => 'Tamil', '6' => 'Malayalam');
+
+/** How a verdict names a source: its url, or for a source without one (a book), its label. */
+function drug_validation_source_key(array $source)
+{
+    return $source['url'] !== '' ? $source['url'] : $source['label'];
+}
+
+/** Does this row's claim need two different sites (dosage, pharmacovigilance, legal status)? */
+function drug_validation_needs_two_sites($key, array $row)
+{
+    if ($key === 'pharmacovigilance' || $key === 'legal_status') {
+        return true;
+    }
+    return ($key === 'medical_uses' || $key === 'dosage_forms') && trim($row['dosage']) !== '';
+}
+
+/**
+ * The sources that count towards a row's two sites. A dose is a field of the row, so only the
+ * row's own sources count (its notes are judged on their own text). Pharmacovigilance and legal
+ * status are stated in the row and its notes, so both count.
+ */
+function drug_validation_two_site_sources($key, array $row)
+{
+    $sources = $row['sources'];
+    if ($key === 'pharmacovigilance' || $key === 'legal_status') {
+        foreach ($row['notes'] as $note) {
+            $sources = array_merge($sources, $note['sources']);
+        }
+    }
+    return $sources;
+}
+
+/** Number of different sites among sources. */
+function drug_validation_site_count(array $sources)
+{
+    return count(array_unique(array_map('drug_clean_site', $sources)));
+}
+
+/** A section row's own fields as "field: value" text (not notes, sources or evidence). */
+function drug_validation_row_text($key, array $row)
+{
+    $parts = array();
+    if ($key === 'pharmacovigilance') {
+        $parts[] = 'heading: ' . AI_PHARMACOVIGILANCE_HEADINGS[$row['index']];
+    }
+    foreach ($row as $field => $value) {
+        if (in_array($field, array('evidence', 'sources', 'notes', 'additional_notes', 'index'), true)) {
+            continue;
+        }
+        if (is_array($value)) {
+            $value = implode(', ', $value);
+        }
+        if ($value !== '' && $value !== null) {
+            $parts[] = "$field: " . trim(strip_tags((string) $value));
+        }
+    }
+    return "$key: " . implode('; ', $parts);
+}
+
+/** A note as plain text: "Heading: text". */
+function drug_validation_note_text(array $note)
+{
+    return trim(($note['heading'] !== '' ? $note['heading'] . ': ' : '') . html_entity_decode(strip_tags($note['html']), ENT_QUOTES, 'UTF-8'));
+}
+
+/**
+ * Every claim of a Drug JSON document, in document order:
+ * [path, text (what it says), evidence, needs_two_sites, sources].
+ * Paths: drug, drug.family, names.2[0], description[1], natural_content[3], natural_content[3].notes[0], ...
+ */
+function drug_validation_claims(array $doc)
+{
+    $claims = array();
+    $add = function ($path, $text, $evidence, $twoSites, array $sources) use (&$claims) {
+        $claims[] = array('path' => $path, 'text' => $text, 'evidence' => $evidence,
+            'needs_two_sites' => $twoSites, 'sources' => $sources);
+    };
+    $d = $doc['drug'];
+    // the Drug's own fields are two claims on the same sources: a page often states the name but not the family
+    $add('drug', "scientific name: {$d['scientific_name']}; common name: {$d['common_name']}; synonyms: "
+        . implode(', ', $d['synonyms']) . "; origin: {$d['origin']}", '', false, $d['sources']);
+    if (trim($d['family']) !== '') {
+        $genus = strtok($d['scientific_name'], ' ');
+        $add('drug.family', "family of {$d['scientific_name']} (the family of its genus $genus): {$d['family']}", '', false, $d['sources']);
+    }
+    foreach ($doc['names'] as $lang => $names) {
+        foreach ($names as $i => $n) {
+            $add("names.{$lang}[{$i}]", DRUG_VALIDATION_LANGUAGES[(string) $lang] . " name of {$d['scientific_name']}: {$n['value']}", '', false, $n['sources']);
+        }
+    }
+    foreach (DRUG_SECTIONS as $key) {
+        foreach ($doc[$key] as $r => $row) {
+            if (in_array($key, DRUG_NOTE_SECTIONS, true)) {
+                $add("{$key}[$r]", "$key: " . drug_validation_note_text($row), $row['evidence'], false, $row['sources']);
+                continue;
+            }
+            $twoSites = drug_validation_needs_two_sites($key, $row);
+            $add("{$key}[$r]", drug_validation_row_text($key, $row), $row['evidence'], $twoSites, $row['sources']);
+            foreach (array('notes', 'additional_notes') as $notesKey) {
+                foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $i => $note) {
+                    $add("{$key}[$r].{$notesKey}[$i]", drug_validation_note_text($note),
+                        $note['evidence'] !== '' ? $note['evidence'] : $row['evidence'], $twoSites, $note['sources']);
+                }
+            }
+        }
+    }
+    return $claims;
+}
+
+/**
+ * Apply verdicts to a research document.
+ * @param array $verdicts list of ['path', 'source' (url, or label for a book), 'verdict', 'reason']
+ * @return array [validated document, report]
+ */
+function drug_validation_apply(array $doc, array $verdicts, array $allowlist)
+{
+    $claims = drug_validation_claims($doc);
+    $cited = array();
+    foreach ($claims as $c) {
+        foreach ($c['sources'] as $s) {
+            $cited[$c['path']][drug_validation_source_key($s)] = true;
+        }
+    }
+    $judged = array();
+    $ignored = array();
+    foreach ($verdicts as $v) {
+        $path = isset($v['path']) ? (string) $v['path'] : '';
+        $source = isset($v['source']) ? (string) $v['source'] : '';
+        if (!isset($cited[$path][$source])) {
+            // a verdict can only judge a source the research file cites for that claim
+            $ignored[($path !== '' ? $path : '(no path)') . " @ $source"] = true;
+            continue;
+        }
+        $valid = isset($v['verdict']) && in_array($v['verdict'], DRUG_VALIDATION_VERDICTS, true);
+        $judged[$path][$source] = array(
+            'verdict' => $valid ? $v['verdict'] : 'unsupported',
+            'reason' => $valid ? (isset($v['reason']) ? (string) $v['reason'] : '')
+                : 'invalid verdict ' . json_encode(isset($v['verdict']) ? $v['verdict'] : null),
+        );
+    }
+
+    // per claim: each source's verdict; a source counts only if supported and on the allowlist
+    $report = array();
+    $counts = array();
+    foreach ($claims as $c) {
+        $entry = array('path' => $c['path'], 'text' => $c['text'], 'outcome' => 'kept', 'reason' => '', 'sources' => array());
+        $forNames = $c['path'] === 'drug' || $c['path'] === 'drug.family' || strpos($c['path'], 'names.') === 0;
+        foreach ($c['sources'] as $s) {
+            $k = drug_validation_source_key($s);
+            $j = isset($judged[$c['path']][$k]) ? $judged[$c['path']][$k] : array('verdict' => 'unsupported', 'reason' => 'no verdict');
+            $entry['sources'][] = array('source' => $k, 'verdict' => $j['verdict'], 'reason' => $j['reason']);
+            $counts[$c['path']][$k] = $j['verdict'] === 'supported' && drug_clean_source_counts($s, $c['evidence'], $allowlist, $forNames);
+        }
+        $report[$c['path']] = $entry;
+    }
+    $filter = function (array $sources, $path) use ($counts) {
+        return array_values(array_filter($sources, function ($s) use ($counts, $path) {
+            return !empty($counts[$path][drug_validation_source_key($s)]);
+        }));
+    };
+
+    // the Drug: its sources must support the name; the family additionally needs one of its own
+    $nameSources = $filter($doc['drug']['sources'], 'drug');
+    $familySources = isset($report['drug.family']) ? $filter($doc['drug']['sources'], 'drug.family') : array();
+    if (isset($report['drug.family']) && (!$nameSources || !$familySources)) {
+        $doc['drug']['family'] = '';
+        $report['drug.family']['outcome'] = 'blanked';
+        $report['drug.family']['reason'] = $nameSources ? 'no supported source: family left blank'
+            : 'no supported source for the Drug itself: family left blank';
+    }
+    $doc['drug']['sources'] = $nameSources ? array_values(array_filter($doc['drug']['sources'], function ($s) use ($counts) {
+        $k = drug_validation_source_key($s);
+        return !empty($counts['drug'][$k]) || !empty($counts['drug.family'][$k]);
+    })) : array();
+
+    foreach ($doc['names'] as $lang => $names) {
+        foreach ($names as $i => $n) {
+            $doc['names'][$lang][$i]['sources'] = $filter($n['sources'], "names.{$lang}[{$i}]");
+        }
+    }
+    foreach (DRUG_SECTIONS as $key) {
+        foreach ($doc[$key] as $r => $row) {
+            $doc[$key][$r]['sources'] = $filter($row['sources'], "{$key}[$r]");
+            foreach (array('notes', 'additional_notes') as $notesKey) {
+                foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $i => $note) {
+                    $doc[$key][$r][$notesKey][$i]['sources'] = $filter($note['sources'], "{$key}[$r].{$notesKey}[$i]");
+                }
+            }
+        }
+    }
+
+    // two different counting sites for dosage, pharmacovigilance and legal status; a claim with
+    // no counting site at all is left to the blanking below, which gives the real reason
+    $twoSiteReason = 'only one site supports it; two different sites are needed';
+    foreach (array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms') as $key) {
+        foreach ($doc[$key] as $r => $row) {
+            if (!drug_validation_needs_two_sites($key, $row)
+                || drug_validation_site_count(drug_validation_two_site_sources($key, $row)) !== 1) {
+                continue;
+            }
+            if ($key === 'medical_uses' || $key === 'dosage_forms') {
+                $doc[$key][$r]['dosage'] = '';
+                $report["{$key}[$r]"]['reason'] = "dosage blanked: $twoSiteReason";
+            } else {
+                $doc[$key][$r]['sources'] = array();
+                foreach ($row['notes'] as $i => $note) {
+                    $doc[$key][$r]['notes'][$i]['sources'] = array();
+                }
+                $report["{$key}[$r]"]['reason'] = $twoSiteReason;
+            }
+        }
+    }
+
+    // blank what is left without a counting source (same rules as the importer)
+    list($validated, , $coreSupported) = drug_clean_document($doc, $allowlist, $log);
+    foreach ($log as $line) {
+        if (!preg_match('/^(\S+): blanked/', $line, $m)) {
+            continue;
+        }
+        foreach ($report as $path => $entry) {
+            if ($path === $m[1] || strpos($path, $m[1] . '.') === 0) {
+                $report[$path]['outcome'] = 'blanked';
+                if ($report[$path]['reason'] === '' || strpos($report[$path]['reason'], 'dosage blanked') === 0) {
+                    $report[$path]['reason'] = 'no supported source';
+                }
+            }
+        }
+    }
+    if (!$coreSupported) {
+        $report['drug']['outcome'] = 'blanked';
+        $report['drug']['reason'] = 'no supported source: a new Drug will be not-enough-evidence';
+    }
+
+    $summary = array('claims' => count($report), 'kept' => 0, 'blanked' => 0, 'supported' => 0, 'unsupported' => 0, 'unreachable' => 0);
+    foreach ($report as $entry) {
+        $summary[$entry['outcome']]++;
+        foreach ($entry['sources'] as $s) {
+            $summary[$s['verdict']]++;
+        }
+    }
+    return array($validated, array(
+        'summary' => $summary,
+        'claims' => array_values($report),
+        'ignored_verdicts' => array_keys($ignored),
+    ));
+}

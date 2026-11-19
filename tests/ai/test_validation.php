@@ -1,0 +1,246 @@
+<?php
+/*
+ * End-to-end tests for the validation step: tools/ai/list_claims.php (what the validator agent
+ * judges) and tools/ai/apply_validation.php (applies its verdicts; can only remove).
+ * No database, no web.
+ *
+ * Run from the demo folder:   tools\php\php.exe tests\ai\test_validation.php
+ * Exit code 0 = pass, 1 = fail.
+ */
+require_once __DIR__ . '/fixtures.php';   // manjista_as(), allowlisted(), two_sites()
+require_once __DIR__ . '/../../tools/ai/lib/drug_schema.php';
+
+$failures = array();
+$passed = 0;
+function check($name, $cond, $detail = '')
+{
+    global $failures, $passed;
+    if ($cond) { $passed++; return; }
+    $failures[] = $name . ($detail !== '' ? "\n      " . $detail : '');
+}
+function same($name, $expected, $actual)
+{
+    check($name, $expected === $actual,
+        'expected ' . json_encode($expected, JSON_UNESCAPED_SLASHES) . "\n      actual   " . json_encode($actual, JSON_UNESCAPED_SLASHES));
+}
+
+$dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'validation_test_' . getmypid() . '_' . mt_rand();
+mkdir($dir);
+mkdir($dir . '/validated');
+function write_json($name, $value)
+{
+    global $dir;
+    $path = $dir . DIRECTORY_SEPARATOR . $name;
+    file_put_contents($path, json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+    return $path;
+}
+function cli($script, array $args)
+{
+    $cmd = array_merge(array(PHP_BINARY, __DIR__ . '/../../tools/ai/' . $script), $args);
+    $p = proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes, dirname(__DIR__, 2));
+    $out = stream_get_contents($pipes[1]);
+    $err = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    return array(proc_close($p), $out, $err);
+}
+
+$doc = two_sites(manjista_as('Testval', 'Testia validii'));
+$research = write_json('testia-validii.json', $doc);
+
+// ---- list_claims: every claim with its sources -----------------------------------------
+list($code, $out, $err) = cli('list_claims.php', array($research));
+same('list_claims exits 0', 0, $code);
+$claims = json_decode($out, true);
+check('list_claims prints JSON', is_array($claims) && isset($claims['claims']), $out . $err);
+$byPath = array();
+foreach ($claims['claims'] as $c) {
+    $byPath[$c['path']] = $c;
+}
+foreach (array('drug', 'drug.family', 'names.2[0]', 'description[0]', 'natural_content[0]', 'natural_content[0].notes[0]', 'pharmacovigilance[0]',
+    'medical_uses_notes[0]') as $path) {
+    check("claim listed: $path", isset($byPath[$path]), implode(', ', array_keys($byPath)));
+}
+check('a claim carries what it says', strpos($byPath['natural_content[0]']['text'], $doc['natural_content'][0]['phyto_chemical']) !== false,
+    json_encode($byPath['natural_content[0]']));
+same('a claim carries its sources', $doc['natural_content'][0]['sources'], $byPath['natural_content[0]']['sources']);
+same('two-site claims are flagged', array(true, false),
+    array($byPath['pharmacovigilance[0]']['needs_two_sites'], $byPath['natural_content[0]']['needs_two_sites']));
+
+// ---- verdicts: everything supported except the cases below -------------------------------
+$verdicts = array();
+foreach ($claims['claims'] as $c) {
+    foreach ($c['sources'] as $s) {
+        $verdicts[] = array('path' => $c['path'], 'source' => $s['url'] !== '' ? $s['url'] : $s['label'],
+            'verdict' => 'supported', 'reason' => 'states it');
+    }
+}
+function set_verdict(array &$verdicts, $path, $verdict, $reason, $sourceIndex = null)
+{
+    global $byPath;
+    foreach ($verdicts as $i => $v) {
+        if ($v['path'] !== $path) {
+            continue;
+        }
+        if ($sourceIndex !== null) {
+            $s = $byPath[$path]['sources'][$sourceIndex];
+            if ($v['source'] !== ($s['url'] !== '' ? $s['url'] : $s['label'])) {
+                continue;
+            }
+        }
+        $verdicts[$i]['verdict'] = $verdict;
+        $verdicts[$i]['reason'] = $reason;
+    }
+}
+set_verdict($verdicts, 'natural_content[0]', 'unsupported', 'page does not mention the compound');
+set_verdict($verdicts, 'natural_content[0].notes[0]', 'unsupported', 'page does not mention the compound');
+set_verdict($verdicts, 'description[0]', 'unreachable', 'HTTP 404');
+set_verdict($verdicts, 'pharmacovigilance[0]', 'unsupported', 'WHO page does not list this side effect', count($byPath['pharmacovigilance[0]']['sources']) - 1);
+// the family is its own claim: the page supports the name but not the family
+set_verdict($verdicts, 'drug.family', 'unsupported', 'page does not state the family');
+// legal_status[0]: the validator gave no verdict at all -> treated as unsupported
+$verdicts = array_values(array_filter($verdicts, function ($v) {
+    return strpos($v['path'], 'legal_status[0]') !== 0;
+}));
+// a verdict for something the research file does not contain can never add anything
+$verdicts[] = array('path' => 'natural_content[99]', 'source' => 'https://pubmed.ncbi.nlm.nih.gov/1/', 'verdict' => 'supported', 'reason' => 'x');
+$verdictFile = write_json('testia-validii.verdicts.json', array('file' => 'testia-validii.json', 'verdicts' => $verdicts));
+
+list($code, $out, $err) = cli('apply_validation.php', array($research, $verdictFile, '--out', $dir . '/validated'));
+same('apply_validation exits 0', 0, $code);
+$validated = json_decode((string) @file_get_contents($dir . '/validated/testia-validii.json'), true);
+$report = json_decode((string) @file_get_contents($dir . '/validated/testia-validii.report.json'), true);
+check('writes the validated file and the report', is_array($validated) && is_array($report), $out . $err);
+if (is_array($validated) && is_array($report)) {
+    same('validated file is schema-valid', array(), drug_schema_validate($validated, drug_schema_load()));
+    same('unsupported claim blanked', count($doc['natural_content']) - 1, count($validated['natural_content']));
+    same('unreachable claim blanked', count($doc['description']) - 1, count($validated['description']));
+    same('pharmacovigilance left with one supporting site is blanked', count($doc['pharmacovigilance']) - 1, count($validated['pharmacovigilance']));
+    same('a claim with no verdict is blanked', count($doc['legal_status']) - 1, count($validated['legal_status']));
+    same('supported claims survive unchanged', $doc['natural_content'][1], $validated['natural_content'][0]);
+    same('family without a supporting source is blanked, the rest of the Drug stays', array('', $doc['drug']['scientific_name'], $doc['drug']['sources']),
+        array($validated['drug']['family'], $validated['drug']['scientific_name'], $validated['drug']['sources']));
+
+    $reportByPath = array();
+    foreach ($report['claims'] as $c) {
+        $reportByPath[$c['path']] = $c;
+    }
+    same('report: blanked as unsupported', array('blanked', 'unsupported'),
+        array($reportByPath['natural_content[0]']['outcome'], $reportByPath['natural_content[0].notes[0]']['sources'][0]['verdict']));
+    same('report: blanked as unreachable, with the reason', array('blanked', 'unreachable', 'HTTP 404'),
+        array($reportByPath['description[0]']['outcome'], $reportByPath['description[0]']['sources'][0]['verdict'],
+            $reportByPath['description[0]']['sources'][0]['reason']));
+    check('report: two-site rule named', $reportByPath['pharmacovigilance[0]']['outcome'] === 'blanked'
+        && strpos($reportByPath['pharmacovigilance[0]']['reason'], 'two') !== false, json_encode($reportByPath['pharmacovigilance[0]']));
+    same('report: missing verdict counts as unsupported', 'no verdict', $reportByPath['legal_status[0]']['sources'][0]['reason']);
+    same('report: kept claim', 'kept', $reportByPath['natural_content[1]']['outcome']);
+    check('report: verdict for a claim the file does not have is ignored and listed',
+        in_array('natural_content[99] @ https://pubmed.ncbi.nlm.nih.gov/1/', $report['ignored_verdicts'], true), json_encode($report['ignored_verdicts']));
+}
+
+// ---- dosage with only one supporting site: the dosage is blanked, the use stays ---------------
+$one = two_sites(manjista_as('Testdose', 'Testia dosii'));
+$one['medical_uses'][0]['dosage'] = '1-3 g';
+$one['medical_uses'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/5/', 'label' => 'PubMed'));
+$one['medical_uses'][0]['notes'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/6/', 'label' => 'PubMed'));
+$researchOne = write_json('testia-dosii.json', $one);
+list(, $out) = cli('list_claims.php', array($researchOne));
+$all = array();
+foreach (json_decode($out, true)['claims'] as $c) {
+    foreach ($c['sources'] as $s) {
+        $all[] = array('path' => $c['path'], 'source' => $s['url'] !== '' ? $s['url'] : $s['label'], 'verdict' => 'supported', 'reason' => 'ok');
+    }
+}
+$v = write_json('testia-dosii.verdicts.json', array('file' => 'testia-dosii.json', 'verdicts' => $all));
+cli('apply_validation.php', array($researchOne, $v, '--out', $dir . '/validated'));
+$validatedOne = json_decode((string) @file_get_contents($dir . '/validated/testia-dosii.json'), true);
+same('dosage with one supporting site: dosage blanked, medical use kept',
+    array('', $one['medical_uses'][0]['diseases']),
+    array($validatedOne['medical_uses'][0]['dosage'], $validatedOne['medical_uses'][0]['diseases']));
+
+// ---- review fixes ------------------------------------------------------------------------
+/** All-supported verdicts for a document, with overrides: path => [source key => verdict]. */
+function verdicts_for(array $doc, array $override = array())
+{
+    $out = array();
+    foreach (drug_validation_claims($doc) as $c) {
+        foreach ($c['sources'] as $s) {
+            $key = drug_validation_source_key($s);
+            $verdict = isset($override[$c['path']][$key]) ? $override[$c['path']][$key] : 'supported';
+            $out[] = array('path' => $c['path'], 'source' => $key, 'verdict' => $verdict, 'reason' => 'test');
+        }
+    }
+    return $out;
+}
+function apply_doc($name, array $doc, array $verdicts)
+{
+    global $dir;
+    $r = write_json("$name.json", $doc);
+    $v = write_json("$name.verdicts.json", array('file' => "$name.json", 'verdicts' => $verdicts));
+    cli('apply_validation.php', array($r, $v, '--out', $dir . '/validated'));
+    $report = json_decode((string) @file_get_contents($dir . "/validated/$name.report.json"), true);
+    $byPath = array();
+    foreach ($report['claims'] as $c) {
+        $byPath[$c['path']] = $c;
+    }
+    return array(json_decode((string) @file_get_contents($dir . "/validated/$name.json"), true), $byPath, $report);
+}
+require_once __DIR__ . '/../../tools/ai/lib/drug_validation.php';
+
+// a supported source that is not on the allowlist is no second site
+$pv = two_sites(manjista_as('Testpv', 'Testia pvii'));
+$pv['pharmacovigilance'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label' => 'PubMed'),
+    array('url' => 'https://www.planetayurveda.com/x', 'label' => 'Blog'));
+$pv['pharmacovigilance'][0]['notes'][0]['sources'] = array();
+list($vPv, $rPv) = apply_doc('testia-pvii', $pv, verdicts_for($pv));
+same('a supported but non-allowlisted source does not count as a second site', count($pv['pharmacovigilance']) - 1, count($vPv['pharmacovigilance']));
+
+// a dose counts only sources on the medical use itself, not on its notes (they are judged on the note's text)
+$dose = two_sites(manjista_as('Testdosenote', 'Testia dosenotii'));
+$dose['medical_uses'][0]['dosage'] = '2 g';
+$dose['medical_uses'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/8/', 'label' => 'PubMed'));
+$dose['medical_uses'][0]['notes'][0]['sources'] = array(array('url' => 'https://www.who.int/n', 'label' => 'WHO'));
+list($vDose) = apply_doc('testia-dosenotii', $dose, verdicts_for($dose));
+same('a dose supported by one site on the row stays one site even if its note cites another', '', $vDose['medical_uses'][0]['dosage']);
+
+// a dose whose only source is unsupported: the whole use goes, and the report says why
+$bad = two_sites(manjista_as('Testbaddose', 'Testia baddosii'));
+$bad['medical_uses'][0]['dosage'] = '3-6 g';
+$bad['medical_uses'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/9/', 'label' => 'PubMed'));
+$bad['medical_uses'][0]['notes'][0]['sources'] = array();
+list($vBad, $rBad) = apply_doc('testia-baddosii', $bad, verdicts_for($bad, array('medical_uses[0]' => array('https://pubmed.ncbi.nlm.nih.gov/9/' => 'unsupported'))));
+same('report gives the real reason: no supported source, not the two-site rule', array('blanked', 'no supported source'),
+    array($rBad['medical_uses[0]']['outcome'], $rBad['medical_uses[0]']['reason']));
+
+// the name unsupported but the family supported: no Drug sources, so no family either
+$fam = two_sites(manjista_as('Testfam', 'Testia famii'));
+$famKey = drug_validation_source_key($fam['drug']['sources'][0]);
+list($vFam, $rFam) = apply_doc('testia-famii', $fam, verdicts_for($fam, array('drug' => array($famKey => 'unsupported'))));
+same('without a supported source for the name, family and Drug sources are blanked', array('', array(), 'blanked', 'blanked'),
+    array($vFam['drug']['family'], $vFam['drug']['sources'], $rFam['drug']['outcome'], $rFam['drug.family']['outcome']));
+
+// ignored verdicts name what they were for
+$ign = verdicts_for($fam);
+$ign[] = array('path' => 'natural_content[0]', 'source' => 'https://not-cited.example/x', 'verdict' => 'supported', 'reason' => 'x');
+$ign[] = array('source' => 'https://pubmed.ncbi.nlm.nih.gov/1/', 'verdict' => 'supported', 'reason' => 'x');
+list(, , $rIgn) = apply_doc('testia-famii', $fam, $ign);
+check('ignored verdicts list the path and the source they named', in_array('natural_content[0] @ https://not-cited.example/x', $rIgn['ignored_verdicts'], true)
+    && in_array('(no path) @ https://pubmed.ncbi.nlm.nih.gov/1/', $rIgn['ignored_verdicts'], true), json_encode($rIgn['ignored_verdicts']));
+
+// ---- a verdict file for another research file is refused -------------------------------------
+$wrong = write_json('wrong.verdicts.json', array('file' => 'other.json', 'verdicts' => array()));
+list($code, , $err) = cli('apply_validation.php', array($research, $wrong, '--out', $dir . '/validated'));
+same('verdicts for another file are refused', 1, $code);
+
+// ---------------------------------------------------------------------------------------
+foreach (array($dir . '/validated', $dir) as $d) {
+    array_map('unlink', glob($d . DIRECTORY_SEPARATOR . '*.json'));
+}
+rmdir($dir . '/validated');
+rmdir($dir);
+if ($failures) {
+    echo 'FAIL (' . count($failures) . "):\n  - " . implode("\n  - ", $failures) . "\n";
+    exit(1);
+}
+echo "PASS: $passed checks\n";
+exit(0);

@@ -65,6 +65,13 @@ function drug_clean_source_counts(array $source, $evidence, array $allowlist, $f
     return false;
 }
 
+/** The site a source comes from: its host without "www.", or "book: <label>" for a source without a url. */
+function drug_clean_site(array $source)
+{
+    $host = strtolower((string) parse_url($source['url'], PHP_URL_HOST));
+    return $host !== '' ? preg_replace('/^www\./', '', $host) : 'book: ' . strtolower(trim($source['label']));
+}
+
 /** Keep only the sources that count; each dropped one is logged as "$path: source ... does not count". */
 function drug_clean_sources(array $sources, $evidence, array $allowlist, $forNames, $path, array &$log)
 {

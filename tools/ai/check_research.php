@@ -20,7 +20,7 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit("CLI only.\n");
 }
-require_once __DIR__ . '/lib/drug_import.php';   // normalising names; loads schema, clean and export libs
+require_once __DIR__ . '/lib/drug_validation.php';   // two-site rule; loads import, schema, clean and export libs
 
 $usage = "Usage: tools\\php\\php.exe tools\\ai\\check_research.php <file.json> [--state <demo_drugs_state.json>]\n";
 $args = array_slice($argv, 1);
@@ -86,24 +86,15 @@ foreach ($log as $line) {
 }
 
 // spec decision 3: dosage, pharmacovigilance and legal status need two sources from different sites
-$site = function (array $source) {
-    $host = strtolower((string) parse_url($source['url'], PHP_URL_HOST));
-    return $host !== '' ? preg_replace('/^www\./', '', $host) : 'book: ' . strtolower(trim($source['label']));
-};
-$needTwo = array('pharmacovigilance' => null, 'legal_status' => null, 'medical_uses' => 'dosage', 'dosage_forms' => 'dosage');
-foreach ($needTwo as $section => $onlyIfField) {
+// (a dose counts only the medical use's or dosage form's own sources; see drug_validation_two_site_sources)
+foreach (array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms') as $section) {
     foreach ($doc[$section] as $i => $row) {
-        if ($onlyIfField !== null && trim($row[$onlyIfField]) === '') {
+        if (!drug_validation_needs_two_sites($section, $row)
+            || drug_validation_site_count(drug_validation_two_site_sources($section, $row)) >= 2) {
             continue;
         }
-        $sites = array_map($site, $row['sources']);
-        foreach ($row['notes'] as $note) {
-            $sites = array_merge($sites, array_map($site, $note['sources']));
-        }
-        if (count(array_unique($sites)) < 2) {
-            $what = $onlyIfField !== null ? "{$section}[$i] gives a $onlyIfField" : "{$section}[$i]";
-            $errors[] = "$what but cites fewer than two different sites: add a second source or leave it blank";
-        }
+        $what = isset($row['dosage']) ? "{$section}[$i] gives a dosage" : "{$section}[$i]";
+        $errors[] = "$what but cites fewer than two different sites: add a second source or leave it blank";
     }
 }
 

@@ -10,7 +10,7 @@
     "strength": "",
     "sources": [
       {"url": "https://www.wikidata.org/wiki/Q14807863", "label": "Wikidata: Vitex negundo (Q14807863)"},
-      {"url": "https://www.wikidata.org/wiki/Q3823289", "label": "Wikidata: Viticoideae (parent taxon of Vitex, Q132607), whose parent taxon is Lamiaceae (Q53476)"}
+      {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/", "label": "PMC: Vitex sp. review (Traditional Medicinal Uses, Phytochemistry, Biological Properties)"}
     ]
   },
   "names": {

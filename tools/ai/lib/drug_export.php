@@ -55,12 +55,15 @@ function drug_export_int($v)
     return ($v === null || $v === '') ? null : (int) $v;
 }
 
-/** A referene/refrence column -> sources: a link goes to url, anything else to label. */
+/** A referene/refrence column -> sources: "Label (url)" gives both, a bare link goes to url, anything else to label. */
 function drug_export_ref_sources($ref)
 {
     $ref = trim(drug_export_str($ref));
     if ($ref === '') {
         return array();
+    }
+    if (preg_match('#^(.*?\S)\s+\((https?://\S+)\)$#', $ref, $m)) {   // "Label (url)", as the importer writes it
+        return array(array('url' => $m[2], 'label' => $m[1]));
     }
     return preg_match('#^https?://#i', $ref)
         ? array(array('url' => $ref, 'label' => ''))

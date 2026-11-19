@@ -154,6 +154,15 @@ same('medical_uses: ints, part via lookup, efficacy, referene -> label or url', 
         'notes' => array()),
 ), $doc['medical_uses']);
 
+// the importer writes a labelled link into referene as "Label (url)"; export reads both back
+$raw['rows']['drug___medical_uses'][0]['referene'] = 'PubMed (https://pubmed.ncbi.nlm.nih.gov/5/)';
+same('referene "Label (url)" -> label and url', array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/5/', 'label' => 'PubMed')),
+    drug_export_assemble($raw)['medical_uses'][0]['sources']);
+$raw['rows']['drug___medical_uses'][0]['referene'] = 'WHO (https://www.who.int/a_(b))';
+same('referene url may contain parentheses', array(array('url' => 'https://www.who.int/a_(b)', 'label' => 'WHO')),
+    drug_export_assemble($raw)['medical_uses'][0]['sources']);
+$raw['rows']['drug___medical_uses'][0]['referene'] = 'Charaka Samhita';
+
 // medical-use evidence comes from its Reliability (efficency_set): Traditional use wins, then evidence
 $raw['efficacy'] = array(10 => array('Clinical evidence', 'Traditional use'), 11 => array('Preclinical evidence'));
 $doc = drug_export_assemble($raw);

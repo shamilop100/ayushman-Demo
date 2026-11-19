@@ -5,7 +5,8 @@
  * mysqli must be in exception mode (MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT).
  */
 require_once __DIR__ . '/drug_schema.php';
-require_once __DIR__ . '/drug_export.php';   // DRUG_RELIABILITY_* (the export reads evidence back from Reliability)
+require_once __DIR__ . '/drug_export.php';   // DRUG_RELIABILITY_*, DRUG_SECTIONS
+require_once __DIR__ . '/drug_clean.php';
 
 const AI_IMPORT_PLACEHOLDER = '../images/No_Image.png';
 
@@ -86,11 +87,22 @@ function ai_import_normalise_name($name)
  * Names of every Drug, for identity checks:
  *   'scientific' => normalised first language-1 name (the Drug's scientific name) => drug id
  *   'synonym'    => normalised further language-1 names => drug id
- *   'any'        => normalised name in any language => drug id
+ *   'any'        => normalised name in any language, and each Drug's stored name (drug_Name,
+ *                   and its "Common" part when it reads "Common (Scientific)") => drug id
+ *   'this_batch' => normalised scientific names an earlier file in this run imported, filled or
+ *                   found complete => that file's name
  */
 function ai_import_name_index(mysqli $con)
 {
-    $index = array('scientific' => array(), 'synonym' => array(), 'any' => array());
+    $index = array('scientific' => array(), 'synonym' => array(), 'any' => array(), 'this_batch' => array());
+    foreach ($con->query('SELECT id, drug_Name FROM drug___single_drug ORDER BY id')->fetch_all(MYSQLI_ASSOC) as $d) {
+        foreach (array($d['drug_Name'], preg_replace('/\s*\([^()]*\)\s*$/u', '', $d['drug_Name'])) as $name) {
+            $key = ai_import_normalise_name($name);
+            if ($key !== '') {
+                $index['any'] += array($key => (int) $d['id']);
+            }
+        }
+    }
     $primarySeen = array();
     foreach ($con->query('SELECT drug_id, language, name FROM drug___single_drug_names ORDER BY id')->fetch_all(MYSQLI_ASSOC) as $n) {
         ai_import_index_add($index, (int) $n['drug_id'], (int) $n['language'], $n['name'], !isset($primarySeen[$n['drug_id']]) && (int) $n['language'] === 1);
@@ -119,17 +131,21 @@ function ai_import_index_add(array &$index, $drugId, $language, $name, $isPrimar
 
 /**
  * Who is this Drug? (spec decision 6)
- *   same scientific name as a Drug's scientific name (case and author ignored) -> skipped-existing
+ *   scientific name already handled by an earlier file in this run       -> skipped-existing
+ *   same scientific name as a Drug's scientific name (case and author ignored) -> existing (fill)
  *   scientific name, synonym or common name matching another Drug's name  -> maybe-duplicate
  *   otherwise                                                               -> new
- * @return array [outcome, drug id or null, message]
+ * @return array [identity, drug id or null, message]
  */
 function ai_import_identity(array $index, array $doc)
 {
     $key = ai_import_normalise_scientific($doc['drug']['scientific_name']);
+    if (isset($index['this_batch'][$key])) {
+        return array('skipped-existing', isset($index['scientific'][$key]) ? $index['scientific'][$key] : null,
+            "same scientific name as {$index['this_batch'][$key]}, earlier in this batch");
+    }
     if (isset($index['scientific'][$key])) {
-        // filling an existing Drug's empty sections comes with ticket 05; until then nothing is written
-        return array('skipped-existing', $index['scientific'][$key], "same scientific name as Drug {$index['scientific'][$key]}");
+        return array('existing', $index['scientific'][$key], '');
     }
     if (isset($index['synonym'][$key])) {
         return array('maybe-duplicate', $index['synonym'][$key], "scientific name is a synonym of Drug {$index['synonym'][$key]}");
@@ -230,13 +246,20 @@ function ai_import_blank_note()
     return array('heading' => '', 'html' => '', 'photo' => '', 'photo_tag' => '', 'evidence' => '', 'sources' => array());
 }
 
-/** A reference column value from a row's sources: the first one's url when it has one, else its label. */
+/**
+ * A reference column value from a row's first source: "Label (https://...)", or whichever of the
+ * two it has. drug_export_ref_sources() reads it back.
+ */
 function ai_import_ref_value(array $sources)
 {
     if (!$sources) {
         return '';
     }
-    return $sources[0]['url'] !== '' ? $sources[0]['url'] : $sources[0]['label'];
+    list($url, $label) = array(trim($sources[0]['url']), trim($sources[0]['label']));
+    if ($url !== '' && $label !== '') {
+        return "$label ($url)";
+    }
+    return $url !== '' ? $url : $label;
 }
 
 /**
@@ -479,16 +502,103 @@ function ai_import_write_new_drug(mysqli $con, AiImportRecorder $w, array $doc, 
     return $drugId;
 }
 
+/** Which sections and name languages an existing Drug already has (filled ones are never touched). */
+function ai_import_existing_content(mysqli $con, $drugId)
+{
+    $has = array();
+    $count = function ($sql) use ($con, $drugId) {
+        $stmt = $con->prepare($sql);
+        $stmt->bind_param('i', $drugId);
+        $stmt->execute();
+        $n = (int) $stmt->get_result()->fetch_row()[0];
+        $stmt->close();
+        return $n > 0;
+    };
+    $has['description'] = $count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = ?");
+    $has['medical_uses_notes'] = $count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = ?");
+    foreach (ai_import_structured_sections() as $key => $section) {
+        $has[$key] = $count("SELECT COUNT(*) FROM `{$section[0]}` WHERE single_drug_id = ?");
+    }
+    $languages = array();
+    $stmt = $con->prepare('SELECT DISTINCT language FROM drug___single_drug_names WHERE drug_id = ?');
+    $stmt->bind_param('i', $drugId);
+    $stmt->execute();
+    foreach ($stmt->get_result()->fetch_all() as $r) {
+        $languages[(int) $r[0]] = true;
+    }
+    $stmt->close();
+    return array($has, $languages);
+}
+
+/**
+ * What filling an existing Drug would write: only sections it has no rows in and name languages
+ * it has no name in. The Drug row itself (name, family, origin, icon) is never written.
+ * @return array [document with every other section emptied, names to write as [language, name], what is filled]
+ */
+function ai_import_fill_plan(mysqli $con, $drugId, array $doc)
+{
+    list($has, $languages) = ai_import_existing_content($con, $drugId);
+    $filled = array();
+    $names = array();
+    foreach (ai_import_names($doc) as $n) {
+        if ($n[0] !== 1 && !isset($languages[$n[0]])) {
+            $names[] = $n;
+            $filled["names {$n[0]}"] = true;
+        }
+    }
+    foreach (DRUG_SECTIONS as $key) {
+        if ($has[$key] || !$doc[$key]) {
+            $doc[$key] = array();
+        } else {
+            $filled[$key] = true;
+        }
+    }
+    return array($doc, $names, array_keys($filled));
+}
+
+/** Write a fill plan (ai_import_fill_plan) onto an existing Drug, with one audit log row. */
+function ai_import_write_fill(mysqli $con, AiImportRecorder $w, $drugId, array $doc, array $names, array $reliability)
+{
+    foreach ($names as $n) {
+        $w->insert('drug___single_drug_names', array('drug_id' => $drugId, 'language' => $n[0], 'name' => $n[1]));
+    }
+    foreach ($doc['description'] as $note) {
+        $w->insert('notes', ai_import_note_columns($note, 'drug___single_drug', $drugId, 'SINGLE DRUG NOTES'));
+    }
+    ai_import_write_structured($con, $w, $drugId, $doc, $reliability);
+    $w->insert('logs', array(
+        'user_name' => 'ai-importer', 'module' => 'DRUGS', 'section' => 'GENERAL DETAILES', 'action' => 'AI fill',
+        'table_effected' => 'drug___single_drug', 'id_of_table' => $drugId,
+    ));
+}
+
+/** An existing Drug's stored name and whether it shows the placeholder image (no icon, or No_Image.png). */
+function ai_import_existing_drug(mysqli $con, $drugId)
+{
+    $stmt = $con->prepare('SELECT drug_Name, icon_Image FROM drug___single_drug WHERE id = ?');
+    $stmt->bind_param('i', $drugId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    $icon = $row ? trim((string) $row['icon_Image']) : '';
+    return array(
+        'name' => $row ? (string) $row['drug_Name'] : '',
+        'placeholder' => $icon === '' || basename(str_replace('\\', '/', $icon)) === 'No_Image.png',
+    );
+}
+
 /**
  * Import one Drug JSON file in its own transaction. A dry run takes the same path and always rolls back.
- * $index is the name index; an imported Drug's names are added to it, so later files in the same
- * run (dry or real) see it.
- * @return array ['file', 'scientific_name', 'display_name', 'drug_id', 'outcome', 'message']
+ * The document is first cleaned (allowlisted sources only, editor HTML only). A new Drug is
+ * written whole; an existing one (same scientific name) is only filled where it is empty.
+ * $index is the name index; what this file imported or filled is added to it, so later files in
+ * the same run (dry or real) see it.
+ * @return array ['file', 'scientific_name', 'display_name', 'drug_id', 'outcome', 'message', 'placeholder']
  */
-function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$index, array $reliability, $dryRun)
+function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$index, array $reliability, array $allowlist, $dryRun)
 {
     $result = array('file' => basename($path), 'scientific_name' => '', 'display_name' => '',
-        'drug_id' => null, 'outcome' => 'invalid', 'message' => '');
+        'drug_id' => null, 'outcome' => 'invalid', 'message' => '', 'placeholder' => false);
 
     $doc = json_decode((string) @file_get_contents($path), true);
     if (!is_array($doc)) {
@@ -503,19 +613,56 @@ function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$ind
     $result['scientific_name'] = $doc['drug']['scientific_name'];
     $result['display_name'] = ai_import_display_name($doc['drug']);
 
+    list($doc, $blanked, $coreSupported) = drug_clean_document($doc, $allowlist);
+    $messages = $blanked ? array("$blanked claim(s) blanked (no allowlisted source)") : array();
+
     if (trim($doc['drug']['scientific_name']) === '') {
         $result['outcome'] = 'not-enough-evidence';
-        $result['message'] = 'no scientific name';
+        $result['message'] = implode('; ', array_merge(array('no scientific name'), $messages));
         return $result;
     }
     list($identity, $matchId, $message) = ai_import_identity($index, $doc);
-    if ($identity !== 'new') {
+    if ($identity !== 'new' && $identity !== 'existing') {
         $result['outcome'] = $identity;
         $result['drug_id'] = $matchId;
         $result['message'] = $message;
         return $result;
     }
+    if ($identity === 'new') {
+        // spec decision 11: a new Drug needs a scientific name, a family and one researched section
+        $missing = array();
+        if (!$coreSupported) {
+            $missing[] = 'no allowlisted source for the Drug itself (drug.sources)';
+        }
+        if (trim($doc['drug']['family']) === '') {
+            $missing[] = 'no family';
+        }
+        if (!drug_clean_has_section($doc)) {
+            $missing[] = 'no researched section left';
+        }
+        if ($missing) {
+            $result['outcome'] = 'not-enough-evidence';
+            $result['message'] = implode('; ', array_merge($missing, $messages));
+            return $result;
+        }
+    }
 
+    $scientificKey = ai_import_normalise_scientific($doc['drug']['scientific_name']);
+    if ($identity === 'existing') {
+        $existing = ai_import_existing_drug($con, $matchId);
+        $result['drug_id'] = $matchId;
+        $result['display_name'] = $existing['name'];   // an existing Drug keeps its name
+        list($doc, $fillNames, $filled) = ai_import_fill_plan($con, $matchId, $doc);
+        if (!$filled) {
+            $result['outcome'] = 'skipped-complete';
+            $result['message'] = implode('; ', array_merge(array('nothing empty to fill'), $messages));
+            $index['this_batch'][$scientificKey] = $result['file'];
+            return $result;
+        }
+        array_unshift($messages, 'filled: ' . implode(', ', $filled));
+    }
+
+    // only what will be written is checked: a bad value in a section the Drug already has does not matter
     $problems = ai_import_reliability_problems($doc, $reliability);
     if ($problems) {
         $result['message'] = implode('; ', $problems);
@@ -525,7 +672,16 @@ function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$ind
     $w = new AiImportRecorder($con);
     $con->begin_transaction();
     try {
-        $drugId = ai_import_write_new_drug($con, $w, $doc, $reliability);
+        if ($identity === 'new') {
+            $drugId = ai_import_write_new_drug($con, $w, $doc, $reliability);
+            $result['outcome'] = 'imported';
+            $result['placeholder'] = true;
+        } else {
+            $drugId = $matchId;
+            ai_import_write_fill($con, $w, $drugId, $doc, $fillNames, $reliability);
+            $result['outcome'] = 'filled';
+            $result['placeholder'] = $existing['placeholder'];
+        }
         $w->track($batchId, $drugId);
         if ($dryRun) {
             $con->rollback();
@@ -533,15 +689,19 @@ function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$ind
             $con->commit();
         }
         $result['drug_id'] = $drugId;
-        $result['outcome'] = 'imported';
-        $primary = true;
-        foreach (ai_import_names($doc) as $n) {
-            ai_import_index_add($index, $drugId, $n[0], $n[1], $primary && $n[0] === 1);
-            $primary = $primary && $n[0] !== 1;
+        $result['message'] = implode('; ', $messages);
+        $index['this_batch'][$scientificKey] = $result['file'];
+        if ($identity === 'new') {
+            $primary = true;
+            foreach (ai_import_names($doc) as $n) {
+                ai_import_index_add($index, $drugId, $n[0], $n[1], $primary && $n[0] === 1);
+                $primary = $primary && $n[0] !== 1;
+            }
         }
     } catch (Throwable $e) {
         $con->rollback();
         $result['outcome'] = 'failed';
+        $result['placeholder'] = false;
         $result['message'] = $e->getMessage();
     }
     return $result;
@@ -611,10 +771,11 @@ function ai_import_run(mysqli $con, $dir, $dryRun)
 
     $index = ai_import_name_index($con);
     $reliability = ai_import_reliability($con);
+    $allowlist = drug_clean_allowlist_load();
     $drugs = array();
     try {
         foreach (ai_import_files($dir) as $path) {
-            $r = ai_import_file($con, $batchId, $path, $schema, $index, $reliability, $dryRun);
+            $r = ai_import_file($con, $batchId, $path, $schema, $index, $reliability, $allowlist, $dryRun);
             if (!$dryRun) {
                 $log = $con->prepare('INSERT INTO ai_import_drug (batch_id, file, scientific_name, drug_id, outcome, message) VALUES (?, ?, ?, ?, ?, ?)');
                 $log->bind_param('ississ', $batchId, $r['file'], $r['scientific_name'], $r['drug_id'], $r['outcome'], $r['message']);

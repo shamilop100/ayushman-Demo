@@ -1,0 +1,244 @@
+<?php
+/*
+ * Safety rules applied to a Drug JSON document before the importer writes anything:
+ *  - sources: only those on the allowlist (ai_research/sources.json) count; others are dropped,
+ *    and a claim left without a counting source is blanked (GLOSSARY: Blank field);
+ *  - HTML: reduced to what the admin's editor (TinyMCE: bold, italic, underline, sup, sub) produces.
+ */
+require_once __DIR__ . '/drug_export.php';   // DRUG_SECTIONS
+
+/** Sections that are lists of standalone notes rather than table rows. */
+const DRUG_NOTE_SECTIONS = array('description', 'medical_uses_notes');
+
+function drug_clean_allowlist_path()
+{
+    return dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'ai_research' . DIRECTORY_SEPARATOR . 'sources.json';
+}
+
+/** @return array ['domains' => domain => tier, 'names_only' => domains that count for names and taxonomy only] */
+function drug_clean_allowlist_load($path = null)
+{
+    $path = $path ?: drug_clean_allowlist_path();
+    $json = json_decode((string) @file_get_contents($path), true);
+    if (!is_array($json) || !isset($json['domains']) || !is_array($json['domains'])) {
+        throw new RuntimeException("cannot read the source allowlist $path");
+    }
+    return array(
+        'domains' => $json['domains'],
+        'names_only' => isset($json['names_only']) && is_array($json['names_only']) ? $json['names_only'] : array(),
+    );
+}
+
+/** Is $host $domain or a subdomain of it? */
+function drug_clean_host_in($host, $domain)
+{
+    $domain = strtolower($domain);
+    return $host === $domain || substr($host, -strlen($domain) - 1) === '.' . $domain;
+}
+
+/**
+ * Does this source count? A url must be https on an allowlisted domain (or a subdomain of one);
+ * names-only domains (Wikidata) count only when $forNames (names, the Drug's taxonomy).
+ * A source without a url (a book, e.g. a Classical text) counts only for a traditional-use claim.
+ */
+function drug_clean_source_counts(array $source, $evidence, array $allowlist, $forNames)
+{
+    $url = trim($source['url']);
+    if ($url === '') {
+        return trim($source['label']) !== '' && $evidence === 'traditional-use';
+    }
+    $parts = parse_url($url);
+    if (!$parts || !isset($parts['scheme'], $parts['host']) || strtolower($parts['scheme']) !== 'https') {
+        return false;
+    }
+    $host = strtolower($parts['host']);
+    foreach ($allowlist['names_only'] as $domain) {
+        if (drug_clean_host_in($host, $domain)) {
+            return $forNames;
+        }
+    }
+    foreach (array_keys($allowlist['domains']) as $domain) {
+        if (drug_clean_host_in($host, $domain)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** Keep only the sources that count. */
+function drug_clean_sources(array $sources, $evidence, array $allowlist, $forNames = false)
+{
+    return array_values(array_filter($sources, function ($s) use ($evidence, $allowlist, $forNames) {
+        return drug_clean_source_counts($s, $evidence, $allowlist, $forNames);
+    }));
+}
+
+/** Elements the editor produces. Anything else is unwrapped (its text kept). */
+const DRUG_CLEAN_TAGS = array('p', 'strong', 'b', 'em', 'i', 'u', 'sup', 'sub', 'br', 'span', 'a');
+
+/**
+ * Reduce HTML to the editor's tags. Text between tags is kept byte for byte (so admin content
+ * that is already clean comes out unchanged), except that a "<" that does not start a complete
+ * tag is escaped, so a broken tag can never become markup on the page. Dropped: script/style
+ * (with their content), comments, every attribute except a[href] (http/https only) +
+ * target="_blank", and spans other than the editor's underline span. Tags are re-nested: a
+ * closing tag closes everything opened inside it, and whatever is still open at the end is closed.
+ */
+function drug_clean_html($html)
+{
+    $html = preg_replace('~<(script|style|iframe|object|embed|noscript|template)\b[^>]*>.*?</\1\s*>~is', '', $html);
+    $html = preg_replace('~<(script|style|iframe|object|embed|noscript|template)\b[^>]*/?>~i', '', $html);
+    $html = preg_replace('~<!--.*?-->~s', '', $html);
+
+    $out = '';
+    $open = array();   // stack of [tag, emitted?]: unwrapped elements are tracked too, so their closing tag is dropped
+    $text = function ($s) {
+        return str_replace('<', '&lt;', $s);
+    };
+    $offset = 0;
+    while (preg_match('~<(/?)([a-zA-Z][a-zA-Z0-9]*)((?:[^<>"\']|"[^"<>]*"|\'[^\'<>]*\')*)>~', $html, $m, PREG_OFFSET_CAPTURE, $offset)) {
+        $out .= $text(substr($html, $offset, $m[0][1] - $offset));
+        $offset = $m[0][1] + strlen($m[0][0]);
+        $tag = strtolower($m[2][0]);
+        $attrs = $m[3][0];
+
+        if ($m[1][0] === '/') {
+            for ($i = count($open) - 1; $i >= 0 && $open[$i][0] !== $tag; $i--) {
+            }
+            if ($i < 0) {
+                continue;   // closes nothing that is open: drop it
+            }
+            while (count($open) > $i) {
+                list($t, $emitted) = array_pop($open);
+                if ($emitted) {
+                    $out .= "</$t>";
+                }
+            }
+            continue;
+        }
+        if ($tag === 'br') {
+            $out .= '<br />';
+            continue;
+        }
+        $emit = null;
+        if ($tag === 'span') {
+            if (preg_match('~style\s*=\s*["\'][^"\']*text-decoration\s*:\s*underline~i', $attrs)) {
+                $emit = '<span style="text-decoration: underline;">';
+            }
+        } elseif ($tag === 'a') {
+            if (preg_match('~href\s*=\s*(["\'])(https?://[^"\'<>\s]+)\1~i', $attrs, $h)) {
+                $emit = '<a href="' . htmlspecialchars(html_entity_decode($h[2], ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8') . '" target="_blank">';
+            }
+        } elseif (in_array($tag, DRUG_CLEAN_TAGS, true)) {
+            $emit = "<$tag>";
+        }
+        if ($emit !== null) {
+            $out .= $emit;
+        }
+        if (substr(rtrim($attrs), -1) !== '/') {   // <x/> opens nothing
+            $open[] = array($tag, $emit !== null);
+        }
+    }
+    $out .= $text(substr($html, $offset));
+    while ($open) {
+        list($t, $emitted) = array_pop($open);
+        if ($emitted) {
+            $out .= "</$t>";
+        }
+    }
+    return $out;
+}
+
+/**
+ * Apply the safety rules to a (schema-valid) Drug JSON document.
+ *  - names and standalone notes (description, medical-use notes) need their own source;
+ *  - a section row needs a source of its own or on one of its notes; inside a kept row, a note
+ *    keeps its text if it has its own source or the row has one (the row's citation covers it),
+ *    otherwise it is blanked;
+ *  - drug.sources supports the core fields (family, origin) of a new Drug.
+ * @return array [cleaned document, number of claims blanked, core supported?]
+ */
+function drug_clean_document(array $doc, array $allowlist)
+{
+    $blanked = 0;
+    $doc['drug']['sources'] = drug_clean_sources($doc['drug']['sources'], '', $allowlist, true);
+    $coreSupported = (bool) $doc['drug']['sources'];
+
+    foreach ($doc['names'] as $lang => $names) {
+        $kept = array();
+        foreach ($names as $n) {
+            $n['sources'] = drug_clean_sources($n['sources'], '', $allowlist, true);
+            if ($n['sources']) {
+                $kept[] = $n;
+            } else {
+                $blanked++;
+            }
+        }
+        $doc['names'][$lang] = $kept;
+    }
+
+    foreach (DRUG_SECTIONS as $key) {
+        $kept = array();
+        foreach ($doc[$key] as $row) {
+            if (in_array($key, DRUG_NOTE_SECTIONS, true)) {
+                $row['sources'] = drug_clean_sources($row['sources'], $row['evidence'], $allowlist);
+                $row['html'] = drug_clean_html($row['html']);
+                if ($row['sources']) {
+                    $kept[] = $row;
+                } else {
+                    $blanked++;
+                }
+                continue;
+            }
+            $row['sources'] = drug_clean_sources($row['sources'], $row['evidence'], $allowlist);
+            $rowCited = (bool) $row['sources'];
+            $notesCited = false;
+            foreach (array('notes', 'additional_notes') as $notesKey) {
+                if (!isset($row[$notesKey])) {
+                    continue;
+                }
+                foreach ($row[$notesKey] as $i => $note) {
+                    $row[$notesKey][$i]['sources'] = drug_clean_sources($note['sources'],
+                        $note['evidence'] !== '' ? $note['evidence'] : $row['evidence'], $allowlist);
+                    $row[$notesKey][$i]['html'] = drug_clean_html($note['html']);
+                    $notesCited = $notesCited || (bool) $row[$notesKey][$i]['sources'];
+                }
+            }
+            if (!$rowCited && !$notesCited) {
+                $blanked++;
+                continue;
+            }
+            if (!$rowCited) {
+                foreach (array('notes', 'additional_notes') as $notesKey) {
+                    if (!isset($row[$notesKey])) {
+                        continue;
+                    }
+                    $cited = array_values(array_filter($row[$notesKey], function ($n) {
+                        return (bool) $n['sources'];
+                    }));
+                    $blanked += count($row[$notesKey]) - count($cited);
+                    $row[$notesKey] = $cited;
+                }
+            }
+            foreach (array('property_html', 'uses_html') as $htmlKey) {
+                if (isset($row[$htmlKey])) {
+                    $row[$htmlKey] = drug_clean_html($row[$htmlKey]);
+                }
+            }
+            $kept[] = $row;
+        }
+        $doc[$key] = $kept;
+    }
+    return array($doc, $blanked, $coreSupported);
+}
+
+/** Does a (cleaned) document have at least one non-blank section? */
+function drug_clean_has_section(array $doc)
+{
+    foreach (DRUG_SECTIONS as $key) {
+        if ($doc[$key]) {
+            return true;
+        }
+    }
+    return false;
+}

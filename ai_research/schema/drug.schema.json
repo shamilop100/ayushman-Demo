@@ -87,7 +87,7 @@
     },
 
     "medical_uses": {
-      "description": "drug___medical_uses. sources[0] maps to the referene column (url if it has one, else label); efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
+      "description": "drug___medical_uses. sources[0] maps to the referene column (\"Label (url)\", or whichever of the two it has); efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
       "type": "array",
       "items": {
         "type": "object",
@@ -200,7 +200,7 @@
     },
 
     "important_formulations": {
-      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column.",
+      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\").",
       "type": "array",
       "items": {
         "type": "object",

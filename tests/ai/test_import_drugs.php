@@ -13,6 +13,7 @@
  * Exit code 0 = pass, 1 = fail.
  */
 require_once __DIR__ . '/../../admin/env.php';   // dies unless DB_NAME is exactly ayushman_demo
+require_once __DIR__ . '/../../tools/ai/lib/drug_export.php';   // DRUG_SECTIONS
 
 $failures = array();
 $passed = 0;
@@ -142,6 +143,52 @@ function fixture_dir(array $files)
 }
 
 /** Manjista's real record as a new Drug: blank display name, new common and scientific names. */
+/**
+ * Every claim of a Drug JSON cited from the allowlist (ai_research/sources.json), so the importer
+ * keeps it: urls moved to an allowlisted host (labels kept), and a source added to the Drug, every
+ * name and every note that has none. Manjista's own sources are admin-entered and mostly not on the
+ * allowlist, so a plain copy would rightly be blanked.
+ */
+function allowlisted(array $doc)
+{
+    $n = 0;
+    $cite = function (array $sources) use (&$n) {
+        $out = array();
+        foreach ($sources as $s) {
+            $out[] = array('url' => 'https://pubmed.ncbi.nlm.nih.gov/' . (++$n) . '/', 'label' => $s['label']);
+        }
+        return $out ? $out : array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/' . (++$n) . '/', 'label' => 'PubMed'));
+    };
+    $doc['drug']['sources'] = $cite($doc['drug']['sources']);
+    foreach ($doc['names'] as $lang => $names) {
+        foreach ($names as $i => $name) {
+            $doc['names'][$lang][$i]['sources'] = array(array('url' => 'https://powo.science.kew.org/n', 'label' => 'POWO'));
+        }
+    }
+    foreach (array('description', 'medical_uses_notes') as $key) {
+        foreach ($doc[$key] as $i => $note) {
+            $doc[$key][$i]['sources'] = $cite($note['sources']);
+        }
+    }
+    foreach (DRUG_SECTIONS as $key) {
+        if (in_array($key, array('description', 'medical_uses_notes'), true)) {
+            continue;
+        }
+        foreach ($doc[$key] as $i => $row) {
+            if ($row['sources']) {
+                $doc[$key][$i]['sources'] = $cite($row['sources']);
+            }
+            foreach (array('notes', 'additional_notes') as $notesKey) {
+                foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $j => $note) {
+                    $doc[$key][$i][$notesKey][$j]['sources'] = $cite($note['sources']);
+                }
+            }
+        }
+    }
+    return $doc;
+}
+
+/** Manjista's real record as a new Drug (blank display name, new names), every claim allowlisted. */
 function manjista_as($common, $scientific)
 {
     $doc = json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true);
@@ -150,7 +197,7 @@ function manjista_as($common, $scientific)
     $doc['drug']['scientific_name'] = $scientific;
     $doc['drug']['synonyms'] = array();
     $doc['names']['0'] = array();   // Manjista's common names would make every copy a Maybe-duplicate
-    return $doc;
+    return allowlisted($doc);
 }
 
 // ---- preconditions ----------------------------------------------------------
@@ -216,8 +263,8 @@ if ($drug) {
     $notes = rows("SELECT heading, notes, link, link_word, photo, photo_tag FROM notes
                    WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = ? ORDER BY id", array($d['id']));
     same('one note per description entry', count($doc['description']), count($notes));
-    $first = $manjistaDoc['description'][0];
-    same('first note copies Manjista', array($first['heading'], $first['html'], $first['sources'][0]['url'], $first['sources'][0]['label']),
+    $first = $doc['description'][0];
+    same('first note copies the file', array($first['heading'], $first['html'], $first['sources'][0]['url'], $first['sources'][0]['label']),
         array($notes[0]['heading'], $notes[0]['notes'], $notes[0]['link'], $notes[0]['link_word']));
     $last = end($notes);
     same('blank photo -> placeholder', '../images/No_Image.png', $last['photo']);
@@ -244,11 +291,11 @@ same('undo restores every table', array(), changed_tables($start, snapshot()));
 
 // ---- a failure mid-Drug rolls back only that Drug ---------------------------
 $bad = manjista_as('Testbad', 'Testia brokenii');
-$bad['names']['6'][] = array('value' => str_repeat('x', 600), 'sources' => array());   // > VARCHAR(500): fails after the Drug row
+$bad['names']['6'][] = array('value' => str_repeat('x', 600), 'sources' => array(array('url' => 'https://powo.science.kew.org/n', 'label' => 'POWO')));   // > VARCHAR(500): fails after the Drug row
 $dir = fixture_dir(array(
     'a-testia-goodii.json' => manjista_as('Testgood', 'Testia goodii'),
     'b-testia-brokenii.json' => $bad,
-    'c-manjista.json' => $manjistaDoc,               // scientific name already in the demo
+    'c-manjista.json' => $manjistaDoc,               // the demo's own Manjista: nothing left to fill
 ));
 file_put_contents($dir . '/d-not-json.json', '{ broken');   // not JSON at all
 list($code, $out) = import_cli(array($dir));
@@ -259,7 +306,7 @@ same('failed Drug left nothing behind', array(), rows("SELECT id FROM drug___sin
 same('outcome per file', array(
     array('file' => 'a-testia-goodii.json', 'outcome' => 'imported'),
     array('file' => 'b-testia-brokenii.json', 'outcome' => 'failed'),
-    array('file' => 'c-manjista.json', 'outcome' => 'skipped-existing'),
+    array('file' => 'c-manjista.json', 'outcome' => 'skipped-complete'),
     array('file' => 'd-not-json.json', 'outcome' => 'invalid'),
 ), rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER BY id', array($batch)));
 check('report names the failure', strpos($out, 'b-testia-brokenii.json') !== false && preg_match('/^failed \(1\)/m', $out) === 1, $out);
@@ -283,7 +330,7 @@ $files = array(
     'f-alias.json' => $alias,
 );
 $expectedOutcomes = array(
-    'a-manjista.json' => 'skipped-existing',
+    'a-manjista.json' => 'skipped-complete',
     'b-dup-a.json' => 'imported',
     'c-dup-b.json' => 'skipped-existing',
     'd-synonym.json' => 'maybe-duplicate',
@@ -302,7 +349,7 @@ foreach (rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER
 }
 same('outcome per file: exact match skipped, synonym/common-name matches held back', $expectedOutcomes, $outcomes);
 same('only one new Drug written', 1, count(rows("SELECT id FROM drug___single_drug WHERE drug_Name LIKE '%(Testia %'")));
-foreach (array('skipped-existing (2)', 'maybe-duplicate (3)', 'imported (1)') as $heading) {
+foreach (array('skipped-complete (1)', 'skipped-existing (1)', 'maybe-duplicate (3)', 'imported (1)') as $heading) {
     check("dry run and real run agree: $heading", strpos($dryOut, "\n$heading\n") !== false && strpos($out, "\n$heading\n") !== false, $dryOut . "\n----\n" . $out);
 }
 import_cli(array('--undo', (string) $batch));
@@ -331,14 +378,15 @@ $structured = array('parts_used', 'natural_content', 'medical_uses', 'medical_us
     'food_forms', 'important_formulations', 'lab_values', 'legal_status',
     'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
     'pharmacodynamics', 'pharmacovigilance');
-$dir = fixture_dir(array('testia-sectionii.json' => manjista_as('Testsection', 'Testia sectionii')));
+$sectionDoc = manjista_as('Testsection', 'Testia sectionii');
+$dir = fixture_dir(array('testia-sectionii.json' => $sectionDoc));
 list($code, $out) = import_cli(array($dir));
 same('section copy imports', 0, $code);
 $batch = batch_id_from($out);
 $copyId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testsection (Testia sectionii)'")[0]['id'];
 $copy = export_drug($copyId);
 foreach ($structured as $section) {
-    same("copy matches Manjista: $section", $manjistaDoc[$section], $copy[$section]);
+    same("copy matches its file: $section", $sectionDoc[$section], $copy[$section]);
 }
 foreach (array('clinical_pharmacology' => 'drug___clinical_pharmacology', 'pharmacokinetics' => 'drug___pharmacokinetics') as $key => $table) {
     same("Manjista has no $key (precondition)", array(), $manjistaDoc[$key]);
@@ -349,9 +397,11 @@ same('undo after the section copy restores every table', array(), changed_tables
 
 // ---- section rules: note per row, Traditional use label, sources, new part, fixed lists
 $extra = manjista_as('Testextra', 'Testia extraii');
+$who = array(array('url' => 'https://www.who.int/monograph', 'label' => 'WHO'));
+$extra['important_formulations'] = array(array('formulation' => 'Testarishta', 'parts_used' => 'Root', 'system_of_medicine' => 'Ayurveda',
+    'dosage_form_under' => '', 'dosage_form_som' => '', 'evidence' => 'evidence-based', 'notes' => array(),
+    'sources' => array(array('url' => 'https://pcimh.gov.in/afi', 'label' => 'AFI'))));
 $extra['natural_content'] = array(
-    array('type' => 1, 'category' => 'Alkaloid', 'sub_category' => '', 'phyto_chemical' => 'Testine',
-        'parts_used' => 'Root', 'range_of_value' => '', 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
     array('type' => 1, 'category' => 'Alkaloid', 'sub_category' => '', 'phyto_chemical' => 'Testone',
         'parts_used' => 'Root', 'range_of_value' => '', 'evidence' => 'evidence-based', 'notes' => array(),
         'sources' => array(array('url' => 'https://pubchem.ncbi.nlm.nih.gov/a', 'label' => 'PubChem'),
@@ -368,17 +418,17 @@ $mixed = manjista_as('Testmixed', 'Testia mixedii');            // evidence-base
 $mixed['medical_uses'][0]['evidence'] = 'evidence-based';
 $mixed['medical_uses'][0]['efficacy'] = array('Traditional use', 'Clinical evidence');
 $extra['pharmacovigilance'] = array(
-    array('index' => 6, 'heading' => '', 'sub_heading' => '', 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
-    array('index' => 0, 'heading' => 'Some other text', 'sub_heading' => 'Mild', 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+    array('index' => 6, 'heading' => '', 'sub_heading' => '', 'evidence' => 'evidence-based', 'sources' => $who, 'notes' => array()),
+    array('index' => 0, 'heading' => 'Some other text', 'sub_heading' => 'Mild', 'evidence' => 'evidence-based', 'sources' => $who, 'notes' => array()),
 );
 $badIndex = manjista_as('Testindex', 'Testia indexii');
 $badIndex['pharmacovigilance'][0]['index'] = 10;
 $extra['pharmacodynamics'] = array(
-    array('heading' => '', 'sub_heading' => '', 'index_sort' => 3, 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
-    array('heading' => 'Kept as written', 'sub_heading' => '', 'index_sort' => 4, 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+    array('heading' => '', 'sub_heading' => '', 'index_sort' => 3, 'evidence' => 'evidence-based', 'sources' => $who, 'notes' => array()),
+    array('heading' => 'Kept as written', 'sub_heading' => '', 'index_sort' => 4, 'evidence' => 'evidence-based', 'sources' => $who, 'notes' => array()),
 );
-$extra['basic_pharmacology'] = array(array('heading' => '', 'index_sort' => 3, 'evidence' => '', 'sources' => array(), 'notes' => array()));
-$extra['pharmacokinetics'] = array(array('heading' => '', 'index_sort' => 9, 'evidence' => '', 'sources' => array(), 'notes' => array()));
+$extra['basic_pharmacology'] = array(array('heading' => '', 'index_sort' => 3, 'evidence' => '', 'sources' => $who, 'notes' => array()));
+$extra['pharmacokinetics'] = array(array('heading' => '', 'index_sort' => 9, 'evidence' => '', 'sources' => $who, 'notes' => array()));
 $badPd = manjista_as('Testpd', 'Testia pdii');
 $badPd['pharmacodynamics'][0]['index_sort'] = 13;      // the page renders 0-12 only
 $badBasic = manjista_as('Testbasic', 'Testia basicii');
@@ -406,12 +456,12 @@ check('report says which Reliability value is unknown', strpos($out, 'Very stron
 $extraId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testextra (Testia extraii)'")[0]['id'];
 $got = export_drug($extraId);
 $blankNote = array('heading' => '', 'html' => '', 'photo' => '', 'photo_tag' => '', 'evidence' => '', 'sources' => array());
-same('a row without notes gets one blank note (the pages INNER JOIN notes)', array($blankNote), $got['natural_content'][0]['notes']);
+same('a row without notes gets one blank note (the pages INNER JOIN notes)', array($blankNote), $got['important_formulations'][0]['notes']);
 $mu = $got['medical_uses'][0];
 same('row without a reference column: first source -> its note link, further sources -> References line', array(
     array(array('url' => 'https://pubchem.ncbi.nlm.nih.gov/a', 'label' => 'PubChem')),
     '<p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
-), array($got['natural_content'][1]['notes'][0]['sources'], $got['natural_content'][1]['notes'][0]['html']));
+), array($got['natural_content'][0]['notes'][0]['sources'], $got['natural_content'][0]['notes'][0]['html']));
 same('traditional-use claim keeps one Reliability "Traditional use" (no duplicates)', array(array('Traditional use'), 'traditional-use'), array($mu['efficacy'], $mu['evidence']));
 same('new part is created and used', 'Rhizome', $mu['part']);
 same('pharmacovigilance heading comes from its index, whatever the file says', array(
@@ -438,6 +488,133 @@ $con->query("DELETE FROM notes WHERE id = $adminNote");
 list($code, $out) = import_cli(array('--undo', (string) $batch));
 same('undo works once the admin note is gone', 0, $code);
 same('undo after the section rules batch restores every table (new part removed too)', array(), changed_tables($start, snapshot()));
+
+// ---- fill mode: the demo's own Manjista, plus one section it lacks ------------
+$fill = allowlisted(json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true));
+$fill['clinical_pharmacology'] = array(array('heading' => 'Randomised trial', 'evidence' => '', 'sources' => array(),   // export carries evidence for medical uses only
+    'notes' => array(array('heading' => 'Trial', 'html' => '<p>Test trial.</p>', 'photo' => '', 'photo_tag' => '', 'evidence' => '',
+        'sources' => array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label' => 'PubMed'))))));
+$fill['medical_uses'][0]['efficacy'] = array('Very strong');   // Manjista has medical uses: never written, so never checked
+$manjistaBefore = export_drug(1);
+$dir = fixture_dir(array('rubia-cordifolia.json' => $fill));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+same('Manjista file onto Manjista: filled', array('filled'), array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batch)), 'outcome'));
+$manjistaAfter = export_drug(1);
+foreach ($manjistaBefore as $key => $value) {
+    if ($key !== 'clinical_pharmacology') {
+        same("fill keeps Manjista's $key as it was", $value, $manjistaAfter[$key]);
+    }
+}
+same('fill adds only the section Manjista lacked', $fill['clinical_pharmacology'], $manjistaAfter['clinical_pharmacology']);
+same('fill touches only the new rows, their notes and the log', array('drug___clinical_pharmacology', 'logs', 'notes'),
+    changed_tables($start, snapshot()));
+$clinicalId = (int) rows('SELECT id FROM drug___clinical_pharmacology WHERE single_drug_id = 1')[0]['id'];
+$ncAdminId = (int) rows('SELECT id FROM drug___natural_content WHERE single_drug_id = 1 ORDER BY id')[0]['id'];
+$con->query("INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES ('admin', '<p>x</p>', 'drug___natural_content', $ncAdminId, 'NATURAL CONTENT')");
+$adminOnOld = $con->insert_id;
+$con->query("INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES ('admin', '<p>x</p>', 'drug___clinical_pharmacology', $clinicalId, 'CLINICAL PHARMACOLOGY')");
+$adminOnNew = $con->insert_id;
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('undo of a fill batch refuses while an admin note hangs off a filled row', 1, $code);
+$con->query("DELETE FROM notes WHERE id = $adminOnNew");
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('admin edits elsewhere on the Drug do not block undo of a fill batch', 0, $code);
+same('undo of a fill batch leaves admin rows alone', 1, count(rows('SELECT id FROM notes WHERE id = ?', array($adminOnOld))));
+$con->query("DELETE FROM notes WHERE id = $adminOnOld");
+same('undo of a fill batch removes only the filled rows', array(), changed_tables($start, snapshot()));
+
+// ---- fill mode onto a stub: Ashwagandha (scientific name with author) ---------
+$ash = manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal');
+$ash['drug']['family'] = 'Solanaceae';
+$ashRowBefore = rows('SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = 2');
+$ashBefore = export_drug(2);
+$dir = fixture_dir(array('withania-somnifera.json' => $ash));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+same('"Withania somnifera (L.) Dunal" fills the existing Ashwagandha', array(array('outcome' => 'filled', 'drug_id' => 2)),
+    rows('SELECT outcome, drug_id FROM ai_import_drug WHERE batch_id = ?', array($batch)));
+same('stub Drug row (name, family, origin, icon) unchanged', $ashRowBefore,
+    rows('SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = 2'));
+$ashAfter = export_drug(2);
+foreach (DRUG_SECTIONS as $key) {
+    if ($ashBefore[$key]) {
+        same("stub: filled section $key left as it was", $ashBefore[$key], $ashAfter[$key]);
+    } else {
+        same("stub: empty section $key filled from the file", $ash[$key], $ashAfter[$key]);
+    }
+}
+same('stub: scientific name unchanged', array('Withania somnifera'), array_merge(array($ashAfter['drug']['scientific_name']), $ashAfter['drug']['synonyms']));
+same('stub: empty languages filled (common name first, Sanskrit from the file)',
+    array(array('Ashwagandha'), array_column($ash['names']['2'], 'value')),
+    array(array_column($ashAfter['names']['0'], 'value'), array_column($ashAfter['names']['2'], 'value')));
+check('report lists the filled stub under the placeholder image (it has no icon)',
+    preg_match('/^Using the placeholder image.*\R(  .*\R)*  Ashwagandha \[Drug 2\]/m', $out) === 1, $out);
+import_cli(array('--undo', (string) $batch));
+same('undo after filling the stub restores every table', array(), changed_tables($start, snapshot()));
+
+// ---- maybe-duplicate, not-enough-evidence, allowlist, HTML --------------------
+$brahmi = manjista_as('Brahmi', 'Testia brahmii');                     // demo has a Drug named Brahmi
+$noFamily = manjista_as('Testnofam', 'Testia nofamii');
+$noFamily['drug']['family'] = '';
+$noCore = manjista_as('Testnocore', 'Testia nocorii');
+$noCore['drug']['sources'] = array(array('url' => 'https://www.planetayurveda.com/x', 'label' => 'Not allowlisted'));
+$noSection = manjista_as('Testnosection', 'Testia nosectionii');
+foreach (DRUG_SECTIONS as $key) {
+    $noSection[$key] = array();
+}
+$clean = manjista_as('Testclean', 'Testia cleanii');
+$clean['natural_content'][0]['sources'] = array(array('url' => 'https://www.planetayurveda.com/a', 'label' => 'Not allowlisted'));
+$clean['natural_content'][0]['notes'][0]['sources'] = array();
+$clean['natural_content'][1]['sources'] = array(array('url' => 'https://www.planetayurveda.com/b', 'label' => 'Not allowlisted'),
+    array('url' => 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label' => 'PubMed'));
+$clean['natural_content'][1]['notes'][0]['sources'] = array();   // the row's own source covers its note
+$clean['natural_content'][2]['sources'] = array();                 // supported only by its first note ...
+$clean['natural_content'][2]['notes'][] = array('heading' => 'Uncited', 'html' => '<p>No source.</p>', 'photo' => '',
+    'photo_tag' => '', 'evidence' => '', 'sources' => array());     // ... so this note has nothing behind it
+$clean['lab_values'][0]['sources'] = array(array('url' => 'https://www.wikidata.org/wiki/Q1', 'label' => 'Wikidata'));
+$clean['lab_values'][0]['notes'][0]['sources'] = array();          // Wikidata counts for names and taxonomy only
+$clean['names']['2'][0]['sources'] = array(array('url' => 'https://www.wikidata.org/wiki/Q2', 'label' => 'Wikidata'));
+$clean['description'] = array(
+    array('heading' => 'Dirty', 'evidence' => 'evidence-based', 'photo' => '', 'photo_tag' => '',
+        'sources' => array(array('url' => 'https://www.who.int/m', 'label' => 'WHO')),
+        'html' => '<p onclick="x()">Hi<script>alert(1)</script> <strong>b</strong><img src="x"> <a href="javascript:alert(1)">j</a> '
+            . '<a href="https://www.who.int/m" target="_blank" class="c">w</a> <span style="color:red">c</span> '
+            . '<span style="text-decoration: underline;">u</span> <em>e</em><sup>2</sup><!-- c --></p><div>d</div>'),
+    array('heading' => 'Broken', 'evidence' => 'evidence-based', 'photo' => '', 'photo_tag' => '',
+        'sources' => array(array('url' => 'https://www.who.int/m', 'label' => 'WHO')),
+        'html' => '<p><b><i>x</b>y</i> <span style="text-decoration: underline;">u<span class="f">v</span>w</span> <!-- open <img src=x onerror=alert(1)'),
+    array('heading' => 'Plain http', 'html' => '<p>Not https.</p>', 'evidence' => 'evidence-based', 'photo' => '', 'photo_tag' => '',
+        'sources' => array(array('url' => 'http://pubmed.ncbi.nlm.nih.gov/8/', 'label' => 'PubMed over http'))),
+);
+$dir = fixture_dir(array('a-brahmi.json' => $brahmi, 'b-nofamily.json' => $noFamily, 'c-nocore.json' => $noCore,
+    'd-nosection.json' => $noSection, 'e-clean.json' => $clean));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+$outcomes = array();
+foreach (rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER BY id', array($batch)) as $r) {
+    $outcomes[$r['file']] = $r['outcome'];
+}
+same('maybe-duplicate and not-enough-evidence outcomes', array('a-brahmi.json' => 'maybe-duplicate', 'b-nofamily.json' => 'not-enough-evidence',
+    'c-nocore.json' => 'not-enough-evidence', 'd-nosection.json' => 'not-enough-evidence', 'e-clean.json' => 'imported'), $outcomes);
+same('only the clean Drug was written', array('Testclean (Testia cleanii)'),
+    array_column(rows("SELECT drug_Name FROM drug___single_drug WHERE drug_Name LIKE '%(Testia %'"), 'drug_Name'));
+check('report lists the not-enough-evidence Drugs', preg_match('/^not-enough-evidence \(3\)/m', $out) === 1, $out);
+check('report says how many claims were blanked', preg_match('/Testclean.*4 claim\(s\) blanked/', $out) === 1, $out);
+$cleanId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testclean (Testia cleanii)'")[0]['id'];
+$got = export_drug($cleanId);
+same('row with only a non-allowlisted source is blanked', count($clean['natural_content']) - 1, count($got['natural_content']));
+same('non-allowlisted source dropped, allowlisted one kept (as the note link)',
+    array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label' => 'PubMed')), $got['natural_content'][0]['notes'][0]['sources']);
+same('note citing only an http source is blanked; the others are cleaned to the editor\'s tags', array(
+    '<p>Hi <strong>b</strong> j <a href="https://www.who.int/m" target="_blank">w</a> c <span style="text-decoration: underline;">u</span> <em>e</em><sup>2</sup></p>d',
+    '<p><b><i>x</i></b>y <span style="text-decoration: underline;">uvw</span> &lt;!-- open &lt;img src=x onerror=alert(1)</p>',
+), array_column($got['description'], 'html'));
+same('in a row supported by one note, a note without a source is blanked', 1, count($got['natural_content'][1]['notes']));
+same('Wikidata does not count for a lab value', count($clean['lab_values']) - 1, count($got['lab_values']));
+same('Wikidata counts for a name', $clean['names']['2'][0]['value'], $got['names']['2'][0]['value']);
+import_cli(array('--undo', (string) $batch));
+same('undo after the safety batch restores every table', array(), changed_tables($start, snapshot()));
 
 finish();
 

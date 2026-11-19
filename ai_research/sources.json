@@ -1,0 +1,24 @@
+{
+  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred.",
+  "tiers": {
+    "1": "Evidence-based: PubMed/PMC/LiverTox (NCBI), Pharmacopoeia Commission for Indian Medicine (API/UPI/SPI), WHO monographs, IMPPAT, NCCIH",
+    "2": "Taxonomy and names: Plants of the World Online (Kew), Wikidata (names and taxonomy only), ENVIS/FRLHT (regional names)",
+    "3": "Legal status: IUCN Red List, CITES, FSSAI, Ministry of AYUSH",
+    "4": "Classical sources: only when nothing above covers the field; always evidence traditional-use; usually cited without a url"
+  },
+  "domains": {
+    "ncbi.nlm.nih.gov": 1,
+    "pcimh.gov.in": 1,
+    "who.int": 1,
+    "cb.imsc.res.in": 1,
+    "nccih.nih.gov": 1,
+    "powo.science.kew.org": 2,
+    "wikidata.org": 2,
+    "frlht.org": 2,
+    "iucnredlist.org": 3,
+    "cites.org": 3,
+    "fssai.gov.in": 3,
+    "ayush.gov.in": 3
+  },
+  "names_only": ["wikidata.org"]
+}

@@ -85,7 +85,7 @@ $byOutcome = array();
 foreach ($report['drugs'] as $d) {
     $byOutcome[$d['outcome']][] = $d;
 }
-foreach (array('imported', 'skipped-existing', 'maybe-duplicate', 'not-enough-evidence', 'invalid', 'failed') as $outcome) {
+foreach (array('imported', 'filled', 'skipped-complete', 'skipped-existing', 'maybe-duplicate', 'not-enough-evidence', 'invalid', 'failed') as $outcome) {
     $list = isset($byOutcome[$outcome]) ? $byOutcome[$outcome] : array();
     echo "\n$outcome (" . count($list) . ")\n";
     foreach ($list as $d) {
@@ -94,7 +94,7 @@ foreach (array('imported', 'skipped-existing', 'maybe-duplicate', 'not-enough-ev
             . "  {$d['file']}" . ($d['message'] !== '' ? "  - {$d['message']}" : '') . "\n";
     }
 }
-$placeholder = isset($byOutcome['imported']) ? $byOutcome['imported'] : array();
+$placeholder = array_values(array_filter($report['drugs'], function ($d) { return $d['placeholder']; }));
 echo "\nUsing the placeholder image No_Image.png (" . count($placeholder) . "): upload a real image in the admin\n";
 foreach ($placeholder as $d) {
     echo "  {$d['display_name']} [Drug {$d['drug_id']}]\n";

@@ -13,7 +13,7 @@
  * Exit code 0 = pass, 1 = fail.
  */
 require_once __DIR__ . '/../../admin/env.php';   // dies unless DB_NAME is exactly ayushman_demo
-require_once __DIR__ . '/../../tools/ai/lib/drug_export.php';   // DRUG_SECTIONS
+require_once __DIR__ . '/fixtures.php';   // manjista_as(), allowlisted()
 
 $failures = array();
 $passed = 0;
@@ -140,64 +140,6 @@ function fixture_dir(array $files)
         file_put_contents($dir . DIRECTORY_SEPARATOR . $name, json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     }
     return $dir;
-}
-
-/** Manjista's real record as a new Drug: blank display name, new common and scientific names. */
-/**
- * Every claim of a Drug JSON cited from the allowlist (ai_research/sources.json), so the importer
- * keeps it: urls moved to an allowlisted host (labels kept), and a source added to the Drug, every
- * name and every note that has none. Manjista's own sources are admin-entered and mostly not on the
- * allowlist, so a plain copy would rightly be blanked.
- */
-function allowlisted(array $doc)
-{
-    $n = 0;
-    $cite = function (array $sources) use (&$n) {
-        $out = array();
-        foreach ($sources as $s) {
-            $out[] = array('url' => 'https://pubmed.ncbi.nlm.nih.gov/' . (++$n) . '/', 'label' => $s['label']);
-        }
-        return $out ? $out : array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/' . (++$n) . '/', 'label' => 'PubMed'));
-    };
-    $doc['drug']['sources'] = $cite($doc['drug']['sources']);
-    foreach ($doc['names'] as $lang => $names) {
-        foreach ($names as $i => $name) {
-            $doc['names'][$lang][$i]['sources'] = array(array('url' => 'https://powo.science.kew.org/n', 'label' => 'POWO'));
-        }
-    }
-    foreach (array('description', 'medical_uses_notes') as $key) {
-        foreach ($doc[$key] as $i => $note) {
-            $doc[$key][$i]['sources'] = $cite($note['sources']);
-        }
-    }
-    foreach (DRUG_SECTIONS as $key) {
-        if (in_array($key, array('description', 'medical_uses_notes'), true)) {
-            continue;
-        }
-        foreach ($doc[$key] as $i => $row) {
-            if ($row['sources']) {
-                $doc[$key][$i]['sources'] = $cite($row['sources']);
-            }
-            foreach (array('notes', 'additional_notes') as $notesKey) {
-                foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $j => $note) {
-                    $doc[$key][$i][$notesKey][$j]['sources'] = $cite($note['sources']);
-                }
-            }
-        }
-    }
-    return $doc;
-}
-
-/** Manjista's real record as a new Drug (blank display name, new names), every claim allowlisted. */
-function manjista_as($common, $scientific)
-{
-    $doc = json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true);
-    $doc['drug']['display_name'] = '';
-    $doc['drug']['common_name'] = $common;
-    $doc['drug']['scientific_name'] = $scientific;
-    $doc['drug']['synonyms'] = array();
-    $doc['names']['0'] = array();   // Manjista's common names would make every copy a Maybe-duplicate
-    return allowlisted($doc);
 }
 
 // ---- preconditions ----------------------------------------------------------

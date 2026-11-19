@@ -1,0 +1,151 @@
+<?php
+/*
+ * Gate for one research (or validated) Drug JSON file, before it goes further in the pipeline.
+ * No database, no web: reads the file, ai_research/schema/drug.schema.json, ai_research/sources.json
+ * and the demo state report (ai_research/examples/demo_drugs_state.json, written by export_drugs.php).
+ *
+ * Errors (exit 1):
+ *  - not JSON, or not valid against the schema;
+ *  - file name is not the scientific-name slug (e.g. vitex-negundo.json);
+ *  - a source that does not count (not https on an allowlisted domain, ...) or a claim with none:
+ *    the research brief requires every non-blank claim to cite an allowlisted source;
+ *  - dosage, pharmacovigilance or legal status cited from fewer than two different sites
+ *    (spec decision 3; the validator then checks that the two actually agree);
+ *  - for a Drug the demo already has: a section or name language that is already filled there.
+ * Warnings (exit 0): a new Drug the importer would list as not-enough-evidence. Blank is never an error.
+ *
+ *   tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-negundo.json [--state <file>]
+ */
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit("CLI only.\n");
+}
+require_once __DIR__ . '/lib/drug_import.php';   // normalising names; loads schema, clean and export libs
+
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\check_research.php <file.json> [--state <demo_drugs_state.json>]\n";
+$args = array_slice($argv, 1);
+$file = null;
+$statePath = dirname(__DIR__, 2) . '/ai_research/examples/demo_drugs_state.json';
+for ($i = 0; $i < count($args); $i++) {
+    if ($args[$i] === '--state' && isset($args[$i + 1]) && substr($args[$i + 1], 0, 2) !== '--') {
+        $statePath = $args[++$i];
+    } elseif ($file === null && substr($args[$i], 0, 2) !== '--') {
+        $file = $args[$i];
+    } else {
+        fwrite(STDERR, $usage);
+        exit(1);
+    }
+}
+if ($file === null) {
+    fwrite(STDERR, $usage);
+    exit(1);
+}
+
+$errors = array();
+$warnings = array();
+$finish = function () use (&$errors, &$warnings, $file) {
+    foreach ($errors as $e) {
+        echo "ERROR: $e\n";
+    }
+    foreach ($warnings as $w) {
+        echo "WARNING: $w\n";
+    }
+    if ($errors) {
+        echo 'FAIL: ' . basename($file) . ': ' . count($errors) . " error(s)\n";
+        exit(1);
+    }
+    echo 'OK: ' . basename($file) . "\n";
+    exit(0);
+};
+
+$doc = json_decode((string) @file_get_contents($file), true);
+if (!is_array($doc)) {
+    $errors[] = 'not readable JSON';
+    $finish();
+}
+foreach (drug_schema_validate($doc, drug_schema_load()) as $e) {
+    $errors[] = "schema: $e";
+}
+if ($errors) {
+    $finish();
+}
+
+$key = ai_import_normalise_scientific($doc['drug']['scientific_name']);
+if ($key === '') {
+    $warnings[] = 'no scientific name: the importer will list this as not-enough-evidence';
+} else {
+    $expected = str_replace(' ', '-', $key) . '.json';
+    if (basename($file) !== $expected) {
+        $errors[] = "file name should be $expected (the scientific-name slug)";
+    }
+}
+
+list($clean, $blanked, $coreSupported) = drug_clean_document($doc, drug_clean_allowlist_load(), $log);
+foreach ($log as $line) {
+    $errors[] = $line;
+}
+
+// spec decision 3: dosage, pharmacovigilance and legal status need two sources from different sites
+$site = function (array $source) {
+    $host = strtolower((string) parse_url($source['url'], PHP_URL_HOST));
+    return $host !== '' ? preg_replace('/^www\./', '', $host) : 'book: ' . strtolower(trim($source['label']));
+};
+$needTwo = array('pharmacovigilance' => null, 'legal_status' => null, 'medical_uses' => 'dosage', 'dosage_forms' => 'dosage');
+foreach ($needTwo as $section => $onlyIfField) {
+    foreach ($doc[$section] as $i => $row) {
+        if ($onlyIfField !== null && trim($row[$onlyIfField]) === '') {
+            continue;
+        }
+        $sites = array_map($site, $row['sources']);
+        foreach ($row['notes'] as $note) {
+            $sites = array_merge($sites, array_map($site, $note['sources']));
+        }
+        if (count(array_unique($sites)) < 2) {
+            $what = $onlyIfField !== null ? "{$section}[$i] gives a $onlyIfField" : "{$section}[$i]";
+            $errors[] = "$what but cites fewer than two different sites: add a second source or leave it blank";
+        }
+    }
+}
+
+// a Drug the demo already has: only its empty sections and name languages may be researched
+$state = json_decode((string) @file_get_contents($statePath), true);
+if (!is_array($state) || !isset($state['drugs'])) {
+    $errors[] = "cannot read the demo state report $statePath (run tools\\php\\php.exe tools\\ai\\export_drugs.php)";
+    $finish();
+}
+$existing = null;
+foreach ($state['drugs'] as $d) {
+    if ($key !== '' && ai_import_normalise_scientific($d['scientific_name']) === $key) {
+        $existing = $d;
+        break;
+    }
+}
+if ($existing !== null) {
+    $who = "Drug {$existing['id']} {$existing['drug_name']}";
+    foreach ($existing['sections'] as $section => $status) {
+        if ($status === 'filled' && !empty($doc[$section])) {
+            $errors[] = "$section is already filled in the demo ($who): leave it empty, it is not researched";
+        }
+    }
+    foreach ($existing['names'] as $lang => $status) {
+        // language 1 is the scientific name: it lives in drug.scientific_name, not in names
+        if ((string) $lang !== '1' && $status === 'filled' && !empty($doc['names'][(string) $lang])) {
+            $errors[] = "names.$lang is already filled in the demo ($who): leave it empty, it is not researched";
+        }
+    }
+} else {
+    $missing = array();
+    if (!$coreSupported) {
+        $missing[] = 'no allowlisted source in drug.sources';
+    }
+    if (trim($doc['drug']['family']) === '') {
+        $missing[] = 'no family';
+    }
+    if (!drug_clean_has_section($clean)) {
+        $missing[] = 'no researched section';
+    }
+    if ($missing) {
+        $warnings[] = 'new Drug with ' . implode(', ', $missing) . ': the importer will list it as not-enough-evidence';
+    }
+}
+$finish();

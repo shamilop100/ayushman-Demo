@@ -65,12 +65,19 @@ function drug_clean_source_counts(array $source, $evidence, array $allowlist, $f
     return false;
 }
 
-/** Keep only the sources that count. */
-function drug_clean_sources(array $sources, $evidence, array $allowlist, $forNames = false)
+/** Keep only the sources that count; each dropped one is logged as "$path: source ... does not count". */
+function drug_clean_sources(array $sources, $evidence, array $allowlist, $forNames, $path, array &$log)
 {
-    return array_values(array_filter($sources, function ($s) use ($evidence, $allowlist, $forNames) {
-        return drug_clean_source_counts($s, $evidence, $allowlist, $forNames);
-    }));
+    $kept = array();
+    foreach ($sources as $s) {
+        if (drug_clean_source_counts($s, $evidence, $allowlist, $forNames)) {
+            $kept[] = $s;
+        } else {
+            $what = $s['url'] !== '' ? $s['url'] : '"' . $s['label'] . '" (no url; only counts for traditional-use)';
+            $log[] = "$path: source $what does not count";
+        }
+    }
+    return $kept;
 }
 
 /** Elements the editor produces. Anything else is unwrapped (its text kept). */
@@ -156,22 +163,28 @@ function drug_clean_html($html)
  *    keeps its text if it has its own source or the row has one (the row's citation covers it),
  *    otherwise it is blanked;
  *  - drug.sources supports the core fields (family, origin) of a new Drug.
+ * $log collects one line per dropped source and per blanked claim, with its JSON path.
  * @return array [cleaned document, number of claims blanked, core supported?]
  */
-function drug_clean_document(array $doc, array $allowlist)
+function drug_clean_document(array $doc, array $allowlist, array &$log = null)
 {
+    $log = array();
     $blanked = 0;
-    $doc['drug']['sources'] = drug_clean_sources($doc['drug']['sources'], '', $allowlist, true);
+    $blank = function ($path) use (&$blanked, &$log) {
+        $blanked++;
+        $log[] = "$path: blanked (no allowlisted source)";
+    };
+    $doc['drug']['sources'] = drug_clean_sources($doc['drug']['sources'], '', $allowlist, true, 'drug', $log);
     $coreSupported = (bool) $doc['drug']['sources'];
 
     foreach ($doc['names'] as $lang => $names) {
         $kept = array();
-        foreach ($names as $n) {
-            $n['sources'] = drug_clean_sources($n['sources'], '', $allowlist, true);
+        foreach ($names as $i => $n) {
+            $n['sources'] = drug_clean_sources($n['sources'], '', $allowlist, true, "names.{$lang}[{$i}]", $log);
             if ($n['sources']) {
                 $kept[] = $n;
             } else {
-                $blanked++;
+                $blank("names.{$lang}[{$i}]");
             }
         }
         $doc['names'][$lang] = $kept;
@@ -179,18 +192,19 @@ function drug_clean_document(array $doc, array $allowlist)
 
     foreach (DRUG_SECTIONS as $key) {
         $kept = array();
-        foreach ($doc[$key] as $row) {
+        foreach ($doc[$key] as $r => $row) {
+            $path = "{$key}[$r]";
             if (in_array($key, DRUG_NOTE_SECTIONS, true)) {
-                $row['sources'] = drug_clean_sources($row['sources'], $row['evidence'], $allowlist);
+                $row['sources'] = drug_clean_sources($row['sources'], $row['evidence'], $allowlist, false, $path, $log);
                 $row['html'] = drug_clean_html($row['html']);
                 if ($row['sources']) {
                     $kept[] = $row;
                 } else {
-                    $blanked++;
+                    $blank($path);
                 }
                 continue;
             }
-            $row['sources'] = drug_clean_sources($row['sources'], $row['evidence'], $allowlist);
+            $row['sources'] = drug_clean_sources($row['sources'], $row['evidence'], $allowlist, false, $path, $log);
             $rowCited = (bool) $row['sources'];
             $notesCited = false;
             foreach (array('notes', 'additional_notes') as $notesKey) {
@@ -199,13 +213,13 @@ function drug_clean_document(array $doc, array $allowlist)
                 }
                 foreach ($row[$notesKey] as $i => $note) {
                     $row[$notesKey][$i]['sources'] = drug_clean_sources($note['sources'],
-                        $note['evidence'] !== '' ? $note['evidence'] : $row['evidence'], $allowlist);
+                        $note['evidence'] !== '' ? $note['evidence'] : $row['evidence'], $allowlist, false, "$path.{$notesKey}[$i]", $log);
                     $row[$notesKey][$i]['html'] = drug_clean_html($note['html']);
                     $notesCited = $notesCited || (bool) $row[$notesKey][$i]['sources'];
                 }
             }
             if (!$rowCited && !$notesCited) {
-                $blanked++;
+                $blank($path);
                 continue;
             }
             if (!$rowCited) {
@@ -213,10 +227,14 @@ function drug_clean_document(array $doc, array $allowlist)
                     if (!isset($row[$notesKey])) {
                         continue;
                     }
-                    $cited = array_values(array_filter($row[$notesKey], function ($n) {
-                        return (bool) $n['sources'];
-                    }));
-                    $blanked += count($row[$notesKey]) - count($cited);
+                    $cited = array();
+                    foreach ($row[$notesKey] as $i => $note) {
+                        if ($note['sources']) {
+                            $cited[] = $note;
+                        } else {
+                            $blank("$path.{$notesKey}[$i]");
+                        }
+                    }
                     $row[$notesKey] = $cited;
                 }
             }

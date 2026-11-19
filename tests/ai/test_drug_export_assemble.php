@@ -154,6 +154,12 @@ same('medical_uses: ints, part via lookup, efficacy, referene -> label or url', 
         'notes' => array()),
 ), $doc['medical_uses']);
 
+// medical-use evidence comes from its Reliability (efficency_set): Traditional use wins, then evidence
+$raw['efficacy'] = array(10 => array('Clinical evidence', 'Traditional use'), 11 => array('Preclinical evidence'));
+$doc = drug_export_assemble($raw);
+same('Reliability "Traditional use" -> evidence traditional-use, Pre/Clinical evidence -> evidence-based',
+    array('traditional-use', 'evidence-based'), array_column($doc['medical_uses'], 'evidence'));
+
 // ---- pharmacology sections ------------------------------------------------
 $raw = minimal_raw();
 $raw['rows'] = array(

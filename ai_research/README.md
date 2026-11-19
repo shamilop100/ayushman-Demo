@@ -37,8 +37,10 @@ tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>                   
 ```
 
 - New Drug: named "Common (Scientific)", `ai_generated = 1`, placeholder icon `No_Image.png`, names in every language, description notes, one `logs` row by `ai-importer`.
+- Structured sections (parts used, natural content, medical uses + medical-use notes, dosage forms, food forms, important formulations, lab values, legal status): each row with its notes in the section's context, and one blank note when it has none (the pages INNER JOIN notes, so a row without a note is invisible). A row's first source goes to its reference column (`referene` / `refrence`) where it has one, otherwise to its first note's link; further sources are added to that note as a "References" line.
+- Medical uses: a part the demo does not have yet is added to `drug___part`; Reliability values must exist in `efficency_set` (otherwise the Drug is invalid); a `traditional-use` claim always gets Reliability "Traditional use", which is how the page labels it; an `evidence-based` claim must carry "Preclinical evidence" or "Clinical evidence" (and not "Traditional use"), otherwise the Drug is invalid.
 - Same scientific name as an existing Drug (author and case ignored) → `skipped-existing`, nothing written (filling existing Drugs comes with ticket 05). A scientific name, synonym or common name that only matches another Drug's synonym or name → `maybe-duplicate`, nothing written. A dry run judges later files in the folder as if earlier ones had been imported, so it reports what a real run would do.
-- Sections other than the description come with tickets 03 and 04. Note HTML is not sanitised yet (ticket 05): do not import unvalidated research output before then.
+- The pharmacology sections come with ticket 04. Note HTML is not sanitised yet (ticket 05): do not import unvalidated research output before then.
 - Every inserted row is listed in `ai_import_row`. `--undo` deletes exactly those rows and marks the batch undone; the `ai_import_*` tables keep the audit. Undo refuses if an admin or another batch has added rows to one of the batch's Drugs.
 
 ## Tests

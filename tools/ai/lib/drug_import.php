@@ -5,14 +5,17 @@
  * mysqli must be in exception mode (MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT).
  */
 require_once __DIR__ . '/drug_schema.php';
+require_once __DIR__ . '/drug_export.php';   // DRUG_RELIABILITY_* (the export reads evidence back from Reliability)
 
 const AI_IMPORT_PLACEHOLDER = '../images/No_Image.png';
 
 /** Tables the importer may insert into, and so the only tables undo may delete from. */
-const AI_IMPORT_TABLES = array('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs');
+const AI_IMPORT_TABLES = array('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'drug___part',
+    'efficency_set_map', 'drug___part_used', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
+    'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status');
 
 /** Tables whose AUTO_INCREMENT counter a dry run uses up and then restores. */
-const AI_IMPORT_COUNTED_TABLES = array('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'ai_import_row');
+const AI_IMPORT_COUNTED_TABLES = array(...AI_IMPORT_TABLES, 'ai_import_row');
 
 /** Section tables that hang off a Drug by single_drug_id (undo checks nobody else added rows to them). */
 const AI_DRUG_SECTION_TABLES = array('drug___part_used', 'drug___natural_content', 'drug___medical_uses',
@@ -183,24 +186,28 @@ function ai_import_html_escape($s)
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
+/** A source as one line item: a link when it has a url, else its label. */
+function ai_import_source_html(array $s)
+{
+    $label = $s['label'] !== '' ? $s['label'] : $s['url'];
+    return $s['url'] !== ''
+        ? '<a href="' . ai_import_html_escape($s['url']) . '" target="_blank">' . ai_import_html_escape($label) . '</a>'
+        : ai_import_html_escape($label);
+}
+
 /**
- * notes columns for one note object: first source -> link / link_word, further sources appended
- * to the HTML as a "References" line, blank photo -> the placeholder.
+ * notes columns for one note object: the note's first source -> link / link_word; its further
+ * sources and $extraSources (a row's sources that have no column of their own) are appended to
+ * the HTML as a "References" line; blank photo -> the placeholder.
  */
-function ai_import_note_columns(array $note, $refTable, $refId, $context)
+function ai_import_note_columns(array $note, $refTable, $refId, $context, array $extraSources = array())
 {
     $sources = $note['sources'];
     $first = $sources ? array_shift($sources) : array('url' => '', 'label' => '');
+    $references = array_merge($sources, $extraSources);
     $html = $note['html'];
-    if ($sources) {
-        $links = array();
-        foreach ($sources as $s) {
-            $label = $s['label'] !== '' ? $s['label'] : $s['url'];
-            $links[] = $s['url'] !== ''
-                ? '<a href="' . ai_import_html_escape($s['url']) . '" target="_blank">' . ai_import_html_escape($label) . '</a>'
-                : ai_import_html_escape($label);
-        }
-        $html .= '<p>References: ' . implode(', ', $links) . '</p>';
+    if ($references) {
+        $html .= '<p>References: ' . implode(', ', array_map('ai_import_source_html', $references)) . '</p>';
     }
     return array(
         'heading' => $note['heading'],
@@ -215,8 +222,180 @@ function ai_import_note_columns(array $note, $refTable, $refId, $context)
     );
 }
 
-/** Write one new Drug with its names, description and audit log row. @return int new drug id */
-function ai_import_write_new_drug(AiImportRecorder $w, array $doc)
+/** The note the admin's Add forms store when nothing is entered; every section row needs one. */
+function ai_import_blank_note()
+{
+    return array('heading' => '', 'html' => '', 'photo' => '', 'photo_tag' => '', 'evidence' => '', 'sources' => array());
+}
+
+/** A reference column value from a row's sources: the first one's url when it has one, else its label. */
+function ai_import_ref_value(array $sources)
+{
+    if (!$sources) {
+        return '';
+    }
+    return $sources[0]['url'] !== '' ? $sources[0]['url'] : $sources[0]['label'];
+}
+
+/**
+ * The structured sections: JSON key => [table, notes context, function(row, partId) => columns,
+ * reference column that takes the row's first source, or null].
+ * The pages INNER JOIN notes, so every row is written with at least one note.
+ */
+function ai_import_structured_sections()
+{
+    return array(
+        'parts_used' => array('drug___part_used', 'PARTS USED NOTES', function ($r, $partId) {
+            return array('part_used_id' => $partId($r['part']), 'name_of_partUsed' => $r['name'], 'property_partUsed' => $r['property_html']);
+        }, null),
+        'natural_content' => array('drug___natural_content', 'NATURAL CONTENT', function ($r) {
+            return array('type' => $r['type'], 'category' => $r['category'], 'sub_category' => $r['sub_category'],
+                'phyto_chemical' => $r['phyto_chemical'], 'parts_used' => $r['parts_used'], 'range_of_value' => $r['range_of_value']);
+        }, null),
+        'medical_uses' => array('drug___medical_uses', 'MEDICAL USERS', function ($r, $partId) {
+            return array('medical_use_Type' => $r['medical_use_type'], 'type' => $r['type'], 'diseases' => $r['diseases'],
+                'disease_condition' => $r['disease_condition'], 'part_used_id' => $partId($r['part']), 'ROA' => $r['roa'],
+                'dosage_form' => $r['dosage_form'], 'dosage' => $r['dosage']);
+        }, 'referene'),
+        'dosage_forms' => array('drug___dosage_form', 'DOSAGE FORM', function ($r) {
+            return array('part_used' => $r['part_used'], 'brand_name' => $r['brand_name'], 'content_specification' => $r['content_specification'],
+                'company' => $r['company'], 'dosage_form' => $r['dosage_form'], 'form_used_inside' => $r['form_used_inside'],
+                'roa' => $r['roa'], 'dosage' => $r['dosage'], 'uses' => $r['uses_html']);
+        }, null),
+        'food_forms' => array('drug___food_form_used', 'FOOD FORM USED', function ($r) {
+            return array('food_form_used' => $r['food_form_used'], 'name_of_product' => $r['name_of_product'],
+                'parts_used' => $r['parts_used'], 'company_name' => $r['company_name']);
+        }, null),
+        'important_formulations' => array('drug___important_formulations', 'IMPORTANT FORMULATION', function ($r) {
+            return array('formulation' => $r['formulation'], 'parts_used' => $r['parts_used'], 'system_of_medicine' => $r['system_of_medicine'],
+                'dosage_form_under' => $r['dosage_form_under'], 'dosage_form_som' => $r['dosage_form_som']);
+        }, 'refrence'),
+        'lab_values' => array('drug___lab_values', 'LAB VALUES', function ($r) {
+            return array('type' => $r['type'], 'part_used' => $r['part_used'], 'test_for' => $r['test_for'],
+                'test_name' => $r['test_name'], 'refrence_value' => $r['reference_value'], 'index_sort' => $r['index_sort']);
+        }, null),
+        'legal_status' => array('drug___legal_status', 'LEGAL STATUS', function ($r) {
+            return array('legal_status' => $r['legal_status'], 'refrence' => $r['authority'], 'parts_used' => $r['parts_used']);
+        }, null),
+    );
+}
+
+/** Notes contexts that hang off a section table's rows (undo checks nobody else added any). */
+const AI_SECTION_NOTE_CONTEXTS = array(
+    'drug___part_used' => array('PARTS USED NOTES', 'PARTS USED NOTES ADDITIONAL'),
+    'drug___natural_content' => array('NATURAL CONTENT'),
+    'drug___medical_uses' => array('MEDICAL USERS'),
+    'drug___dosage_form' => array('DOSAGE FORM'),
+    'drug___food_form_used' => array('FOOD FORM USED'),
+    'drug___important_formulations' => array('IMPORTANT FORMULATION'),
+    'drug___lab_values' => array('LAB VALUES'),
+    'drug___legal_status' => array('LEGAL STATUS'),
+);
+
+/** Reliability values (efficency_set): indicator => id. */
+function ai_import_reliability(mysqli $con)
+{
+    $out = array();
+    foreach ($con->query('SELECT id, efficency_indicator FROM efficency_set')->fetch_all(MYSQLI_ASSOC) as $r) {
+        $out[$r['efficency_indicator']] = (int) $r['id'];
+    }
+    return $out;
+}
+
+/** A medical use's Reliability values, without repeats; a traditional-use claim always carries "Traditional use". */
+function ai_import_medical_use_reliability(array $mu)
+{
+    $values = $mu['efficacy'];
+    if ($mu['evidence'] === 'traditional-use') {
+        $values[] = DRUG_RELIABILITY_TRADITIONAL;
+    }
+    return array_values(array_unique($values));
+}
+
+/**
+ * Why a Drug's medical uses cannot be written, if at all: Reliability values the demo does not know,
+ * or evidence that disagrees with Reliability (the page shows Reliability, and export reads evidence
+ * back from it). An evidence-based claim must say its level (Preclinical / Clinical evidence); which
+ * level is not guessed.
+ * @return string[] problems; the Drug is invalid when there are any
+ */
+function ai_import_reliability_problems(array $doc, array $reliability)
+{
+    $problems = array();
+    foreach ($doc['medical_uses'] as $i => $mu) {
+        $values = ai_import_medical_use_reliability($mu);
+        foreach ($values as $v) {
+            if (!isset($reliability[$v])) {
+                $problems[] = "medical_uses[$i]: unknown Reliability value \"$v\" (known: " . implode(', ', array_keys($reliability)) . ')';
+            }
+        }
+        if ($mu['evidence'] === 'evidence-based') {
+            if (in_array(DRUG_RELIABILITY_TRADITIONAL, $values, true)) {
+                $problems[] = "medical_uses[$i]: evidence-based but Reliability says " . DRUG_RELIABILITY_TRADITIONAL;
+            } elseif (!array_intersect(DRUG_RELIABILITY_EVIDENCE, $values)) {
+                $problems[] = "medical_uses[$i]: evidence-based needs Reliability " . implode(' or ', DRUG_RELIABILITY_EVIDENCE);
+            }
+        }
+    }
+    return $problems;
+}
+
+/** drug___part id for a part name; a part the demo does not have yet is added (and tracked). */
+function ai_import_part_id(mysqli $con, AiImportRecorder $w, $part)
+{
+    $stmt = $con->prepare('SELECT id FROM drug___part WHERE part = ? LIMIT 1');
+    $stmt->bind_param('s', $part);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_row();
+    $stmt->close();
+    return $row ? (int) $row[0] : $w->insert('drug___part', array('part' => $part));
+}
+
+/** Write the structured sections of a new Drug. */
+function ai_import_write_structured(mysqli $con, AiImportRecorder $w, $drugId, array $doc, array $reliability)
+{
+    $partId = function ($part) use ($con, $w) {
+        return ai_import_part_id($con, $w, $part);
+    };
+    foreach (ai_import_structured_sections() as $key => $section) {
+        list($table, $context, $columns, $refColumn) = $section;
+        foreach ($doc[$key] as $r) {
+            $cols = array('single_drug_id' => $drugId) + $columns($r, $partId);
+            $extra = $r['sources'];
+            if ($refColumn !== null) {
+                $cols[$refColumn] = ai_import_ref_value($extra);
+                $extra = array_slice($extra, 1);
+            }
+            $rowId = $w->insert($table, $cols);
+            $notes = $r['notes'] ? $r['notes'] : array(ai_import_blank_note());
+            if ($refColumn === null && $extra && !$notes[0]['sources']) {
+                // no reference column: the row's first source becomes its first note's link (architecture §3)
+                $notes[0]['sources'] = array(array_shift($extra));
+            }
+            foreach ($notes as $i => $note) {
+                $w->insert('notes', ai_import_note_columns($note, $table, $rowId, $context, $i === 0 ? $extra : array()));
+            }
+            if ($key === 'parts_used') {
+                foreach ($r['additional_notes'] as $note) {
+                    $w->insert('notes', ai_import_note_columns($note, $table, $rowId, 'PARTS USED NOTES ADDITIONAL'));
+                }
+            }
+            if ($key === 'medical_uses') {
+                foreach (ai_import_medical_use_reliability($r) as $value) {
+                    $w->insert('efficency_set_map', array('ref_id' => $rowId, 'efficency_id' => $reliability[$value],
+                        'ref_tableName' => 'drug___medical_uses', 'context' => 'MEDICAL USERS'));
+                }
+            }
+        }
+    }
+    foreach ($doc['medical_uses_notes'] as $note) {
+        // drug-level medical-use narrative: ref_id is the Drug id (section_medical_users.php)
+        $w->insert('notes', ai_import_note_columns($note, 'drug___medical_uses', $drugId, 'MEDICAL USES NOTES'));
+    }
+}
+
+/** Write one new Drug: core row, names, description, structured sections, audit log row. @return int new drug id */
+function ai_import_write_new_drug(mysqli $con, AiImportRecorder $w, array $doc, array $reliability)
 {
     $drug = $doc['drug'];
     $drugId = $w->insert('drug___single_drug', array(
@@ -234,6 +413,7 @@ function ai_import_write_new_drug(AiImportRecorder $w, array $doc)
     foreach ($doc['description'] as $note) {
         $w->insert('notes', ai_import_note_columns($note, 'drug___single_drug', $drugId, 'SINGLE DRUG NOTES'));
     }
+    ai_import_write_structured($con, $w, $drugId, $doc, $reliability);
     // audit: same shape as admin/Admin/function_logs.php writes, user ai-importer instead of a login
     $w->insert('logs', array(
         'user_name' => 'ai-importer', 'module' => 'DRUGS', 'section' => 'GENERAL DETAILES', 'action' => 'AI import',
@@ -248,7 +428,7 @@ function ai_import_write_new_drug(AiImportRecorder $w, array $doc)
  * run (dry or real) see it.
  * @return array ['file', 'scientific_name', 'display_name', 'drug_id', 'outcome', 'message']
  */
-function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$index, $dryRun)
+function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$index, array $reliability, $dryRun)
 {
     $result = array('file' => basename($path), 'scientific_name' => '', 'display_name' => '',
         'drug_id' => null, 'outcome' => 'invalid', 'message' => '');
@@ -279,10 +459,16 @@ function ai_import_file(mysqli $con, $batchId, $path, array $schema, array &$ind
         return $result;
     }
 
+    $problems = ai_import_reliability_problems($doc, $reliability);
+    if ($problems) {
+        $result['message'] = implode('; ', $problems);
+        return $result;
+    }
+
     $w = new AiImportRecorder($con);
     $con->begin_transaction();
     try {
-        $drugId = ai_import_write_new_drug($w, $doc);
+        $drugId = ai_import_write_new_drug($con, $w, $doc, $reliability);
         $w->track($batchId, $drugId);
         if ($dryRun) {
             $con->rollback();
@@ -367,10 +553,11 @@ function ai_import_run(mysqli $con, $dir, $dryRun)
     }
 
     $index = ai_import_name_index($con);
+    $reliability = ai_import_reliability($con);
     $drugs = array();
     try {
         foreach (ai_import_files($dir) as $path) {
-            $r = ai_import_file($con, $batchId, $path, $schema, $index, $dryRun);
+            $r = ai_import_file($con, $batchId, $path, $schema, $index, $reliability, $dryRun);
             if (!$dryRun) {
                 $log = $con->prepare('INSERT INTO ai_import_drug (batch_id, file, scientific_name, drug_id, outcome, message) VALUES (?, ?, ?, ?, ?, ?)');
                 $log->bind_param('ississ', $batchId, $r['file'], $r['scientific_name'], $r['drug_id'], $r['outcome'], $r['message']);
@@ -388,39 +575,63 @@ function ai_import_run(mysqli $con, $dir, $dryRun)
 }
 
 /**
- * Rows that reference the batch's Drugs but are not this batch's own rows: added by an admin,
- * or by another batch. Undo would orphan them, so it refuses.
+ * Rows that hang off what the batch added (its Drugs, their section rows, new parts) but are not
+ * this batch's own rows: added by an admin or another batch. Undo would orphan them, so it refuses.
  * @return string[] "Drug 26: 1 row(s) in drug___single_drug_names"
  */
 function ai_import_foreign_rows(mysqli $con, $batchId)
 {
-    $stmt = $con->prepare("SELECT row_id FROM ai_import_row WHERE batch_id = ? AND table_name = 'drug___single_drug'");
+    $stmt = $con->prepare('SELECT table_name, row_id FROM ai_import_row WHERE batch_id = ?');
     $stmt->bind_param('i', $batchId);
     $stmt->execute();
-    $drugIds = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'row_id');
+    $tracked = array();
+    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
+        $tracked[$r['table_name']][] = (int) $r['row_id'];
+    }
     $stmt->close();
+    $ids = function ($table) use ($tracked) {
+        return isset($tracked[$table]) ? $tracked[$table] : array();
+    };
 
-    $checks = array(
-        'drug___single_drug_names' => 'SELECT id FROM drug___single_drug_names WHERE drug_id = ?',
-        'notes' => "SELECT id FROM notes WHERE ref_tableName = 'drug___single_drug' AND ref_id = ?",
-        'logs' => "SELECT id FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = ?",
-    );
-    foreach (AI_DRUG_SECTION_TABLES as $table) {
-        $checks[$table] = "SELECT id FROM `$table` WHERE single_drug_id = ?";
+    // [what owns the rows, table to count in, SELECT id ... with one ? for the owner's id, owner id]
+    $checks = array();
+    foreach ($ids('drug___single_drug') as $drugId) {
+        $owner = "Drug $drugId";
+        $checks[] = array($owner, 'drug___single_drug_names', 'SELECT id FROM drug___single_drug_names WHERE drug_id = ?', $drugId);
+        $checks[] = array($owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___single_drug' AND ref_id = ?", $drugId);
+        $checks[] = array($owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = ?", $drugId);
+        $checks[] = array($owner, 'logs', "SELECT id FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = ?", $drugId);
+        foreach (AI_DRUG_SECTION_TABLES as $table) {
+            $checks[] = array($owner, $table, "SELECT id FROM `$table` WHERE single_drug_id = ?", $drugId);
+        }
+    }
+    foreach (AI_SECTION_NOTE_CONTEXTS as $table => $contexts) {
+        $in = "'" . implode("', '", $contexts) . "'";   // constants, no user input
+        foreach ($ids($table) as $rowId) {
+            $checks[] = array("$table row $rowId", 'notes', "SELECT id FROM notes WHERE ref_tableName = '$table' AND context IN ($in) AND ref_id = ?", $rowId);
+        }
+    }
+    foreach ($ids('drug___medical_uses') as $rowId) {
+        $checks[] = array("drug___medical_uses row $rowId", 'efficency_set_map',
+            "SELECT id FROM efficency_set_map WHERE ref_tableName = 'drug___medical_uses' AND ref_id = ?", $rowId);
+    }
+    foreach ($ids('drug___part') as $partId) {
+        foreach (array('drug___part_used', 'drug___medical_uses') as $table) {
+            $checks[] = array("part $partId", $table, "SELECT id FROM `$table` WHERE part_used_id = ?", $partId);
+        }
     }
 
     $found = array();
-    foreach ($drugIds as $drugId) {
-        foreach ($checks as $table => $sql) {
-            $stmt = $con->prepare("SELECT COUNT(*) FROM ($sql) t
-                WHERE NOT EXISTS (SELECT 1 FROM ai_import_row r WHERE r.batch_id = ? AND r.table_name = ? AND r.row_id = t.id)");
-            $stmt->bind_param('iis', $drugId, $batchId, $table);
-            $stmt->execute();
-            $count = (int) $stmt->get_result()->fetch_row()[0];
-            $stmt->close();
-            if ($count > 0) {
-                $found[] = "Drug $drugId: $count row(s) in $table";
-            }
+    foreach ($checks as $c) {
+        list($owner, $table, $sql, $ownerId) = $c;
+        $stmt = $con->prepare("SELECT COUNT(*) FROM ($sql) t
+            WHERE NOT EXISTS (SELECT 1 FROM ai_import_row r WHERE r.batch_id = ? AND r.table_name = ? AND r.row_id = t.id)");
+        $stmt->bind_param('iis', $ownerId, $batchId, $table);
+        $stmt->execute();
+        $count = (int) $stmt->get_result()->fetch_row()[0];
+        $stmt->close();
+        if ($count > 0) {
+            $found[] = "$owner: $count row(s) in $table";
         }
     }
     return $found;

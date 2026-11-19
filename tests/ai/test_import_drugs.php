@@ -109,6 +109,19 @@ function import_cli(array $args)
     return array(proc_close($p), $out);
 }
 
+/** One Drug as Drug JSON, via the exporter. */
+function export_drug($id)
+{
+    $cmd = array(PHP_BINARY, __DIR__ . '/../../tools/ai/export_drugs.php', '--drug', (string) $id);
+    $p = proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes, dirname(__DIR__, 2));
+    $json = stream_get_contents($pipes[1]);
+    stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    proc_close($p);
+    return json_decode($json, true);
+}
+
 function batch_id_from($out)
 {
     return preg_match('/^Batch (\d+)/m', $out, $m) ? (int) $m[1] : 0;
@@ -313,5 +326,87 @@ list($code, $out) = import_cli(array('--undo', (string) $batch));
 same('undo works once the admin row is gone', 0, $code);
 same('undo after the guard test restores every table', array(), changed_tables($start, snapshot()));
 
+// ---- structured sections: a Manjista copy matches the original --------------
+$structured = array('parts_used', 'natural_content', 'medical_uses', 'medical_uses_notes', 'dosage_forms',
+    'food_forms', 'important_formulations', 'lab_values', 'legal_status');
+$dir = fixture_dir(array('testia-sectionii.json' => manjista_as('Testsection', 'Testia sectionii')));
+list($code, $out) = import_cli(array($dir));
+same('section copy imports', 0, $code);
+$batch = batch_id_from($out);
+$copyId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testsection (Testia sectionii)'")[0]['id'];
+$copy = export_drug($copyId);
+foreach ($structured as $section) {
+    same("copy matches Manjista: $section", $manjistaDoc[$section], $copy[$section]);
+}
+import_cli(array('--undo', (string) $batch));
+same('undo after the section copy restores every table', array(), changed_tables($start, snapshot()));
+
+// ---- section rules: note per row, Traditional use label, sources, new part, fixed lists
+$extra = manjista_as('Testextra', 'Testia extraii');
+$extra['natural_content'] = array(
+    array('type' => 1, 'category' => 'Alkaloid', 'sub_category' => '', 'phyto_chemical' => 'Testine',
+        'parts_used' => 'Root', 'range_of_value' => '', 'evidence' => 'evidence-based', 'sources' => array(), 'notes' => array()),
+    array('type' => 1, 'category' => 'Alkaloid', 'sub_category' => '', 'phyto_chemical' => 'Testone',
+        'parts_used' => 'Root', 'range_of_value' => '', 'evidence' => 'evidence-based', 'notes' => array(),
+        'sources' => array(array('url' => 'https://pubchem.ncbi.nlm.nih.gov/a', 'label' => 'PubChem'),
+            array('url' => 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label' => 'PMC study'))),
+);
+$extra['medical_uses'] = array(array('medical_use_type' => 0, 'type' => 1, 'diseases' => 'Fever', 'disease_condition' => '',
+    'part' => 'Rhizome', 'roa' => 'Oral', 'dosage_form' => '', 'dosage' => '', 'efficacy' => array('Traditional use', 'Traditional use'),
+    'evidence' => 'traditional-use', 'notes' => array(),
+    'sources' => array(array('url' => '', 'label' => 'Charaka Samhita'), array('url' => 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label' => 'PMC'))));
+$noLevel = manjista_as('Testnolevel', 'Testia nolevelii');      // evidence-based but no evidence level
+$noLevel['medical_uses'][0]['evidence'] = 'evidence-based';
+$noLevel['medical_uses'][0]['efficacy'] = array();
+$mixed = manjista_as('Testmixed', 'Testia mixedii');            // evidence-based yet labelled Traditional use
+$mixed['medical_uses'][0]['evidence'] = 'evidence-based';
+$mixed['medical_uses'][0]['efficacy'] = array('Traditional use', 'Clinical evidence');
+$badLab = manjista_as('Testlab', 'Testia labii');
+$badLab['lab_values'][0]['type'] = 'Smell Test';
+$badLegal = manjista_as('Testlegal', 'Testia legalii');
+$badLegal['legal_status'][0]['authority'] = 'WHO';
+$badReliability = manjista_as('Testrel', 'Testia relii');
+$badReliability['medical_uses'][0]['efficacy'] = array('Very strong');
+$dir = fixture_dir(array('a-extra.json' => $extra, 'b-lab.json' => $badLab, 'c-legal.json' => $badLegal, 'd-rel.json' => $badReliability,
+    'e-nolevel.json' => $noLevel, 'f-mixed.json' => $mixed));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+$outcomes = array();
+foreach (rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = ? ORDER BY id', array($batch)) as $r) {
+    $outcomes[$r['file']] = $r['outcome'];
+}
+same('values outside the fixed lists, or evidence that disagrees with Reliability, make the Drug invalid',
+    array('a-extra.json' => 'imported', 'b-lab.json' => 'invalid', 'c-legal.json' => 'invalid', 'd-rel.json' => 'invalid',
+        'e-nolevel.json' => 'invalid', 'f-mixed.json' => 'invalid'), $outcomes);
+check('report says which Reliability value is unknown', strpos($out, 'Very strong') !== false, $out);
+$extraId = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testextra (Testia extraii)'")[0]['id'];
+$got = export_drug($extraId);
+$blankNote = array('heading' => '', 'html' => '', 'photo' => '', 'photo_tag' => '', 'evidence' => '', 'sources' => array());
+same('a row without notes gets one blank note (the pages INNER JOIN notes)', array($blankNote), $got['natural_content'][0]['notes']);
+$mu = $got['medical_uses'][0];
+same('row without a reference column: first source -> its note link, further sources -> References line', array(
+    array(array('url' => 'https://pubchem.ncbi.nlm.nih.gov/a', 'label' => 'PubChem')),
+    '<p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
+), array($got['natural_content'][1]['notes'][0]['sources'], $got['natural_content'][1]['notes'][0]['html']));
+same('traditional-use claim keeps one Reliability "Traditional use" (no duplicates)', array(array('Traditional use'), 'traditional-use'), array($mu['efficacy'], $mu['evidence']));
+same('new part is created and used', 'Rhizome', $mu['part']);
+same('first source -> referene, further sources -> References line in the note', array(
+    array(array('url' => '', 'label' => 'Charaka Samhita')),
+    '<p>References: <a href="https://pubmed.ncbi.nlm.nih.gov/1/" target="_blank">PMC</a></p>',
+), array($mu['sources'], $mu['notes'][0]['html']));
+
+// undo refuses while an admin note hangs off an imported row
+$ncId = (int) rows('SELECT id FROM drug___natural_content WHERE single_drug_id = ?', array($extraId))[0]['id'];
+$con->query("INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES ('admin', '<p>x</p>', 'drug___natural_content', $ncId, 'NATURAL CONTENT')");
+$adminNote = $con->insert_id;
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('undo refuses when an admin added a note to an imported row', 1, $code);
+check('undo names the notes table', strpos($out, 'notes') !== false, $out);
+$con->query("DELETE FROM notes WHERE id = $adminNote");
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('undo works once the admin note is gone', 0, $code);
+same('undo after the section rules batch restores every table (new part removed too)', array(), changed_tables($start, snapshot()));
+
 finish();
+
 

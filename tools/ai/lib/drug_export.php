@@ -115,11 +115,25 @@ function drug_export_natural_content(array $raw)
     return $out;
 }
 
+/** Reliability (efficency_set) values that say how a medical use is supported. */
+const DRUG_RELIABILITY_TRADITIONAL = 'Traditional use';
+const DRUG_RELIABILITY_EVIDENCE = array('Preclinical evidence', 'Clinical evidence');
+
+/** A medical use's evidence, read from its Reliability: Traditional use wins, then any evidence level. */
+function drug_export_evidence_from_reliability(array $efficacy)
+{
+    if (in_array(DRUG_RELIABILITY_TRADITIONAL, $efficacy, true)) {
+        return 'traditional-use';
+    }
+    return array_intersect(DRUG_RELIABILITY_EVIDENCE, $efficacy) ? 'evidence-based' : '';
+}
+
 function drug_export_medical_uses(array $raw)
 {
     $out = array();
     foreach (drug_export_rows($raw, 'drug___medical_uses') as $r) {
         $id = (int) $r['id'];
+        $efficacy = isset($raw['efficacy'][$id]) ? array_map('drug_export_str', $raw['efficacy'][$id]) : array();
         $out[] = array(
             'medical_use_type' => drug_export_int($r['medical_use_Type']),
             'type' => drug_export_int($r['type']),
@@ -129,8 +143,8 @@ function drug_export_medical_uses(array $raw)
             'roa' => drug_export_str($r['ROA']),
             'dosage_form' => drug_export_str($r['dosage_form']),
             'dosage' => drug_export_str($r['dosage']),
-            'efficacy' => isset($raw['efficacy'][$id]) ? array_map('drug_export_str', $raw['efficacy'][$id]) : array(),
-            'evidence' => '',
+            'efficacy' => $efficacy,
+            'evidence' => drug_export_evidence_from_reliability($efficacy),
             'sources' => drug_export_ref_sources($r['referene']),
             'notes' => drug_export_notes_for($raw['notes'], 'drug___medical_uses', $id, 'MEDICAL USERS'),
         );

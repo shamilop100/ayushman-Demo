@@ -87,7 +87,7 @@
     },
 
     "medical_uses": {
-      "description": "drug___medical_uses. sources[0] maps to the referene column; efficacy = efficency_set indicators (context MEDICAL USERS); notes: MEDICAL USERS.",
+      "description": "drug___medical_uses. sources[0] maps to the referene column (url if it has one, else label); efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
       "type": "array",
       "items": {
         "type": "object",
@@ -102,7 +102,7 @@
           "roa": {"type": "string", "description": "ROA (route of administration)"},
           "dosage_form": {"type": "string"},
           "dosage": {"type": "string"},
-          "efficacy": {"type": "array", "items": {"type": "string"}, "description": "efficency_set.efficency_indicator values"},
+          "efficacy": {"type": "array", "items": {"type": "string"}, "description": "Reliability column: efficency_set.efficency_indicator values (demo: Traditional use, Preclinical evidence, Clinical evidence). The importer rejects a Drug with an unknown value, adds Traditional use to every traditional-use claim, and rejects an evidence-based claim without Preclinical or Clinical evidence (or with Traditional use). Export derives evidence from it."},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"}

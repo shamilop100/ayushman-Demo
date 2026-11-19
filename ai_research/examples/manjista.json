@@ -212,7 +212,7 @@
             "efficacy": [
                 "Traditional use"
             ],
-            "evidence": "",
+            "evidence": "traditional-use",
             "sources": [
                 {
                     "url": "",
@@ -242,7 +242,7 @@
             "efficacy": [
                 "Traditional use"
             ],
-            "evidence": "",
+            "evidence": "traditional-use",
             "sources": [
                 {
                     "url": "",
@@ -272,7 +272,7 @@
             "efficacy": [
                 "Preclinical evidence"
             ],
-            "evidence": "",
+            "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "",

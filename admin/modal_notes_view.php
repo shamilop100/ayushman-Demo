@@ -1,3 +1,25 @@
+<?php
+/*
+ * NOTES popup image helper.
+ * $photo is what the upload code stored in notes.photo, e.g. "../images/Natural_contents/x.jpg"
+ * (relative to the section's back_end/front_end folder). The real file lives in
+ * admin/Admin/<section>/images/..., so leading "../" is dropped and the rest is looked up there.
+ * If the value is empty, unsafe or the file is missing, the "No Image" placeholder URL is returned.
+ */
+if (!function_exists('notes_popup_img_src')) {
+    function notes_popup_img_src($root_uri, $fold, $photo)
+    {
+        $base        = rtrim($root_uri, '/') . '/Admin/';
+        $placeholder = $base . 'Drugs/images/No_Image.png';
+        $rel = ltrim(preg_replace('#^(\.\.?/)+#', '', trim((string) $photo)), '/');
+        if ($rel === '' || strpos($rel, '..') !== false || strpos($rel, "\0") !== false
+            || !is_file(__DIR__ . '/Admin/' . $fold . '/' . $rel)) {
+            return $placeholder;
+        }
+        return $base . $fold . '/' . implode('/', array_map('rawurlencode', explode('/', $rel)));
+    }
+}
+?>
 <!-- modal for notes -->
 <div class="modal fade modal-drug" id="modal_view_notesMain">
     <div class="modal-dialog modal-lg">
@@ -68,8 +90,8 @@ if(isset($_REQUEST['note_id'])){
 	 
 
  
-            $ROOT_URI = 'http://localhost/FRZ_PROJECTS/7%20.%20AYUSHMAN%20NEW/MRK%2010.1/';
-             $ROOT_URI_IMG =  $ROOT_URI.'/Admin/'.$fold.'/';
+            include_once __DIR__ . '/constant-values.php';   // DEMO: $ROOT_URI (was a hardcoded XAMPP address)
+            $NOTES_PLACEHOLDER = notes_popup_img_src($ROOT_URI, $fold, '');
 
 //		selecting data from the table notes using prepaid statement
     
@@ -88,12 +110,8 @@ $query_select_notes->execute();
 
         <div class="col-md-12">
             <div class="col-md-6 mt-5" style="margin-top: 30px;">
-                <?php if($row_natural_notes['photo']!=""){ ?>
-                <img src="<?php echo $ROOT_URI_IMG ?>/<?php echo $row_natural_notes['photo']; ?>" width="100%"
-                    style="border:solid">
-                <?php }else{
-                echo ' <img src="'.  $ROOT_URI_IMG .'/images/No_Image.png" width="100%" style="border:solid">';
-            } ?>
+                <img src="<?php echo htmlspecialchars(notes_popup_img_src($ROOT_URI, $fold, $row_natural_notes['photo']), ENT_QUOTES, 'UTF-8'); ?>" width="100%"
+                    style="border:solid" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($NOTES_PLACEHOLDER, ENT_QUOTES, 'UTF-8'); ?>';">
                 <br>
                 <p style="text-align:center; font-weight: bold;"><?php echo $row_natural_notes['photo_tag']; ?></p>
             </div>
@@ -150,8 +168,8 @@ if(isset($_REQUEST['note_id_user'])){
 	 
 
  
-            $ROOT_URI = 'http://localhost/FRZ_PROJECTS/7%20.%20AYUSHMAN%20NEW/MRK%2010.1/';
-             $ROOT_URI_IMG =  $ROOT_URI.'/Admin/'.$fold.'/';
+            include_once __DIR__ . '/constant-values.php';   // DEMO: $ROOT_URI (was a hardcoded XAMPP address)
+            $NOTES_PLACEHOLDER = notes_popup_img_src($ROOT_URI, $fold, '');
 
 //		selecting data from the table notes using prepaid statement
     
@@ -172,8 +190,8 @@ $query_select_notes->execute();
         <?php if($row_natural_notes['photo']!=""  && $row_natural_notes['photo']!="../images/No_Image.png"){ ?>
             <div class="col-md-6 mt-5" style="margin-top: 30px;">
              
-                <img src="<?php echo $ROOT_URI_IMG ?>/<?php echo $row_natural_notes['photo']; ?>" width="100%"
-                    style="border:solid">
+                <img src="<?php echo htmlspecialchars(notes_popup_img_src($ROOT_URI, $fold, $row_natural_notes['photo']), ENT_QUOTES, 'UTF-8'); ?>" width="100%"
+                    style="border:solid" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars($NOTES_PLACEHOLDER, ENT_QUOTES, 'UTF-8'); ?>';">
              
                 <br>
                 <p style="text-align:center; font-weight: bold;"><?php echo $row_natural_notes['photo_tag']; ?></p>

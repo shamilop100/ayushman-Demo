@@ -8,6 +8,22 @@ session_validation(array(ADMIN_ROLE_ID));
 include("php_functions_drugs.php");
 include("../../../dbConnect.php");
 include("../../function_logs.php");
+
+// DEMO: only real images may be uploaded as a note photo (jpg/jpeg/png/gif/webp, content checked).
+// A refused upload is ignored: the note is saved without a new image.
+function natural_content_upload_is_image($field)
+{
+    if (empty($_FILES[$field]['name']) || empty($_FILES[$field]['tmp_name'])
+        || $_FILES[$field]['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($_FILES[$field]['tmp_name'])) {
+        return false;
+    }
+    $ext = strtolower(pathinfo($_FILES[$field]['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, array('jpg', 'jpeg', 'png', 'gif', 'webp'), true)) {
+        return false;
+    }
+    $info = @getimagesize($_FILES[$field]['tmp_name']);
+    return $info !== false && in_array($info[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP), true);
+}
 $single_drug_id=$_SESSION['drug_id'];
 
 
@@ -78,7 +94,7 @@ if(isset($_POST['btn_natural_content_detailes'])){
     // 3. insert notes
 
 
-    if(!empty($_FILES['note_photo']['name']))
+    if(natural_content_upload_is_image('note_photo'))
     {
 //get file name from text box
   $file_name1 = $_FILES['note_photo']['name'];
@@ -163,7 +179,7 @@ if(isset($_POST['edit_note_detailes_natural_content'])){
 
 
 //  2 .if file is chenged then get file from input feild
-if(!empty($_FILES['note_photo_edit']['name']))
+if(natural_content_upload_is_image('note_photo_edit'))
 	{
 //get file name from input field
   $file_name1 = $_FILES['note_photo_edit']['name'];

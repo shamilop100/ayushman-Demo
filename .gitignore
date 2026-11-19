@@ -1,5 +1,6 @@
 .env
-tools/
+tools/*
+!tools/ai/
 admin/Admin/Drugs/images/*
 !admin/Admin/Drugs/images/.gitkeep
 *.log

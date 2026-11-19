@@ -1,0 +1,329 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "ayushman-demo/drug.schema.json",
+  "title": "Drug JSON, format v1",
+  "description": "One Drug (a herb) with every section of the demo admin. Written by tools/ai/export_drugs.php and by the research/validator agents; to be read by the importer (tools/ai/import_drugs.php, ticket 02). Blanks are allowed everywhere: \"\" for text, [] for lists, null for numbers. A blank is never an error (GLOSSARY: Blank field). Every key listed under `required` must be present, even when blank. Every claim (a section row or a note) carries `sources`; every claim also carries `evidence`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "drug", "names", "description", "parts_used", "natural_content", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status"],
+  "properties": {
+    "schema_version": {"type": "integer", "enum": [1]},
+
+    "drug": {
+      "description": "drug___single_drug plus the scientific name (language 1). Display name of a new Drug is \"common_name (scientific_name)\".",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display_name", "common_name", "scientific_name", "synonyms", "family", "origin", "strength", "sources"],
+      "properties": {
+        "display_name": {"type": "string", "description": "drug___single_drug.drug_Name as stored (existing Drugs keep it as-is). Blank for a new Drug: the importer names it \"common_name (scientific_name)\"."},
+        "common_name": {"type": "string", "description": "Most commonly used name. Export: first language-0 name, else drug_Name."},
+        "scientific_name": {"type": "string", "description": "Accepted botanical name (first language-1 name). Identity key for the importer."},
+        "synonyms": {"type": "array", "items": {"type": "string"}, "description": "Scientific synonyms: further language-1 names."},
+        "family": {"type": "string", "description": "drug___single_drug.family_Name"},
+        "origin": {"type": "string", "description": "drug___single_drug.origin, e.g. Plant"},
+        "strength": {"type": "string", "description": "drug___single_drug.strength"},
+        "sources": {"$ref": "#/definitions/sources"}
+      }
+    },
+
+    "names": {
+      "description": "drug___single_drug_names by language, all names per language (language 1, Scientific, lives in drug.scientific_name + drug.synonyms). 0 Common, 2 Sanskrit, 3 Hindi, 4 Urdu, 5 Tamil, 6 Malayalam. names.0 lists every common name, including drug.common_name.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["0", "2", "3", "4", "5", "6"],
+      "properties": {
+        "0": {"$ref": "#/definitions/nameList"},
+        "2": {"$ref": "#/definitions/nameList"},
+        "3": {"$ref": "#/definitions/nameList"},
+        "4": {"$ref": "#/definitions/nameList"},
+        "5": {"$ref": "#/definitions/nameList"},
+        "6": {"$ref": "#/definitions/nameList"}
+      }
+    },
+
+    "description": {
+      "description": "General narrative: notes with context SINGLE DRUG NOTES (ref drug___single_drug, ref_id = drug id), one per heading.",
+      "$ref": "#/definitions/notes"
+    },
+
+    "parts_used": {
+      "description": "drug___part_used. Notes: PARTS USED NOTES; additional_notes: PARTS USED NOTES ADDITIONAL.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part", "name", "property_html", "evidence", "sources", "notes", "additional_notes"],
+        "properties": {
+          "part": {"type": "string", "description": "drug___part.part via part_used_id, e.g. Root"},
+          "name": {"type": "string", "description": "name_of_partUsed"},
+          "property_html": {"type": "string", "description": "property_partUsed"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"},
+          "additional_notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "natural_content": {
+      "description": "drug___natural_content. Each row needs a NATURAL CONTENT note or the page hides it.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "category", "sub_category", "phyto_chemical", "parts_used", "range_of_value", "evidence", "sources", "notes"],
+        "properties": {
+          "type": {"enum": [0, 1, null], "description": "0 Major Nutrients/Chemicals, 1 Major Phyto Chemical"},
+          "category": {"type": "string"},
+          "sub_category": {"type": "string"},
+          "phyto_chemical": {"type": "string"},
+          "parts_used": {"type": "string"},
+          "range_of_value": {"type": "string"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "medical_uses": {
+      "description": "drug___medical_uses. sources[0] maps to the referene column; efficacy = efficency_set indicators (context MEDICAL USERS); notes: MEDICAL USERS.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["medical_use_type", "type", "diseases", "disease_condition", "part", "roa", "dosage_form", "dosage", "efficacy", "evidence", "sources", "notes"],
+        "properties": {
+          "medical_use_type": {"enum": [0, 1, null], "description": "0 Classical Indications, 1 Pharmacological Study"},
+          "type": {"enum": [0, 1, 2, null], "description": "0 Therapeutic Action, 1 In Disease, 2 In Signs & Symptoms"},
+          "diseases": {"type": "string"},
+          "disease_condition": {"type": "string"},
+          "part": {"type": "string", "description": "drug___part.part via part_used_id"},
+          "roa": {"type": "string", "description": "ROA (route of administration)"},
+          "dosage_form": {"type": "string"},
+          "dosage": {"type": "string"},
+          "efficacy": {"type": "array", "items": {"type": "string"}, "description": "efficency_set.efficency_indicator values"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "medical_uses_notes": {
+      "description": "Drug-level medical-use narrative (Unani, Ayurveda, Practical use ...): notes with context MEDICAL USES NOTES, ref drug___medical_uses, ref_id = drug id.",
+      "$ref": "#/definitions/notes"
+    },
+
+    "experimental_pharmacology": {"description": "drug___experimental_pharmacology (main_heading), notes: EXPERIMENTAL PHARMACOLOGY.", "type": "array", "items": {"$ref": "#/definitions/headingRow"}},
+    "basic_pharmacology": {"description": "drug___basic_pharmacology (main__heading, index_sort), notes: BASIC PHARMACOLOGY.", "type": "array", "items": {"$ref": "#/definitions/sortedHeadingRow"}},
+    "clinical_pharmacology": {"description": "drug___clinical_pharmacology (main_heading), notes: CLINICAL PHARMACOLOGY.", "type": "array", "items": {"$ref": "#/definitions/headingRow"}},
+    "pharmacokinetics": {"description": "drug___pharmacokinetics (main_heading, index_sort), notes: PHARMACOKINETICS.", "type": "array", "items": {"$ref": "#/definitions/sortedHeadingRow"}},
+
+    "pharmacodynamics": {
+      "description": "drug___pharmacodynamics, notes: PHARMACODYNAMICS.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heading", "sub_heading", "index_sort", "evidence", "sources", "notes"],
+        "properties": {
+          "heading": {"type": "string", "description": "main_heading, e.g. Mechanism of Action"},
+          "sub_heading": {"type": "string"},
+          "index_sort": {"type": ["integer", "null"]},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "pharmacovigilance": {
+      "description": "drug___pharmacovigilance, notes: PHARMACOVIGILANCE. index is the fixed heading (index_sort): 0 Side Effects, 1 Other Adverse Drug Reaction(ADR), 2 Toxicity / Over dose, 3 Contraindicated in (Diseases or Symptoms), 4 Contraindicated with (Other Medicine), 5 Precautions /Warning (in Diseases), 6 Precautions /Warning (with Other Medicines), 7 Pregnancy Category, 8 Breast Feeding Category, 9 Elderly/Pediatric Use. heading is the stored main_heading text; the importer derives it from index.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["index", "heading", "sub_heading", "evidence", "sources", "notes"],
+        "properties": {
+          "index": {"type": "integer", "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]},
+          "heading": {"type": "string"},
+          "sub_heading": {"type": "string"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "dosage_forms": {
+      "description": "drug___dosage_form, notes: DOSAGE FORM.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part_used", "brand_name", "content_specification", "company", "dosage_form", "form_used_inside", "roa", "dosage", "uses_html", "evidence", "sources", "notes"],
+        "properties": {
+          "part_used": {"type": "string"},
+          "brand_name": {"type": "string"},
+          "content_specification": {"type": "string"},
+          "company": {"type": "string"},
+          "dosage_form": {"type": "string"},
+          "form_used_inside": {"type": "string"},
+          "roa": {"type": "string"},
+          "dosage": {"type": "string"},
+          "uses_html": {"type": "string", "description": "uses"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "food_forms": {
+      "description": "drug___food_form_used, notes: FOOD FORM USED.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["food_form_used", "name_of_product", "parts_used", "company_name", "evidence", "sources", "notes"],
+        "properties": {
+          "food_form_used": {"type": "string"},
+          "name_of_product": {"type": "string"},
+          "parts_used": {"type": "string"},
+          "company_name": {"type": "string"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "important_formulations": {
+      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["formulation", "parts_used", "system_of_medicine", "dosage_form_under", "dosage_form_som", "evidence", "sources", "notes"],
+        "properties": {
+          "formulation": {"type": "string"},
+          "parts_used": {"type": "string"},
+          "system_of_medicine": {"type": "string"},
+          "dosage_form_under": {"type": "string"},
+          "dosage_form_som": {"type": "string"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "lab_values": {
+      "description": "drug___lab_values, notes: LAB VALUES. type is the admin form's suggestion list (stored text) plus Quantitative Microscopy, which the admin uses for Manjista.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "part_used", "test_for", "test_name", "reference_value", "index_sort", "evidence", "sources", "notes"],
+        "properties": {
+          "type": {"enum": ["", "Physical Test", "Chemical Test", "Heavy Metal Test", "Microscopic Test", "Bacteriological Test", "Test for Pesticides", "Chromatographic Fingerprinting Test", "Quantitative Microscopy"]},
+          "part_used": {"type": "string"},
+          "test_for": {"type": "string"},
+          "test_name": {"type": "string", "description": "e.g. Quantitative Microscopy"},
+          "reference_value": {"type": "string", "description": "refrence_value"},
+          "index_sort": {"type": ["integer", "null"]},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "legal_status": {
+      "description": "drug___legal_status, notes: LEGAL STATUS. authority is the refrence column (fixed list).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["legal_status", "authority", "parts_used", "evidence", "sources", "notes"],
+        "properties": {
+          "legal_status": {"type": "string"},
+          "authority": {"enum": ["", "CAMP", "IUCN", "CITES"]},
+          "parts_used": {"type": "string"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "evidence": {
+      "description": "\"evidence-based\": backed by an Evidence-based source. \"traditional-use\": Classical source only. \"\": not stated (admin-entered content).",
+      "enum": ["", "evidence-based", "traditional-use"]
+    },
+    "source": {
+      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "label"],
+      "properties": {
+        "url": {"type": "string"},
+        "label": {"type": "string"}
+      }
+    },
+    "sources": {"type": "array", "items": {"$ref": "#/definitions/source"}},
+    "nameList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value", "sources"],
+        "properties": {
+          "value": {"type": "string"},
+          "sources": {"$ref": "#/definitions/sources"}
+        }
+      }
+    },
+    "note": {
+      "description": "One notes row. html is limited to the editor's tags (p, b, i, span underline, sup, sub, a). photo is the stored path; \"\" means the No_Image.png placeholder. sources[0] maps to notes.link + notes.link_word.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "html", "photo", "photo_tag", "evidence", "sources"],
+      "properties": {
+        "heading": {"type": "string"},
+        "html": {"type": "string"},
+        "photo": {"type": "string"},
+        "photo_tag": {"type": "string"},
+        "evidence": {"$ref": "#/definitions/evidence"},
+        "sources": {"$ref": "#/definitions/sources"}
+      }
+    },
+    "notes": {"type": "array", "items": {"$ref": "#/definitions/note"}},
+    "headingRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "evidence", "sources", "notes"],
+      "properties": {
+        "heading": {"type": "string", "description": "main_heading"},
+        "evidence": {"$ref": "#/definitions/evidence"},
+        "sources": {"$ref": "#/definitions/sources"},
+        "notes": {"$ref": "#/definitions/notes"}
+      }
+    },
+    "sortedHeadingRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "index_sort", "evidence", "sources", "notes"],
+      "properties": {
+        "heading": {"type": "string", "description": "main_heading (main__heading in basic pharmacology)"},
+        "index_sort": {"type": ["integer", "null"]},
+        "evidence": {"$ref": "#/definitions/evidence"},
+        "sources": {"$ref": "#/definitions/sources"},
+        "notes": {"$ref": "#/definitions/notes"}
+      }
+    }
+  }
+}

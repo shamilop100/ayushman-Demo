@@ -1,0 +1,643 @@
+{
+    "schema_version": 1,
+    "drug": {
+        "display_name": "Manjista",
+        "common_name": "Indian Madder",
+        "scientific_name": "Rubia cordifolia",
+        "synonyms": [
+            "Rubia cordifolia Linn"
+        ],
+        "family": "Rubiaceae",
+        "origin": "Plant",
+        "strength": ":",
+        "sources": []
+    },
+    "names": {
+        "0": [
+            {
+                "value": "Indian Madder",
+                "sources": []
+            },
+            {
+                "value": "Common Madder",
+                "sources": []
+            },
+            {
+                "value": "Munjeet",
+                "sources": []
+            }
+        ],
+        "2": [
+            {
+                "value": "Yojana valli",
+                "sources": []
+            },
+            {
+                "value": "Thamra valli  ",
+                "sources": []
+            },
+            {
+                "value": "Vastra ranjini ",
+                "sources": []
+            },
+            {
+                "value": "मञ्जिष्ठा Manjishtta   ",
+                "sources": []
+            }
+        ],
+        "3": [
+            {
+                "value": "manjith",
+                "sources": []
+            },
+            {
+                "value": "मजीठ majith   ",
+                "sources": []
+            }
+        ],
+        "4": [
+            {
+                "value": "مجيٿهہ majith",
+                "sources": []
+            },
+            {
+                "value": "Fooh ",
+                "sources": []
+            }
+        ],
+        "5": [
+            {
+                "value": "மஞ்சிட்டி mancitti",
+                "sources": []
+            }
+        ],
+        "6": [
+            {
+                "value": "ചൊവ്വല്ലിക്കൊടി Chovvallikodi ",
+                "sources": []
+            },
+            {
+                "value": "ശീവള്ളിക്കൊടി shivallikodi",
+                "sources": []
+            },
+            {
+                "value": "മഞ്ചട്ടി Manjatt",
+                "sources": []
+            }
+        ]
+    },
+    "description": [
+        {
+            "heading": "",
+            "html": " <p><a href=\"https://www.planetayurveda.com/library/manjistha-rubia-cordifolia/\" target=\"_blank\">Link 1</a></p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "",
+            "sources": [
+                {
+                    "url": "https://www.planetayurveda.com/library/manjistha-rubia-cordifolia/",
+                    "label": "Link 1"
+                }
+            ]
+        },
+        {
+            "heading": "",
+            "html": "<p>Rubia cordifolia is a PERENNIAL CLIMBER.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "",
+            "sources": []
+        },
+        {
+            "heading": "",
+            "html": "<p>In indian market&nbsp; two types are found, one called deshi- indigenous [ <strong>Rubia cordifolia L.</strong>] and other Irani&nbsp; [<strong>Rubia tinctorium</strong>] mostly collected from north- western regions of India.samples collected from market were authenticated as of R. tinctorum L. (Rubiaceae), which is usually sold in the Indian market under the name of Irani Majith.Rubia tinctorium is also known as Common Madder .R. cordifolia roots known as Deshi Majith are not available in sufficient quantity, to meet the commercial demand of the Indian market, R .tinctorum is used under the name of R. cordifolia. The most remarkable morphological characters of R. cordifolia which distinguishes it from R. tinctorum, is its enlarged crown, dark reddish colour and the comparatively smooth surface of the root and stem pieces. Similarly, the bigger size of the xylem vessels and the greater area occupied by the xylem region, forms an important histological characters to distinguish R. cordifolia from R. tinctorum.Phytochemically, the two species differ in the present of flavonoids in R. tinctorum only.&nbsp; (<strong>Ref</strong>:IOSR Journal Of Pharmacy (e)-ISSN: 2250-3013, (p)-ISSN: 2319-4219)</p>\r\n<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Rubia tinctorium is used to make tincture in Homeopathy medicine.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "",
+            "sources": []
+        }
+    ],
+    "parts_used": [
+        {
+            "part": "",
+            "name": "",
+            "property_html": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>&nbsp;Cultivated for a red pigment dye commercialy known as Madder lake.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ],
+            "additional_notes": []
+        }
+    ],
+    "natural_content": [
+        {
+            "type": 0,
+            "category": "glycoside",
+            "sub_category": "xanthopurpurin-2-carboxylic acid",
+            "phyto_chemical": "Munijistin",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "",
+                    "photo": "../images/Natural_contents/17950565968917684.jpg",
+                    "photo_tag": "MADATHIL",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "type": 0,
+            "category": "Triterpenoid",
+            "sub_category": "",
+            "phyto_chemical": "Rubiarbonol A, B, C, D, E and F",
+            "parts_used": "Root ,stem",
+            "range_of_value": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Demo note for natural content row 2.</p>",
+                    "photo": "../images/Natural_contents/17950568883887127.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Anthraquinone",
+            "sub_category": "",
+            "phyto_chemical": "Alizarin",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Alizarin is associated with antigenotoxic property.</p>",
+                    "photo": "../images/Natural_contents/17950803135680656.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "medical_uses": [
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Improve skin colour -Varnya",
+            "disease_condition": "Skin tannig",
+            "part": "Roots , stem",
+            "roa": "External Use",
+            "dosage_form": "Powder",
+            "dosage": "30 minute ",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Charaka samhitha"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Used as a Face pack for 30 minutes with a suitable medium(water, Rose water, coconut milk,Honey etc.) to improve skin glow and luster . It removes scars and blemishes.</p>",
+                    "photo": "../images/Medical_Uses/17950804368325306.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Demo disease B",
+            "disease_condition": "Demo condition two",
+            "part": "Root",
+            "roa": "Oral",
+            "dosage_form": "Decoction",
+            "dosage": "30 ml (demo)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Demo reference 2"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Pharmacological action (demo) C",
+            "disease_condition": "Demo condition three",
+            "part": "Root",
+            "roa": "Topical",
+            "dosage_form": "Paste",
+            "dosage": "q.s. (demo)",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Demo reference 3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "medical_uses_notes": [
+        {
+            "heading": "Unani",
+            "html": "<p>Mudire baul wa haiz (diuretic and emmenogauge)</p>\r\n<p>Mufatte Sudah (deobsturent)</p>\r\n<p>Musaffi khoon (blood purifier)</p>\r\n<p>Muskhkhin (calorific)</p>\r\n<p>Jali (detergent)</p>\r\n<p>Munqi jigar wa tihal (cleanser of liver and spleen)</p>\r\n<p>Detoxify kidney.</p>\r\n<p>Manjith along with vinegar is given for leukoderma.Paste made from plant is applied onaffected areas.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "",
+            "sources": []
+        },
+        {
+            "heading": "Practical use",
+            "html": "<p>Manjistha used In Epidermis Illnesses Like Leprosy, Erysipelas, Vitiligo And Hypopigmentation. There is a contradiction in practice when using Majista to remove dark spot and in treating Vitilogo.</p>\r\n<p>There is no study available to prove that majistha is good for reducing hyperpigmentation on skin.--Himalaya wellness --read report</p>\r\n<p>What happens when manjista is directly applied to grey hair-- does it change the colour .</p>\r\n<p>Consuming it can change the colour of urine, perspiration, tears and breast milk.--- ?</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "",
+            "sources": []
+        },
+        {
+            "heading": "Ayurveda",
+            "html": "<p>Charaka has included manjishtha in varnya, vishaghna and jwarahara mahakashaya while sushrua has included in priyangwadi, pitta sanshamana varga and ambawashtadi gana.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "",
+            "sources": []
+        }
+    ],
+    "experimental_pharmacology": [
+        {
+            "heading": "CNS depressant and skeletal muscle relaxant activity",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "derivatives of a saturated hydrocarbon",
+                    "html": "<p>Members of this class of compounds contain three primaryfunctional groups: the phenyl (-C6H5) group, ethyl (-C2H5) group,and amino (-NH2) group. The phenylethylamines belong to the generalclass of arylalklyamines, which contain at least one aryl (derivativesof benzene and related compounds) group and at least onealkyl (derivatives of a saturated hydrocarbon) group.</p>",
+                    "photo": "../images/Experimental_Pharmacology/17950810132066863.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "heading": "Silver nanoparticles using Rubia cordifolia L. leaf extract",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "skin lesion",
+                    "html": " <p>amass flow rate for CO2 of 1.8 g/min was used in a 0.1 lcell. Whereas the <a href=\"https://plants.usda.gov/core/profile?symbol=SMCH\" target=\"_blank\">reference work</a> used 30 g/min in a 0.5 l cell. Thedifferences in the CO2</p>",
+                    "photo": "../images/Experimental_Pharmacology/17950812194703182.jpg",
+                    "photo_tag": "Silver nanoparticles using Rubia cordifolia L. leaf extract",
+                    "evidence": "",
+                    "sources": [
+                        {
+                            "url": "https://plants.usda.gov/core/profile?symbol=SMCH",
+                            "label": "reference work"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "basic_pharmacology": [
+        {
+            "heading": "Therapeutic Category",
+            "index_sort": 1,
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "General Details",
+                    "html": " <p><a href=\"https://indiabiodiversity.org/species/show/231021\" target=\"_blank\">Link 2</a></p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": [
+                        {
+                            "url": "https://indiabiodiversity.org/species/show/231021",
+                            "label": "Link 2"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Dosage",
+            "index_sort": 2,
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "Dosage",
+                    "html": " <p>Manjistha Powder - &frac12; - 1 teaspoon or as per your requirement.</p> <p>Stem&mdash;2 to 4 gm. (API,Part 1 Vol.III. )</p> <p>3&ndash;10 g, standard Cooking time  --&emsp;20 minutes</p> <p>56&ndash;112 ml root decoction.</p> <p> </p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": [
+                        {
+                            "url": "https://example.invalid/demo-link-3",
+                            "label": "Link 3"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "clinical_pharmacology": [],
+    "pharmacokinetics": [],
+    "pharmacodynamics": [
+        {
+            "heading": "Mechanism of Action",
+            "sub_heading": "",
+            "index_sort": 0,
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "Mechanism of Action",
+                    "html": "<p>Placeholder mechanism of action (demo).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "heading": "Dose-Response Relationship",
+            "sub_heading": "",
+            "index_sort": 4,
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "Dose-Response Relationship",
+                    "html": "<p>Placeholder dose-response text (demo).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "pharmacovigilance": [
+        {
+            "index": 0,
+            "heading": "Side Effects",
+            "sub_heading": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>For some minor side effects reported for Rubia Cordifolia.Some people have burning sensetion or Allergic skin reactions.&nbsp;</p>\r\n<p>Mostly it is safe to use as crude or Aqueous extract.</p>\r\n<p>&nbsp;</p>",
+                    "photo": "../images/Pharmacovigilance/17950832415893136.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "index": 2,
+            "heading": "Toxicity / Over dose",
+            "sub_heading": "Rubia cordifolia fruits",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "Rubia cordifolia fruits",
+                    "html": " <p>Acute toxicity of the crude ethanolic extracts - <a href=\"https://pubmed.ncbi.nlm.nih.gov/25926096/\" target=\"_blank\">Dibutyl phthalate</a> of the R. cordifolia fruits was examined in Swiss albino mice.The LD50 value is higher than 1000 mg/kg body weight.</p> <p>Non toxic upto 1g/kg po</p>",
+                    "photo": "../images/Pharmacovigilance/17950833242517057.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": [
+                        {
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/25926096/",
+                            "label": "Dibutyl phthalate"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "index": 5,
+            "heading": "Precautions /Warning (in Diseases)",
+            "sub_heading": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Some experience burning sensetion other than Allergic skin reaction. In long term use the chemicals in madder may cause cancer. Madder can also cause urine and breast milk to turn red in color.</p>",
+                    "photo": "../images/Pharmacovigilance/17950833697225553.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "index": 7,
+            "heading": "Pregnancy Category",
+            "sub_heading": "Caution",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Caution-consult your physician. It may start menstrual period and could cause a miscarriage.</p>",
+                    "photo": "../images/Pharmacovigilance/17950834148049348.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "index": 8,
+            "heading": "Breast Feeding Category",
+            "sub_heading": "Caution",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Caution -- Consult your physician.</p>\r\n<p>it imparts red color to mother‟s milk and to urine when used internally.---Do any body have experienced ?</p>",
+                    "photo": "../images/Pharmacovigilance/17950834492234682.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "dosage_forms": [
+        {
+            "part_used": "Root , Stem",
+            "brand_name": "Majishta Powder",
+            "content_specification": "",
+            "company": "Consumer product ",
+            "dosage_form": "Powder",
+            "form_used_inside": "Powder",
+            "roa": "Internal",
+            "dosage": "3gm",
+            "uses_html": "1-2 times a day or As ...",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "Note",
+                    "html": "<p>Internal Dosage - make decoction -- 20 to 50 ml&nbsp;</p>\r\n<p>Dried root powder is taken with milk.</p>\r\n<p>&nbsp;</p>",
+                    "photo": "../images/Dosage_Forms/17950835629642752.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "food_forms": [
+        {
+            "food_form_used": "Stew , Desserts",
+            "name_of_product": "Stew , Desserts",
+            "parts_used": "Leaves & Fruits",
+            "company_name": "",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Rubia tinctorium:Rubia leaves are sometimes eaten, always together with other plants (Batsatsashvili et al. 2017; Bussmann et al. 2016,2020; Bussmann 2017 ).</p>\r\n<p>Leaves - cooked. Used as a side dish with rice.</p>\r\n<p>Leaves of Majeet are eaten cooked in addition to other wild or cultivated greens to harness their medicinal value. Ripe fruits are eaten raw or added to desserts. Food Recipes using Majishta.</p>",
+                    "photo": "../images/Food_Form_Used/17950836055718975.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "important_formulations": [],
+    "lab_values": [
+        {
+            "type": "Physical Test",
+            "part_used": "Root ,stem",
+            "test_for": "Taste",
+            "test_name": "Taste",
+            "reference_value": "Bitter",
+            "index_sort": 0,
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "Note",
+                    "html": "<p>Demo lab-value note 1.</p>",
+                    "photo": "../images/Lab_Values/17950836771665153.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "type": "Quantitative Microscopy",
+            "part_used": "Leaves fresh",
+            "test_for": "Palisade ratio",
+            "test_name": "Palisade ratio",
+            "reference_value": "Demo reference value",
+            "index_sort": 7,
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "1.78",
+                    "html": " <p><a href=\"https://www.phytojournal.com/vol1Issue5/Issue_jan_2013/17\" target=\"_blank\">Palisade ratio</a></p>",
+                    "photo": "../images/Lab_Values/17950837529522884.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": [
+                        {
+                            "url": "https://www.phytojournal.com/vol1Issue5/Issue_jan_2013/17",
+                            "label": "Palisade ratio"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "legal_status": [
+        {
+            "legal_status": "Vulnerable",
+            "authority": "CAMP",
+            "parts_used": "Whole plant",
+            "evidence": "",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>and gradually ESR comes to normal. In establishedcardiac lesions with CHF not controlled by medical management, patient should bereferred to a higher centre for surgical intervention.</p>",
+                    "photo": "../images/Legal_Status/17950838081433030.png",
+                    "photo_tag": "",
+                    "evidence": "",
+                    "sources": []
+                }
+            ]
+        }
+    ]
+}

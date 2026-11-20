@@ -54,6 +54,16 @@ tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-n
 - The Drug's own fields are two claims on `drug.sources`: `drug` (name, common name, synonyms, origin) and `drug.family`. Without a supported source for the name, `drug.sources` and the family are blanked; without one for the family, only the family is.
 - `tests/planted/`: the Vitex negundo file with a planted false claim, a dead link and a single-source dosage, the validator's verdicts on it, and the result (all three removed).
 
+## Batch (a list of Drugs)
+
+In Claude Code, from the `demo` folder, run the workflow `research-drugs` (`.claude/workflows/research-drugs.js`) with a list file, e.g. `ai_research\drugs\review.txt` (one `Common name | Scientific name` per line). It runs research → gate (`check_research`, one fix attempt) → `list_claims` → validator → `apply_validation` for each Drug, 5 Drugs at a time, and returns a per-Drug summary (claims kept / blanked).
+
+Each step writes its file (`out/research`, `out/claims`, `out/verdicts`, `out/validated`). `tools\php\php.exe tools\ai\batch_plan.php <list>` shows what each Drug still needs; a stopped run, re-run with the same list, starts every Drug at the first step whose file is missing, so finished Drugs are skipped (their counts come from the saved report). A validated file that fails its final check is moved aside as `.rejected`, so it is never taken as done.
+
+The validator gets one retry pass over sources it could not read (a captcha, a rate limit) or did not judge: `list_claims.php --retry` lists them, its verdicts go to `out/verdicts/<slug>.retry.json`, and `apply_validation.php` applies both files (the later one wins). A source whose full text is not open access usually stays unreachable, and claims citing only it are blanked.
+
+To redo a Drug, delete its files in all four folders, including `<slug>.retry.json` in `out/claims` and `out/verdicts`.
+
 ## Import
 
 Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo DB run `tools\php\php.exe tools\ai\migrate.php`.
@@ -81,4 +91,5 @@ tools\php\php.exe tests\ai\test_drug_export_assemble.php   # no DB
 tools\php\php.exe tests\ai\test_import_drugs.php           # imports into the demo DB and undoes every batch
 tools\php\php.exe tests\ai\test_check_research.php         # no DB, no web
 tools\php\php.exe tests\ai\test_validation.php             # no DB, no web
+tools\php\php.exe tests\ai\test_batch_plan.php             # no DB, no web
 ```

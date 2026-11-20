@@ -1,0 +1,1084 @@
+{
+    "file": "withania-somnifera.json",
+    "claims": [
+        {
+            "path": "drug",
+            "text": "scientific name: Withania somnifera; common name: Ashwagandha; synonyms: ; origin: ",
+            "evidence": "",
+            "needs_two_sites": false,
+            "sources": []
+        },
+        {
+            "path": "names.0[0]",
+            "text": "Common (English) name of Withania somnifera: Ashwagandha",
+            "evidence": "",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.wikidata.org/wiki/Q852660",
+                    "label": "Wikidata: Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "names.0[1]",
+            "text": "Common (English) name of Withania somnifera: Indian ginseng",
+            "evidence": "",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.wikidata.org/wiki/Q852660",
+                    "label": "Wikidata: Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "names.0[2]",
+            "text": "Common (English) name of Withania somnifera: Winter cherry",
+            "evidence": "",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.wikidata.org/wiki/Q852660",
+                    "label": "Wikidata: Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "description[0]",
+            "text": "description: Description: Ashwagandha is described as a small shrub. The name comes from Sanskrit and is translated as \"smell of a horse\", referring to the aroma of the plant.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "description[1]",
+            "text": "description: Distribution: The review gives the range as extending from the Canary Islands and the Mediterranean through Africa, the Middle East, India, Sri Lanka and China. Another review describes the plant as native to the Indian subcontinent, the Middle East and parts of Africa.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8529567/",
+                    "label": "PMC8529567: Critical review of Withania somnifera, ethnobotany and commercialization in Africa"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "description[2]",
+            "text": "description: Habitat: The plant is reported to grow most abundantly in dry and humid regions and to survive best in drier, warmer areas with less rainfall. It is often considered a weed because it grows on its own without planting.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8529567/",
+                    "label": "PMC8529567: Critical review of Withania somnifera, ethnobotany and commercialization in Africa"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[0]",
+            "text": "parts_used: part: Root; name: Root; property_html: Regarded as tonic, aphrodisiac, narcotic and diuretic in the classical uses reported by the review. The crushed root paste is applied to joints for inflammation.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[1]",
+            "text": "parts_used: part: Leaf; name: Leaves; property_html: Described as bitter and recommended in fever and painful swellings.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[2]",
+            "text": "parts_used: part: Flower; name: Flowers; property_html: Described as astringent, depurative, diuretic and aphrodisiac.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[3]",
+            "text": "parts_used: part: Seed; name: Seeds; property_html: Described as anthelmintic.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[0]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Tonic, aphrodisiac, narcotic, diuretic; part: Root; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[1]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Emaciation of children and debility from old age; part: Root; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Rheumatism and joint inflammation; part: Root; roa: Topical; dosage_form: Paste; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2].notes[0]",
+            "text": "The review lists rheumatism among the classical uses, and states that crushed root paste was applied to joints for inflammation.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[3]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Insomnia and nervous breakdown; part: Root; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Fever and painful swellings; part: Leaf; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Stress and anxiety; disease_condition: Adults with stress and/or anxiety; efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12242034/",
+                    "label": "PMC12242034: Ashwagandha, cortisol, stress and anxiety, systematic review and meta-analysis"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5].notes[0]",
+            "text": "A meta-analysis of 15 randomized controlled trials (873 adults) reported lower anxiety (HAM-A) and stress (PSS) scores and lower cortisol at 8 weeks than comparators.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12242034/",
+                    "label": "PMC12242034: Ashwagandha, cortisol, stress and anxiety, systematic review and meta-analysis"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Anti-stress (swimming endurance); disease_condition: Cold-water swimming stress in rats and mice; part: Root; roa: Oral; efficacy: Preclinical evidence",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6].notes[0]",
+            "text": "The review reports that swimming time in rats and mice was roughly doubled (385 minutes in controls, 740 minutes in treated animals). The review gives 100 mg/kg orally for the cold-swim study.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[7]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Arthritis; disease_condition: Collagen-induced arthritis in rats; part: Root; roa: Oral; efficacy: Preclinical evidence",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[7].notes[0]",
+            "text": "An oral aqueous root extract at 300 mg/kg reduced inflammatory transcription factors in collagen-induced arthritic rats.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[8]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Liver injury; disease_condition: Paracetamol-induced liver injury in mice; part: Root; efficacy: Preclinical evidence",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[8].notes[0]",
+            "text": "An aqueous root extract at 500 mg/kg for 28 days improved liver markers (AST, ALT, ALP, bilirubin) and raised glutathione in paracetamol-treated mice.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses_notes[0]",
+            "text": "medical_uses_notes: Ayurveda: Ashwagandha has been used for over 3,000 years in Ayurvedic medicine as a rasayana (rejuvenating herb). Traditional uses include boosting stamina, restoring energy, reducing fatigue and countering stress. A churna (fine sieved powder) is mixed with water, ghee or honey, and Ashwagandharishta is a named preparation.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[0]",
+            "text": "experimental_pharmacology: heading: Anti-stress activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[0].notes[0]",
+            "text": "Swimming stress in rats and mice: Swimming time was roughly doubled in treated animals (385 minutes in controls versus 740 minutes). Pretreatment prevented the reduction in adrenal ascorbic acid content after 5 hours of swimming stress. The review gives 100 mg/kg orally for the cold-swim study.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1]",
+            "text": "experimental_pharmacology: heading: Anti-ulcer activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "Gastric ulcers in rats: The review reports a lower ulcer index in stress-induced and aspirin-induced gastric ulcers in rats. No dose is given in the review.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2]",
+            "text": "experimental_pharmacology: heading: Anti-inflammatory and anti-arthritic activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2].notes[0]",
+            "text": "Topical and oral root extracts: A topical aqueous root extract at 10 mg/mL for 5 days in C57BL/6J mice reduced TNF-alpha, increased TGF-beta1 expression and decreased wound area. An oral aqueous root extract at 300 mg/kg reduced inflammatory transcription factors in collagen-induced arthritic rats.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3]",
+            "text": "experimental_pharmacology: heading: Antiparkinson and neuroprotective activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[0]",
+            "text": "Rodent models: An ethanolic root extract at 300 mg/kg/day improved motor function and striatal dopamine in 6-hydroxydopamine-treated rats. A hydroalcoholic root extract at 200-500 mg/kg/day for 6 weeks raised brain antioxidant enzymes in mice.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[4]",
+            "text": "experimental_pharmacology: heading: Anticancer activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[4].notes[0]",
+            "text": "Mammary tumours in rats and cell studies: A root extract at 150 mg/kg body weight for 155 days reduced mammary tumours by 23% in MNU-treated rats. Withaferin-A (2.5 and 5 micromolar) affected breast cancer cells in vitro.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5]",
+            "text": "experimental_pharmacology: heading: Hepatoprotective activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5].notes[0]",
+            "text": "Paracetamol-treated mice: An aqueous root extract at 500 mg/kg for 28 days improved AST, ALT, ALP and bilirubin and raised glutathione.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[6]",
+            "text": "experimental_pharmacology: heading: Cardioprotective activity",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[6].notes[0]",
+            "text": "Isoproterenol-induced myocardial damage: A hydroalcoholic extract at 25-100 mg/kg for 28 days reduced isoproterenol-induced myocardial damage in rats. Withaferin-A at 1 mg/kg reduced infarct size in mice.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "basic_pharmacology[0]",
+            "text": "basic_pharmacology: index_sort: 0",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "basic_pharmacology[0].notes[0]",
+            "text": "Main constituents: Withanolides are a group of about 300 naturally occurring C-28 steroidal lactones; withaferin-A, withanolide-D, withanone and withanolides A, E and F are key members. Withanosides I-VII were isolated from root extract. Alkaloids include somniferine, withanine and cuscohygrine.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "basic_pharmacology[1]",
+            "text": "basic_pharmacology: index_sort: 1",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "basic_pharmacology[1].notes[0]",
+            "text": "Category: Described as a rasayana in Ayurveda and as an adaptogen in the review.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0]",
+            "text": "clinical_pharmacology: heading: Stress, anxiety and cortisol",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12242034/",
+                    "label": "PMC12242034: Ashwagandha, cortisol, stress and anxiety, systematic review and meta-analysis"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0].notes[0]",
+            "text": "Meta-analysis of 15 RCTs: 873 adults with stress and/or anxiety. Versus placebo, HAM-A changed by -1.55 (95% CI -2.45 to -0.65); at 8 weeks HAM-A -3.52, PSS -4.88 and cortisol -2.36 (all p<0.01). Quality of life did not change significantly.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12242034/",
+                    "label": "PMC12242034: Ashwagandha, cortisol, stress and anxiety, systematic review and meta-analysis"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0].notes[1]",
+            "text": "Earlier systematic review: Five RCTs (four in India, one in Canada) all reported better scores than the control on anxiety or stress scales, mostly significant, with no serious adverse events. The authors rated the evidence as insufficient for a definitive conclusion because of small samples and risk of bias.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4270108/",
+                    "label": "PMC4270108: Systematic review of human trials of ashwagandha for anxiety"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[1]",
+            "text": "clinical_pharmacology: heading: Sleep",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[1].notes[0]",
+            "text": "Trials in the review: Sleep quality improved in several trials. In adults with insomnia, 600 mg/day for 10 weeks reduced sleep latency and wake time after sleep onset. The authors note small samples and short durations (30 days to 16 weeks).",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2]",
+            "text": "clinical_pharmacology: heading: Testosterone and sperm quality",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2].notes[0]",
+            "text": "NCCIH summary: Limited evidence suggests that 2 to 4 months of use may increase testosterone and sperm quality. NCCIH notes the trials were often small and used different preparations.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[0]",
+            "text": "pharmacokinetics: index_sort: 1",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[0].notes[0]",
+            "text": "Withaferin-A in mice: Oral bioavailability of withaferin-A in mice was 1.8%.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[1]",
+            "text": "pharmacokinetics: index_sort: 4",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[1].notes[0]",
+            "text": "Withanoside IV in mice: After oral dosing in mice, withanoside IV was metabolized into sominone.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[2]",
+            "text": "pharmacokinetics: index_sort: 5",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[2].notes[0]",
+            "text": "First-pass metabolism: The review authors attribute the low oral bioavailability of withaferin-A in mice to first-pass metabolism.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0]",
+            "text": "pharmacodynamics: index_sort: 0",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0].notes[0]",
+            "text": "Proposed molecular mechanisms: Withaferin-A blocks IkB kinase beta, reducing NF-kB activation. It upregulates caspases 3, 8 and 9 and death receptor-5, and destabilizes Hsp90-dependent proteins. Nrf2 activation increases glutathione biosynthesis and HO-1 expression. Acetylcholinesterase inhibition and increased ChAT are reported.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0].notes[1]",
+            "text": "Stress axis: The extract may modulate the hypothalamic-pituitary-adrenal axis and the sympathetic nervous system, which is why it is described as an adaptogen. This mechanism is proposed, not confirmed.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[1]",
+            "text": "pharmacodynamics: index_sort: 4",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[1].notes[0]",
+            "text": "Hormonal effects in humans: Human studies reported lower morning cortisol and, in men, higher testosterone.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[2]",
+            "text": "pharmacodynamics: index_sort: 6",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[2].notes[0]",
+            "text": "Possible interactions: NCCIH lists possible interactions with medicines for diabetes and high blood pressure, immunosuppressants, sedatives, anticonvulsants and thyroid hormone medications. The critical review adds antidepressant case reports and states that specific clinical studies of the thyroid interaction are lacking.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[0]",
+            "text": "pharmacovigilance: heading: Side Effects",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8529567/",
+                    "label": "PMC8529567: Critical review of Withania somnifera, ethnobotany and commercialization in Africa"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[0].notes[0]",
+            "text": "NCCIH reports drowsiness, stomach upset, diarrhea and vomiting in some people. The review reports epigastric discomfort and loose stools as common mild effects, and drowsiness, nausea, dry mouth and skin rashes less often.",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8529567/",
+                    "label": "PMC8529567: Critical review of Withania somnifera, ethnobotany and commercialization in Africa"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[1]",
+            "text": "pharmacovigilance: heading: Other Adverse Drug Reaction(ADR); sub_heading: Liver injury",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10459262/",
+                    "label": "PMC10459262: Herb-induced liver injury by Ayurvedic ashwagandha, RUCAM"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[1].notes[0]",
+            "text": "NCCIH states that liver injury is rare but a number of cases have been linked to ashwagandha supplements. A RUCAM-assessed review of 12 cases (two new, ten published) found hepatocellular, mixed and cholestatic patterns, with latency from 5 days to over 365 days. All patients recovered after stopping, except one published case that needed liver transplantation.",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10459262/",
+                    "label": "PMC10459262: Herb-induced liver injury by Ayurvedic ashwagandha, RUCAM"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[2]",
+            "text": "pharmacovigilance: heading: Precautions /Warning (in Diseases)",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[2].notes[0]",
+            "text": "NCCIH does not recommend use before surgery or in people with autoimmune or thyroid disorders, or with hormone-sensitive prostate cancer (it may raise testosterone). The critical review advises stopping at least 2 weeks before surgery and lists autoimmune disease, liver disease and thyroid disorders as at-risk conditions. The well-being review lists hyperthyroidism and hormone-sensitive prostate cancer as contraindications.",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[3]",
+            "text": "pharmacovigilance: heading: Precautions /Warning (with Other Medicines)",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[3].notes[0]",
+            "text": "Caution with sedatives, antihypertensives, immunosuppressants, thyroid hormone medicines and anticonvulsants (additive sedation or blood pressure lowering, possible reduced effect of immunosuppressants).",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[4]",
+            "text": "pharmacovigilance: heading: Pregnancy Category; sub_heading: Avoid",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[4].notes[0]",
+            "text": "NCCIH advises avoiding use during pregnancy. The well-being review states it is contraindicated in pregnancy and when planning conception, because high doses may cause miscarriage.",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[5]",
+            "text": "pharmacovigilance: heading: Breast Feeding Category; sub_heading: Avoid",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[5].notes[0]",
+            "text": "NCCIH advises avoiding use while breastfeeding. The critical review lists pregnant and lactating women as a group at significant risk, without primary data for lactation.",
+            "evidence": "evidence-based",
+            "needs_two_sites": true,
+            "sources": [
+                {
+                    "url": "https://www.nccih.nih.gov/health/ashwagandha",
+                    "label": "NCCIH: Ashwagandha"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13436050/",
+                    "label": "PMC13436050: Potential adverse effects of ashwagandha, critical review"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[0]",
+            "text": "dosage_forms: part_used: Root; dosage_form: Powder (churna)",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[0].notes[0]",
+            "text": "A churna is a fine sieved powder that can be mixed with water, ghee or honey.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[1]",
+            "text": "dosage_forms: part_used: Root; dosage_form: Capsule",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[1].notes[0]",
+            "text": "Clinical trials listed in the review used capsules of aqueous root extract (300 mg twice daily in chronic stress, insomnia and cognitive impairment) and dried root powder (5 g/day in idiopathic infertility). Another review notes that some trials used sustained-release capsules.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10090468/",
+                    "label": "PMC10090468: Updated review on phytochemistry and molecular targets of Withania somnifera"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12252077/",
+                    "label": "PMC12252077: Ashwagandha and its effects on well-being, review"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[0]",
+            "text": "food_forms: food_form_used: Young shoots as food; parts_used: Young shoots",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8529567/",
+                    "label": "PMC8529567: Critical review of Withania somnifera, ethnobotany and commercialization in Africa"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[0].notes[0]",
+            "text": "The review lists young shoots as used for food and nutrition (South Africa, India).",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8529567/",
+                    "label": "PMC8529567: Critical review of Withania somnifera, ethnobotany and commercialization in Africa"
+                }
+            ]
+        },
+        {
+            "path": "important_formulations[0]",
+            "text": "important_formulations: formulation: Ashwagandharishta; system_of_medicine: Ayurveda",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "important_formulations[0].notes[0]",
+            "text": "Ashwagandharishta is named as a preparation in the classical uses section of the review.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        }
+    ]
+}

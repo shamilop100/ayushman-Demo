@@ -1,0 +1,10 @@
+{"file": "phyllanthus-emblica.json", "verdicts": [
+  {"path": "drug", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6571565/",
+   "verdict": "supported", "reason": "Introduction: 'Amla/Amalaki (Phyllanthus emblica/Indian gooseberry) pulp as a base'; Table 1 lists common names Amalaki, Amla."},
+  {"path": "drug", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+   "verdict": "supported", "reason": "Abstract names Phyllanthus emblica L.; Introduction says it is also known as amla."},
+  {"path": "drug.family", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6571565/",
+   "verdict": "unsupported", "reason": "Full text read; it names no family for Phyllanthus/Emblica (only Orchidaceae, Zingiberaceae, Liliaceae for Ashtavarga herbs)."},
+  {"path": "drug.family", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+   "verdict": "supported", "reason": "Introduction: Phyllanthus emblica 'belongs to the Phyllanthaceae family'."}
+]}

@@ -104,7 +104,9 @@ function ai_import_name_index(mysqli $con)
         }
     }
     $primarySeen = array();
-    foreach ($con->query('SELECT drug_id, language, name FROM drug___single_drug_names ORDER BY id')->fetch_all(MYSQLI_ASSOC) as $n) {
+    // only names of Drugs that exist: a name row left behind by a deleted Drug must not make a file "existing"
+    foreach ($con->query('SELECT n.drug_id, n.language, n.name FROM drug___single_drug_names n
+                          JOIN drug___single_drug d ON d.id = n.drug_id ORDER BY n.id')->fetch_all(MYSQLI_ASSOC) as $n) {
         ai_import_index_add($index, (int) $n['drug_id'], (int) $n['language'], $n['name'], !isset($primarySeen[$n['drug_id']]) && (int) $n['language'] === 1);
         if ((int) $n['language'] === 1) {
             $primarySeen[$n['drug_id']] = true;

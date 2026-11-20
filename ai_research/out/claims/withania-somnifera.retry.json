@@ -1,0 +1,269 @@
+{
+    "file": "withania-somnifera.json",
+    "claims": [
+        {
+            "path": "parts_used[0]",
+            "text": "parts_used: part: Root; name: Root; property_html: Regarded as tonic, aphrodisiac, narcotic and diuretic in the classical uses reported by the review. The crushed root paste is applied to joints for inflammation.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[1]",
+            "text": "parts_used: part: Leaf; name: Leaves; property_html: Described as bitter and recommended in fever and painful swellings.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[2]",
+            "text": "parts_used: part: Flower; name: Flowers; property_html: Described as astringent, depurative, diuretic and aphrodisiac.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[3]",
+            "text": "parts_used: part: Seed; name: Seeds; property_html: Described as anthelmintic.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[0]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Tonic, aphrodisiac, narcotic, diuretic; part: Root; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[1]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Emaciation of children and debility from old age; part: Root; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Rheumatism and joint inflammation; part: Root; roa: Topical; dosage_form: Paste; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2].notes[0]",
+            "text": "The review lists rheumatism among the classical uses, and states that crushed root paste was applied to joints for inflammation.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[3]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Insomnia and nervous breakdown; part: Root; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Fever and painful swellings; part: Leaf; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Anti-stress (swimming endurance); disease_condition: Cold-water swimming stress in rats and mice; part: Root; roa: Oral; efficacy: Preclinical evidence",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6].notes[0]",
+            "text": "The review reports that swimming time in rats and mice was roughly doubled (385 minutes in controls, 740 minutes in treated animals). The review gives 100 mg/kg orally for the cold-swim study.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses_notes[0]",
+            "text": "medical_uses_notes: Ayurveda: Ashwagandha has been used for over 3,000 years in Ayurvedic medicine as a rasayana (rejuvenating herb). Traditional uses include boosting stamina, restoring energy, reducing fatigue and countering stress. A churna (fine sieved powder) is mixed with water, ghee or honey, and Ashwagandharishta is a named preparation.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[0].notes[0]",
+            "text": "Swimming stress in rats and mice: Swimming time was roughly doubled in treated animals (385 minutes in controls versus 740 minutes). Pretreatment prevented the reduction in adrenal ascorbic acid content after 5 hours of swimming stress. The review gives 100 mg/kg orally for the cold-swim study.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "Gastric ulcers in rats: The review reports a lower ulcer index in stress-induced and aspirin-induced gastric ulcers in rats. No dose is given in the review.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0].notes[1]",
+            "text": "Earlier systematic review: Five RCTs (four in India, one in Canada) all reported better scores than the control on anxiety or stress scales, mostly significant, with no serious adverse events. The authors rated the evidence as insufficient for a definitive conclusion because of small samples and risk of bias.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4270108/",
+                    "label": "PMC4270108: Systematic review of human trials of ashwagandha for anxiety"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[1]",
+            "text": "pharmacokinetics: index_sort: 4",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[1].notes[0]",
+            "text": "Withanoside IV in mice: After oral dosing in mice, withanoside IV was metabolized into sominone.",
+            "evidence": "evidence-based",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[0]",
+            "text": "dosage_forms: part_used: Root; dosage_form: Powder (churna)",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[0].notes[0]",
+            "text": "A churna is a fine sieved powder that can be mixed with water, ghee or honey.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "important_formulations[0]",
+            "text": "important_formulations: formulation: Ashwagandharishta; system_of_medicine: Ayurveda",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        },
+        {
+            "path": "important_formulations[0].notes[0]",
+            "text": "Ashwagandharishta is named as a preparation in the classical uses section of the review.",
+            "evidence": "traditional-use",
+            "needs_two_sites": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3252722/",
+                    "label": "PMC3252722: An overview on Ashwagandha, a Rasayana of Ayurveda"
+                }
+            ]
+        }
+    ]
+}

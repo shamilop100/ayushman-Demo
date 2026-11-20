@@ -112,6 +112,17 @@ list($code, $out) = check_cli('--state', '--help');
 same('unknown flag is not taken as the file', 1, $code);
 check('prints the usage', strpos($out, 'Usage:') !== false, $out);
 
+// ---- --reject: a file that fails is moved aside, so a resumed batch does not take it as done ----
+$rejectFile = write_json('testia-rejectii.json', $one);
+$p = proc_open(array(PHP_BINARY, __DIR__ . '/../../tools/ai/check_research.php', $rejectFile, '--state', $state, '--reject'),
+    array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes, dirname(__DIR__, 2));
+$out = stream_get_contents($pipes[1]);
+fclose($pipes[1]);
+fclose($pipes[2]);
+same('--reject still fails', 1, proc_close($p));
+check('--reject moves the failing file aside', !is_file($rejectFile) && is_file($rejectFile . '.rejected'), $out);
+@unlink($rejectFile . '.rejected');
+
 // ---- nothing found is allowed, but reported -------------------------------------------------
 $empty = manjista_as('Testempty', 'Testia emptii');
 $empty['drug']['family'] = '';

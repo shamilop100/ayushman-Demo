@@ -13,6 +13,8 @@
  *    (spec decision 3; the validator then checks that the two actually agree);
  *  - for a Drug the demo already has: a section or name language that is already filled there.
  * Warnings (exit 0): a new Drug the importer would list as not-enough-evidence. Blank is never an error.
+ * --reject: on failure, rename the file to <file>.rejected (the workflow uses it on validated files,
+ * so a resumed batch never takes a failing file as done).
  *
  *   tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-negundo.json [--state <file>]
  */
@@ -22,13 +24,16 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/lib/drug_validation.php';   // two-site rule; loads import, schema, clean and export libs
 
-$usage = "Usage: tools\\php\\php.exe tools\\ai\\check_research.php <file.json> [--state <demo_drugs_state.json>]\n";
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\check_research.php <file.json> [--state <demo_drugs_state.json>] [--reject]\n";
 $args = array_slice($argv, 1);
 $file = null;
+$reject = false;
 $statePath = dirname(__DIR__, 2) . '/ai_research/examples/demo_drugs_state.json';
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--state' && isset($args[$i + 1]) && substr($args[$i + 1], 0, 2) !== '--') {
         $statePath = $args[++$i];
+    } elseif ($args[$i] === '--reject') {
+        $reject = true;
     } elseif ($file === null && substr($args[$i], 0, 2) !== '--') {
         $file = $args[$i];
     } else {
@@ -43,7 +48,7 @@ if ($file === null) {
 
 $errors = array();
 $warnings = array();
-$finish = function () use (&$errors, &$warnings, $file) {
+$finish = function () use (&$errors, &$warnings, $file, $reject) {
     foreach ($errors as $e) {
         echo "ERROR: $e\n";
     }
@@ -52,6 +57,10 @@ $finish = function () use (&$errors, &$warnings, $file) {
     }
     if ($errors) {
         echo 'FAIL: ' . basename($file) . ': ' . count($errors) . " error(s)\n";
+        if ($reject && is_file($file)) {
+            // moved aside, so a resumed batch does not take a failing file as done
+            echo rename($file, "$file.rejected") ? "Moved to $file.rejected\n" : "Could not move $file aside\n";
+        }
         exit(1);
     }
     echo 'OK: ' . basename($file) . "\n";

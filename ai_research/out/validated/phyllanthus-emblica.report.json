@@ -1,0 +1,1341 @@
+{
+    "file": "phyllanthus-emblica.json",
+    "summary": {
+        "claims": 106,
+        "kept": 101,
+        "blanked": 5,
+        "supported": 89,
+        "unsupported": 10,
+        "unreachable": 0
+    },
+    "claims": [
+        {
+            "path": "drug",
+            "text": "scientific name: Phyllanthus emblica; common name: Amalaki; synonyms: ; origin: Plant",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "unsupported",
+                    "reason": "common name not stated; page gives taxon name Phyllanthus emblica with aliases emblic and Indian gooseberry, but Amalaki does not appear"
+                },
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310927",
+                    "verdict": "unsupported",
+                    "reason": "Genus page for Phyllanthus; does not state Phyllanthus emblica as its subject or the name Amalaki"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6571565/",
+                    "verdict": "supported",
+                    "reason": "Introduction: 'Amla/Amalaki (Phyllanthus emblica/Indian gooseberry) pulp as a base'; Table 1 lists common names Amalaki, Amla."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "Abstract names Phyllanthus emblica L.; Introduction says it is also known as amla."
+                }
+            ]
+        },
+        {
+            "path": "drug.family",
+            "text": "family of Phyllanthus emblica (the family of its genus Phyllanthus): Phyllanthaceae",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "unsupported",
+                    "reason": "Page gives parent taxon Phyllanthus but never names the family"
+                },
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310927",
+                    "verdict": "supported",
+                    "reason": "Genus Phyllanthus with parent taxon Phyllanthaceae"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6571565/",
+                    "verdict": "unsupported",
+                    "reason": "Full text read; it names no family for Phyllanthus/Emblica (only Orchidaceae, Zingiberaceae, Liliaceae for Ashtavarga herbs)."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "Introduction: Phyllanthus emblica 'belongs to the Phyllanthaceae family'."
+                }
+            ]
+        },
+        {
+            "path": "names.0[0]",
+            "text": "Common (English) name of Phyllanthus emblica: Indian gooseberry",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "English alias Indian gooseberry"
+                }
+            ]
+        },
+        {
+            "path": "names.0[1]",
+            "text": "Common (English) name of Phyllanthus emblica: emblic",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "English alias emblic"
+                }
+            ]
+        },
+        {
+            "path": "names.2[0]",
+            "text": "Sanskrit name of Phyllanthus emblica: धात्री",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "sawiki sitelink title धात्री"
+                }
+            ]
+        },
+        {
+            "path": "names.3[0]",
+            "text": "Hindi name of Phyllanthus emblica: आँवला",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "hiwiki sitelink title आँवला"
+                }
+            ]
+        },
+        {
+            "path": "names.4[0]",
+            "text": "Urdu name of Phyllanthus emblica: آملہ",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "urwiki sitelink title آملہ"
+                }
+            ]
+        },
+        {
+            "path": "names.5[0]",
+            "text": "Tamil name of Phyllanthus emblica: நெல்லி",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "tawiki sitelink title நெல்லி"
+                }
+            ]
+        },
+        {
+            "path": "names.6[0]",
+            "text": "Malayalam name of Phyllanthus emblica: നെല്ലി",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q310050",
+                    "verdict": "supported",
+                    "reason": "mlwiki sitelink title നെല്ലി"
+                }
+            ]
+        },
+        {
+            "path": "description[0]",
+            "text": "description: Description: A medium-sized, much-branched tree about 10 to 20 m tall. The fruit is round, yellow and ridged with a tough covering, divided into six segments, and tastes sour and astringent.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Medium-sized trees with many branches, 10-20 m; fruit round, yellow, ridged, tough covering, divided into six parts, sour and astringent"
+                }
+            ]
+        },
+        {
+            "path": "description[1]",
+            "text": "description: Distribution: Grows in tropical and subtropical regions including Indonesia, Malaysia, Thailand, India, China, Uzbekistan and Sri Lanka.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Tropical Indonesia, Malaysia, Thailand; subtropical India, China, Uzbekistan, Sri Lanka"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[0]",
+            "text": "parts_used: part: Fruit; name: Fruits; property_html: Sour and astringent taste. Contains vitamin C, hydrolysable tannins (emblicanin A and B, punigluconin, pedunculagin, geraniin, corilagin, chebulagic and chebulinic acids), quercetin, kaempferol and rutin.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fruit section lists vitamin C, emblicanin A/B, punigluconin, pedunculagin, geranin, corylagin, chebulagic/chebulinic acids, quercetin, kaempferol, rutin; sour and astringent taste"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[1]",
+            "text": "parts_used: part: Seed; name: Seeds; property_html: Contain linoleic, linolenic, oleic, stearic, palmitic and myristic acids.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Seeds contain linoleic, stearic, palmitic, linolenic, myristic and oleic acids"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[2]",
+            "text": "parts_used: part: Leaf; name: Leaves; property_html: Contain gallic, chebulic and ellagic acids, kaempferol, kaempferol-3-O-glucoside and rutin.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Leaves contain gallic, chebulic, ellagic acid, kaempferol, kaempferol-3-o-glucoside and rutin"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[3]",
+            "text": "parts_used: part: Bark; name: Bark; property_html: Contains proanthocyanidins, tannins and leucodelphinidin.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Bark contains proanthocyanidins, tannins and leucodelphinidin"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[4]",
+            "text": "parts_used: part: Root; name: Roots; property_html: Contain ellagic acid and lupeol.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Roots abundant in lupeol and ellagic acid"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0]",
+            "text": "natural_content: type: 0; category: Vitamins; phyto_chemical: Vitamin C (ascorbic acid); parts_used: Fruit; range_of_value: 600-1,300 mg per 100 g",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Vitamin C 600 to 1,300 mg per 100 g of fruit"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0].notes[0]",
+            "text": "Vitamin C content of the fruit as reported in the review.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Vitamin C 600 to 1,300 mg per 100 g of fruit"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[1]",
+            "text": "natural_content: type: 1; category: Phenolic acids; phyto_chemical: Gallic acid; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fruit paragraph: other bioactive substances include gallic acid"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[1].notes[0]",
+            "text": "Listed among the fruit constituents; also found in the leaves.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Gallic acid listed for fruit and for leaves"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[2]",
+            "text": "natural_content: type: 1; category: Phenolic acids; phyto_chemical: Ellagic acid; parts_used: Fruit; range_of_value: 12.37% relative abundance of LC-MS peak area (aqueous extract)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "supported",
+                    "reason": "Table 3: ellagic acid 12.37% relative abundance in aqueous extract"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[2].notes[0]",
+            "text": "Relative abundance in LC-MS (negative mode) of fruit extracts: 12.37% aqueous, 7.84% methanol, 9.17% ethyl acetate. This is a share of total peak area, not an amount per gram.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "supported",
+                    "reason": "Table 3, negative mode: 12.37% aqueous, 7.84% methanol, 9.17% ethyl acetate"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[3]",
+            "text": "natural_content: type: 1; category: Tannins; sub_category: Hydrolysable tannin; phyto_chemical: Emblicanin A; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Emblicanin A listed among hydrolyzed tannins found in P. emblica fruit"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[3].notes[0]",
+            "text": "Hydrolysable tannin of the fruit; the review attributes the cardioprotective effect against ischemia-reperfusion injury to emblicanins A and B.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Cardioprotective effect against IRI attributed to emblicanin A and B of the fruit extract"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[4]",
+            "text": "natural_content: type: 1; category: Tannins; sub_category: Hydrolysable tannin; phyto_chemical: Emblicanin B; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Emblicanin B listed among hydrolyzed tannins found in P. emblica fruit"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[4].notes[0]",
+            "text": "Hydrolysable tannin of the fruit, listed with emblicanin A.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Listed as 'Emblicanin A, B' among fruit hydrolyzed tannins"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[5]",
+            "text": "natural_content: type: 1; category: Tannins; sub_category: Hydrolysable tannin; phyto_chemical: Chebulagic acid; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Section 3 fruit paragraph lists tannins including chebulagic acid (citing a fruit extract study)"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[5].notes[0]",
+            "text": "Listed among the hydrolysable tannins of the fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Chebulagic acid listed among tannins in the fruit paragraph"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[6]",
+            "text": "natural_content: type: 1; category: Tannins; sub_category: Hydrolysable tannin; phyto_chemical: Chebulinic acid; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Section 3 fruit paragraph lists tannins including chebulinic acid (citing a fruit extract study)"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[6].notes[0]",
+            "text": "Listed among the hydrolysable tannins of the fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Chebulinic acid listed among tannins in the fruit paragraph"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[7]",
+            "text": "natural_content: type: 1; category: Tannins; sub_category: Hydrolysable tannin; phyto_chemical: Corilagin; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Corylagin listed among hydrolyzed tannins found in P. emblica fruit"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[7].notes[0]",
+            "text": "Listed among the hydrolysable tannins of the fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Corylagin listed among fruit hydrolyzed tannins"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[8]",
+            "text": "natural_content: type: 1; category: Tannins; sub_category: Hydrolysable tannin; phyto_chemical: Geraniin; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Geraniin (spelled 'geranin') listed among hydrolyzed tannins found in P. emblica fruit"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[8].notes[0]",
+            "text": "Listed among the hydrolysable tannins of the fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "'Geranin' listed among fruit hydrolyzed tannins"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[9]",
+            "text": "natural_content: type: 1; category: Flavonols; phyto_chemical: Quercetin; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "P. emblica fruit contains flavonoid compounds like quercetin"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[9].notes[0]",
+            "text": "Flavonoid reported in the fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fruit contains flavonoid compounds like quercetin"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[10]",
+            "text": "natural_content: type: 1; category: Flavonols; phyto_chemical: Kaempferol; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fruit contains flavonoid compounds like kaempferol"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[10].notes[0]",
+            "text": "Flavonoid reported in the fruit and the leaves.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Kaempferol listed for fruit and for leaves"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[11]",
+            "text": "natural_content: type: 1; category: Flavonoids; phyto_chemical: Rutin; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fruit flavonoids 'quercetin, kaempferol, and routine' (rutin)"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[11].notes[0]",
+            "text": "Flavonoid reported in the fruit and the leaves.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Rutin listed for fruit ('routine') and for leaves"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[12]",
+            "text": "natural_content: type: 1; category: Triterpenoid; phyto_chemical: Lupeol; parts_used: Root",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Roots abundant in lupeol and ellagic acid"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[12].notes[0]",
+            "text": "Reported in the roots together with ellagic acid.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Roots abundant in lupeol and ellagic acid"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[13]",
+            "text": "natural_content: type: 0; category: Fatty acids; phyto_chemical: Linoleic acid; parts_used: Seed",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Seeds contain linoleic acid"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[13].notes[0]",
+            "text": "Seeds contain linoleic, linolenic, oleic, stearic, palmitic and myristic acids.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Seeds contain linoleic, stearic, palmitic, linolenic, myristic and oleic acids"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[0]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Respiratory infections, skin disorders and gastrointestinal issues; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "supported",
+                    "reason": "Abstract: commonly used in Ayurvedic medicine to treat respiratory infections, skin disorders, and gastrointestinal issues"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[0].notes[0]",
+            "text": "The plant is commonly used in Ayurvedic medicine for these conditions. The source does not name the part used.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "supported",
+                    "reason": "Abstract sentence on Ayurvedic use names no plant part"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[1]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Asthma and bronchitis; part: Seed; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Seeds documented as a potential remedy for asthma, bronchitis (traditional)"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[1].notes[0]",
+            "text": "Seeds are used for asthma and bronchitis, as cited in the review from The Wealth of India.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "'According to the Wealth of India, P. emblica seeds have been documented as a potential remedy for asthma, bronchitis'"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Eye inflammation; part: Fruit; dosage_form: Juice; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Juice released on harvesting fruit used as ocular rinse and for ocular inflammation"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2].notes[0]",
+            "text": "Fruit juice is used as an ocular rinse for eye inflammation.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fruit juice used as an ocular rinse and for management of ocular inflammation"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[3]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Hair tonic (hair growth and pigmentation); part: Seed; dosage_form: Oil; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Fixed oil used in traditional formulations as hair tonic for growth and pigmentation; fixed oils found in fruit seeds"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[3].notes[0]",
+            "text": "The fixed oil is used as a hair tonic for growth and pigmentation. The review lists the seeds as the source of fixed oil.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Hair tonic for growth and pigmentation; Introduction says fixed oils are found in fruit seeds"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Hypertension (add-on therapy); disease_condition: Uncontrolled hypertension; roa: Oral; efficacy: Clinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Ghaffari RCT, oral 500 mg added to standard antihypertensive treatment; reference title says uncontrolled hypertension"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4].notes[0]",
+            "text": "Randomized, triple-blind, placebo-controlled add-on trial (Ghaffari 2020) in 92 patients: 500 mg three times daily for 8 weeks. Systolic pressure fell 15.6% vs 6.3% with placebo and diastolic 12.3% vs 3.88%. No toxic side effects were reported.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Triple-blind placebo RCT, 92 patients, 500 mg TID, 8 weeks; SBP 15.6% vs 6.3%, DBP 12.3% vs 3.88%; no toxic side effects"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Hypercholesterolemia and dyslipidemia; roa: Oral; efficacy: Clinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Clinical trials (Antony 2008, Usharani 2013, Sinha 2014) report oral extract lowering lipids"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5].notes[0]",
+            "text": "Small trials reviewed: aqueous extract 500 or 1000 mg once daily for 6 months in hypercholesterolemic patients lowered total cholesterol, triglycerides and LDL-C and raised HDL-C (Antony 2008, JADAD below 3). The review states the clinical evidence is not sufficient to confirm efficacy in cardiovascular disease.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Antony 2008: 500/1000 mg once daily 6 months lowered TC, TG, LDL-C, raised HDL-C, JADAD <3; review says not sufficient clinical evidence for CVD"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Antiplatelet activity; roa: Oral; efficacy: Clinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Fatima 2014 and Khanna 2015 clinical studies report reduced platelet aggregation with oral extract"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6].notes[0]",
+            "text": "Crossover trial in 10 patients with type 2 diabetes (Fatima 2014): extract 500 mg for 10 days reduced platelet aggregation and prolonged bleeding and clotting times versus baseline. A 12-week trial in overweight adults (Khanna 2015, n=15) reduced ADP- and collagen-induced aggregation.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Fatima 2014 crossover, 10 T2D patients, 500 mg, 10 days; Khanna 2015, 15 overweight adults, 12 weeks, reduced ADP- and collagen-induced aggregation"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[7]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Antioxidant activity; efficacy: Preclinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Antioxidant activity reported in vitro and in rats"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[7].notes[0]",
+            "text": "Methanol extract in vitro: DPPH IC50 39.73 +/- 2.12 ug/mL. In CCl4-treated rats the plant raised catalase, SOD, GPx and glutathione.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Methanol extract DPPH IC50 39.73 +/- 2.12 ug/mL; CCl4 rats had raised catalase, SOD, GPx and glutathione"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[8]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Anti-inflammatory activity; efficacy: Preclinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Anti-inflammatory activity in LPS-stimulated RAW264.7 cells"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[8].notes[0]",
+            "text": "In LPS-stimulated RAW264.7 cells a 95% ethanolic extract at 50 and 100 ug/mL gave 49.1% nitric oxide inhibition; COX-2 inhibition peaked at 46.4% at 10 ug/mL.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "95% ethanolic extract 49.1% NO inhibition at 50 and 100 ug/mL; highest COX-2 inhibition 46.4% at 10 ug/mL"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[9]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Diabetes (glucose lowering); efficacy: Preclinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Ethanolic extract lowered glucose in diabetic rats"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[9].notes[0]",
+            "text": "In diabetic rats an ethanolic extract at 80 mg/kg lowered glucose from 380 to 166 mg/dL.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Ethanolic extract 80 mg/kg: glucose 166 vs 380 mg/dL in untreated diabetic rats"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[10]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Diarrhoea; efficacy: Preclinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Anti-diarrheal effect in castor-oil mice"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[10].notes[0]",
+            "text": "In castor-oil-induced diarrhoea in mice, 500 mg/kg gave 64.29% inhibition; loperamide 5 mg/kg gave 71.43%.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "500 mg/kg 64.29% inhibition; loperamide 71.43%"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses_notes[0]",
+            "text": "medical_uses_notes: Ayurveda: Commonly used in Ayurvedic medicine for respiratory infections, skin disorders and gastrointestinal issues. A review of Phyllanthi Fructus states that it is described as an immortal medicine in Indian mythology and appears 195 times in a commonly used Ayurvedic pharmaceutical system.",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "unsupported",
+                    "reason": "States the Ayurvedic use for respiratory, skin and GI conditions but not the Phyllanthi Fructus 'immortal medicine'/195 times statement"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "unsupported",
+                    "reason": "States immortal medicine and 195 times in Ayurveda but not use for respiratory infections, skin disorders and GI issues"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses_notes[1]",
+            "text": "medical_uses_notes: Unani: Ayurvedic and Unani medicine use the fruit for various conditions. Persian medicine describes it as cardiotonic and classifies it as cold and dry.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Fruits used in Ayurveda and Unani medicines; Persian medicine attributes cardiotonic action and cold and dry nature"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[0]",
+            "text": "experimental_pharmacology: heading: Antioxidant activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[0].notes[0]",
+            "text": "Methanol extract in vitro: DPPH IC50 39.73 +/- 2.12 ug/mL, nitric oxide IC50 39.14 +/- 2.31 ug/mL, lipid peroxidation IC50 84.10 +/- 3.04 ug/mL. Aqueous extracts of branches, leaves and bark gave IC50 6.92, 7.72 and 6.54 ug/mL versus 8.06 ug/mL for ascorbic acid.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "DPPH 39.73, NO 39.14, lipid peroxidation 84.10 ug/mL; aqueous branches/leaves/bark 6.92, 7.72, 6.54 vs ascorbic acid 8.06"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1]",
+            "text": "experimental_pharmacology: heading: Anti-inflammatory activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "LPS-stimulated RAW264.7 cells: a 95% ethanolic extract at 50 and 100 ug/mL gave 49.1% nitric oxide inhibition; COX-2 inhibition peaked at 46.4% at 10 ug/mL.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "LPS-stimulated RAW264.7: 95% ethanolic 49.1% NO inhibition; COX-2 46.4% at 10 ug/mL"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2]",
+            "text": "experimental_pharmacology: heading: Antidiabetic activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[2].notes[0]",
+            "text": "Diabetic rats: ethanolic extract at 80 mg/kg lowered glucose from 380 to 166 mg/dL.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Ethanolic extract 80 mg/kg: glucose 380 to 166 mg/dL in diabetic rats"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3]",
+            "text": "experimental_pharmacology: heading: Immunomodulatory activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[0]",
+            "text": "Rats given aqueous fruit extract at 100 and 200 mg/kg for 19 days showed increased hemagglutination antibody titer and leukocyte count.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Aqueous fruit extract 100 and 200 mg/kg for 19 days in albino rats increased hemagglutination titer and leukocyte count"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[4]",
+            "text": "experimental_pharmacology: heading: Lipid-lowering activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[4].notes[0]",
+            "text": "Cholesterol-fed rabbits given fresh juice 5 mL/kg/day (Mathur 1996) had lower total cholesterol, triglycerides and LDL-C and aortic plaque regression. In hypercholesterolemic rats, flavonoids at 10 mg/kg/day for 90 days lowered serum and liver LDL-C and VLDL-C and inhibited HMG-CoA (Anila 2002). In high-fat-diet rats, powdered fruit 540 mg/kg/day for 8 weeks lowered total cholesterol, triglycerides and LDL-C, comparable to atorvastatin 7.2 mg/kg (Santoshkumar 2013).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Table: Mathur 1996, Anila 2002 (serum and liver LDL-C/VLDL-C, HMG-CoA) and Santoshkumar 2013 (540 mg/kg, 8 weeks, atorvastatin 7.2 mg/kg)"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5]",
+            "text": "experimental_pharmacology: heading: Cardioprotective activity (ischemia-reperfusion injury)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[5].notes[0]",
+            "text": "Rat cardiac ischemia-reperfusion: tannoids at 50 or 100 mg/kg for 14 days prevented the loss of SOD, catalase and GPx and the rise in lipid peroxidation, similar to vitamin E (Bhattacharya 2002). An aqueous extract at 100 mg/kg/day for 30 days preserved myocardium via PI3K/Akt/GSK3beta/beta-catenin signalling (Thirunavukkarasu 2015).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Bhattacharya 2002 tannoids 50/100 mg/kg 14 days prevented loss of SOD, catalase, GPx like vitamin E; Thirunavukkarasu 2015 aqueous 100 mg/kg 30 days via PI3K/Akt/GSK3beta/beta-catenin"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[6]",
+            "text": "experimental_pharmacology: heading: Antibacterial activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[6].notes[0]",
+            "text": "Fruit extracts by broth microdilution: MIC against S. aureus 316 (aqueous), 185 (methanol) and 863 (ethyl acetate) ug/mL; against MRSA 158, 185 and 1725 ug/mL. Gram-negative strains were much less sensitive (E. coli MIC 5063 ug/mL aqueous) and no extract inhibited them on agar.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "supported",
+                    "reason": "Table 1 MICs: S. aureus 316/185/863, MRSA 158/185/1725, E. coli aqueous 5063 ug/mL; no inhibition on agar for Gram-negatives"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[7]",
+            "text": "experimental_pharmacology: heading: Antidiarrhoeal and laxative activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[7].notes[0]",
+            "text": "Castor-oil-induced diarrhoea in mice: 500 mg/kg gave 64.29% inhibition (loperamide 5 mg/kg: 71.43%). Laxative test in mice: 100 and 300 mg/kg gave 35.7% and 44.1% wet feces versus 48.2% for carbachol 1 mg/kg and 10.5% for saline.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "64.29% vs loperamide 71.43%; laxative 35.7% and 44.1% at 100 and 300 mg/kg vs carbachol 48.2%, saline 10.5%"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[8]",
+            "text": "experimental_pharmacology: heading: Anticancer activity (in vitro)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[8].notes[0]",
+            "text": "Bark ethanolic extract on KKU-452 cholangiocarcinoma cells: IC50 52.2 ug/mL with induction of apoptosis. In cervical cancer cells (SiHa, HeLa) AP-1 was inhibited in a dose- and time-dependent manner.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "Bark ethanolic extract KKU-452 IC50 52.2 ug/mL with apoptosis induction; dose- and time-dependent AP-1 inhibition in SiHa and HeLa"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[9]",
+            "text": "experimental_pharmacology: heading: Toxicity studies",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": []
+        },
+        {
+            "path": "experimental_pharmacology[9].notes[0]",
+            "text": "Chronic oral dosing in animals at 300, 600 and 1,200 mg/kg for 270 days produced no evident pathological changes, and an ethanolic extract was considered safe up to 2,000 mg/kg in rats. In an Artemia franciscana lethality assay no fruit extract caused 50% or more mortality at 1000 ug/mL; the authors state mammalian cell testing is still needed.",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "unsupported",
+                    "reason": "States the 270-day and 2,000 mg/kg findings but not the Artemia franciscana assay or the mammalian-cell statement"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "unsupported",
+                    "reason": "States the Artemia result and need for mammalian cell testing but not the 270-day or 2,000 mg/kg rat findings"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0]",
+            "text": "clinical_pharmacology: heading: Add-on therapy in uncontrolled hypertension",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "clinical_pharmacology[0].notes[0]",
+            "text": "Ghaffari 2020: randomized, triple-blind, placebo-controlled trial in 92 patients; 500 mg three times daily for 8 weeks added to standard treatment. Systolic BP fell 15.6 +/- 8.23% (placebo 6.3 +/- 7.49%), diastolic 12.3 +/- 7.87% (placebo 3.88 +/- 7.98%). No toxic side effects were reported.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "verdict": "supported",
+                    "reason": "92 patients, 500 mg TID 8 weeks with standard treatment; SBP 15.6 +/- 8.23% vs 6.3 +/- 7.49%, DBP 12.3 +/- 7.87% vs 3.88 +/- 7.98%; no toxic side effects"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[1]",
+            "text": "clinical_pharmacology: heading: Lipid-lowering in type 2 diabetes",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "clinical_pharmacology[1].notes[0]",
+            "text": "Usharani 2013: randomized trial in 80 patients with type 2 diabetes (HbA1c 7-9%); extract 250 or 500 mg twice daily vs atorvastatin 10 mg vs placebo for 12 weeks. The extract lowered total cholesterol, LDL-C, triglycerides, HbA1c, hs-CRP and MDA and raised HDL-C, nitric oxide and glutathione.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Usharani 2013 RCT, 80 T2D HbA1c 7-9%, 250/500 mg BID vs atorvastatin 10 mg vs placebo, 12 weeks; reduced TC, LDL-C, TG, HbA1c, hs-CRP, MDA, raised HDL-C, NO, glutathione"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2]",
+            "text": "clinical_pharmacology: heading: Lipid-lowering versus atorvastatin in hyperlipidemia with hypertension",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "clinical_pharmacology[2].notes[0]",
+            "text": "Sinha 2014: randomized open-label trial in 93 patients; 500 mg twice daily (n=45) vs atorvastatin 10 mg (n=48) for 16 weeks. Amla lowered triglycerides and raised HDL-C more; atorvastatin lowered total cholesterol, LDL-C and VLDL-C more; blood pressure did not change. The review rated this trial JADAD below 3.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Sinha 2014 open-label, 500 mg BID (n=45) vs atorvastatin 10 mg (n=48), 16 weeks; outcomes as stated, BP unchanged, JADAD <3"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[3]",
+            "text": "clinical_pharmacology: heading: Antiplatelet activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "clinical_pharmacology[3].notes[0]",
+            "text": "Fatima 2014: crossover trial in 10 patients with type 2 diabetes; extract 500 mg, clopidogrel 75 mg, aspirin 75 mg and combinations, single doses then 10 days. Platelet aggregation fell and bleeding and clotting times were prolonged versus baseline.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Fatima 2014 crossover, 10 T2D, PE 500 mg, clopidogrel 75 mg, aspirin 75 mg and combinations, single dose then 10 days; decreased aggregation, increased bleeding/clotting times"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0]",
+            "text": "pharmacodynamics: index_sort: 0",
+            "outcome": "kept",
+            "reason": "",
+            "sources": []
+        },
+        {
+            "path": "pharmacodynamics[0].notes[0]",
+            "text": "Proposed mechanisms from animal and in vitro work: preserves cardiac SOD, catalase and glutathione peroxidase and reduces lipid peroxidation; inhibits HMG-CoA activity; increases eNOS activity and nitric oxide; reduces TNF-alpha, IL-6 and E-selectin; reduces ADP- and collagen-induced platelet aggregation; upregulates PI3K/Akt/GSK3beta/beta-catenin signalling in ischemia-reperfusion injury.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "supported",
+                    "reason": "Review reports SOD/catalase/GPx preservation, HMG-CoA inhibition, eNOS increase, TNF-alpha/IL-6/E-selectin reduction, ADP/collagen aggregation reduction, PI3K/Akt/GSK3beta/beta-catenin"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[1]",
+            "text": "pharmacodynamics: index_sort: 6",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": []
+        },
+        {
+            "path": "pharmacodynamics[1].notes[0]",
+            "text": "The cardiovascular review advises caution with aspirin, warfarin, heparin, clopidogrel and NSAIDs because of the antiplatelet activity, and monitoring with insulin or antidiabetic drugs. In vitro, polymyxin B combined with fruit extracts was antagonistic against four Gram-negative strains.",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "verdict": "unsupported",
+                    "reason": "States the bleeding-risk and antidiabetic monitoring cautions but not the polymyxin B antagonism"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "verdict": "unsupported",
+                    "reason": "States polymyxin B antagonism against four Gram-negative strains but not the aspirin/warfarin/antidiabetic cautions"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[0]",
+            "text": "food_forms: food_form_used: Jam; name_of_product: Jam; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "'Fresh fruit is often processed as jam, preserved, and canned fruit'"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[0].notes[0]",
+            "text": "Fresh fruit is processed into jam.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "'Fresh fruit is often processed as jam'"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[1]",
+            "text": "food_forms: food_form_used: Preserved fruit; name_of_product: Preserved fruit; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "'Fresh fruit is often processed as jam, preserved, and canned fruit'"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[1].notes[0]",
+            "text": "Fresh fruit is processed into preserved fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "Fresh fruit processed as preserved fruit"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[2]",
+            "text": "food_forms: food_form_used: Canned fruit; name_of_product: Canned fruit; parts_used: Fruit",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "'Fresh fruit is often processed as jam, preserved, and canned fruit'"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[2].notes[0]",
+            "text": "Fresh fruit is processed into canned fruit.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "verdict": "supported",
+                    "reason": "Fresh fruit processed as canned fruit"
+                }
+            ]
+        }
+    ],
+    "ignored_verdicts": []
+}

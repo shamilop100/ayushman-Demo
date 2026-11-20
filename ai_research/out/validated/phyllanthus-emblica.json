@@ -1,0 +1,1408 @@
+{
+    "schema_version": 1,
+    "drug": {
+        "display_name": "",
+        "common_name": "Amalaki",
+        "scientific_name": "Phyllanthus emblica",
+        "synonyms": [],
+        "family": "Phyllanthaceae",
+        "origin": "Plant",
+        "strength": "",
+        "sources": [
+            {
+                "url": "https://www.wikidata.org/wiki/Q310927",
+                "label": "Wikidata: Phyllanthus (genus, parent taxon Phyllanthaceae)"
+            },
+            {
+                "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6571565/",
+                "label": "PMC: Chyawanprash review (Amla/Amalaki = Phyllanthus emblica)"
+            },
+            {
+                "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                "label": "PMC: Phyllanthi Fructus review (family Phyllanthaceae)"
+            }
+        ]
+    },
+    "names": {
+        "0": [
+            {
+                "value": "Indian gooseberry",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Phyllanthus emblica"
+                    }
+                ]
+            },
+            {
+                "value": "emblic",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Phyllanthus emblica"
+                    }
+                ]
+            }
+        ],
+        "2": [
+            {
+                "value": "धात्री",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Sanskrit Wikipedia title"
+                    }
+                ]
+            }
+        ],
+        "3": [
+            {
+                "value": "आँवला",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Hindi Wikipedia title"
+                    }
+                ]
+            }
+        ],
+        "4": [
+            {
+                "value": "آملہ",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Urdu Wikipedia title"
+                    }
+                ]
+            }
+        ],
+        "5": [
+            {
+                "value": "நெல்லி",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Tamil Wikipedia title"
+                    }
+                ]
+            }
+        ],
+        "6": [
+            {
+                "value": "നെല്ലി",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q310050",
+                        "label": "Wikidata: Malayalam Wikipedia title"
+                    }
+                ]
+            }
+        ]
+    },
+    "description": [
+        {
+            "heading": "Description",
+            "html": "<p>A medium-sized, much-branched tree about 10 to 20 m tall. The fruit is round, yellow and ridged with a tough covering, divided into six segments, and tastes sour and astringent.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ]
+        },
+        {
+            "heading": "Distribution",
+            "html": "<p>Grows in tropical and subtropical regions including Indonesia, Malaysia, Thailand, India, China, Uzbekistan and Sri Lanka.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ]
+        }
+    ],
+    "parts_used": [
+        {
+            "part": "Fruit",
+            "name": "Fruits",
+            "property_html": "<p>Sour and astringent taste. Contains vitamin C, hydrolysable tannins (emblicanin A and B, punigluconin, pedunculagin, geraniin, corilagin, chebulagic and chebulinic acids), quercetin, kaempferol and rutin.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        },
+        {
+            "part": "Seed",
+            "name": "Seeds",
+            "property_html": "<p>Contain linoleic, linolenic, oleic, stearic, palmitic and myristic acids.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        },
+        {
+            "part": "Leaf",
+            "name": "Leaves",
+            "property_html": "<p>Contain gallic, chebulic and ellagic acids, kaempferol, kaempferol-3-O-glucoside and rutin.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        },
+        {
+            "part": "Bark",
+            "name": "Bark",
+            "property_html": "<p>Contains proanthocyanidins, tannins and leucodelphinidin.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        },
+        {
+            "part": "Root",
+            "name": "Roots",
+            "property_html": "<p>Contain ellagic acid and lupeol.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        }
+    ],
+    "natural_content": [
+        {
+            "type": 0,
+            "category": "Vitamins",
+            "sub_category": "",
+            "phyto_chemical": "Vitamin C (ascorbic acid)",
+            "parts_used": "Fruit",
+            "range_of_value": "600-1,300 mg per 100 g",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Vitamin C content of the fruit as reported in the review.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Phenolic acids",
+            "sub_category": "",
+            "phyto_chemical": "Gallic acid",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the fruit constituents; also found in the leaves.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Phenolic acids",
+            "sub_category": "",
+            "phyto_chemical": "Ellagic acid",
+            "parts_used": "Fruit",
+            "range_of_value": "12.37% relative abundance of LC-MS peak area (aqueous extract)",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "label": "PMC: P. emblica phytochemistry, antimicrobial potential and toxicity (2025)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Relative abundance in LC-MS (negative mode) of fruit extracts: 12.37% aqueous, 7.84% methanol, 9.17% ethyl acetate. This is a share of total peak area, not an amount per gram.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                            "label": "PMC: P. emblica phytochemistry, antimicrobial potential and toxicity (2025)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Tannins",
+            "sub_category": "Hydrolysable tannin",
+            "phyto_chemical": "Emblicanin A",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Hydrolysable tannin of the fruit; the review attributes the cardioprotective effect against ischemia-reperfusion injury to emblicanins A and B.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Tannins",
+            "sub_category": "Hydrolysable tannin",
+            "phyto_chemical": "Emblicanin B",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Hydrolysable tannin of the fruit, listed with emblicanin A.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Tannins",
+            "sub_category": "Hydrolysable tannin",
+            "phyto_chemical": "Chebulagic acid",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the hydrolysable tannins of the fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Tannins",
+            "sub_category": "Hydrolysable tannin",
+            "phyto_chemical": "Chebulinic acid",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the hydrolysable tannins of the fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Tannins",
+            "sub_category": "Hydrolysable tannin",
+            "phyto_chemical": "Corilagin",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the hydrolysable tannins of the fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Tannins",
+            "sub_category": "Hydrolysable tannin",
+            "phyto_chemical": "Geraniin",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the hydrolysable tannins of the fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonols",
+            "sub_category": "",
+            "phyto_chemical": "Quercetin",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Flavonoid reported in the fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonols",
+            "sub_category": "",
+            "phyto_chemical": "Kaempferol",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Flavonoid reported in the fruit and the leaves.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Rutin",
+            "parts_used": "Fruit",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Flavonoid reported in the fruit and the leaves.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Triterpenoid",
+            "sub_category": "",
+            "phyto_chemical": "Lupeol",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Reported in the roots together with ellagic acid.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 0,
+            "category": "Fatty acids",
+            "sub_category": "",
+            "phyto_chemical": "Linoleic acid",
+            "parts_used": "Seed",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Seeds contain linoleic, linolenic, oleic, stearic, palmitic and myristic acids.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "medical_uses": [
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Respiratory infections, skin disorders and gastrointestinal issues",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                    "label": "PMC: P. emblica phytochemistry, antimicrobial potential and toxicity (2025)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>The plant is commonly used in Ayurvedic medicine for these conditions. The source does not name the part used.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                            "label": "PMC: P. emblica phytochemistry, antimicrobial potential and toxicity (2025)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Asthma and bronchitis",
+            "disease_condition": "",
+            "part": "Seed",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Seeds are used for asthma and bronchitis, as cited in the review from The Wealth of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Eye inflammation",
+            "disease_condition": "",
+            "part": "Fruit",
+            "roa": "",
+            "dosage_form": "Juice",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Fruit juice is used as an ocular rinse for eye inflammation.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Hair tonic (hair growth and pigmentation)",
+            "disease_condition": "",
+            "part": "Seed",
+            "roa": "",
+            "dosage_form": "Oil",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>The fixed oil is used as a hair tonic for growth and pigmentation. The review lists the seeds as the source of fixed oil.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 1,
+            "diseases": "Hypertension (add-on therapy)",
+            "disease_condition": "Uncontrolled hypertension",
+            "part": "",
+            "roa": "Oral",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Clinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Randomized, triple-blind, placebo-controlled add-on trial (Ghaffari 2020) in 92 patients: 500 mg three times daily for 8 weeks. Systolic pressure fell 15.6% vs 6.3% with placebo and diastolic 12.3% vs 3.88%. No toxic side effects were reported.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 1,
+            "diseases": "Hypercholesterolemia and dyslipidemia",
+            "disease_condition": "",
+            "part": "",
+            "roa": "Oral",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Clinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Small trials reviewed: aqueous extract 500 or 1000 mg once daily for 6 months in hypercholesterolemic patients lowered total cholesterol, triglycerides and LDL-C and raised HDL-C (Antony 2008, JADAD below 3). The review states the clinical evidence is not sufficient to confirm efficacy in cardiovascular disease.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Antiplatelet activity",
+            "disease_condition": "",
+            "part": "",
+            "roa": "Oral",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Clinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Crossover trial in 10 patients with type 2 diabetes (Fatima 2014): extract 500 mg for 10 days reduced platelet aggregation and prolonged bleeding and clotting times versus baseline. A 12-week trial in overweight adults (Khanna 2015, n=15) reduced ADP- and collagen-induced aggregation.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Antioxidant activity",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Methanol extract in vitro: DPPH IC50 39.73 +/- 2.12 ug/mL. In CCl4-treated rats the plant raised catalase, SOD, GPx and glutathione.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Anti-inflammatory activity",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>In LPS-stimulated RAW264.7 cells a 95% ethanolic extract at 50 and 100 ug/mL gave 49.1% nitric oxide inhibition; COX-2 inhibition peaked at 46.4% at 10 ug/mL.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 1,
+            "diseases": "Diabetes (glucose lowering)",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>In diabetic rats an ethanolic extract at 80 mg/kg lowered glucose from 380 to 166 mg/dL.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 1,
+            "diseases": "Diarrhoea",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                    "label": "PMC: Prananda 2023, P. emblica review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>In castor-oil-induced diarrhoea in mice, 500 mg/kg gave 64.29% inhibition; loperamide 5 mg/kg gave 71.43%.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "medical_uses_notes": [
+        {
+            "heading": "Unani",
+            "html": "<p>Ayurvedic and Unani medicine use the fruit for various conditions. Persian medicine describes it as cardiotonic and classifies it as cold and dry.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                    "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                }
+            ]
+        }
+    ],
+    "experimental_pharmacology": [
+        {
+            "heading": "Antioxidant activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Methanol extract in vitro: DPPH IC50 39.73 +/- 2.12 ug/mL, nitric oxide IC50 39.14 +/- 2.31 ug/mL, lipid peroxidation IC50 84.10 +/- 3.04 ug/mL. Aqueous extracts of branches, leaves and bark gave IC50 6.92, 7.72 and 6.54 ug/mL versus 8.06 ug/mL for ascorbic acid.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Anti-inflammatory activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>LPS-stimulated RAW264.7 cells: a 95% ethanolic extract at 50 and 100 ug/mL gave 49.1% nitric oxide inhibition; COX-2 inhibition peaked at 46.4% at 10 ug/mL.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Antidiabetic activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Diabetic rats: ethanolic extract at 80 mg/kg lowered glucose from 380 to 166 mg/dL.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Immunomodulatory activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Rats given aqueous fruit extract at 100 and 200 mg/kg for 19 days showed increased hemagglutination antibody titer and leukocyte count.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Lipid-lowering activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Cholesterol-fed rabbits given fresh juice 5 mL/kg/day (Mathur 1996) had lower total cholesterol, triglycerides and LDL-C and aortic plaque regression. In hypercholesterolemic rats, flavonoids at 10 mg/kg/day for 90 days lowered serum and liver LDL-C and VLDL-C and inhibited HMG-CoA (Anila 2002). In high-fat-diet rats, powdered fruit 540 mg/kg/day for 8 weeks lowered total cholesterol, triglycerides and LDL-C, comparable to atorvastatin 7.2 mg/kg (Santoshkumar 2013).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Cardioprotective activity (ischemia-reperfusion injury)",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Rat cardiac ischemia-reperfusion: tannoids at 50 or 100 mg/kg for 14 days prevented the loss of SOD, catalase and GPx and the rise in lipid peroxidation, similar to vitamin E (Bhattacharya 2002). An aqueous extract at 100 mg/kg/day for 30 days preserved myocardium via PI3K/Akt/GSK3beta/beta-catenin signalling (Thirunavukkarasu 2015).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Antibacterial activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Fruit extracts by broth microdilution: MIC against S. aureus 316 (aqueous), 185 (methanol) and 863 (ethyl acetate) ug/mL; against MRSA 158, 185 and 1725 ug/mL. Gram-negative strains were much less sensitive (E. coli MIC 5063 ug/mL aqueous) and no extract inhibited them on agar.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11945131/",
+                            "label": "PMC: P. emblica phytochemistry, antimicrobial potential and toxicity (2025)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Antidiarrhoeal and laxative activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Castor-oil-induced diarrhoea in mice: 500 mg/kg gave 64.29% inhibition (loperamide 5 mg/kg: 71.43%). Laxative test in mice: 100 and 300 mg/kg gave 35.7% and 44.1% wet feces versus 48.2% for carbachol 1 mg/kg and 10.5% for saline.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Anticancer activity (in vitro)",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Bark ethanolic extract on KKU-452 cholangiocarcinoma cells: IC50 52.2 ug/mL with induction of apoptosis. In cervical cancer cells (SiHa, HeLa) AP-1 was inhibited in a dose- and time-dependent manner.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "basic_pharmacology": [],
+    "clinical_pharmacology": [
+        {
+            "heading": "Add-on therapy in uncontrolled hypertension",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Ghaffari 2020: randomized, triple-blind, placebo-controlled trial in 92 patients; 500 mg three times daily for 8 weeks added to standard treatment. Systolic BP fell 15.6 +/- 8.23% (placebo 6.3 +/- 7.49%), diastolic 12.3 +/- 7.87% (placebo 3.88 +/- 7.98%). No toxic side effects were reported.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10637531/",
+                            "label": "PMC: Prananda 2023, P. emblica review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Lipid-lowering in type 2 diabetes",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Usharani 2013: randomized trial in 80 patients with type 2 diabetes (HbA1c 7-9%); extract 250 or 500 mg twice daily vs atorvastatin 10 mg vs placebo for 12 weeks. The extract lowered total cholesterol, LDL-C, triglycerides, HbA1c, hs-CRP and MDA and raised HDL-C, nitric oxide and glutathione.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Lipid-lowering versus atorvastatin in hyperlipidemia with hypertension",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Sinha 2014: randomized open-label trial in 93 patients; 500 mg twice daily (n=45) vs atorvastatin 10 mg (n=48) for 16 weeks. Amla lowered triglycerides and raised HDL-C more; atorvastatin lowered total cholesterol, LDL-C and VLDL-C more; blood pressure did not change. The review rated this trial JADAD below 3.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Antiplatelet activity",
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Fatima 2014: crossover trial in 10 patients with type 2 diabetes; extract 500 mg, clopidogrel 75 mg, aspirin 75 mg and combinations, single doses then 10 days. Platelet aggregation fell and bleeding and clotting times were prolonged versus baseline.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "pharmacokinetics": [],
+    "pharmacodynamics": [
+        {
+            "heading": "",
+            "sub_heading": "",
+            "index_sort": 0,
+            "evidence": "evidence-based",
+            "sources": [],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Proposed mechanisms from animal and in vitro work: preserves cardiac SOD, catalase and glutathione peroxidase and reduces lipid peroxidation; inhibits HMG-CoA activity; increases eNOS activity and nitric oxide; reduces TNF-alpha, IL-6 and E-selectin; reduces ADP- and collagen-induced platelet aggregation; upregulates PI3K/Akt/GSK3beta/beta-catenin signalling in ischemia-reperfusion injury.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6203864/",
+                            "label": "PMC: Systematic review, cardiovascular pharmacology of Emblica officinalis"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "pharmacovigilance": [],
+    "dosage_forms": [],
+    "food_forms": [
+        {
+            "food_form_used": "Jam",
+            "name_of_product": "Jam",
+            "parts_used": "Fruit",
+            "company_name": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "label": "PMC: Phyllanthi Fructus review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Fresh fruit is processed into jam.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                            "label": "PMC: Phyllanthi Fructus review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "food_form_used": "Preserved fruit",
+            "name_of_product": "Preserved fruit",
+            "parts_used": "Fruit",
+            "company_name": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "label": "PMC: Phyllanthi Fructus review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Fresh fruit is processed into preserved fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                            "label": "PMC: Phyllanthi Fructus review"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "food_form_used": "Canned fruit",
+            "name_of_product": "Canned fruit",
+            "parts_used": "Fruit",
+            "company_name": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                    "label": "PMC: Phyllanthi Fructus review"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Fresh fruit is processed into canned fruit.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9626985/",
+                            "label": "PMC: Phyllanthi Fructus review"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "important_formulations": [],
+    "lab_values": [],
+    "legal_status": []
+}

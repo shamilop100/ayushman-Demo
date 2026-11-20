@@ -1,0 +1,782 @@
+{
+    "file": "cyperus-rotundus.json",
+    "summary": {
+        "claims": 56,
+        "kept": 55,
+        "blanked": 1,
+        "supported": 55,
+        "unsupported": 9,
+        "unreachable": 0
+    },
+    "claims": [
+        {
+            "path": "drug",
+            "text": "scientific name: Cyperus rotundus; common name: Musta; synonyms: ; origin: Plant",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Names Cyperus rotundus L. and lists Musta among its Indian names."
+                },
+                {
+                    "source": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "verdict": "supported",
+                    "reason": "IMPPAT page header names Cyperus rotundus; nothing contradicts the claim."
+                }
+            ]
+        },
+        {
+            "path": "drug.family",
+            "text": "family of Cyperus rotundus (the family of its genus Cyperus): Cyperaceae",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "States 'Cyperus rotundus L. (family: Cyperaceae)'."
+                },
+                {
+                    "source": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "verdict": "supported",
+                    "reason": "IMPPAT plant header gives family Cyperaceae."
+                }
+            ]
+        },
+        {
+            "path": "names.0[0]",
+            "text": "Common (English) name of Cyperus rotundus: Nutgrass",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q1391422",
+                    "verdict": "supported",
+                    "reason": "English aliases include 'Nutgrass'."
+                }
+            ]
+        },
+        {
+            "path": "names.0[1]",
+            "text": "Common (English) name of Cyperus rotundus: Purple nutsedge",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "English names list includes 'Purple nutsedge'."
+                }
+            ]
+        },
+        {
+            "path": "names.0[2]",
+            "text": "Common (English) name of Cyperus rotundus: Nut grass",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "English names list includes 'Nut grass'."
+                }
+            ]
+        },
+        {
+            "path": "names.0[3]",
+            "text": "Common (English) name of Cyperus rotundus: Java grass",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "English names list includes 'Java grass'."
+                }
+            ]
+        },
+        {
+            "path": "names.0[4]",
+            "text": "Common (English) name of Cyperus rotundus: Coco-grass",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "English names list includes 'Coco-grass'."
+                }
+            ]
+        },
+        {
+            "path": "names.5[0]",
+            "text": "Tamil name of Cyperus rotundus: கோரை",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.wikidata.org/wiki/Q1391422",
+                    "verdict": "supported",
+                    "reason": "Taxon common name statement gives Tamil 'கோரை'."
+                }
+            ]
+        },
+        {
+            "path": "description[0]",
+            "text": "description: Description: An erect, glabrous, grass-like, fibrous-rooted herb with slender, scaly, creeping rhizomes.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Describes 'an erect, glabrous, grasslike, fibrous-rooted, herbaceous plant with slender, scaly creeping rhizomes'."
+                }
+            ]
+        },
+        {
+            "path": "description[1]",
+            "text": "description: Habitat: Native to tropical and subtropical parts of the Old World. It grows best in moist soil, spreads through rhizomes and tubers, and is often a weed in cultivated fields.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "supported",
+                    "reason": "States it is indigenous to tropical and subtropical Old World, grows best in high-moisture soil, reproduces through rhizomes and tubers, detrimental in cultivated fields."
+                }
+            ]
+        },
+        {
+            "path": "description[2]",
+            "text": "description: Distribution: Widely distributed in temperate, tropical and subtropical regions, including China, India, South Africa, Korea, Japan, Egypt and Iran. It tolerates a broad range of soil textures, altitudes, climates, pH levels and moisture.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "States wide distribution in temperate, tropical and subtropical regions incl. China, India, South Africa, Korea, Japan, Egypt, Iran, tolerating broad soil, altitude, climate, pH and moisture ranges."
+                }
+            ]
+        },
+        {
+            "path": "parts_used[0]",
+            "text": "parts_used: part: Root; name: Rhizome; property_html: The main medicinal part (Cyperi rhizoma in the Chinese Pharmacopoeia). The dried rhizome is usually fusiform, sometimes slightly curved, 1.5-4.5 cm long and 5-10 mm in diameter, with a brown or dark brown surface and a bitter taste.",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "unsupported",
+                    "reason": "Names the pharmacopoeia drug Cyperi rhizoma but gives no fusiform shape, 1.5-4.5 cm length, 5-10 mm diameter, colour or taste."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                    "verdict": "unsupported",
+                    "reason": "Gives the fusiform 1.5-4.5 cm x 5-10 mm description but attributes it to the Dictionary of TCM, not the Chinese Pharmacopoeia as the claim states."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0]",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: alpha-Cyperone; parts_used: Rhizome",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "verdict": "supported",
+                    "reason": "Phytochemical table lists alpha-Cyperone from the rhizome."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "unsupported",
+                    "reason": "Lists alpha-cyperone as a sesquiterpenoid but the main text gives no plant part for it, only that most compounds come from 'rhizomes or tubers'."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0].notes[0]",
+            "text": "A sesquiterpenoid; described as one of the main compounds of the rhizome volatile oil.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                    "verdict": "unsupported",
+                    "reason": "Says alpha-cyperone is a main component of the volatile oil but does not classify alpha-cyperone itself as a sesquiterpenoid (only 'most of the volatile oils are sesquiterpenoids')."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[1]",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: Nootkatone; parts_used: Root",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "verdict": "supported",
+                    "reason": "Phytochemical table lists Nootkatone from the root."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "unsupported",
+                    "reason": "Lists nootkatone as a sesquiterpenoid but gives no root origin; only says most compounds come from rhizomes or tubers."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[1].notes[0]",
+            "text": "Listed among the sesquiterpenoids of C. rotundus; reported as the strongest antioxidant among the isolates compared in the review.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Lists nootkatone among sesquiterpenoids and says it had the strongest DPPH radical scavenging capacity among the isolates tested."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[2]",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: Valencene; parts_used: Root",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "verdict": "supported",
+                    "reason": "Phytochemical table lists Valencene from the root."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "unsupported",
+                    "reason": "Lists valencene as a sesquiterpenoid but gives no root origin; only says most compounds come from rhizomes or tubers."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[2].notes[0]",
+            "text": "Listed among the sesquiterpenoids of C. rotundus.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Lists valencene among sesquiterpenoids such as alpha-cyperone, isocyperol, nootkatone and valencene."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[3]",
+            "text": "natural_content: type: 1; category: Sterols; phyto_chemical: beta-Sitosterol; parts_used: Tuber",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "verdict": "supported",
+                    "reason": "Phytochemical table lists beta-Sitosterol from the tuber."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                    "verdict": "unsupported",
+                    "reason": "Mentions beta-sitosterol in CR (section 4.3) but does not state the tuber as its part."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[3].notes[0]",
+            "text": "Reported among the triterpenes and sterols of the plant.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                    "verdict": "supported",
+                    "reason": "Section 4.3 (triterpenes and sterols) names the phytosterol beta-sitosterol in CR."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[4]",
+            "text": "natural_content: type: 1; category: Flavonoids; phyto_chemical: Amentoflavone",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Flavonoid section lists amentoflavone as a biflavone obtained from rhizome ethanol extract of C. rotundus."
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                    "verdict": "unsupported",
+                    "reason": "Mentions amentoflavone only in the anti-tumor section; not named or classified in the flavonoid section text."
+                }
+            ]
+        },
+        {
+            "path": "natural_content[4].notes[0]",
+            "text": "One of the flavonoids isolated from C. rotundus.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "States amentoflavone, a biflavone, was obtained from C. rotundus rhizomes."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[0]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Diarrhoea and dysentery; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Ayurvedic uses listed include diarrhea and dysentery."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[0].notes[0]",
+            "text": "Reported use in Ayurveda (India).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "The use is reported in Ayurveda."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[1]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Diabetes; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Ayurvedic uses listed include diabetes."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[1].notes[0]",
+            "text": "Reported use in Ayurveda (India).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "The use is reported in Ayurveda."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2]",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Fever; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Ayurvedic uses listed include fever."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[2].notes[0]",
+            "text": "Reported use in Ayurveda (India).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "The use is reported in Ayurveda."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[3]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Amenorrhoea and dysmenorrhoea; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Ayurvedic uses listed include amenorrhea and dysmenorrhea."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[3].notes[0]",
+            "text": "Reported use in Ayurveda (India).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "The use is reported in Ayurveda."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Anti-inflammatory; disease_condition: Xylene-induced mouse ear oedema; roa: Intraperitoneal; efficacy: Preclinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Extracts given i.p. inhibited xylene-induced ear oedema in mice."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4].notes[0]",
+            "text": "Extracts of the aerial parts at 50, 150 and 300 mg/kg i.p. in mice. At 300 mg/kg oedema inhibition was 77.25% (TOF-enriched extract), 74.38% (aqueous), 62.73% (ethyl acetate) and 44.6% (methanolic); dexamethasone 300 mg/kg gave 68.81%.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Aerial-part extracts at 50/150/300 mg/kg i.p.; Table 3 at 300 mg/kg: 77.25%, 74.38%, 62.73%, 44.6%; dexamethasone 300 mg/kg 68.81%."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5]",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Peripheral analgesic; disease_condition: Acetic acid-induced writhing; roa: Intraperitoneal; efficacy: Preclinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Extracts given i.p. reduced acetic acid-induced writhing in mice."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5].notes[0]",
+            "text": "Extracts of the aerial parts at 50, 150 and 300 mg/kg i.p. in Balb/c mice, dose-dependent. At 300 mg/kg writhing inhibition was 92.8% (TOF-enriched), 65.7% (aqueous), 63% (ethyl acetate) and 43% (methanolic); diclofenac 100 mg/kg gave 100%.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Balb/c mice, i.p., dose-dependent; at 300 mg/kg 92.8%, 65.7%, 63%, 43%; diclofenac 100 mg/kg 100%."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses_notes[0]",
+            "text": "medical_uses_notes: Ayurveda: Ayurvedic use of C. rotundus is reported for diarrhoea, dysentery, diabetes, arthritis, leprosy, bronchitis, amenorrhoea, dysmenorrhoea, fever and blood disorders.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Lists Ayurvedic use for diarrhea, dysentery, diabetes, arthritis, leprosy, bronchitis, amenorrhea, dysmenorrhea, fever and blood disorders."
+                }
+            ]
+        },
+        {
+            "path": "medical_uses_notes[1]",
+            "text": "medical_uses_notes: Practical use: Other traditions: Traditional Chinese Medicine uses the rhizome for liver disease, stomach pain, breast tenderness, dysmenorrhoea and menstrual irregularities; Egyptian traditional medicine as an anthelmintic, aphrodisiac, diuretic, sedative, carminative, stimulant and tonic.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Lists TCM uses (liver disease, stomach pain, breast tenderness, dysmenorrhea, menstrual irregularities) and Egyptian uses as anthelmintic, aphrodisiac, diuretic, sedative, carminative, stimulant and tonic."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[0]",
+            "text": "experimental_pharmacology: heading: Anti-inflammatory activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Reports anti-inflammatory activity in xylene ear oedema model."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[0].notes[0]",
+            "text": "Xylene-induced mouse ear oedema: Aerial-part extracts at 50-300 mg/kg i.p. reduced oedema dose-dependently; at 300 mg/kg the TOF-enriched extract inhibited 77.25% and the aqueous extract 74.38%, against 68.81% for dexamethasone.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Table 3: dose-dependent inhibition; at 300 mg/kg TOF 77.25%, aqueous 74.38%, dexamethasone 68.81%."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1]",
+            "text": "experimental_pharmacology: heading: Peripheral analgesic activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Reports peripheral analgesic activity in acetic acid writhing test."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "Acetic acid-induced writhing in mice: Aerial-part extracts at 50-300 mg/kg i.p. inhibited writhing dose-dependently; at 300 mg/kg the TOF-enriched extract inhibited 92.8%, against 100% for diclofenac 100 mg/kg.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "verdict": "supported",
+                    "reason": "Writhing reduced dose-dependently; at 300 mg/kg TOF 92.8%, diclofenac 100 mg/kg 100%."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2]",
+            "text": "experimental_pharmacology: heading: Antidepressant activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Review summarises antidepressant studies of C. rotundus extracts."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2].notes[0]",
+            "text": "Mice: As summarised in the review: an ethanol extract of the roots reduced immobility in the tail suspension and forced swim tests; in Swiss albino mice an ethanol extract at 40, 60 and 80 mg/kg increased sleeping time and raised brain serotonin and GABA.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Jia and Zou: ethanol root extract reduced immobility in TST and FST; Pal et al.: ethanol extract 40/60/80 mg/kg in Swiss albino mice increased sleeping time, brain serotonin and GABA."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3]",
+            "text": "experimental_pharmacology: heading: Hepatoprotective activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Review summarises hepatoprotective study (Mohamed 2015)."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[0]",
+            "text": "Albino rats: As summarised in the review: an ethyl acetate fraction at 100 mg/kg improved SGOT, SGPT and bilirubin.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Ethyl acetate fraction 100 mg/kg in albino rats improved SGOT, SGPT and total bilirubin."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[4]",
+            "text": "experimental_pharmacology: heading: Gastroprotective activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Review summarises gastroprotective study (Thomas et al. 2015)."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[4].notes[0]",
+            "text": "Wistar rats: As summarised in the review: a 70% methanol extract at 250-500 mg/kg reduced gastric mucosal damage and raised SOD and GSH-Px.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "70% methanol extract 250 and 500 mg/kg in Wistar rats protected ulcerated gastric mucosa and increased SOD and GSH-Px."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5]",
+            "text": "experimental_pharmacology: heading: Cytotoxic activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Review summarises cytotoxic activity against cancer cell lines."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5].notes[0]",
+            "text": "HeLa and MCF-7 cells (in vitro): As summarised in the review: methanol extract IC50 6.83 ug/mL (HeLa) and 4.52 ug/mL (MCF-7); essential oil IC50 35.06 ug/mL (HeLa) and 170.8 ug/mL (MCF-7).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "Methanol extract IC50 6.83 ug/mL HeLa, 4.52 ug/mL MCF-7; essential oil 35.06 ug/mL HeLa, 170.8 ug/mL MCF-7."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[6]",
+            "text": "experimental_pharmacology: heading: Spasmolytic, bronchodilator and vasodilator activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "supported",
+                    "reason": "States crude extract has spasmolytic, bronchodilator and vasodilatory effects."
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[6].notes[0]",
+            "text": "As summarised in the review: the crude extract showed spasmolytic, bronchodilator and vasodilatory effects, possibly via calcium channel blockade (dose not stated).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "supported",
+                    "reason": "States these effects occur 'possibly through blockade of calcium channels'; no dose given."
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0]",
+            "text": "clinical_pharmacology: heading: Multi-herb formulations containing C. rotundus",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "supported",
+                    "reason": "Describes clinical studies of multi-herb formulations containing C. rotundus."
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0].notes[0]",
+            "text": "The review found no clinical trials of C. rotundus alone; all used it in multi-herb formulations. In a randomized study of 93 people with type 2 diabetes, a six-herb formulation including C. rotundus (3 g daily for 6 months) was compared with metformin and improved blood glucose, HbA1c and lipids, with no adverse effects reported. The effect cannot be attributed to C. rotundus alone.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "unsupported",
+                    "reason": "Page says 48 of 93 participants received '3 g of the herbal treatment for 6 months' with no frequency; 'daily' is not stated."
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0]",
+            "text": "pharmacodynamics: index_sort: 0",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "supported",
+                    "reason": "Review discusses mechanism of the crude extract's smooth muscle effects."
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0].notes[0]",
+            "text": "Smooth muscle and vascular effects: The spasmolytic, bronchodilator and vasodilatory effects of the crude extract are possibly mediated by calcium channel blockade.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "verdict": "supported",
+                    "reason": "States spasmolytic, bronchodilator and vasodilatory effects 'possibly through blockade of calcium channels'."
+                }
+            ]
+        },
+        {
+            "path": "lab_values[0]",
+            "text": "lab_values: type: Chemical Test; part_used: Rhizome; test_for: Volatile oil content; test_name: Volatile oil content; reference_value: Not less than 1.0% (mL/g)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "States the Chinese Pharmacopoeia requires volatile oil content not less than 1.0% (mL/g)."
+                }
+            ]
+        },
+        {
+            "path": "lab_values[0].notes[0]",
+            "text": "Quality standard of the Chinese Pharmacopoeia for Cyperi rhizoma, as stated in the review: volatile oil content of at least 1.0% (mL/g).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "verdict": "supported",
+                    "reason": "States the Chinese Pharmacopoeia standard for Cyperi rhizoma: volatile oil not less than 1.0% (mL/g)."
+                }
+            ]
+        }
+    ],
+    "ignored_verdicts": []
+}

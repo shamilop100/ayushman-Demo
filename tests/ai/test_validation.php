@@ -227,6 +227,38 @@ list(, , $rIgn) = apply_doc('testia-famii', $fam, $ign);
 check('ignored verdicts list the path and the source they named', in_array('natural_content[0] @ https://not-cited.example/x', $rIgn['ignored_verdicts'], true)
     && in_array('(no path) @ https://pubmed.ncbi.nlm.nih.gov/1/', $rIgn['ignored_verdicts'], true), json_encode($rIgn['ignored_verdicts']));
 
+// ---- retry pass: re-judge only unreachable or missing verdicts, later verdict files win ----------
+$rt = two_sites(manjista_as('Testretry', 'Testia retryii'));
+$rtFile = write_json('testia-retryii.json', $rt);
+$first = verdicts_for($rt);
+$descKey = drug_validation_source_key($rt['description'][0]['sources'][0]);
+foreach ($first as $i => $v) {
+    if ($v['path'] === 'description[0]') {
+        $first[$i]['verdict'] = 'unreachable';                    // captcha on the first pass
+    }
+}
+$first = array_values(array_filter($first, function ($v) {
+    return $v['path'] !== 'natural_content[0].notes[0]';         // no verdict at all
+}));
+$firstFile = write_json('testia-retryii.verdicts.json', array('file' => 'testia-retryii.json', 'verdicts' => $first));
+list($code, $out) = cli('list_claims.php', array($rtFile, '--retry', $firstFile));
+$retry = json_decode($out, true);
+same('retry lists only claims with an unreachable or missing verdict', array('description[0]', 'natural_content[0].notes[0]'),
+    array_column($retry['claims'], 'path'));
+same('retry lists only the sources to judge again', array(array($descKey)),
+    array(array_map('drug_validation_source_key', $retry['claims'][0]['sources'])));
+$second = array(
+    array('path' => 'description[0]', 'source' => $descKey, 'verdict' => 'supported', 'reason' => 'read via Europe PMC'),
+    array('path' => 'natural_content[0].notes[0]', 'source' => drug_validation_source_key($rt['natural_content'][0]['notes'][0]['sources'][0]),
+        'verdict' => 'supported', 'reason' => 'ok'),
+);
+$secondFile = write_json('testia-retryii.retry.json', array('file' => 'testia-retryii.json', 'verdicts' => $second));
+cli('apply_validation.php', array($rtFile, $firstFile, $secondFile, '--out', $dir . '/validated'));
+$vRt = json_decode((string) @file_get_contents($dir . '/validated/testia-retryii.json'), true);
+$rRt = json_decode((string) @file_get_contents($dir . '/validated/testia-retryii.report.json'), true);
+same('a later verdict file overrides an earlier one: the description stays', count($rt['description']), count($vRt['description']));
+same('nothing is blanked once every source is judged supported', 0, $rRt['summary']['blanked']);
+
 // ---- a verdict file for another research file is refused -------------------------------------
 $wrong = write_json('wrong.verdicts.json', array('file' => 'other.json', 'verdicts' => array()));
 list($code, , $err) = cli('apply_validation.php', array($research, $wrong, '--out', $dir . '/validated'));

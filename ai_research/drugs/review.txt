@@ -1,0 +1,6 @@
+# The 5 hand-reviewed pilot Drugs (spec: Pilot). "Common name | Scientific name"; existing Drugs keep their demo name.
+Manjista | Rubia cordifolia
+Musta | Cyperus rotundus
+Nirgundi | Vitex negundo
+Amalaki | Phyllanthus emblica
+Ashwagandha | Withania somnifera

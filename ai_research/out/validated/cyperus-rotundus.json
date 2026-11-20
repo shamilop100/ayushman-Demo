@@ -1,0 +1,782 @@
+{
+    "schema_version": 1,
+    "drug": {
+        "display_name": "",
+        "common_name": "Musta",
+        "scientific_name": "Cyperus rotundus",
+        "synonyms": [],
+        "family": "Cyperaceae",
+        "origin": "Plant",
+        "strength": "",
+        "sources": [
+            {
+                "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+            },
+            {
+                "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                "label": "IMPPAT: Cyperus rotundus"
+            }
+        ]
+    },
+    "names": {
+        "0": [
+            {
+                "value": "Nutgrass",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q1391422",
+                        "label": "Wikidata: Cyperus rotundus"
+                    }
+                ]
+            },
+            {
+                "value": "Purple nutsedge",
+                "sources": [
+                    {
+                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    }
+                ]
+            },
+            {
+                "value": "Nut grass",
+                "sources": [
+                    {
+                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    }
+                ]
+            },
+            {
+                "value": "Java grass",
+                "sources": [
+                    {
+                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    }
+                ]
+            },
+            {
+                "value": "Coco-grass",
+                "sources": [
+                    {
+                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    }
+                ]
+            }
+        ],
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": [
+            {
+                "value": "கோரை",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q1391422",
+                        "label": "Wikidata: Cyperus rotundus"
+                    }
+                ]
+            }
+        ],
+        "6": []
+    },
+    "description": [
+        {
+            "heading": "Description",
+            "html": "<p>An erect, glabrous, grass-like, fibrous-rooted herb with slender, scaly, creeping rhizomes.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ]
+        },
+        {
+            "heading": "Habitat",
+            "html": "<p>Native to tropical and subtropical parts of the Old World. It grows best in moist soil, spreads through rhizomes and tubers, and is often a weed in cultivated fields.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "label": "PMC: Cyperus spp. review (2021)"
+                }
+            ]
+        },
+        {
+            "heading": "Distribution",
+            "html": "<p>Widely distributed in temperate, tropical and subtropical regions, including China, India, South Africa, Korea, Japan, Egypt and Iran. It tolerates a broad range of soil textures, altitudes, climates, pH levels and moisture.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ]
+        }
+    ],
+    "parts_used": [],
+    "natural_content": [
+        {
+            "type": 1,
+            "category": "Sesqui terpenes",
+            "sub_category": "",
+            "phyto_chemical": "alpha-Cyperone",
+            "parts_used": "Rhizome",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "label": "IMPPAT: Cyperus rotundus"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>A sesquiterpenoid; described as one of the main compounds of the rhizome volatile oil.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": []
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Sesqui terpenes",
+            "sub_category": "",
+            "phyto_chemical": "Nootkatone",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "label": "IMPPAT: Cyperus rotundus"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the sesquiterpenoids of C. rotundus; reported as the strongest antioxidant among the isolates compared in the review.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Sesqui terpenes",
+            "sub_category": "",
+            "phyto_chemical": "Valencene",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "label": "IMPPAT: Cyperus rotundus"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Listed among the sesquiterpenoids of C. rotundus.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Sterols",
+            "sub_category": "",
+            "phyto_chemical": "beta-Sitosterol",
+            "parts_used": "Tuber",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
+                    "label": "IMPPAT: Cyperus rotundus"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Reported among the triterpenes and sterols of the plant.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                            "label": "PMC: Cyperi Rhizoma systematic review (2022)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Amentoflavone",
+            "parts_used": "",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>One of the flavonoids isolated from C. rotundus.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "medical_uses": [
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Diarrhoea and dysentery",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Diabetes",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 2,
+            "diseases": "Fever",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Amenorrhoea and dysmenorrhoea",
+            "disease_condition": "",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Anti-inflammatory",
+            "disease_condition": "Xylene-induced mouse ear oedema",
+            "part": "",
+            "roa": "Intraperitoneal",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Extracts of the aerial parts at 50, 150 and 300 mg/kg i.p. in mice. At 300 mg/kg oedema inhibition was 77.25% (TOF-enriched extract), 74.38% (aqueous), 62.73% (ethyl acetate) and 44.6% (methanolic); dexamethasone 300 mg/kg gave 68.81%.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Peripheral analgesic",
+            "disease_condition": "Acetic acid-induced writhing",
+            "part": "",
+            "roa": "Intraperitoneal",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Preclinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Extracts of the aerial parts at 50, 150 and 300 mg/kg i.p. in Balb/c mice, dose-dependent. At 300 mg/kg writhing inhibition was 92.8% (TOF-enriched), 65.7% (aqueous), 63% (ethyl acetate) and 43% (methanolic); diclofenac 100 mg/kg gave 100%.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "medical_uses_notes": [
+        {
+            "heading": "Ayurveda",
+            "html": "<p>Ayurvedic use of C. rotundus is reported for diarrhoea, dysentery, diabetes, arthritis, leprosy, bronchitis, amenorrhoea, dysmenorrhoea, fever and blood disorders.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ]
+        },
+        {
+            "heading": "Practical use",
+            "html": "<p>Other traditions: Traditional Chinese Medicine uses the rhizome for liver disease, stomach pain, breast tenderness, dysmenorrhoea and menstrual irregularities; Egyptian traditional medicine as an anthelmintic, aphrodisiac, diuretic, sedative, carminative, stimulant and tonic.</p>",
+            "photo": "",
+            "photo_tag": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ]
+        }
+    ],
+    "experimental_pharmacology": [
+        {
+            "heading": "Anti-inflammatory activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Xylene-induced mouse ear oedema",
+                    "html": "<p>Aerial-part extracts at 50-300 mg/kg i.p. reduced oedema dose-dependently; at 300 mg/kg the TOF-enriched extract inhibited 77.25% and the aqueous extract 74.38%, against 68.81% for dexamethasone.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Peripheral analgesic activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Acetic acid-induced writhing in mice",
+                    "html": "<p>Aerial-part extracts at 50-300 mg/kg i.p. inhibited writhing dose-dependently; at 300 mg/kg the TOF-enriched extract inhibited 92.8%, against 100% for diclofenac 100 mg/kg.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
+                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Antidepressant activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Mice",
+                    "html": "<p>As summarised in the review: an ethanol extract of the roots reduced immobility in the tail suspension and forced swim tests; in Swiss albino mice an ethanol extract at 40, 60 and 80 mg/kg increased sleeping time and raised brain serotonin and GABA.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Hepatoprotective activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Albino rats",
+                    "html": "<p>As summarised in the review: an ethyl acetate fraction at 100 mg/kg improved SGOT, SGPT and bilirubin.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Gastroprotective activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Wistar rats",
+                    "html": "<p>As summarised in the review: a 70% methanol extract at 250-500 mg/kg reduced gastric mucosal damage and raised SOD and GSH-Px.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Cytotoxic activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "HeLa and MCF-7 cells (in vitro)",
+                    "html": "<p>As summarised in the review: methanol extract IC50 6.83 ug/mL (HeLa) and 4.52 ug/mL (MCF-7); essential oil IC50 35.06 ug/mL (HeLa) and 170.8 ug/mL (MCF-7).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Spasmolytic, bronchodilator and vasodilator activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "label": "PMC: Cyperus spp. review (2021)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>As summarised in the review: the crude extract showed spasmolytic, bronchodilator and vasodilatory effects, possibly via calcium channel blockade (dose not stated).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                            "label": "PMC: Cyperus spp. review (2021)"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "basic_pharmacology": [],
+    "clinical_pharmacology": [
+        {
+            "heading": "Multi-herb formulations containing C. rotundus",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "label": "PMC: Cyperus spp. review (2021)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>The review found no clinical trials of C. rotundus alone; all used it in multi-herb formulations. In a randomized study of 93 people with type 2 diabetes, a six-herb formulation including C. rotundus (3 g daily for 6 months) was compared with metformin and improved blood glucose, HbA1c and lipids, with no adverse effects reported. The effect cannot be attributed to C. rotundus alone.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": []
+                }
+            ]
+        }
+    ],
+    "pharmacokinetics": [],
+    "pharmacodynamics": [
+        {
+            "heading": "",
+            "sub_heading": "",
+            "index_sort": 0,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                    "label": "PMC: Cyperus spp. review (2021)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Smooth muscle and vascular effects",
+                    "html": "<p>The spasmolytic, bronchodilator and vasodilatory effects of the crude extract are possibly mediated by calcium channel blockade.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
+                            "label": "PMC: Cyperus spp. review (2021)"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "pharmacovigilance": [],
+    "dosage_forms": [],
+    "food_forms": [],
+    "important_formulations": [],
+    "lab_values": [
+        {
+            "type": "Chemical Test",
+            "part_used": "Rhizome",
+            "test_for": "Volatile oil content",
+            "test_name": "Volatile oil content",
+            "reference_value": "Not less than 1.0% (mL/g)",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Quality standard of the Chinese Pharmacopoeia for Cyperi rhizoma, as stated in the review: volatile oil content of at least 1.0% (mL/g).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "legal_status": []
+}

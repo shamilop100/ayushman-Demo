@@ -33,7 +33,8 @@ For **every source of every claim**, one verdict:
 Reading pages:
 
 - PubMed pages (`pubmed.ncbi.nlm.nih.gov/<id>/`) often show only a cookie wall. Before calling one unreachable, read the same abstract through NCBI's own service: `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=<id>&rettype=abstract&retmode=text`. Judge what that abstract says.
-- PMC articles (`pmc.ncbi.nlm.nih.gov/articles/PMC.../`): read the article; the claim may be in any section or table.
+- PMC articles (`pmc.ncbi.nlm.nih.gov/articles/PMC.../`): read the article; the claim may be in any section or table. If the PMC page shows a captcha or "checking your browser" instead of the article, read the same article's full text from Europe PMC's official copy: `https://www.ebi.ac.uk/europepmc/webservices/rest/PMC<number>/fullTextXML` (same PMC number). Judge what that text says, and say so in `reason` ("read via Europe PMC"). Only if neither can be read is the source `unreachable`.
+- Open pages one at a time, not many at once: the sites rate-limit automated readers.
 - A source with no url (a classical text cited by name): you cannot open it, so it is `unreachable`, unless the label names a pharmacopoeia or WHO monograph that you can open on its official site and that states the claim (then `supported`, and say where in `reason`).
 - Open each distinct url once and judge every claim that cites it against that one reading.
 

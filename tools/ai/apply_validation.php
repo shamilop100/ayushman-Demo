@@ -3,10 +3,12 @@
  * Apply the validator agent's verdicts to a research file. Can only remove: unsupported or
  * unreachable sources are dropped, a claim left without a supporting source is blanked, and
  * dosage / pharmacovigilance / legal status need two different supporting sites. A source
- * without a verdict counts as unsupported. Writes <out>/<name>.json and <out>/<name>.report.json.
+ * without a verdict counts as unsupported. Several verdict files may be given (e.g. a retry pass):
+ * for the same claim and source, a later file's verdict wins.
+ * Writes <out>/<name>.json and <out>/<name>.report.json.
  *
  *   tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-negundo.json \
- *       ai_research\out\verdicts\vitex-negundo.json [--out ai_research\out\validated]
+ *       ai_research\out\verdicts\vitex-negundo.json [ai_research\out\verdicts\vitex-negundo.retry.json] [--out ai_research\out\validated]
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -14,25 +16,25 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/lib/drug_validation.php';
 
-$usage = "Usage: tools\\php\\php.exe tools\\ai\\apply_validation.php <research.json> <verdicts.json> [--out <folder>]\n";
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\apply_validation.php <research.json> <verdicts.json> [<more-verdicts.json> ...] [--out <folder>]\n";
 $args = array_slice($argv, 1);
 $files = array();
 $outDir = dirname(__DIR__, 2) . '/ai_research/out/validated';
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--out' && isset($args[$i + 1])) {
         $outDir = rtrim($args[++$i], '/\\');
-    } elseif (count($files) < 2 && substr($args[$i], 0, 2) !== '--') {
+    } elseif (substr($args[$i], 0, 2) !== '--') {
         $files[] = $args[$i];
     } else {
         fwrite(STDERR, $usage);
         exit(1);
     }
 }
-if (count($files) !== 2) {
+if (count($files) < 2) {
     fwrite(STDERR, $usage);
     exit(1);
 }
-list($researchFile, $verdictFile) = $files;
+$researchFile = array_shift($files);
 
 function apply_fail($message)
 {
@@ -43,16 +45,20 @@ $doc = json_decode((string) @file_get_contents($researchFile), true);
 if (!is_array($doc) || drug_schema_validate($doc, drug_schema_load())) {
     apply_fail("$researchFile is not a valid Drug JSON file (run check_research.php)");
 }
-$verdicts = json_decode((string) @file_get_contents($verdictFile), true);
-if (!is_array($verdicts) || !isset($verdicts['verdicts']) || !is_array($verdicts['verdicts'])) {
-    apply_fail("$verdictFile is not a verdicts file ({\"file\": ..., \"verdicts\": [...]})");
-}
 $name = basename($researchFile);
-if (!isset($verdicts['file']) || $verdicts['file'] !== $name) {
-    apply_fail("$verdictFile is for " . json_encode(isset($verdicts['file']) ? $verdicts['file'] : null) . ", not $name");
+$all = array();
+foreach ($files as $verdictFile) {
+    $verdicts = json_decode((string) @file_get_contents($verdictFile), true);
+    if (!is_array($verdicts) || !isset($verdicts['verdicts']) || !is_array($verdicts['verdicts'])) {
+        apply_fail("$verdictFile is not a verdicts file ({\"file\": ..., \"verdicts\": [...]})");
+    }
+    if (!isset($verdicts['file']) || $verdicts['file'] !== $name) {
+        apply_fail("$verdictFile is for " . json_encode(isset($verdicts['file']) ? $verdicts['file'] : null) . ", not $name");
+    }
+    $all = array_merge($all, $verdicts['verdicts']);   // in order: a later file's verdict overrides
 }
 
-list($validated, $report) = drug_validation_apply($doc, $verdicts['verdicts'], drug_clean_allowlist_load());
+list($validated, $report) = drug_validation_apply($doc, $all, drug_clean_allowlist_load());
 if (!is_dir($outDir) && !mkdir($outDir, 0755, true)) {
     apply_fail("cannot create $outDir");
 }

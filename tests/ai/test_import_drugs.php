@@ -431,28 +431,59 @@ list($code, $out) = import_cli(array('--undo', (string) $batch));
 same('undo works once the admin note is gone', 0, $code);
 same('undo after the section rules batch restores every table (new part removed too)', array(), changed_tables($start, snapshot()));
 
-// ---- fill mode: the demo's own Manjista, plus one section it lacks ------------
+// ---- a name row left behind by a deleted Drug does not make a file "existing" ----
+$con->query("INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (999999, 1, 'Testia orphanii')");
+$orphanName = $con->insert_id;
+$dir = fixture_dir(array('testia-orphanii.json' => manjista_as('Testorphan', 'Testia orphanii')));
+list($code, $out) = import_cli(array($dir, '--dry-run'));
+$con->query("DELETE FROM drug___single_drug_names WHERE id = $orphanName");
+check('scientific name of a deleted Drug: imported as new, not filled', preg_match('/^imported \(1\)\R  Testorphan/m', $out) === 1, $out);
+same('orphan test leaves every table unchanged', array(), changed_tables($start, snapshot()));
+
+// ---- fill mode: a full Manjista file onto the demo's (complete) Manjista changes nothing ------
 $fill = allowlisted(json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true));
-$fill['clinical_pharmacology'] = array(array('heading' => 'Randomised trial', 'evidence' => '', 'sources' => array(),   // export carries evidence for medical uses only
-    'notes' => array(array('heading' => 'Trial', 'html' => '<p>Test trial.</p>', 'photo' => '', 'photo_tag' => '', 'evidence' => '',
-        'sources' => array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label' => 'PubMed'))))));
 $fill['medical_uses'][0]['efficacy'] = array('Very strong');   // Manjista has medical uses: never written, so never checked
 $manjistaBefore = export_drug(1);
 $dir = fixture_dir(array('rubia-cordifolia.json' => $fill));
 list($code, $out) = import_cli(array($dir));
 $batch = batch_id_from($out);
-same('Manjista file onto Manjista: filled', array('filled'), array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batch)), 'outcome'));
-$manjistaAfter = export_drug(1);
-foreach ($manjistaBefore as $key => $value) {
-    if ($key !== 'clinical_pharmacology') {
-        same("fill keeps Manjista's $key as it was", $value, $manjistaAfter[$key]);
+same('Manjista file onto the complete Manjista: nothing to fill', array('skipped-complete'),
+    array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batch)), 'outcome'));
+same('Manjista unchanged', $manjistaBefore, export_drug(1));
+same('nothing written', array(), changed_tables($start, snapshot()));
+import_cli(array('--undo', (string) $batch));   // close the (empty) batch
+
+// ---- fill mode: an existing Drug gets only the section it lacks (Neem, untouched by the pilot) ----
+$fill = allowlisted(json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true));
+$fill['drug']['scientific_name'] = 'Azadirachta indica';
+$fill['drug']['common_name'] = '';        // a common name would fill Neem's empty language 0
+foreach ($fill['names'] as $lang => $names) {
+    $fill['names'][$lang] = array();       // names are covered by the stub test below
+}
+foreach (DRUG_SECTIONS as $key) {
+    if ($key !== 'natural_content') {      // Neem already has natural content: never written
+        $fill[$key] = array();
     }
 }
-same('fill adds only the section Manjista lacked', $fill['clinical_pharmacology'], $manjistaAfter['clinical_pharmacology']);
+$fill['clinical_pharmacology'] = array(array('heading' => 'Randomised trial', 'evidence' => '', 'sources' => array(),   // export carries evidence for medical uses only
+    'notes' => array(array('heading' => 'Trial', 'html' => '<p>Test trial.</p>', 'photo' => '', 'photo_tag' => '', 'evidence' => '',
+        'sources' => array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label' => 'PubMed'))))));
+$neemBefore = export_drug(4);
+$dir = fixture_dir(array('azadirachta-indica.json' => $fill));
+list($code, $out) = import_cli(array($dir));
+$batch = batch_id_from($out);
+same('file onto an existing Drug: filled', array('filled'), array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batch)), 'outcome'));
+$neemAfter = export_drug(4);
+foreach ($neemBefore as $key => $value) {
+    if ($key !== 'clinical_pharmacology') {
+        same("fill keeps Neem's $key as it was", $value, $neemAfter[$key]);
+    }
+}
+same('fill adds only the section Neem lacked', $fill['clinical_pharmacology'], $neemAfter['clinical_pharmacology']);
 same('fill touches only the new rows, their notes and the log', array('drug___clinical_pharmacology', 'logs', 'notes'),
     changed_tables($start, snapshot()));
-$clinicalId = (int) rows('SELECT id FROM drug___clinical_pharmacology WHERE single_drug_id = 1')[0]['id'];
-$ncAdminId = (int) rows('SELECT id FROM drug___natural_content WHERE single_drug_id = 1 ORDER BY id')[0]['id'];
+$clinicalId = (int) rows('SELECT id FROM drug___clinical_pharmacology WHERE single_drug_id = 4')[0]['id'];
+$ncAdminId = (int) rows('SELECT id FROM drug___natural_content WHERE single_drug_id = 4 ORDER BY id')[0]['id'];
 $con->query("INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES ('admin', '<p>x</p>', 'drug___natural_content', $ncAdminId, 'NATURAL CONTENT')");
 $adminOnOld = $con->insert_id;
 $con->query("INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES ('admin', '<p>x</p>', 'drug___clinical_pharmacology', $clinicalId, 'CLINICAL PHARMACOLOGY')");
@@ -466,19 +497,19 @@ same('undo of a fill batch leaves admin rows alone', 1, count(rows('SELECT id FR
 $con->query("DELETE FROM notes WHERE id = $adminOnOld");
 same('undo of a fill batch removes only the filled rows', array(), changed_tables($start, snapshot()));
 
-// ---- fill mode onto a stub: Ashwagandha (scientific name with author) ---------
-$ash = manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal');
+// ---- fill mode onto a stub: Tulsi, a demo Drug the pilot does not fill (scientific name with author) ---------
+$ash = manjista_as('Tulsi', 'Ocimum tenuiflorum L.');
 $ash['drug']['family'] = 'Solanaceae';
-$ashRowBefore = rows('SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = 2');
-$ashBefore = export_drug(2);
-$dir = fixture_dir(array('withania-somnifera.json' => $ash));
+$ashRowBefore = rows('SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = 3');
+$ashBefore = export_drug(3);
+$dir = fixture_dir(array('ocimum-tenuiflorum.json' => $ash));
 list($code, $out) = import_cli(array($dir));
 $batch = batch_id_from($out);
-same('"Withania somnifera (L.) Dunal" fills the existing Ashwagandha', array(array('outcome' => 'filled', 'drug_id' => 2)),
+same('"Ocimum tenuiflorum L." fills the existing Tulsi', array(array('outcome' => 'filled', 'drug_id' => 3)),
     rows('SELECT outcome, drug_id FROM ai_import_drug WHERE batch_id = ?', array($batch)));
 same('stub Drug row (name, family, origin, icon) unchanged', $ashRowBefore,
-    rows('SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = 2'));
-$ashAfter = export_drug(2);
+    rows('SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = 3'));
+$ashAfter = export_drug(3);
 foreach (DRUG_SECTIONS as $key) {
     if ($ashBefore[$key]) {
         same("stub: filled section $key left as it was", $ashBefore[$key], $ashAfter[$key]);
@@ -486,12 +517,12 @@ foreach (DRUG_SECTIONS as $key) {
         same("stub: empty section $key filled from the file", $ash[$key], $ashAfter[$key]);
     }
 }
-same('stub: scientific name unchanged', array('Withania somnifera'), array_merge(array($ashAfter['drug']['scientific_name']), $ashAfter['drug']['synonyms']));
+same('stub: scientific name unchanged', array('Ocimum tenuiflorum'), array_merge(array($ashAfter['drug']['scientific_name']), $ashAfter['drug']['synonyms']));
 same('stub: empty languages filled (common name first, Sanskrit from the file)',
-    array(array('Ashwagandha'), array_column($ash['names']['2'], 'value')),
+    array(array('Tulsi'), array_column($ash['names']['2'], 'value')),
     array(array_column($ashAfter['names']['0'], 'value'), array_column($ashAfter['names']['2'], 'value')));
 check('report lists the filled stub under the placeholder image (it has no icon)',
-    preg_match('/^Using the placeholder image.*\R(  .*\R)*  Ashwagandha \[Drug 2\]/m', $out) === 1, $out);
+    preg_match('/^Using the placeholder image.*\R(  .*\R)*  Tulsi \[Drug 3\]/m', $out) === 1, $out);
 import_cli(array('--undo', (string) $batch));
 same('undo after filling the stub restores every table', array(), changed_tables($start, snapshot()));
 

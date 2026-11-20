@@ -1,0 +1,30 @@
+Batch 319
+
+imported (3)
+  Musta (Cyperus rotundus) [Drug 361]  cyperus-rotundus.json
+  Amalaki (Phyllanthus emblica) [Drug 362]  phyllanthus-emblica.json
+  Nirgundi (Vitex negundo) [Drug 363]  vitex-negundo.json
+
+filled (2)
+  Manjista [Drug 1]  rubia-cordifolia.json  - filled: clinical_pharmacology, pharmacokinetics, important_formulations
+  Ashwagandha [Drug 2]  withania-somnifera.json  - filled: names 0, description, medical_uses, experimental_pharmacology, basic_pharmacology, clinical_pharmacology, pharmacokinetics, pharmacodynamics, pharmacovigilance, dosage_forms, food_forms
+
+skipped-complete (0)
+
+skipped-existing (0)
+
+maybe-duplicate (0)
+
+not-enough-evidence (0)
+
+invalid (0)
+
+failed (0)
+
+Using the placeholder image No_Image.png (4): upload a real image in the admin
+  Musta (Cyperus rotundus) [Drug 361]
+  Amalaki (Phyllanthus emblica) [Drug 362]
+  Nirgundi (Vitex negundo) [Drug 363]
+  Ashwagandha [Drug 2]
+
+Undo this batch: tools\php\php.exe tools\ai\import_drugs.php --undo 319

@@ -1,0 +1,203 @@
+export const meta = {
+  name: 'research-drugs',
+  description: 'Research and validate a list of Drugs (5 at a time) into ai_research/out/validated, resuming where a stopped run left off',
+  whenToUse: 'Run with args = path of a Drug list file (e.g. "ai_research/drugs/review.txt"), from the demo folder. Then import with tools/ai/import_drugs.php (dry run first).',
+  phases: [
+    { title: 'Plan', detail: 'batch_plan.php: next step per Drug from the files already written' },
+    { title: 'Research', detail: 'drug-researcher agent, then check_research.php gate (one fix attempt)' },
+    { title: 'Validate', detail: 'list_claims.php, drug-validator agent, one retry pass over unreadable sources' },
+    { title: 'Apply', detail: 'apply_validation.php, then check_research.php on the validated file' },
+  ],
+}
+
+// ---------------------------------------------------------------------------------------------
+// Each Drug goes research -> gate -> validate -> retry pass -> apply. Five workers take Drugs
+// from one shared queue, so at most 5 Drugs are in flight and a slow Drug holds up nobody else.
+// Every step writes its file, and the plan starts each Drug at the first step whose file is
+// missing, so re-running finishes only what is left; a validated file that fails its check is
+// moved aside (.rejected) so it is never taken as done. Deterministic steps (checks, claim
+// lists, applying verdicts) are PHP scripts run by a command-runner agent; only research and
+// validation are judged by models, by the two agent types in .claude/agents/ (neither has a shell).
+// ---------------------------------------------------------------------------------------------
+
+const DEMO = 'C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo'
+const PHP = 'tools/php/php.exe'   // forward slashes: the same command works in PowerShell and Git Bash
+const WORKERS = 5
+const LIST = typeof args === 'string' ? args : (args && args.list) || 'ai_research/drugs/review.txt'
+
+const RUN_SCHEMA = {
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean', description: 'true when every command exited 0' },
+    output: { type: 'string', description: 'the combined output of the commands, verbatim (trim to the last 4000 characters if longer)' },
+  },
+  required: ['ok', 'output'],
+}
+
+const PATHS_SCHEMA = {
+  type: 'object',
+  properties: {
+    research: { type: 'string' }, claims: { type: 'string' }, verdicts: { type: 'string' }, validated: { type: 'string' },
+    claims_retry: { type: 'string' }, verdicts_retry: { type: 'string' },
+  },
+  required: ['research', 'claims', 'verdicts', 'validated', 'claims_retry', 'verdicts_retry'],
+}
+
+const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    drugs: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          task: { type: 'string' }, slug: { type: 'string' }, next: { type: 'string', enum: ['done', 'apply', 'validate', 'research'] },
+          retry_done: { type: 'boolean' }, report: { type: ['object', 'null'] }, existing: { type: ['object', 'null'] }, paths: PATHS_SCHEMA,
+        },
+        required: ['task', 'slug', 'next', 'retry_done', 'report', 'existing', 'paths'],
+      },
+    },
+  },
+  required: ['drugs'],
+}
+
+const q = (path) => `"${path}"`
+
+/** Run commands in the demo folder; nothing else. */
+function run(commands, label, phase) {
+  return agent(
+    `You run commands for a data pipeline and report what they printed. Do not edit, create or delete any file yourself and do not fix anything.\n` +
+      `Working folder: ${DEMO}\n` +
+      `Run these commands in order, from that folder, each one even if an earlier one failed:\n` +
+      commands.map((c) => `  ${c}`).join('\n') +
+      `\nReturn ok = true only if every command exited with code 0, and output = everything they printed.`,
+    { label, phase, schema: RUN_SCHEMA, effort: 'low' },
+  )
+}
+
+function researchTask(d) {
+  const lines = [`Working directory: ${DEMO}`, `Drug: ${d.task}`, `Output path: ${d.paths.research}`]
+  if (d.existing) {
+    lines.push(
+      `This Drug already exists in the demo (Drug ${d.existing.id}, "${d.existing.drug_name}"). Follow rule 2 of the brief:`,
+      `research ONLY these empty sections: ${d.existing.empty_sections.join(', ') || '(none)'};`,
+      `and ONLY these empty name languages: ${d.existing.empty_languages.join(', ') || '(none)'}.`,
+      `Leave every other section and name language as [], and drug.family, synonyms, origin, strength and drug.sources blank.`,
+    )
+  } else {
+    lines.push('This is a NEW Drug (the demo does not have it): research every section.')
+  }
+  lines.push('Read ai_research/briefs/research.md first and follow it exactly. Reply with one short line: the output path and how many rows you wrote per section.')
+  return lines.join('\n')
+}
+
+/** check_research gate on the research file; one fix attempt by the researcher. */
+async function gate(d, allowFix) {
+  const check = `${PHP} tools/ai/check_research.php ${q(d.paths.research)}`
+  let result = await run([check], `gate ${d.slug}`, 'Research')
+  if (result && !result.ok && allowFix) {
+    await agent(
+      `Working directory: ${DEMO}\nYour research file ${d.paths.research} failed the pipeline's checker:\n\n${result.output}\n\n` +
+        `Fix exactly these problems in that file, following ai_research/briefs/research.md: remove a claim you cannot cite from an allowlisted source, ` +
+        `add a second site or blank a dosage / pharmacovigilance / legal-status claim, empty a section the demo already has. Never add a claim to make an error go away. ` +
+        `Write the whole file back and reply with one line.`,
+      { label: `fix ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' },
+    )
+    result = await run([check], `gate ${d.slug} (after fix)`, 'Research')
+  }
+  return result
+}
+
+function validatorTask(claims, verdicts, secondPass) {
+  return (
+    `Working directory: ${DEMO}\nRead ai_research/briefs/validator.md first and follow it exactly.` +
+    (secondPass ? ' This is a second pass over sources a first pass could not read or did not judge; open them one at a time.' : '') +
+    `\nClaims file: ${claims}\nOutput path (verdicts): ${verdicts}\n` +
+    `Give a verdict for every source of every claim in that file. Reply with one short line: the output path and the counts of supported, unsupported and unreachable.`
+  )
+}
+
+async function runDrug(d) {
+  const base = { drug: d.task, slug: d.slug, started_at: d.next }
+  const stop = (status, detail) => ({ ...base, status: 'stopped: ' + status, detail: detail || '' })
+  if (d.next === 'done') {
+    const r = d.report
+    return { ...base, status: 'already validated', detail: r ? `${r.claims} claims, ${r.kept} kept, ${r.blanked} blanked` : '' }
+  }
+
+  if (d.next === 'research') {
+    const done = await agent(researchTask(d), { label: `research ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' })
+    if (done === null) return stop('research agent returned nothing')
+  }
+  if (d.next === 'research' || d.next === 'validate') {
+    // a resumed Drug gets the gate too: its research file may be one that failed last time
+    const g = await gate(d, d.next === 'research')
+    if (!g || !g.ok) return stop('research file fails the checker', g ? g.output : 'checker did not run')
+    const claims = await run([`${PHP} tools/ai/list_claims.php ${q(d.paths.research)} --out ${q(d.paths.claims)}`], `claims ${d.slug}`, 'Validate')
+    if (!claims || !claims.ok) return stop('could not list claims', claims ? claims.output : '')
+    const v = await agent(validatorTask(d.paths.claims, d.paths.verdicts, false), { label: `validate ${d.slug}`, phase: 'Validate', agentType: 'drug-validator' })
+    if (v === null) return stop('validator returned nothing (verdicts may be missing)')
+  }
+
+  // one retry pass over sources the validator could not read (captcha, rate limit) or did not judge
+  let withRetry = d.retry_done && d.next === 'apply'
+  if (!withRetry) {
+    const listed = await run(
+      [`${PHP} tools/ai/list_claims.php ${q(d.paths.research)} --retry ${q(d.paths.verdicts)} --out ${q(d.paths.claims_retry)}`],
+      `retry list ${d.slug}`,
+      'Validate',
+    )
+    const m = listed && listed.ok ? listed.output.match(/Wrote (\d+) claims/) : null
+    if (!m) return stop('could not list the sources to judge again', listed ? listed.output : '')
+    if (Number(m[1]) > 0) {
+      log(`${d.slug}: ${m[1]} claims to judge again`)
+      const v = await agent(validatorTask(d.paths.claims_retry, d.paths.verdicts_retry, true), { label: `revalidate ${d.slug}`, phase: 'Validate', agentType: 'drug-validator' })
+      if (v === null) return stop('second validator pass returned nothing')
+      withRetry = true
+    }
+  }
+
+  const verdictFiles = q(d.paths.verdicts) + (withRetry ? ' ' + q(d.paths.verdicts_retry) : '')
+  const applied = await run(
+    [
+      `${PHP} tools/ai/apply_validation.php ${q(d.paths.research)} ${verdictFiles}`,
+      `${PHP} tools/ai/check_research.php ${q(d.paths.validated)} --reject`,
+    ],
+    `apply ${d.slug}`,
+    'Apply',
+  )
+  if (!applied || !applied.ok) return stop('applying verdicts or checking the validated file failed (file moved aside)', applied ? applied.output : '')
+  const summary = (applied.output.match(/^\S+\.json: (\d+ claims.*)$/m) || ['', ''])[1]
+  const warning = (applied.output.match(/^WARNING:.*$/m) || [''])[0]
+  return { ...base, status: 'validated', detail: summary + (warning ? ' | ' + warning : '') }
+}
+
+// ---------------------------------------------------------------------------------------------
+phase('Plan')
+const plan = await agent(
+  `Working folder: ${DEMO}\nRun this command from that folder and return its JSON output exactly as printed (do not edit any file):\n` +
+    `  ${PHP} tools/ai/batch_plan.php ${q(LIST)}`,
+  { label: 'plan', phase: 'Plan', schema: PLAN_SCHEMA, effort: 'low' },
+)
+if (!plan) {
+  return { error: 'could not plan the batch (is the list file readable and every line "Common | Scientific"?)' }
+}
+log(`${plan.drugs.length} Drugs: ` + plan.drugs.map((d) => `${d.slug} (${d.next})`).join(', '))
+
+const results = new Array(plan.drugs.length)
+let nextIndex = 0
+await parallel(
+  Array.from({ length: Math.min(WORKERS, plan.drugs.length) }, () => async () => {
+    while (nextIndex < plan.drugs.length) {
+      const i = nextIndex++
+      const d = plan.drugs[i]
+      results[i] = await runDrug(d).catch((e) => ({ drug: d.task, slug: d.slug, status: 'stopped: ' + String(e), detail: '' }))
+      log(`${d.slug}: ${results[i].status}${results[i].detail ? ' - ' + results[i].detail.split('\n')[0] : ''}`)
+    }
+  }),
+)
+const missing = plan.drugs.filter((d, i) => !results[i]).map((d) => d.slug)
+if (missing.length) {
+  log(`no result for: ${missing.join(', ')} (re-run the workflow to finish them)`)
+}
+return { list: LIST, results: results.filter(Boolean), missing }

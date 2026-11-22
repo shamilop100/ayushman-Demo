@@ -26,6 +26,10 @@ function drug_validation_source_key(array $source)
 /** Legal-status authorities whose own page states the status (ticket 17): authority => its site. */
 const DRUG_VALIDATION_LEGAL_AUTHORITIES = array('IUCN' => 'iucnredlist.org', 'CITES' => 'cites.org');
 
+/** Sections whose rows are a heading only: their content is in the notes, so a row goes when all its notes do. */
+const DRUG_VALIDATION_NOTE_CONTENT_SECTIONS = array('experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology',
+    'pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance');
+
 /** Sections whose claims need two independent publications (spec decision 3, ticket 17). */
 const DRUG_VALIDATION_TWO_PUBLICATION_SECTIONS = array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms');
 
@@ -259,10 +263,26 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist, ar
     foreach (DRUG_SECTIONS as $key) {
         foreach ($doc[$key] as $r => $row) {
             $doc[$key][$r]['sources'] = $filter($row['sources'], "{$key}[$r]");
+            $notes = 0;
+            $rejected = 0;
             foreach (array('notes', 'additional_notes') as $notesKey) {
                 foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $i => $note) {
-                    $doc[$key][$r][$notesKey][$i]['sources'] = $filter($note['sources'], "{$key}[$r].{$notesKey}[$i]");
+                    $path = "{$key}[$r].{$notesKey}[$i]";
+                    $doc[$key][$r][$notesKey][$i]['sources'] = $filter($note['sources'], $path);
+                    $notes++;
+                    if ($note['sources'] && !$doc[$key][$r][$notesKey][$i]['sources']) {
+                        // the note cited sources and none supports it (e.g. its text contradicts the paper):
+                        // its text goes, even if the row's own source would otherwise cover it
+                        $doc[$key][$r][$notesKey][$i]['heading'] = '';
+                        $doc[$key][$r][$notesKey][$i]['html'] = '';
+                        $report[$path]['outcome'] = 'blanked';
+                        $report[$path]['reason'] = 'no supported source: its own sources were judged unsupported or unreachable';
+                        $rejected++;
+                    }
                 }
+            }
+            if ($notes > 0 && $rejected === $notes && in_array($key, DRUG_VALIDATION_NOTE_CONTENT_SECTIONS, true)) {
+                $doc[$key][$r]['sources'] = array();   // a row whose content is its notes goes with them
             }
         }
     }

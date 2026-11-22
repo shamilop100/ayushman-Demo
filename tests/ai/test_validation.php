@@ -346,6 +346,24 @@ foreach ($wrong as $i => $x) {
 list($vArt3) = apply_doc('testia-artii', $art, $wrong);
 same('a verdict pmid cannot turn the article a PubMed url names into another', count($art['pharmacovigilance']) - 1, count($vArt3['pharmacovigilance']));
 
+// ---- a note whose own sources are all rejected is blanked, even when its row is supported ----------
+$cn = two_publications(manjista_as('Testcontra', 'Testia contraii'));
+$cn['clinical_pharmacology'] = array(array('heading' => 'Trial', 'evidence' => 'evidence-based',
+    'sources' => array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/501/', 'label' => 'PubMed')),
+    'notes' => array(array('heading' => 'Design', 'html' => '<p>No adverse events were reported.</p>', 'photo' => '', 'photo_tag' => '', 'evidence' => 'evidence-based',
+        'sources' => array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/501/', 'label' => 'PubMed'))))));
+$cn['natural_content'][0]['notes'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/502/', 'label' => 'PubMed'));
+$cn['natural_content'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/503/', 'label' => 'PubMed'));   // the row's own claim is supported
+$cnOverride = array(
+    'clinical_pharmacology[0].notes[0]' => array('https://pubmed.ncbi.nlm.nih.gov/501/' => 'unsupported'),   // the text contradicts the paper
+    'natural_content[0].notes[0]' => array('https://pubmed.ncbi.nlm.nih.gov/502/' => 'unsupported'),
+);
+list($vCn, $rCn) = apply_doc('testia-contraii', $cn, verdicts_for($cn, $cnOverride));
+same('a trial row whose only note is contradicted is blanked (its content is the note)', array(), $vCn['clinical_pharmacology']);
+same('report: the contradicted note is blanked', 'blanked', $rCn['clinical_pharmacology[0].notes[0]']['outcome']);
+same('a row with its own fields keeps them, but the contradicted note text goes', array($cn['natural_content'][0]['phyto_chemical'], ''),
+    array($vCn['natural_content'][0]['phyto_chemical'], strip_tags($vCn['natural_content'][0]['notes'][0]['html'])));
+
 // ---- a verdict file for another research file is refused -------------------------------------
 $wrong = write_json('wrong.verdicts.json', array('file' => 'other.json', 'verdicts' => array()));
 list($code, , $err) = cli('apply_validation.php', array($research, $wrong, '--out', $dir . '/validated'));

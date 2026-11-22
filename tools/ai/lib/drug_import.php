@@ -10,6 +10,9 @@ require_once __DIR__ . '/drug_clean.php';
 
 const AI_IMPORT_PLACEHOLDER = '../images/No_Image.png';
 
+/** Outcomes of a Drug file that wrote rows, and so can be undone. */
+const AI_IMPORT_WRITTEN_OUTCOMES = "'imported', 'filled'";   // SQL list, constants only
+
 /** Tables the importer may insert into, and so the only tables undo may delete from. */
 const AI_IMPORT_TABLES = array('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'drug___part',
     'efficency_set_map', 'drug___part_used', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
@@ -795,34 +798,52 @@ function ai_import_run(mysqli $con, $dir, $dryRun)
 }
 
 /**
- * Rows that hang off what the batch added (its Drugs, their section rows, new parts) but are not
- * this batch's own rows: added by an admin or another batch. Undo would orphan them, so it refuses.
+ * The rows a batch inserted that an undo removes: all of them, or one Drug's ($drugId), leaving
+ * out Drugs a per-Drug undo already removed. Newest first.
+ * @return array list of ['table_name', 'row_id']
+ */
+function ai_import_rows_to_undo(mysqli $con, $batchId, $drugId = null)
+{
+    $stmt = $con->prepare('SELECT r.table_name, r.row_id FROM ai_import_row r
+        WHERE r.batch_id = ? AND (? = 0 OR r.drug_id = ?)
+          AND NOT EXISTS (SELECT 1 FROM ai_import_drug d WHERE d.batch_id = r.batch_id AND d.drug_id = r.drug_id AND d.undone_at IS NOT NULL)
+        ORDER BY r.id DESC');
+    $only = (int) $drugId;
+    $stmt->bind_param('iii', $batchId, $only, $only);
+    $stmt->execute();
+    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+    return $rows;
+}
+
+/**
+ * Rows that hang off what an undo removes (the Drugs, their section rows, new parts) but are not
+ * removed by it: added by an admin, another batch or, for a per-Drug undo ($drugId), another Drug
+ * of the same batch (e.g. a part this Drug added that another Drug uses). Undo would orphan them,
+ * so it refuses.
  * @return string[] "Drug 26: 1 row(s) in drug___single_drug_names"
  */
-function ai_import_foreign_rows(mysqli $con, $batchId)
+function ai_import_foreign_rows(mysqli $con, $batchId, $drugId = null)
 {
-    $stmt = $con->prepare('SELECT table_name, row_id FROM ai_import_row WHERE batch_id = ?');
-    $stmt->bind_param('i', $batchId);
-    $stmt->execute();
     $tracked = array();
-    foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
+    foreach (ai_import_rows_to_undo($con, $batchId, $drugId) as $r) {
         $tracked[$r['table_name']][] = (int) $r['row_id'];
     }
-    $stmt->close();
+    $only = (int) $drugId;
     $ids = function ($table) use ($tracked) {
         return isset($tracked[$table]) ? $tracked[$table] : array();
     };
 
     // [what owns the rows, table to count in, SELECT id ... with one ? for the owner's id, owner id]
     $checks = array();
-    foreach ($ids('drug___single_drug') as $drugId) {
-        $owner = "Drug $drugId";
-        $checks[] = array($owner, 'drug___single_drug_names', 'SELECT id FROM drug___single_drug_names WHERE drug_id = ?', $drugId);
-        $checks[] = array($owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___single_drug' AND ref_id = ?", $drugId);
-        $checks[] = array($owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = ?", $drugId);
-        $checks[] = array($owner, 'logs', "SELECT id FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = ?", $drugId);
+    foreach ($ids('drug___single_drug') as $ownedDrugId) {
+        $owner = "Drug $ownedDrugId";
+        $checks[] = array($owner, 'drug___single_drug_names', 'SELECT id FROM drug___single_drug_names WHERE drug_id = ?', $ownedDrugId);
+        $checks[] = array($owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___single_drug' AND ref_id = ?", $ownedDrugId);
+        $checks[] = array($owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = ?", $ownedDrugId);
+        $checks[] = array($owner, 'logs', "SELECT id FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = ?", $ownedDrugId);
         foreach (AI_DRUG_SECTION_TABLES as $table) {
-            $checks[] = array($owner, $table, "SELECT id FROM `$table` WHERE single_drug_id = ?", $drugId);
+            $checks[] = array($owner, $table, "SELECT id FROM `$table` WHERE single_drug_id = ?", $ownedDrugId);
         }
     }
     foreach (ai_import_section_note_contexts() as $table => $contexts) {
@@ -845,8 +866,9 @@ function ai_import_foreign_rows(mysqli $con, $batchId)
     foreach ($checks as $c) {
         list($owner, $table, $sql, $ownerId) = $c;
         $stmt = $con->prepare("SELECT COUNT(*) FROM ($sql) t
-            WHERE NOT EXISTS (SELECT 1 FROM ai_import_row r WHERE r.batch_id = ? AND r.table_name = ? AND r.row_id = t.id)");
-        $stmt->bind_param('iis', $ownerId, $batchId, $table);
+            WHERE NOT EXISTS (SELECT 1 FROM ai_import_row r WHERE r.batch_id = ? AND r.table_name = ? AND r.row_id = t.id
+                              AND (? = 0 OR r.drug_id = ?))");
+        $stmt->bind_param('iisii', $ownerId, $batchId, $table, $only, $only);
         $stmt->execute();
         $count = (int) $stmt->get_result()->fetch_row()[0];
         $stmt->close();
@@ -859,10 +881,11 @@ function ai_import_foreign_rows(mysqli $con, $batchId)
 
 /**
  * Delete every row a batch inserted (newest first) in one transaction, then mark the batch undone.
- * Refuses if anyone else has added rows to the batch's Drugs.
+ * With $drugId, only the rows that batch inserted for that Drug, then mark that Drug undone (the
+ * batch too once all its written Drugs are). Refuses if anyone else has added rows to what it removes.
  * @return int rows deleted
  */
-function ai_import_undo(mysqli $con, $batchId)
+function ai_import_undo(mysqli $con, $batchId, $drugId = null)
 {
     $stmt = $con->prepare('SELECT undone_at FROM ai_import_batch WHERE id = ?');
     $stmt->bind_param('i', $batchId);
@@ -875,19 +898,30 @@ function ai_import_undo(mysqli $con, $batchId)
     if ($batch['undone_at'] !== null) {
         throw new RuntimeException("batch $batchId was already undone at {$batch['undone_at']}");
     }
+    $what = $drugId === null ? "batch $batchId" : "Drug $drugId of batch $batchId";
+    if ($drugId !== null) {
+        $stmt = $con->prepare('SELECT undone_at FROM ai_import_drug WHERE batch_id = ? AND drug_id = ? AND outcome IN (' . AI_IMPORT_WRITTEN_OUTCOMES . ')');
+        $stmt->bind_param('ii', $batchId, $drugId);
+        $stmt->execute();
+        $drug = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$drug) {
+            throw new RuntimeException("batch $batchId did not import or fill Drug $drugId");
+        }
+        if ($drug['undone_at'] !== null) {
+            throw new RuntimeException("$what was already undone at {$drug['undone_at']}");
+        }
+    }
 
     $con->begin_transaction();
     try {
-        $foreign = ai_import_foreign_rows($con, $batchId);
+        $foreign = ai_import_foreign_rows($con, $batchId, $drugId);
         if ($foreign) {
-            throw new RuntimeException("not undoing batch $batchId: its Drugs have rows it did not add (an admin or another batch did). "
-                . 'Remove or keep them deliberately first:' . "\n  " . implode("\n  ", $foreign));
+            throw new RuntimeException("not undoing $what: rows it did not add hang off what it would remove (an admin, another batch"
+                . ($drugId === null ? '' : ' or another Drug of this batch') . ' added them). Remove or keep them deliberately first:'
+                . "\n  " . implode("\n  ", $foreign));
         }
-        $stmt = $con->prepare('SELECT table_name, row_id FROM ai_import_row WHERE batch_id = ? ORDER BY id DESC');
-        $stmt->bind_param('i', $batchId);
-        $stmt->execute();
-        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-        $stmt->close();
+        $rows = ai_import_rows_to_undo($con, $batchId, $drugId);
         $deleted = 0;
         foreach ($rows as $r) {
             if (!in_array($r['table_name'], AI_IMPORT_TABLES, true)) {
@@ -899,8 +933,15 @@ function ai_import_undo(mysqli $con, $batchId)
             $deleted += $del->affected_rows;
             $del->close();
         }
-        $stmt = $con->prepare('UPDATE ai_import_batch SET undone_at = NOW() WHERE id = ?');
-        $stmt->bind_param('i', $batchId);
+        $only = (int) $drugId;
+        $stmt = $con->prepare('UPDATE ai_import_drug SET undone_at = NOW() WHERE batch_id = ? AND undone_at IS NULL AND (? = 0 OR drug_id = ?)');
+        $stmt->bind_param('iii', $batchId, $only, $only);
+        $stmt->execute();
+        $stmt->close();
+        // the batch is undone once none of the Drugs it wrote is left
+        $stmt = $con->prepare('UPDATE ai_import_batch SET undone_at = NOW() WHERE id = ? AND NOT EXISTS (SELECT 1 FROM ai_import_drug
+            WHERE batch_id = ? AND outcome IN (' . AI_IMPORT_WRITTEN_OUTCOMES . ') AND undone_at IS NULL)');
+        $stmt->bind_param('ii', $batchId, $batchId);
         $stmt->execute();
         $stmt->close();
         $con->commit();

@@ -2,7 +2,7 @@
 --
 --   drug___single_drug.ai_generated  1 = Drug created by an Import batch (GLOSSARY: AI-generated)
 --   ai_import_batch                  one row per real import run (undone_at set by --undo)
---   ai_import_drug                   outcome of each Drug JSON file in a batch
+--   ai_import_drug                   outcome of each Drug JSON file in a batch (undone_at set by --undo ... --drug)
 --   ai_import_row                    every row a batch inserted; --undo deletes exactly these
 --
 -- Safe to run more than once: adds only what is missing, never drops or changes data.
@@ -53,6 +53,14 @@ CREATE TABLE IF NOT EXISTS ai_import_row (
   KEY idx_ai_import_row_batch (batch_id),
   KEY idx_ai_import_row_table (table_name, row_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- per-Drug undo (--undo <batch> --drug <id>) marks the Drug's row; MySQL 8.0 has no ADD COLUMN IF NOT EXISTS
+SET @ai_has_drug_undone = (SELECT COUNT(*) FROM information_schema.columns
+                           WHERE table_schema = DATABASE() AND table_name = 'ai_import_drug' AND column_name = 'undone_at');
+SET @ai_sql = IF(@ai_has_drug_undone = 0, 'ALTER TABLE ai_import_drug ADD COLUMN undone_at DATETIME NULL', 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
 
 -- outcome values grow with the importer; MODIFY to the full list is a no-op when it is already current
 ALTER TABLE ai_import_drug MODIFY outcome ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed') NOT NULL;

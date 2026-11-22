@@ -431,6 +431,79 @@ list($code, $out) = import_cli(array('--undo', (string) $batch));
 same('undo works once the admin note is gone', 0, $code);
 same('undo after the section rules batch restores every table (new part removed too)', array(), changed_tables($start, snapshot()));
 
+// ---- per-Drug undo: --undo <batch> --drug <id> removes only that Drug's rows ----------
+$pa = manjista_as('Testundoa', 'Testia undoaii');
+$pb = manjista_as('Testundob', 'Testia undobii');
+$pa['medical_uses'][0]['part'] = 'Testpartia';   // a new part: created while importing A, used by B too
+$pb['medical_uses'][0]['part'] = 'Testpartia';
+$neemFill = allowlisted(json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true));   // and a fill onto Neem (Drug 4)
+$neemFill['drug']['scientific_name'] = 'Azadirachta indica';
+$neemFill['drug']['common_name'] = '';
+foreach ($neemFill['names'] as $lang => $names) {
+    $neemFill['names'][$lang] = array();
+}
+foreach (DRUG_SECTIONS as $key) {
+    $neemFill[$key] = array();
+}
+$neemFill['clinical_pharmacology'] = array(array('heading' => 'Randomised trial', 'evidence' => '', 'sources' => array(),
+    'notes' => array(array('heading' => 'Trial', 'html' => '<p>Test trial.</p>', 'photo' => '', 'photo_tag' => '', 'evidence' => '',
+        'sources' => array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label' => 'PubMed'))))));
+$neemBefore = export_drug(4);
+list($code, $out) = import_cli(array(fixture_dir(array('a-undo.json' => $pa, 'b-undo.json' => $pb, 'c-neem.json' => $neemFill))));
+$batch = batch_id_from($out);
+$idA = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testundoa (Testia undoaii)'")[0]['id'];
+$idB = (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testundob (Testia undobii)'")[0]['id'];
+same('the batch imported two Drugs and filled Neem', array('imported', 'imported', 'filled'),
+    array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ? ORDER BY file', array($batch)), 'outcome'));
+$aBefore = export_drug($idA);
+list($code, $out) = import_cli(array('--undo', (string) $batch, '--drug', (string) $idA));
+same('per-Drug undo refuses while another Drug of the batch uses a part this Drug added', 1, $code);
+check('says the part blocks it', strpos($out, 'part') !== false, $out);
+
+// an admin row on the Drug blocks its per-Drug undo, as it blocks a batch undo
+$con->query("INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES ($idB, 3, 'Admin name')");
+$adminName = $con->insert_id;
+list($code, $out) = import_cli(array('--undo', (string) $batch, '--drug', (string) $idB));
+same('per-Drug undo refuses while an admin row hangs off the Drug', 1, $code);
+check('names the table', strpos($out, 'drug___single_drug_names') !== false, $out);
+$con->query("DELETE FROM drug___single_drug_names WHERE id = $adminName");
+
+list($code, $out) = import_cli(array('--undo', (string) $batch, '--drug', (string) $idB));
+same('per-Drug undo of the other Drug works', 0, $code);
+same('it removes that Drug', array(), rows('SELECT id FROM drug___single_drug WHERE id = ?', array($idB)));
+same('and leaves the rest of the batch as it was', $aBefore, export_drug($idA));
+same('the Drug is marked undone, the batch is not', array(true, null), array(
+    rows('SELECT undone_at FROM ai_import_drug WHERE batch_id = ? AND drug_id = ?', array($batch, $idB))[0]['undone_at'] !== null,
+    rows('SELECT undone_at FROM ai_import_batch WHERE id = ?', array($batch))[0]['undone_at']));
+list($code, $out) = import_cli(array('--undo', (string) $batch, '--drug', (string) $idB));
+same('a Drug cannot be undone twice', 1, $code);
+list($code, $out) = import_cli(array('--undo', (string) $batch, '--drug', '999999'));
+same('a Drug the batch did not write is refused', 1, $code);
+list($code, $out) = import_cli(array('--drug', (string) $idA));
+same('--drug needs --undo', 1, $code);
+
+// a filled Drug: per-Drug undo removes only what the fill added
+list($code, $out) = import_cli(array('--undo', (string) $batch, '--drug', '4'));
+same('per-Drug undo of a filled Drug works', 0, $code);
+same('Neem is back as it was', $neemBefore, export_drug(4));
+
+// replacing a Drug: after its per-Drug undo, its file imports again as a new Drug
+list($code, $out) = import_cli(array(fixture_dir(array('b-undo.json' => $pb))));
+$batch2 = batch_id_from($out);
+same('the undone Drug imports again as new', array('imported'), array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batch2)), 'outcome'));
+check('with a new id', (int) rows("SELECT id FROM drug___single_drug WHERE drug_Name = 'Testundob (Testia undobii)'")[0]['id'] !== $idB);
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('a full undo refuses while the new import uses the part the batch added', 1, $code);
+list($code, $out) = import_cli(array('--undo', (string) $batch2));
+same('the new import undoes', 0, $code);
+
+// a full undo after per-Drug undos removes what is left and marks the batch
+list($code, $out) = import_cli(array('--undo', (string) $batch));
+same('a full undo after per-Drug undos removes the rest', 0, $code);
+same('it removes the remaining Drug', array(), rows('SELECT id FROM drug___single_drug WHERE id = ?', array($idA)));
+check('and marks the batch undone', rows('SELECT undone_at FROM ai_import_batch WHERE id = ?', array($batch))[0]['undone_at'] !== null);
+same('per-Drug and full undo together restore every table (new part removed too)', array(), changed_tables($start, snapshot()));
+
 // ---- a name row left behind by a deleted Drug does not make a file "existing" ----
 $con->query("INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (999999, 1, 'Testia orphanii')");
 $orphanName = $con->insert_id;

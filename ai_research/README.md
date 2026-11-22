@@ -84,6 +84,7 @@ Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo 
 tools\php\php.exe tools\ai\import_drugs.php ai_research\out\validated --dry-run   # report only, DB unchanged
 tools\php\php.exe tools\ai\import_drugs.php ai_research\out\validated             # one batch, one transaction per Drug
 tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>                       # remove exactly that batch's rows
+tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id> --drug <drug_id>       # only that batch's rows for one Drug
 ```
 
 - New Drug: named "Common (Scientific)", `ai_generated = 1`, placeholder icon `No_Image.png`, names in every language, description notes, one `logs` row by `ai-importer`.
@@ -94,7 +95,7 @@ tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>                   
 - A new Drug needs an allowlisted source for itself (`drug.sources`), a family and at least one researched section, otherwise `not-enough-evidence`, nothing written.
 - Pharmacology sections: each heading row with its notes; blank sections write no rows. Basic pharmacology, pharmacokinetics, pharmacodynamics and pharmacovigilance carry an index into the admin's fixed headings, which the schema keeps inside the admin's list (otherwise a page would hide the row). Pharmacovigilance's heading is always the fixed text for its `index`; for the other three a blank heading gets the fixed text and a written one is kept. Experimental and clinical pharmacology are free headings.
 - Safety: a source counts only if it is https on a domain in `sources.json` (Wikidata only for names and the Drug's taxonomy; a source without a url, i.e. a book, only for a `traditional-use` claim). Other sources are dropped, and a claim left with none is blanked: a name, a description note, a section row with no counting source on it or its notes, and inside a kept row a note that has none of its own while the row has none either. The report gives the count. HTML is reduced to what the admin's editor produces: `p strong b em i u sup sub br`, the underline `span`, and `a href` (http/https); a `<` that does not start a complete tag is escaped. Not checked here (the validator agent's job, ticket 07): that a classical citation is a real text, and the two agreeing sources that dosage, pharmacovigilance and legal status need.
-- Every inserted row is listed in `ai_import_row`. `--undo` deletes exactly those rows and marks the batch undone; the `ai_import_*` tables keep the audit. Undo refuses if an admin or another batch has added rows to one of the batch's Drugs.
+- Every inserted row is listed in `ai_import_row`. `--undo` deletes exactly those rows and marks the batch undone; the `ai_import_*` tables keep the audit. Undo refuses if an admin or another batch has added rows to one of the batch's Drugs. `--undo <batch> --drug <id>` deletes only the rows the batch added for that Drug (e.g. to replace one re-researched Drug: undo it, then import its new file) and marks that Drug undone in `ai_import_drug`; the batch is marked undone once all its Drugs are. It also refuses while another Drug of the batch uses something this Drug added (a new part).
 
 ## Tests
 

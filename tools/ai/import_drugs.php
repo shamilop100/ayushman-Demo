@@ -6,6 +6,8 @@
  *   tools\php\php.exe tools\ai\import_drugs.php <folder> --dry-run   show what would be imported; changes nothing
  *   tools\php\php.exe tools\ai\import_drugs.php <folder>             import every <slug>.json in the folder as one batch
  *   tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>    remove exactly the rows that batch added
+ *   tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id> --drug <drug_id>
+ *                                                                   only the rows that batch added for one Drug
  *
  * Demo only (admin/env.php refuses any database but ayushman_demo), CLI only, prepared statements only.
  * Needs the migration ai_import.sql (setup.ps1, or tools\php\php.exe tools\ai\migrate.php).
@@ -25,14 +27,17 @@ function import_fail($message)
 }
 
 $usage = "Usage: tools\\php\\php.exe tools\\ai\\import_drugs.php <folder> [--dry-run]\n"
-    . "       tools\\php\\php.exe tools\\ai\\import_drugs.php --undo <batch_id>\n";
+    . "       tools\\php\\php.exe tools\\ai\\import_drugs.php --undo <batch_id> [--drug <drug_id>]\n";
 $args = array_slice($argv, 1);
 $undo = null;
+$undoDrug = null;
 $dir = null;
 $dryRun = false;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--undo' && isset($args[$i + 1]) && ctype_digit($args[$i + 1])) {
         $undo = (int) $args[++$i];
+    } elseif ($args[$i] === '--drug' && isset($args[$i + 1]) && ctype_digit($args[$i + 1])) {
+        $undoDrug = (int) $args[++$i];
     } elseif ($args[$i] === '--dry-run') {
         $dryRun = true;
     } elseif ($args[$i] === '--help') {
@@ -46,6 +51,9 @@ for ($i = 0; $i < count($args); $i++) {
 }
 if (($undo === null) === ($dir === null)) {
     import_fail("give a folder or --undo <batch_id>\n$usage");
+}
+if ($undoDrug !== null && $undo === null) {
+    import_fail("--drug works only with --undo <batch_id>\n$usage");
 }
 if ($dryRun && $undo !== null) {
     import_fail('--dry-run cannot be combined with --undo');
@@ -69,8 +77,8 @@ try {
     }
 
     if ($undo !== null) {
-        $deleted = ai_import_undo($con, $undo);
-        echo "Batch $undo undone: $deleted rows removed.\n";
+        $deleted = ai_import_undo($con, $undo, $undoDrug);
+        echo ($undoDrug === null ? "Batch $undo" : "Drug $undoDrug of batch $undo") . " undone: $deleted rows removed.\n";
         exit(0);
     }
 

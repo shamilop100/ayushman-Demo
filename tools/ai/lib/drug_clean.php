@@ -15,7 +15,10 @@ function drug_clean_allowlist_path()
     return dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'ai_research' . DIRECTORY_SEPARATOR . 'sources.json';
 }
 
-/** @return array ['domains' => domain => tier, 'names_only' => domains that count for names and taxonomy only] */
+/**
+ * @return array ['domains' => domain => tier, 'names_only' => domains that count for names and taxonomy only,
+ *                'vernacular_only' => domains that count for names only, 'name_sources' => the sites a name may come from]
+ */
 function drug_clean_allowlist_load($path = null)
 {
     $path = $path ?: drug_clean_allowlist_path();
@@ -23,9 +26,14 @@ function drug_clean_allowlist_load($path = null)
     if (!is_array($json) || !isset($json['domains']) || !is_array($json['domains'])) {
         throw new RuntimeException("cannot read the source allowlist $path");
     }
+    $list = function ($key) use ($json) {
+        return isset($json[$key]) && is_array($json[$key]) ? $json[$key] : array();
+    };
     return array(
         'domains' => $json['domains'],
-        'names_only' => isset($json['names_only']) && is_array($json['names_only']) ? $json['names_only'] : array(),
+        'names_only' => $list('names_only'),
+        'vernacular_only' => $list('vernacular_only'),
+        'name_sources' => $list('name_sources'),
     );
 }
 
@@ -38,8 +46,10 @@ function drug_clean_host_in($host, $domain)
 
 /**
  * Does this source count? A url must be https on an allowlisted domain (or a subdomain of one);
- * names-only domains (Wikidata) count only when $forNames (names, the Drug's taxonomy).
+ * names-only domains (Wikidata) count only for a name or the Drug's taxonomy ($forNames 'names' or
+ * 'taxonomy'), vernacular-only domains only for a name ('names').
  * A source without a url (a book, e.g. a Classical text) counts only for a traditional-use claim.
+ * @param string|false $forNames 'names' (names.*), 'taxonomy' (the Drug: drug.sources), or false (any other claim)
  */
 function drug_clean_source_counts(array $source, $evidence, array $allowlist, $forNames)
 {
@@ -52,9 +62,14 @@ function drug_clean_source_counts(array $source, $evidence, array $allowlist, $f
         return false;
     }
     $host = strtolower($parts['host']);
+    foreach (isset($allowlist['vernacular_only']) ? $allowlist['vernacular_only'] : array() as $domain) {
+        if (drug_clean_host_in($host, $domain)) {
+            return $forNames === 'names';
+        }
+    }
     foreach ($allowlist['names_only'] as $domain) {
         if (drug_clean_host_in($host, $domain)) {
-            return $forNames;
+            return $forNames === 'names' || $forNames === 'taxonomy';
         }
     }
     foreach (array_keys($allowlist['domains']) as $domain) {
@@ -181,13 +196,13 @@ function drug_clean_document(array $doc, array $allowlist, array &$log = null)
         $blanked++;
         $log[] = "$path: blanked (no allowlisted source)";
     };
-    $doc['drug']['sources'] = drug_clean_sources($doc['drug']['sources'], '', $allowlist, true, 'drug', $log);
+    $doc['drug']['sources'] = drug_clean_sources($doc['drug']['sources'], '', $allowlist, 'taxonomy', 'drug', $log);
     $coreSupported = (bool) $doc['drug']['sources'];
 
     foreach ($doc['names'] as $lang => $names) {
         $kept = array();
         foreach ($names as $i => $n) {
-            $n['sources'] = drug_clean_sources($n['sources'], '', $allowlist, true, "names.{$lang}[{$i}]", $log);
+            $n['sources'] = drug_clean_sources($n['sources'], '', $allowlist, 'names', "names.{$lang}[{$i}]", $log);
             if ($n['sources']) {
                 $kept[] = $n;
             } else {

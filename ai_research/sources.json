@@ -1,8 +1,8 @@
 {
-  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred.",
+  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources); one in vernacular_only only for names. name_sources: the only sites a name (any language) may come from (check_research.php). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred.",
   "tiers": {
     "1": "Evidence-based: PubMed/PMC/LiverTox (NCBI), Pharmacopoeia Commission for Indian Medicine (API/UPI/SPI), WHO monographs, IMPPAT, NCCIH",
-    "2": "Taxonomy and names: Plants of the World Online (Kew), Wikidata (names and taxonomy only), ENVIS/FRLHT (regional names)",
+    "2": "Taxonomy and names: Plants of the World Online (Kew), Wikidata (names and taxonomy only), ENVIS/FRLHT (regional names), India Biodiversity Portal and National Medicinal Plants Board (names only)",
     "3": "Legal status: IUCN Red List, CITES, FSSAI, Ministry of AYUSH",
     "4": "Classical sources: only when nothing above covers the field; always evidence traditional-use; usually cited without a url"
   },
@@ -18,7 +18,23 @@
     "iucnredlist.org": 3,
     "cites.org": 3,
     "fssai.gov.in": 3,
-    "ayush.gov.in": 3
+    "ayush.gov.in": 3,
+    "indiabiodiversity.org": 2,
+    "nmpb.nic.in": 2
   },
-  "names_only": ["wikidata.org"]
+  "names_only": [
+    "wikidata.org"
+  ],
+  "vernacular_only": [
+    "indiabiodiversity.org",
+    "nmpb.nic.in"
+  ],
+  "name_sources": [
+    "pcimh.gov.in",
+    "frlht.org",
+    "wikidata.org",
+    "ncbi.nlm.nih.gov",
+    "indiabiodiversity.org",
+    "nmpb.nic.in"
+  ]
 }

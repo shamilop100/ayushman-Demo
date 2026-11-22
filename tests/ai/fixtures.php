@@ -2,7 +2,8 @@
 /*
  * Shared fixtures for tests/ai: Drug JSON documents built from the real Manjista example.
  */
-require_once __DIR__ . '/../../tools/ai/lib/drug_export.php';   // DRUG_SECTIONS
+require_once __DIR__ . '/../../tools/ai/lib/drug_export.php';     // DRUG_SECTIONS
+require_once __DIR__ . '/../../tools/ai/lib/drug_research.php';   // DRUG_RESEARCH_TARGETS
 
 /**
  * Every claim of a Drug JSON cited from the allowlist (ai_research/sources.json), so the importer
@@ -23,7 +24,7 @@ function allowlisted(array $doc)
     $doc['drug']['sources'] = $cite($doc['drug']['sources']);
     foreach ($doc['names'] as $lang => $names) {
         foreach ($names as $i => $name) {
-            $doc['names'][$lang][$i]['sources'] = array(array('url' => 'https://powo.science.kew.org/n', 'label' => 'POWO'));
+            $doc['names'][$lang][$i]['sources'] = array(array('url' => 'https://www.wikidata.org/wiki/Q1', 'label' => 'Wikidata'));
         }
     }
     foreach (array('description', 'medical_uses_notes') as $key) {
@@ -58,7 +59,33 @@ function manjista_as($common, $scientific)
     $doc['drug']['scientific_name'] = $scientific;
     $doc['drug']['synonyms'] = array();
     $doc['names']['0'] = array();   // Manjista's common names would make every copy a Maybe-duplicate
-    return allowlisted($doc);
+    return searched_for_empty(allowlisted($doc));
+}
+
+/** The API library volume the tests cite (ticket 12). */
+const TEST_API_URL = 'https://pcimh.gov.in/WriteReadData/api-part1-vol3.pdf';
+
+/** Write a library index with one volume holding one monograph (Testia apii, pages 120-124) to $dir; returns its path. */
+function api_library_fixture($dir)
+{
+    $path = $dir . DIRECTORY_SEPARATOR . 'library.json';
+    file_put_contents($path, json_encode(array(
+        'volumes' => array(array('id' => 'api-1-3', 'label' => 'API Part I Vol III', 'url' => TEST_API_URL, 'file' => 'api-part1-vol3.pdf')),
+        'monographs' => array(array('scientific_name' => 'Testia apii', 'name' => 'Testapi', 'volume' => 'api-1-3', 'pages' => array(120, 124))),
+    ), JSON_UNESCAPED_SLASHES));
+    return $path;
+}
+
+/** A `searched` line for every research target left empty, as the research brief requires. */
+function searched_for_empty(array $doc)
+{
+    $doc['searched'] = array();
+    foreach (DRUG_RESEARCH_TARGETS as $key) {
+        if (!$doc[$key]) {
+            $doc['searched'][] = array('section' => $key, 'note' => 'Searched PMC and the library; nothing qualified.');
+        }
+    }
+    return $doc;
 }
 
 /**

@@ -4,8 +4,11 @@
  * Prints JSON: {"file": "<name>.json", "claims": [{"path", "text", "evidence", "needs_two_sites", "sources"}]}
  * --retry <verdicts.json>: only the sources that verdict file judged unreachable or gave no verdict
  * (e.g. a page that showed a captcha), for a second validator pass.
+ * A source that is a volume of the pharmacopoeia library (ai_research/library/api/index.json, or
+ * --library) gets "local": {file (absolute), page, monograph_pages}: the validator reads those pages
+ * of the local copy, because the official site cannot be fetched automatically (ticket 12).
  *
- *   tools\php\php.exe tools\ai\list_claims.php ai_research\out\research\vitex-negundo.json [--out <file>] [--retry <verdicts.json>]
+ *   tools\php\php.exe tools\ai\list_claims.php ai_research\out\research\vitex-negundo.json [--out <file>] [--retry <verdicts.json>] [--library <index.json>]
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -13,16 +16,19 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/lib/drug_validation.php';
 
-$usage = "Usage: tools\\php\\php.exe tools\\ai\\list_claims.php <research.json> [--out <claims.json>] [--retry <verdicts.json>]\n";
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\list_claims.php <research.json> [--out <claims.json>] [--retry <verdicts.json>] [--library <index.json>]\n";
 $args = array_slice($argv, 1);
 $file = null;
 $out = null;
 $retry = null;
+$libraryPath = null;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--out' && isset($args[$i + 1])) {
         $out = $args[++$i];
     } elseif ($args[$i] === '--retry' && isset($args[$i + 1])) {
         $retry = $args[++$i];
+    } elseif ($args[$i] === '--library' && isset($args[$i + 1])) {
+        $libraryPath = $args[++$i];
     } elseif ($file === null && substr($args[$i], 0, 2) !== '--') {
         $file = $args[$i];
     } else {
@@ -39,7 +45,18 @@ if (!is_array($doc) || drug_schema_validate($doc, drug_schema_load())) {
     fwrite(STDERR, "list_claims: $file is not a valid Drug JSON file (run check_research.php)\n");
     exit(1);
 }
-$claims = drug_validation_claims($doc);
+try {
+    $library = drug_library_load($libraryPath);
+} catch (RuntimeException $e) {
+    fwrite(STDERR, 'list_claims: ' . $e->getMessage() . "\n");
+    exit(1);
+}
+$claims = drug_validation_claims($doc, $library);
+foreach ($claims as $c => $claim) {
+    foreach ($claim['sources'] as $k => $s) {
+        $claims[$c]['sources'][$k] = drug_library_annotate($s, $doc['drug']['scientific_name'], $library);
+    }
+}
 if ($retry !== null) {
     $earlier = json_decode((string) @file_get_contents($retry), true);
     if (!is_array($earlier) || !isset($earlier['verdicts']) || !is_array($earlier['verdicts'])) {

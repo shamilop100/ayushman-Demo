@@ -1,0 +1,5 @@
+{
+  "description": "Local copies of the Ayurvedic Pharmacopoeia of India (API), Part I (ticket 12). pcimh.gov.in cannot be fetched automatically (broken TLS certificate chain), so the admins download the volumes once from the official site into this folder (the PDFs are not committed). volumes: id, label, url (the official https address of the PDF on pcimh.gov.in, which sources cite), file (name of the PDF in this folder). monographs: scientific_name, name (the monograph's Drug name), volume (a volume id), pages ([first, last] page of the monograph in the PDF, as the PDF viewer numbers them).",
+  "volumes": [],
+  "monographs": []
+}

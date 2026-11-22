@@ -256,6 +256,20 @@
           "notes": {"$ref": "#/definitions/notes"}
         }
       }
+    },
+
+    "searched": {
+      "description": "Optional; research only, never imported. One line per research target left empty (parts_used, basic_pharmacology, lab_values, important_formulations, dosage_forms, pharmacovigilance, pharmacodynamics): what was searched and why nothing qualified. check_research.php fails an empty target without one; apply_validation.php adds one for a target the validation emptied.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["section", "note"],
+        "properties": {
+          "section": {"enum": ["parts_used", "basic_pharmacology", "lab_values", "important_formulations", "dosage_forms", "pharmacovigilance", "pharmacodynamics"]},
+          "note": {"type": "string"}
+        }
+      }
     }
   },
 
@@ -265,13 +279,14 @@
       "enum": ["", "evidence-based", "traditional-use"]
     },
     "source": {
-      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link).",
+      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link). page: optional, the page of a PDF (e.g. a pharmacopoeia volume from ai_research/library); not stored, so the label names the page too.",
       "type": "object",
       "additionalProperties": false,
       "required": ["url", "label"],
       "properties": {
         "url": {"type": "string"},
-        "label": {"type": "string"}
+        "label": {"type": "string"},
+        "page": {"type": "integer"}
       }
     },
     "sources": {"type": "array", "items": {"$ref": "#/definitions/source"}},

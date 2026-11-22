@@ -34,9 +34,12 @@ function write_json($name, $value)
     file_put_contents($path, json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     return $path;
 }
+$apiUrl = TEST_API_URL;
+$library = api_library_fixture($dir);
 function cli($script, array $args)
 {
-    $cmd = array_merge(array(PHP_BINARY, __DIR__ . '/../../tools/ai/' . $script), $args);
+    global $library;
+    $cmd = array_merge(array(PHP_BINARY, __DIR__ . '/../../tools/ai/' . $script), $args, array('--library', $library));
     $p = proc_open($cmd, array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes, dirname(__DIR__, 2));
     $out = stream_get_contents($pipes[1]);
     $err = stream_get_contents($pipes[2]);
@@ -258,6 +261,54 @@ $vRt = json_decode((string) @file_get_contents($dir . '/validated/testia-retryii
 $rRt = json_decode((string) @file_get_contents($dir . '/validated/testia-retryii.report.json'), true);
 same('a later verdict file overrides an earlier one: the description stays', count($rt['description']), count($vRt['description']));
 same('nothing is blanked once every source is judged supported', 0, $rRt['summary']['blanked']);
+
+// ---- the API library: the validator reads the local copy (ticket 12) ---------------------------
+$api = two_sites(manjista_as('Testapi', 'Testia apii'));
+$apiSource = array('url' => $apiUrl, 'label' => 'API Part I Vol III, Testapi, p. 122', 'page' => 122);
+$api['medical_uses'][0]['dosage'] = '3-6 g (powder)';
+$api['medical_uses'][0]['sources'] = array($apiSource);
+$api['lab_values'][0]['sources'] = array(array('url' => $apiUrl, 'label' => 'API Part I Vol III, Testapi'));   // no page
+$apiFile = write_json('testia-apii.json', $api);
+list($code, $out) = cli('list_claims.php', array($apiFile));
+$apiClaims = array();
+foreach (json_decode($out, true)['claims'] as $c) {
+    $apiClaims[$c['path']] = $c;
+}
+$local = isset($apiClaims['medical_uses[0]']['sources'][0]['local']) ? $apiClaims['medical_uses[0]']['sources'][0]['local'] : null;
+check('a library source carries its local copy', is_array($local) && substr(str_replace('\\', '/', $local['file']), -strlen('/api-part1-vol3.pdf')) === '/api-part1-vol3.pdf'
+    && $local['page'] === 122 && $local['monograph_pages'] === array(120, 124), json_encode($local));
+check('the local file path is absolute', is_array($local) && (preg_match('~^[A-Za-z]:[/\\\\]~', $local['file']) || $local['file'][0] === '/'), json_encode($local));
+same('without a page, the monograph pages are given', array(null, array(120, 124)),
+    array($apiClaims['lab_values[0]']['sources'][0]['local']['page'], $apiClaims['lab_values[0]']['sources'][0]['local']['monograph_pages']));
+check('a web source carries no local copy', !isset($apiClaims['natural_content[0]']['sources'][0]['local']), json_encode($apiClaims['natural_content[0]']));
+
+// ---- a dose from the library pharmacopoeia stands on that one source (ticket 15) -----------------
+list($vApi, $rApi) = apply_doc('testia-apii', $api, verdicts_for($api));
+same('a supported pharmacopoeia dose stays on one site', '3-6 g (powder)', $vApi['medical_uses'][0]['dosage']);
+same('the page stays on the source', 122, $vApi['medical_uses'][0]['sources'][0]['page']);
+$apiPlus = $api;
+$apiPlus['medical_uses'][0]['sources'][] = array('url' => 'https://pubmed.ncbi.nlm.nih.gov/77/', 'label' => 'PubMed');
+list($vApi2) = apply_doc('testia-apii', $apiPlus, verdicts_for($apiPlus, array('medical_uses[0]' => array($apiUrl => 'unsupported'))));
+same('a dose whose pharmacopoeia source is unsupported needs two sites again', '', $vApi2['medical_uses'][0]['dosage']);
+
+// ---- research targets: a target emptied by validation gets a searched line (ticket 13) -----------
+$tg = two_sites(manjista_as('Testtarget', 'Testia targetii'));
+$override = array();
+foreach ($tg['lab_values'] as $r => $row) {
+    foreach ($row['sources'] as $s) {
+        $override["lab_values[$r]"][drug_validation_source_key($s)] = 'unsupported';
+    }
+    foreach ($row['notes'] as $i => $note) {
+        foreach ($note['sources'] as $s) {
+            $override["lab_values[$r].notes[$i]"][drug_validation_source_key($s)] = 'unsupported';
+        }
+    }
+}
+list($vTg) = apply_doc('testia-targetii', $tg, verdicts_for($tg, $override));
+same('every lab value blanked', array(), $vTg['lab_values']);
+$lines = array_values(array_filter($vTg['searched'], function ($s) { return $s['section'] === 'lab_values'; }));
+check('the emptied target gets a searched line saying validation blanked it', count($lines) === 1 && strpos($lines[0]['note'], 'validation') !== false, json_encode($vTg['searched']));
+same('the research file\'s own searched lines are kept', count($tg['searched']) + 1, count($vTg['searched']));
 
 // ---- a verdict file for another research file is refused -------------------------------------
 $wrong = write_json('wrong.verdicts.json', array('file' => 'other.json', 'verdicts' => array()));

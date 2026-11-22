@@ -36,7 +36,19 @@ The exporter runs SELECTs only, inside a read-only transaction, reads the DB log
 tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-negundo.json
 ```
 
-  Errors: not schema-valid, wrong file name, a source that does not count or a claim without one, a dosage / pharmacovigilance / legal status claim citing fewer than two different sites, a filled section or name language of an existing Drug researched. A warning (not an error) when a new Drug would be not-enough-evidence. `out/` is committed: it is the audit trail of what the AI produced.
+  Errors: not schema-valid, wrong file name, a source that does not count or a claim without one, a dosage / pharmacovigilance / legal status claim citing fewer than two different sites (a dose citing a library pharmacopoeia volume may stand on it alone), a filled section or name language of an existing Drug researched, an empty research target without a `searched` line, a name in the wrong script for its language. A warning (not an error) when a new Drug would be not-enough-evidence. `out/` is committed: it is the audit trail of what the AI produced.
+
+- Research targets (ticket 13): `parts_used`, `basic_pharmacology`, `lab_values`, `important_formulations`, `dosage_forms`, `pharmacovigilance`, `pharmacodynamics`. Each must be filled or have a `searched` line (`{"section", "note"}`: what was searched, why nothing qualified); for an existing Drug only the targets empty in the demo. `searched` is never imported. Research and validated files written before tickets 13 and 14 (the 5 review Drugs) have no `searched` lines and fail the current gate; `batch_plan.php` still counts a validated file as done, and a Drug is redone by deleting its files (see Batch).
+- Names (ticket 14): one source per name, only from the allowlist's `name_sources` (the API monograph, FRLHT/ENVIS, Wikidata, indiabiodiversity.org, nmpb.nic.in, PMC/PubMed); Wikidata counts for names and the Drug's taxonomy only (`names_only`), indiabiodiversity.org and nmpb.nic.in for names only (`vernacular_only`). Scripts: English Latin; Sanskrit and Hindi Devanagari; Urdu Arabic script; Tamil and Malayalam their own; or a Latin transliteration the source labels with the language.
+
+## API library
+
+`library/api/`: local copies of the Ayurvedic Pharmacopoeia of India, Part I (ticket 12). pcimh.gov.in cannot be fetched automatically (broken certificate chain), so the admins download the volumes once from the official site into this folder; the PDFs are git-ignored, `index.json` is committed:
+
+- `volumes`: `id`, `label`, `url` (the official https address of the PDF, which sources cite), `file` (the PDF's name here).
+- `monographs`: `scientific_name`, `name`, `volume`, `pages` (`[first, last]` as the PDF viewer numbers them).
+
+The researcher reads a Drug's monograph first and cites `{"url": <volume url>, "label": "API Part I Vol III, Musta, p. 122", "page": 122}`. `list_claims.php` gives such a source a `local` entry (absolute file, page, monograph pages), so the validator reads the same pages. A dose the monograph states may stand on that one source (ticket 15); pharmacovigilance and legal status still need two sites. `check_research.php`, `list_claims.php` and `apply_validation.php` take `--library <index.json>` (default `library/api/index.json`).
 
 ## Validation (one Drug)
 
@@ -48,7 +60,7 @@ tools\php\php.exe tools\ai\list_claims.php ai_research\out\research\vitex-negund
 tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-negundo.json ai_research\out\verdicts\vitex-negundo.json
 ```
 
-- Writes `out/validated/<name>.json` and `out/validated/<name>.report.json` (per claim: kept or blanked, each source's verdict and reason; summary counts).
+- Writes `out/validated/<name>.json` and `out/validated/<name>.report.json` (per claim: kept or blanked, each source's verdict and reason; summary counts). A research target the validation emptied gets a `searched` line saying so.
 - Only sources marked supported stay; a claim left without one is blanked; a source without a verdict counts as unsupported; verdicts for claims the research file does not have are ignored and listed.
 - A source counts only if it is supported and on the allowlist. Dosage, pharmacovigilance and legal status need counting sources from two different sites (a dose counts only the medical use's or dosage form's own sources, not its notes'). A dose with only one site: the dosage is blanked and the use stays; a pharmacovigilance or legal-status row with one site is blanked; a claim with no counting source at all is blanked.
 - The Drug's own fields are two claims on `drug.sources`: `drug` (name, common name, synonyms, origin) and `drug.family`. Without a supported source for the name, `drug.sources` and the family are blanked; without one for the family, only the family is.

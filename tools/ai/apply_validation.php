@@ -9,6 +9,8 @@
  *
  *   tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-negundo.json \
  *       ai_research\out\verdicts\vitex-negundo.json [ai_research\out\verdicts\vitex-negundo.retry.json] [--out ai_research\out\validated]
+ *       [--library ai_research\library\api\index.json]
+ * The library's pharmacopoeia volumes let a dose stand on that one official source (ticket 15).
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -16,13 +18,16 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/lib/drug_validation.php';
 
-$usage = "Usage: tools\\php\\php.exe tools\\ai\\apply_validation.php <research.json> <verdicts.json> [<more-verdicts.json> ...] [--out <folder>]\n";
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\apply_validation.php <research.json> <verdicts.json> [<more-verdicts.json> ...] [--out <folder>] [--library <index.json>]\n";
 $args = array_slice($argv, 1);
 $files = array();
 $outDir = dirname(__DIR__, 2) . '/ai_research/out/validated';
+$libraryPath = null;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--out' && isset($args[$i + 1])) {
         $outDir = rtrim($args[++$i], '/\\');
+    } elseif ($args[$i] === '--library' && isset($args[$i + 1])) {
+        $libraryPath = $args[++$i];
     } elseif (substr($args[$i], 0, 2) !== '--') {
         $files[] = $args[$i];
     } else {
@@ -58,7 +63,12 @@ foreach ($files as $verdictFile) {
     $all = array_merge($all, $verdicts['verdicts']);   // in order: a later file's verdict overrides
 }
 
-list($validated, $report) = drug_validation_apply($doc, $all, drug_clean_allowlist_load());
+try {
+    $library = drug_library_load($libraryPath);
+} catch (RuntimeException $e) {
+    apply_fail($e->getMessage());
+}
+list($validated, $report) = drug_validation_apply($doc, $all, drug_clean_allowlist_load(), $library);
 if (!is_dir($outDir) && !mkdir($outDir, 0755, true)) {
     apply_fail("cannot create $outDir");
 }

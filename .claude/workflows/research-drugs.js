@@ -99,7 +99,8 @@ async function gate(d, allowFix) {
     await agent(
       `Working directory: ${DEMO}\nYour research file ${d.paths.research} failed the pipeline's checker:\n\n${result.output}\n\n` +
         `Fix exactly these problems in that file, following ai_research/briefs/research.md: remove a claim you cannot cite from an allowlisted source, ` +
-        `add a second site or blank a dosage / pharmacovigilance / legal-status claim, empty a section the demo already has. Never add a claim to make an error go away. ` +
+        `add a second site or blank a dosage / pharmacovigilance / legal-status claim, empty a section the demo already has, write a name in its language's script or drop it, ` +
+        `and for an empty research target add a searched line saying what you searched and why nothing qualified. Never add a claim to make an error go away. ` +
         `Write the whole file back and reply with one line.`,
       { label: `fix ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' },
     )

@@ -10,13 +10,19 @@
  *  - a source that does not count (not https on an allowlisted domain, ...) or a claim with none:
  *    the research brief requires every non-blank claim to cite an allowlisted source;
  *  - dosage, pharmacovigilance or legal status cited from fewer than two different sites
- *    (spec decision 3; the validator then checks that the two actually agree);
- *  - for a Drug the demo already has: a section or name language that is already filled there.
- * Warnings (exit 0): a new Drug the importer would list as not-enough-evidence. Blank is never an error.
+ *    (spec decision 3; the validator then checks that the two actually agree); a dose citing a
+ *    volume of the pharmacopoeia library may stand on that one source (ticket 15);
+ *  - for a Drug the demo already has: a section or name language that is already filled there;
+ *  - a research target (DRUG_RESEARCH_TARGETS) left empty without a `searched` line (ticket 13):
+ *    for an existing Drug only the targets empty in the demo;
+ *  - a name with letters outside its language's scripts (e.g. Tamil script as a Hindi name), or
+ *    cited from a site that is not one of the allowlist's name_sources (ticket 14).
+ * Warnings (exit 0): a new Drug the importer would list as not-enough-evidence. Blank is never an
+ * error, as long as an empty research target says what was searched.
  * --reject: on failure, rename the file to <file>.rejected (the workflow uses it on validated files,
  * so a resumed batch never takes a failing file as done).
  *
- *   tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-negundo.json [--state <file>]
+ *   tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-negundo.json [--state <file>] [--library <index.json>]
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -24,14 +30,17 @@ if (PHP_SAPI !== 'cli') {
 }
 require_once __DIR__ . '/lib/drug_validation.php';   // two-site rule; loads import, schema, clean and export libs
 
-$usage = "Usage: tools\\php\\php.exe tools\\ai\\check_research.php <file.json> [--state <demo_drugs_state.json>] [--reject]\n";
+$usage = "Usage: tools\\php\\php.exe tools\\ai\\check_research.php <file.json> [--state <demo_drugs_state.json>] [--library <index.json>] [--reject]\n";
 $args = array_slice($argv, 1);
 $file = null;
 $reject = false;
 $statePath = dirname(__DIR__, 2) . '/ai_research/examples/demo_drugs_state.json';
+$libraryPath = null;
 for ($i = 0; $i < count($args); $i++) {
     if ($args[$i] === '--state' && isset($args[$i + 1]) && substr($args[$i + 1], 0, 2) !== '--') {
         $statePath = $args[++$i];
+    } elseif ($args[$i] === '--library' && isset($args[$i + 1]) && substr($args[$i + 1], 0, 2) !== '--') {
+        $libraryPath = $args[++$i];
     } elseif ($args[$i] === '--reject') {
         $reject = true;
     } elseif ($file === null && substr($args[$i], 0, 2) !== '--') {
@@ -89,16 +98,32 @@ if ($key === '') {
     }
 }
 
-list($clean, $blanked, $coreSupported) = drug_clean_document($doc, drug_clean_allowlist_load(), $log);
+$allowlist = drug_clean_allowlist_load();
+list($clean, $blanked, $coreSupported) = drug_clean_document($doc, $allowlist, $log);
 foreach ($log as $line) {
     $errors[] = $line;
 }
+foreach (drug_research_off_list_name_sources($doc['names'], $allowlist) as list($path, $url)) {
+    $errors[] = "$path: source $url is not a name source (" . implode(', ', $allowlist['name_sources']) . ')';
+}
 
+foreach (drug_research_wrong_script_names($doc['names']) as list($path, $lang, $value)) {
+    $errors[] = "$path: \"$value\" is not a " . DRUG_VALIDATION_LANGUAGES[$lang] . ' name in its script ('
+        . implode(' or ', DRUG_RESEARCH_NAME_SCRIPTS[$lang]) . '; Latin = a transliteration the source labels with that language)';
+}
+
+try {
+    $library = drug_library_load($libraryPath);
+} catch (RuntimeException $e) {
+    $errors[] = $e->getMessage();
+    $finish();
+}
+$doseLibrary = drug_library_for_drug($library, $doc['drug']['scientific_name']);
 // spec decision 3: dosage, pharmacovigilance and legal status need two sources from different sites
 // (a dose counts only the medical use's or dosage form's own sources; see drug_validation_two_site_sources)
 foreach (array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms') as $section) {
     foreach ($doc[$section] as $i => $row) {
-        if (!drug_validation_needs_two_sites($section, $row)
+        if (!drug_validation_needs_two_sites($section, $row, $doseLibrary)
             || drug_validation_site_count(drug_validation_two_site_sources($section, $row)) >= 2) {
             continue;
         }
@@ -120,6 +145,13 @@ foreach ($state['drugs'] as $d) {
         break;
     }
 }
+// ticket 13: an empty research target must say what was searched (an existing Drug: only targets empty in the demo)
+$emptyInDemo = $existing === null ? null : array_keys(array_filter($existing['sections'], function ($s) { return $s === 'empty'; }));
+foreach (drug_research_unexplained_targets($doc, $emptyInDemo) as $section) {
+    $errors[] = "$section is empty with no `searched` line: research it (brief: Research targets), "
+        . 'or add {"section": "' . $section . '", "note": "<what you searched and why nothing qualified>"} to searched';
+}
+
 if ($existing !== null) {
     $who = "Drug {$existing['id']} {$existing['drug_name']}";
     foreach ($existing['sections'] as $section => $status) {

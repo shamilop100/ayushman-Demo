@@ -10,6 +10,8 @@
  */
 require_once __DIR__ . '/drug_clean.php';
 require_once __DIR__ . '/drug_import.php';   // AI_PHARMACOVIGILANCE_HEADINGS
+require_once __DIR__ . '/drug_research.php';  // research targets
+require_once __DIR__ . '/drug_library.php';   // pharmacopoeia library
 
 const DRUG_VALIDATION_VERDICTS = array('supported', 'unsupported', 'unreachable');
 
@@ -21,13 +23,26 @@ function drug_validation_source_key(array $source)
     return $source['url'] !== '' ? $source['url'] : $source['label'];
 }
 
-/** Does this row's claim need two different sites (dosage, pharmacovigilance, legal status)? */
-function drug_validation_needs_two_sites($key, array $row)
+/**
+ * Does this row's claim need two different sites (dosage, pharmacovigilance, legal status)?
+ * A dose whose own sources include a library volume holding this Drug's monograph may stand on
+ * that one official source (ticket 15); pharmacovigilance and legal status always need two.
+ * @param array $doseLibrary the volumes that hold this Drug's monograph (drug_library_for_drug)
+ */
+function drug_validation_needs_two_sites($key, array $row, array $doseLibrary = null)
 {
     if ($key === 'pharmacovigilance' || $key === 'legal_status') {
         return true;
     }
-    return ($key === 'medical_uses' || $key === 'dosage_forms') && trim($row['dosage']) !== '';
+    if (($key !== 'medical_uses' && $key !== 'dosage_forms') || trim($row['dosage']) === '') {
+        return false;
+    }
+    foreach ($doseLibrary ? $row['sources'] : array() as $s) {
+        if (drug_library_volume_of($s, $doseLibrary) !== null) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
@@ -84,8 +99,9 @@ function drug_validation_note_text(array $note)
  * [path, text (what it says), evidence, needs_two_sites, sources].
  * Paths: drug, drug.family, names.2[0], description[1], natural_content[3], natural_content[3].notes[0], ...
  */
-function drug_validation_claims(array $doc)
+function drug_validation_claims(array $doc, array $library = null)
 {
+    $doseLibrary = drug_library_for_drug($library ?: drug_library_empty(), $doc['drug']['scientific_name']);
     $claims = array();
     $add = function ($path, $text, $evidence, $twoSites, array $sources) use (&$claims) {
         $claims[] = array('path' => $path, 'text' => $text, 'evidence' => $evidence,
@@ -110,7 +126,7 @@ function drug_validation_claims(array $doc)
                 $add("{$key}[$r]", "$key: " . drug_validation_note_text($row), $row['evidence'], false, $row['sources']);
                 continue;
             }
-            $twoSites = drug_validation_needs_two_sites($key, $row);
+            $twoSites = drug_validation_needs_two_sites($key, $row, $doseLibrary);
             $add("{$key}[$r]", drug_validation_row_text($key, $row), $row['evidence'], $twoSites, $row['sources']);
             foreach (array('notes', 'additional_notes') as $notesKey) {
                 foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $i => $note) {
@@ -126,11 +142,17 @@ function drug_validation_claims(array $doc)
 /**
  * Apply verdicts to a research document.
  * @param array $verdicts list of ['path', 'source' (url, or label for a book), 'verdict', 'reason']
+ * @param array $library the pharmacopoeia library (drug_library_load); its volumes make a one-source dose count
  * @return array [validated document, report]
  */
-function drug_validation_apply(array $doc, array $verdicts, array $allowlist)
+function drug_validation_apply(array $doc, array $verdicts, array $allowlist, array $library = null)
 {
-    $claims = drug_validation_claims($doc);
+    $library = $library ?: drug_library_empty();
+    $doseLibrary = drug_library_for_drug($library, $doc['drug']['scientific_name']);
+    $researchedTargets = array_filter(DRUG_RESEARCH_TARGETS, function ($key) use ($doc) {
+        return (bool) $doc[$key];
+    });
+    $claims = drug_validation_claims($doc, $library);
     $cited = array();
     foreach ($claims as $c) {
         foreach ($c['sources'] as $s) {
@@ -160,7 +182,7 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist)
     $counts = array();
     foreach ($claims as $c) {
         $entry = array('path' => $c['path'], 'text' => $c['text'], 'outcome' => 'kept', 'reason' => '', 'sources' => array());
-        $forNames = $c['path'] === 'drug' || $c['path'] === 'drug.family' || strpos($c['path'], 'names.') === 0;
+        $forNames = $c['path'] === 'drug' || $c['path'] === 'drug.family' ? 'taxonomy' : (strpos($c['path'], 'names.') === 0 ? 'names' : false);
         foreach ($c['sources'] as $s) {
             $k = drug_validation_source_key($s);
             $j = isset($judged[$c['path']][$k]) ? $judged[$c['path']][$k] : array('verdict' => 'unsupported', 'reason' => 'no verdict');
@@ -210,7 +232,7 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist)
     $twoSiteReason = 'only one site supports it; two different sites are needed';
     foreach (array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms') as $key) {
         foreach ($doc[$key] as $r => $row) {
-            if (!drug_validation_needs_two_sites($key, $row)
+            if (!drug_validation_needs_two_sites($key, $row, $doseLibrary)
                 || drug_validation_site_count(drug_validation_two_site_sources($key, $row)) !== 1) {
                 continue;
             }
@@ -245,6 +267,14 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist)
     if (!$coreSupported) {
         $report['drug']['outcome'] = 'blanked';
         $report['drug']['reason'] = 'no supported source: a new Drug will be not-enough-evidence';
+    }
+    // a research target the validation emptied: say so, so the file still explains every empty target
+    foreach ($researchedTargets as $key) {
+        if (!$validated[$key]) {
+            $validated['searched'] = isset($validated['searched']) ? $validated['searched'] : array();
+            $validated['searched'][] = array('section' => $key,
+                'note' => 'Researched, but all rows were blanked by validation (no supported source); see the report.');
+        }
     }
 
     $summary = array('claims' => count($report), 'kept' => 0, 'blanked' => 0, 'supported' => 0, 'unsupported' => 0, 'unreachable' => 0);

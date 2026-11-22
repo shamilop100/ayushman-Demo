@@ -35,6 +35,7 @@ Reading pages:
 - PubMed pages (`pubmed.ncbi.nlm.nih.gov/<id>/`) often show only a cookie wall. Before calling one unreachable, read the same abstract through NCBI's own service: `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=<id>&rettype=abstract&retmode=text`. Judge what that abstract says.
 - PMC articles (`pmc.ncbi.nlm.nih.gov/articles/PMC.../`): read the article; the claim may be in any section or table. If the PMC page shows a captcha or "checking your browser" instead of the article, read the same article's full text from Europe PMC's official copy: `https://www.ebi.ac.uk/europepmc/webservices/rest/PMC<number>/fullTextXML` (same PMC number). Judge what that text says, and say so in `reason` ("read via Europe PMC"). Only if neither can be read is the source `unreachable`.
 - Open pages one at a time, not many at once: the sites rate-limit automated readers.
+- A source with `local` is a volume of the Ayurvedic Pharmacopoeia of India kept as a local PDF, because its official site cannot be fetched automatically. Do not fetch its url: read the PDF at `local.file` with the Read tool's `pages` parameter, at `local.page` (the page the researcher cites; read one page either side too), or, when `page` is null, the monograph's `local.monograph_pages` (first to last). Judge what those pages say, and give the page in `reason` ("API p. 122: Dose 3-6 g"). If both `page` and `monograph_pages` are null, the library has no monograph of this Drug in that volume: the source is `unsupported` ("no monograph of this Drug in the library index"). If the file cannot be read, the source is `unreachable`.
 - A source with no url (a classical text cited by name): you cannot open it, so it is `unreachable`, unless the label names a pharmacopoeia or WHO monograph that you can open on its official site and that states the claim (then `supported`, and say where in `reason`).
 - Open each distinct url once and judge every claim that cites it against that one reading.
 
@@ -43,7 +44,13 @@ The Drug's own fields are two claims citing the same sources:
 - `drug` (scientific name, common name, synonyms, origin): a source is supported if it states this scientific name for this plant and does not contradict the rest. The common name must appear on at least one of the claim's sources (in any language); if it appears on none, mark the source that comes closest unsupported with the reason "common name not stated".
 - `drug.family`: a species' family is its genus's family. A source is supported if it states the family of this species or of its genus (e.g. "Vitex … (Lamiaceae)"). A page about a higher taxon (a subfamily) that does not mention the genus or species is unsupported.
 
+Names (`names.<lang>[i]`): a source is supported if it states this name for this plant **and** says it is that language's name (e.g. "Hindi: Nagarmotha"). A transliteration in Latin letters of a name the page gives in its own script, or the other way round, is the same name. A name the page gives without a language, or under another language, is unsupported.
+
 `needs_two_sites: true` (dosage, pharmacovigilance, legal status) only means the script will also require two different supporting sites; judge each source on its own as usual.
+
+A dose (`dosage` in a medical use or dosage form) whose source has `local` may stand on that one source (then `needs_two_sites` is false), so judge it strictly: the monograph pages must state that dose, for this Drug, in the same units and form.
+
+Dosage forms (`dosage_forms[i]`): a form the Drug is used in (powder, decoction, capsule/tablet, oil, syrup, tincture), stated by the source for this Drug. An extract made for a study ("70% methanol extract") is not a dosage form: a source that only describes such an extract is `unsupported` ("a study extract, not a dosage form").
 
 ## Output
 

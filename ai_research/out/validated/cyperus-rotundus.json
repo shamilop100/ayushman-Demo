@@ -10,23 +10,27 @@
         "strength": "",
         "sources": [
             {
-                "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                "url": "",
+                "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                "page": 144,
+                "library": "api-1-3"
             },
             {
-                "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
-                "label": "IMPPAT: Cyperus rotundus"
+                "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
             }
         ]
     },
     "names": {
         "0": [
             {
-                "value": "Nutgrass",
+                "value": "Nut Grass",
                 "sources": [
                     {
-                        "url": "https://www.wikidata.org/wiki/Q1391422",
-                        "label": "Wikidata: Cyperus rotundus"
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
                     }
                 ]
             },
@@ -34,120 +38,295 @@
                 "value": "Purple nutsedge",
                 "sources": [
                     {
-                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                    }
-                ]
-            },
-            {
-                "value": "Nut grass",
-                "sources": [
-                    {
-                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                    }
-                ]
-            },
-            {
-                "value": "Java grass",
-                "sources": [
-                    {
-                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                    }
-                ]
-            },
-            {
-                "value": "Coco-grass",
-                "sources": [
-                    {
-                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                        "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                        "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                     }
                 ]
             }
         ],
-        "2": [],
-        "3": [],
-        "4": [],
+        "2": [
+            {
+                "value": "Mustaka",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            },
+            {
+                "value": "Vārida",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            }
+        ],
+        "3": [
+            {
+                "value": "Motha",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            },
+            {
+                "value": "Nagarmotha",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            },
+            {
+                "value": "मोथा",
+                "sources": [
+                    {
+                        "url": "https://www.wikidata.org/wiki/Q1391422",
+                        "label": "Wikidata: Cyperus rotundus (Q1391422)"
+                    }
+                ]
+            }
+        ],
+        "4": [
+            {
+                "value": "Sad Kufi",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            }
+        ],
         "5": [
+            {
+                "value": "Korai",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            },
+            {
+                "value": "Korai-Kizhangu",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            },
             {
                 "value": "கோரை",
                 "sources": [
                     {
                         "url": "https://www.wikidata.org/wiki/Q1391422",
-                        "label": "Wikidata: Cyperus rotundus"
+                        "label": "Wikidata: Cyperus rotundus (Q1391422)"
                     }
                 ]
             }
         ],
-        "6": []
+        "6": [
+            {
+                "value": "Muthanga",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            },
+            {
+                "value": "Kari Mustan",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                        "page": 144,
+                        "library": "api-1-3"
+                    }
+                ]
+            }
+        ]
     },
     "description": [
         {
             "heading": "Description",
-            "html": "<p>An erect, glabrous, grass-like, fibrous-rooted herb with slender, scaly, creeping rhizomes.</p>",
+            "html": "<p>The pharmacopoeial drug consists of the dried rhizome of Cyperus rotundus Linn. (Fam. Cyperaceae). It is rhizome and stolon bearing a number of wiry roots; the stolon is 10-20 cm long, the rhizomes are bluntly conical, crowded on the stolons and crowned with the remains of stem and leaves forming a scaly covering. Externally dark brown or black, internally creamish-yellow; odour pleasant.</p>",
             "photo": "",
             "photo_tag": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                    "page": 144,
+                    "library": "api-1-3"
                 }
             ]
         },
         {
             "heading": "Habitat",
-            "html": "<p>Native to tropical and subtropical parts of the Old World. It grows best in moist soil, spreads through rhizomes and tubers, and is often a weed in cultivated fields.</p>",
+            "html": "<p>Occurring throughout the country (India), common in waste grounds, gardens and roadsides, up to an elevation of 1800 m.</p>",
             "photo": "",
             "photo_tag": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
-                    "label": "PMC: Cyperus spp. review (2021)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                    "page": 144,
+                    "library": "api-1-3"
                 }
             ]
         },
         {
-            "heading": "Distribution",
-            "html": "<p>Widely distributed in temperate, tropical and subtropical regions, including China, India, South Africa, Korea, Japan, Egypt and Iran. It tolerates a broad range of soil textures, altitudes, climates, pH levels and moisture.</p>",
+            "heading": "Botanical description and distribution",
+            "html": "<p>An erect, hairless, grass-like, fibrous-rooted herb with slender, scaly creeping rhizomes. Essential oil is found in the rhizomes, tubers and aerial parts. The species is widespread across tropical, subtropical and temperate regions, including Eastern Asia (China, Japan, Korea, India), Africa, Middle and Western Asia, Europe and the Americas.</p>",
             "photo": "",
             "photo_tag": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ]
         }
     ],
-    "parts_used": [],
+    "parts_used": [
+        {
+            "part": "Rhizome",
+            "name": "Rhizome",
+            "property_html": "<p>Dried rhizome and stolon with wiry roots; dark brown or black externally, creamish-yellow internally; odour pleasant. Powder is creamish-brown with reddish-brown cells, reticulate and simple pitted vessels and starch grains 6-28 micron in diameter.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
+                    "page": 144,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        }
+    ],
     "natural_content": [
         {
             "type": 1,
-            "category": "Sesqui terpenes",
+            "category": "Essential oil",
             "sub_category": "",
-            "phyto_chemical": "alpha-Cyperone",
+            "phyto_chemical": "Volatile oil",
             "parts_used": "Rhizome",
             "range_of_value": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
-                    "label": "IMPPAT: Cyperus rotundus"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>A sesquiterpenoid; described as one of the main compounds of the rhizome volatile oil.</p>",
+                    "heading": "Constituents",
+                    "html": "<p>The pharmacopoeia lists volatile oil as the constituent of Musta.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
-                    "sources": []
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Sesqui terpenes",
+            "sub_category": "",
+            "phyto_chemical": "alpha-Cyperone",
+            "parts_used": "",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Occurrence",
+                    "html": "<p>Reported as a sesquiterpenoid of C. rotundus; the review names cyperene, alpha-cyperone and caryophyllene oxide among the important components of the essential oil.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Sesqui terpenes",
+            "sub_category": "",
+            "phyto_chemical": "Cyperene",
+            "parts_used": "",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Occurrence",
+                    "html": "<p>Named in the review as an important component of the essential oil, on the basis of its relatively high content.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                        }
+                    ]
                 }
             ]
         },
@@ -156,26 +335,26 @@
             "category": "Sesqui terpenes",
             "sub_category": "",
             "phyto_chemical": "Nootkatone",
-            "parts_used": "Root",
-            "range_of_value": "",
+            "parts_used": "",
+            "range_of_value": "30.47 µg/10 g in Indian samples; 21.72 µg/10 g in Chinese samples",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
-                    "label": "IMPPAT: Cyperus rotundus"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the sesquiterpenoids of C. rotundus; reported as the strongest antioxidant among the isolates compared in the review.</p>",
+                    "heading": "Content",
+                    "html": "<p>The review reports nootkatone at 30.47 µg/10 g in Indian samples versus 21.72 µg/10 g in Chinese samples.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
@@ -185,57 +364,27 @@
             "type": 1,
             "category": "Sesqui terpenes",
             "sub_category": "",
-            "phyto_chemical": "Valencene",
-            "parts_used": "Root",
-            "range_of_value": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
-                    "label": "IMPPAT: Cyperus rotundus"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Listed among the sesquiterpenoids of C. rotundus.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "type": 1,
-            "category": "Sterols",
-            "sub_category": "",
-            "phyto_chemical": "beta-Sitosterol",
+            "phyto_chemical": "Patchoulenone",
             "parts_used": "Tuber",
             "range_of_value": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://cb.imsc.res.in/imppat/phytochemical/Cyperus%20rotundus",
-                    "label": "IMPPAT: Cyperus rotundus"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Reported among the triterpenes and sterols of the plant.</p>",
+                    "heading": "Occurrence",
+                    "html": "<p>Listed among the sesquiterpenoids reported from the tubers.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                            "label": "PMC: Cyperi Rhizoma systematic review (2022)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
@@ -244,28 +393,58 @@
         {
             "type": 1,
             "category": "Flavonoids",
-            "sub_category": "",
+            "sub_category": "Biflavonoid",
             "phyto_chemical": "Amentoflavone",
-            "parts_used": "",
+            "parts_used": "Rhizome",
             "range_of_value": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>One of the flavonoids isolated from C. rotundus.</p>",
+                    "heading": "Occurrence",
+                    "html": "<p>Biflavonoids amentoflavone, ginkgetin, isoginkgetin and sciadopitysin are reported from the rhizomes (ethanol extract).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Iridoid",
+            "sub_category": "Iridoid glycoside",
+            "phyto_chemical": "Rotunduside F",
+            "parts_used": "Rhizome",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Occurrence",
+                    "html": "<p>Rotunduside F, G and H are iridoid glycosides (monoterpenoids) reported from the rhizomes.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
@@ -275,10 +454,10 @@
     "medical_uses": [
         {
             "medical_use_type": 0,
-            "type": 1,
-            "diseases": "Diarrhoea and dysentery",
+            "type": 0,
+            "diseases": "Shothahara, Dipana, Grahi, Krimighna, Pacana, Vishaghna, Pittakaphahara, Sthoulyahara, Trishnanigrahana, Tvakdoshahara, Jvaraghna",
             "disease_condition": "",
-            "part": "",
+            "part": "Rhizome",
             "roa": "",
             "dosage_form": "",
             "dosage": "",
@@ -288,21 +467,25 @@
             "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "heading": "Karma (action)",
+                    "html": "<p>Actions (karma) of Musta in the Ayurvedic Pharmacopoeia of India: Shothahara, Dipana, Grahi, Krimighna, Pacana, Vishaghna, Pittakaphahara, Sthoulyahara, Trishnanigrahana, Tvakdoshahara, Jvaraghna.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
                         }
                     ]
                 }
@@ -311,9 +494,9 @@
         {
             "medical_use_type": 0,
             "type": 1,
-            "diseases": "Diabetes",
+            "diseases": "Jvara",
             "disease_condition": "",
-            "part": "",
+            "part": "Rhizome",
             "roa": "",
             "dosage_form": "",
             "dosage": "",
@@ -323,21 +506,298 @@
             "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Jvara) in the Ayurvedic Pharmacopoeia of India.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Atisara",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Atisara) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Sangrahani",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Sangrahani) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Svasa",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Svasa) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Kasa",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Kasa) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Mutrakrcchra",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Mutrakrcchra) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Amavata",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Amavata) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Krimiroga",
+            "disease_condition": "",
+            "part": "Rhizome",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Therapeutic use",
+                    "html": "<p>Listed as a therapeutic use (Krimiroga) in the Ayurvedic Pharmacopoeia of India.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
                         }
                     ]
                 }
@@ -346,9 +806,9 @@
         {
             "medical_use_type": 0,
             "type": 2,
-            "diseases": "Fever",
+            "diseases": "Agnimandya, Ajerna, Trshna, Vamana, Stanyavikara, Sutikaroga",
             "disease_condition": "",
-            "part": "",
+            "part": "Rhizome",
             "roa": "",
             "dosage_form": "",
             "dosage": "",
@@ -358,126 +818,25 @@
             "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Reported use in Ayurveda (India).</p>",
+                    "heading": "Therapeutic uses",
+                    "html": "<p>Further therapeutic uses listed in the Ayurvedic Pharmacopoeia of India: Agnimandya, Ajerna, Trshna, Vamana, Stanyavikara, Sutikaroga.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "medical_use_type": 0,
-            "type": 1,
-            "diseases": "Amenorrhoea and dysmenorrhoea",
-            "disease_condition": "",
-            "part": "",
-            "roa": "",
-            "dosage_form": "",
-            "dosage": "",
-            "efficacy": [
-                "Traditional use"
-            ],
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Reported use in Ayurveda (India).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "traditional-use",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "medical_use_type": 1,
-            "type": 0,
-            "diseases": "Anti-inflammatory",
-            "disease_condition": "Xylene-induced mouse ear oedema",
-            "part": "",
-            "roa": "Intraperitoneal",
-            "dosage_form": "",
-            "dosage": "",
-            "efficacy": [
-                "Preclinical evidence"
-            ],
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Extracts of the aerial parts at 50, 150 and 300 mg/kg i.p. in mice. At 300 mg/kg oedema inhibition was 77.25% (TOF-enriched extract), 74.38% (aqueous), 62.73% (ethyl acetate) and 44.6% (methanolic); dexamethasone 300 mg/kg gave 68.81%.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "medical_use_type": 1,
-            "type": 0,
-            "diseases": "Peripheral analgesic",
-            "disease_condition": "Acetic acid-induced writhing",
-            "part": "",
-            "roa": "Intraperitoneal",
-            "dosage_form": "",
-            "dosage": "",
-            "efficacy": [
-                "Preclinical evidence"
-            ],
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Extracts of the aerial parts at 50, 150 and 300 mg/kg i.p. in Balb/c mice, dose-dependent. At 300 mg/kg writhing inhibition was 92.8% (TOF-enriched), 65.7% (aqueous), 63% (ethyl acetate) and 43% (methanolic); diclofenac 100 mg/kg gave 100%.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
                         }
                     ]
                 }
@@ -487,127 +846,129 @@
     "medical_uses_notes": [
         {
             "heading": "Ayurveda",
-            "html": "<p>Ayurvedic use of C. rotundus is reported for diarrhoea, dysentery, diabetes, arthritis, leprosy, bronchitis, amenorrhoea, dysmenorrhoea, fever and blood disorders.</p>",
+            "html": "<p>Properties in the Ayurvedic Pharmacopoeia of India: Rasa Katu, Tikta, Kashaya; Guna Laghu, Ruksha; Virya Shita; Vipaka Katu.</p>",
             "photo": "",
             "photo_tag": "",
             "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ]
         },
         {
-            "heading": "Practical use",
-            "html": "<p>Other traditions: Traditional Chinese Medicine uses the rhizome for liver disease, stomach pain, breast tenderness, dysmenorrhoea and menstrual irregularities; Egyptian traditional medicine as an anthelmintic, aphrodisiac, diuretic, sedative, carminative, stimulant and tonic.</p>",
+            "heading": "Ayurveda (regional use)",
+            "html": "<p>A 2023 review reports that in Ayurveda (India) the plant is used for diarrhea, dysentery, diabetes, arthritis, leprosy, bronchitis, amenorrhea, dysmenorrhea, fever and blood disorders. In Traditional Chinese Medicine it is used for liver-Qi stagnation, stomach pain, breast tenderness, dysmenorrhea, irregular menstruation and amenorrhea. The review states that no clinical trials demonstrating these activities are available.</p>",
             "photo": "",
             "photo_tag": "",
             "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ]
         }
     ],
     "experimental_pharmacology": [
         {
+            "heading": "Antioxidant activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "In vitro DPPH assay",
+                    "html": "<p>In the DPPH radical scavenging assay nootkatone had an IC50 of 4.81 µg/mL, aristolone 5.28 µg/mL and solavetivone 6.82 µg/mL; the aqueous extract had an IC50 of 418.74 µg/mL (as reported in the review).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "heading": "Anti-inflammatory activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "Xylene-induced mouse ear oedema",
-                    "html": "<p>Aerial-part extracts at 50-300 mg/kg i.p. reduced oedema dose-dependently; at 300 mg/kg the TOF-enriched extract inhibited 77.25% and the aqueous extract 74.38%, against 68.81% for dexamethasone.</p>",
+                    "heading": "Mouse ear edema; RAW264.7 cells",
+                    "html": "<p>A rhizome ethanolic extract reduced ear edema, cellular infiltrates and keratinocyte hyperproliferation in arachidonic acid- and TPA-induced mice. Fulgidic acid reduced LPS-induced iNOS, COX-2, TNF-alpha and IL-6 in RAW264.7 macrophages (as reported in the review).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
             ]
         },
         {
-            "heading": "Peripheral analgesic activity",
+            "heading": "Anticonvulsant activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                    "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "Acetic acid-induced writhing in mice",
-                    "html": "<p>Aerial-part extracts at 50-300 mg/kg i.p. inhibited writhing dose-dependently; at 300 mg/kg the TOF-enriched extract inhibited 92.8%, against 100% for diclofenac 100 mg/kg.</p>",
+                    "heading": "PTZ-induced seizures in mice",
+                    "html": "<p>A rhizome extract raised SOD and lowered MDA levels, and seizures were alleviated in pentylenetetrazole-induced mice; a hydro-alcoholic extract prolonged seizure latency and shortened seizure duration (as reported in the review).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3570401/",
-                            "label": "PMC: Cyperus rotundus extracts, pharmacological and antioxidant studies (2013)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
             ]
         },
         {
-            "heading": "Antidepressant activity",
+            "heading": "Neuroprotective activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "Mice",
-                    "html": "<p>As summarised in the review: an ethanol extract of the roots reduced immobility in the tail suspension and forced swim tests; in Swiss albino mice an ethanol extract at 40, 60 and 80 mg/kg increased sleeping time and raised brain serotonin and GABA.</p>",
+                    "heading": "Hypoxia model in rats",
+                    "html": "<p>An ethanol extract at 200 and 400 mg/kg protected rats against cognitive, locomotor and coordination deficits caused by sodium nitrite-induced hypoxia (as reported in the review).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "heading": "Hepatoprotective activity",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "Albino rats",
-                    "html": "<p>As summarised in the review: an ethyl acetate fraction at 100 mg/kg improved SGOT, SGPT and bilirubin.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
@@ -618,21 +979,46 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "Wistar rats",
-                    "html": "<p>As summarised in the review: a 70% methanol extract at 250-500 mg/kg reduced gastric mucosal damage and raised SOD and GSH-Px.</p>",
+                    "heading": "Aspirin-induced gastric ulcer in rats",
+                    "html": "<p>The extract dose-dependently inhibited aspirin-induced gastric ulceration in rats (as reported in the review; no doses given in that passage).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Antidepressant activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Mouse and rat models",
+                    "html": "<p>Ethanol and water extracts were active in the tail suspension and forced swim tests in mice. An ethanol extract at 40, 60 and 80 mg/kg raised brain serotonin and GABA in mice; a whole-plant water extract at 200, 400 and 800 mg/kg inhibited brain MAO activity in rats (as reported in the review).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
@@ -643,99 +1029,169 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "HeLa and MCF-7 cells (in vitro)",
-                    "html": "<p>As summarised in the review: methanol extract IC50 6.83 ug/mL (HeLa) and 4.52 ug/mL (MCF-7); essential oil IC50 35.06 ug/mL (HeLa) and 170.8 ug/mL (MCF-7).</p>",
+                    "heading": "Cancer cell lines in vitro",
+                    "html": "<p>A rhizome methanol extract had IC50 6.83 µg/mL against HeLa cells and 4.52 µg/mL against MCF-7 cells; a hydrodistilled tuber essential oil had IC50 35.06 µg/mL against HeLa cells (as reported in the review).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
             ]
         },
         {
-            "heading": "Spasmolytic, bronchodilator and vasodilator activity",
+            "heading": "Acute and subacute toxicity studies",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
-                    "label": "PMC: Cyperus spp. review (2021)"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>As summarised in the review: the crude extract showed spasmolytic, bronchodilator and vasodilatory effects, possibly via calcium channel blockade (dose not stated).</p>",
+                    "heading": "Animal studies",
+                    "html": "<p>The review reports that essential oil, n-hexane, ethanol, methanol and water extracts caused no behavioral, biochemical or histological alterations in mice or rats in acute toxicity studies, and that a rhizome ethanol extract at 1,000 mg/kg daily for 14 days caused no mortality or behavioral changes. LD50 values are not given in the passages read.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
-                            "label": "PMC: Cyperus spp. review (2021)"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
             ]
         }
     ],
-    "basic_pharmacology": [],
-    "clinical_pharmacology": [
-        {
-            "heading": "Multi-herb formulations containing C. rotundus",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
-                    "label": "PMC: Cyperus spp. review (2021)"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>The review found no clinical trials of C. rotundus alone; all used it in multi-herb formulations. In a randomized study of 93 people with type 2 diabetes, a six-herb formulation including C. rotundus (3 g daily for 6 months) was compared with metformin and improved blood glucose, HbA1c and lipids, with no adverse effects reported. The effect cannot be attributed to C. rotundus alone.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": []
-                }
-            ]
-        }
-    ],
-    "pharmacokinetics": [],
-    "pharmacodynamics": [
+    "basic_pharmacology": [
         {
             "heading": "",
-            "sub_heading": "",
             "index_sort": 0,
-            "evidence": "evidence-based",
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
-                    "label": "PMC: Cyperus spp. review (2021)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ],
             "notes": [
                 {
-                    "heading": "Smooth muscle and vascular effects",
-                    "html": "<p>The spasmolytic, bronchodilator and vasodilatory effects of the crude extract are possibly mediated by calcium channel blockade.</p>",
+                    "heading": "Ayurvedic properties",
+                    "html": "<p>Rasa: Katu, Tikta, Kashaya. Guna: Laghu, Ruksha. Virya: Shita. Vipaka: Katu.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "",
+            "index_sort": 1,
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Karma",
+                    "html": "<p>Shothahara, Dipana, Grahi, Krimighna, Pacana, Vishaghna, Pittakaphahara, Sthoulyahara, Trishnanigrahana, Tvakdoshahara, Jvaraghna.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "",
+            "index_sort": 2,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Dose",
+                    "html": "<p>3-6 g. (Powder). 20-30 ml. (Kwatha).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8443348/",
-                            "label": "PMC: Cyperus spp. review (2021)"
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                            "page": 145,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "clinical_pharmacology": [],
+    "pharmacokinetics": [],
+    "pharmacodynamics": [
+        {
+            "heading": "",
+            "sub_heading": "Antidepressant-like activity",
+            "index_sort": 0,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                    "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Reported mechanism",
+                    "html": "<p>In rats, a whole-plant water extract at 200, 400 and 800 mg/kg inhibited brain MAO activity; in mice an ethanol extract at 40, 60 and 80 mg/kg raised brain serotonin and GABA (as reported in the review).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317",
+                            "label": "PMC: Cyperus rotundus L. review, Phytochemistry Reviews 2023"
                         }
                     ]
                 }
@@ -743,40 +1199,395 @@
         }
     ],
     "pharmacovigilance": [],
-    "dosage_forms": [],
-    "food_forms": [],
-    "important_formulations": [],
-    "lab_values": [
+    "dosage_forms": [
         {
-            "type": "Chemical Test",
             "part_used": "Rhizome",
-            "test_for": "Volatile oil content",
-            "test_name": "Volatile oil content",
-            "reference_value": "Not less than 1.0% (mL/g)",
-            "index_sort": null,
+            "brand_name": "",
+            "content_specification": "",
+            "company": "",
+            "dosage_form": "Powder",
+            "form_used_inside": "",
+            "roa": "",
+            "dosage": "3-6 g. (Powder).",
+            "uses_html": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
             ],
-            "notes": [
+            "notes": []
+        },
+        {
+            "part_used": "Rhizome",
+            "brand_name": "",
+            "content_specification": "",
+            "company": "",
+            "dosage_form": "Kwatha",
+            "form_used_inside": "",
+            "roa": "",
+            "dosage": "20-30 ml. (Kwatha).",
+            "uses_html": "",
+            "evidence": "evidence-based",
+            "sources": [
                 {
-                    "heading": "",
-                    "html": "<p>Quality standard of the Chinese Pharmacopoeia for Cyperi rhizoma, as stated in the review: volatile oil content of at least 1.0% (mL/g).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                            "label": "PMC: Cyperus rotundus comprehensive review (Phytochem Rev 2023)"
-                        }
-                    ]
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
                 }
-            ]
+            ],
+            "notes": []
         }
     ],
-    "legal_status": []
+    "food_forms": [],
+    "important_formulations": [
+        {
+            "formulation": "Musakarishta",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Mustakadi Kvatha",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Ashokarishta",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Mustakadi Churna",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Mustakadi",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Mustakadi Lehya",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Dhamya Pancaka Kvatha Churna",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Piyushavalli Rasa",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Gulmakatanala Rasa",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Mahalakshadi Taila",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Shadangapaneeya",
+            "parts_used": "Rhizome",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "",
+            "dosage_form_som": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        }
+    ],
+    "lab_values": [
+        {
+            "type": "Physical Test",
+            "part_used": "Rhizome",
+            "test_for": "Purity",
+            "test_name": "Foreign matter",
+            "reference_value": "Not more than 2 per cent",
+            "index_sort": 0,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Rhizome",
+            "test_for": "Purity",
+            "test_name": "Total ash",
+            "reference_value": "Not more than 8 per cent",
+            "index_sort": 1,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Rhizome",
+            "test_for": "Purity",
+            "test_name": "Acid-insoluble ash",
+            "reference_value": "Not more than 4 per cent",
+            "index_sort": 2,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Rhizome",
+            "test_for": "Strength",
+            "test_name": "Alcohol-soluble extractive",
+            "reference_value": "Not less than 5 per cent",
+            "index_sort": 3,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Rhizome",
+            "test_for": "Strength",
+            "test_name": "Water-soluble extractive",
+            "reference_value": "Not less than 11 per cent",
+            "index_sort": 4,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Chemical Test",
+            "part_used": "Rhizome",
+            "test_for": "Strength",
+            "test_name": "Volatile oil",
+            "reference_value": "Not less than 1 per cent",
+            "index_sort": 5,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Chromatographic Fingerprinting Test",
+            "part_used": "Rhizome",
+            "test_for": "Identity",
+            "test_name": "T.L.C.",
+            "reference_value": "T.L.C. of the alcoholic extract on Silica gel 'G' plate using Toluene: Ethylacetate (9:1) shows under UV (366 nm) a fluorescent zone at Rf. 0.88 (blue). On exposure to Iodine vapour three spots appear at Rf. 0.44, 0.55 and 0.73 (all yellow). On spraying with Vanillin-Sulphuric acid reagent and heating the plate for ten minutes at 105 degrees C three spots appear at Rf. 0.44, 0.55 and 0.73 (all violet).",
+            "index_sort": 6,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Microscopic Test",
+            "part_used": "Rhizome",
+            "test_for": "Identity",
+            "test_name": "Powder microscopy",
+            "reference_value": "Creamish-brown; shows reddish-brown cells, reticulate and simple pitted vessels; fibre-like, closely packed sclerified cells, narrow vessels with scalariform thickening and oblique pore; simple, round to oval starch grains, measuring 6-28 micron in diameter.",
+            "index_sort": 7,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        }
+    ],
+    "legal_status": [],
+    "searched": [
+        {
+            "section": "pharmacovigilance",
+            "note": "Read the 2023 Phytochemistry Reviews article (PMC10183317) and the API monograph: only animal toxicity studies (no adverse effects in mice or rats at tested doses), no human adverse-event, contraindication, pregnancy or interaction data from two different counting sites; PMC pages for PMC9585201 and PMC4484047 could not be opened."
+        },
+        {
+            "section": "pharmacodynamics",
+            "note": "Drug Interactions (index 6): nothing found in the sources opened; only one mechanism row (MAO inhibition, serotonin and GABA rise in animals) was written."
+        }
+    ]
 }

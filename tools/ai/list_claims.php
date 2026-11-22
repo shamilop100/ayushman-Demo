@@ -1,7 +1,7 @@
 <?php
 /*
  * List every claim of a research file with its sources: the validator agent's worklist.
- * Prints JSON: {"file": "<name>.json", "claims": [{"path", "text", "evidence", "needs_two_sites", "sources"}]}
+ * Prints JSON: {"file": "<name>.json", "claims": [{"path", "text", "evidence", "needs_two_publications", "sources"}]}
  * --retry <verdicts.json>: only the sources that verdict file judged unreachable or gave no verdict
  * (e.g. a page that showed a captcha), for a second validator pass.
  * A source that is a volume of the pharmacopoeia library (ai_research/library/api/index.json, or

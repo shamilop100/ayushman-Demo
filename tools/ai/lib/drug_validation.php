@@ -23,15 +23,31 @@ function drug_validation_source_key(array $source)
     return $source['url'] !== '' ? $source['url'] : $source['label'];
 }
 
+/** Legal-status authorities whose own page states the status (ticket 17): authority => its site. */
+const DRUG_VALIDATION_LEGAL_AUTHORITIES = array('IUCN' => 'iucnredlist.org', 'CITES' => 'cites.org');
+
+/** Sections whose claims need two independent publications (spec decision 3, ticket 17). */
+const DRUG_VALIDATION_TWO_PUBLICATION_SECTIONS = array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms');
+
 /**
- * Does this row's claim need two different sites (dosage, pharmacovigilance, legal status)?
- * A dose whose own sources include a library volume holding this Drug's monograph may stand on
- * that one official source (ticket 15); pharmacovigilance and legal status always need two.
+ * Does this row's claim need two independent publications (dosage, pharmacovigilance, legal status)?
+ * Pharmacovigilance always does. A legal status cited from the own page of the authority it names
+ * (IUCN Red List, CITES) may stand on it, and so may a dose whose own sources include a library
+ * volume holding this Drug's monograph (ticket 15).
  * @param array $doseLibrary the volumes that hold this Drug's monograph (drug_library_for_drug)
  */
-function drug_validation_needs_two_sites($key, array $row, array $doseLibrary = null)
+function drug_validation_needs_two_publications($key, array $row, array $doseLibrary = null)
 {
-    if ($key === 'pharmacovigilance' || $key === 'legal_status') {
+    if ($key === 'pharmacovigilance') {
+        return true;
+    }
+    if ($key === 'legal_status') {
+        $site = isset(DRUG_VALIDATION_LEGAL_AUTHORITIES[$row['authority']]) ? DRUG_VALIDATION_LEGAL_AUTHORITIES[$row['authority']] : null;
+        foreach ($site !== null ? drug_validation_publication_sources($key, $row) : array() as $s) {
+            if (drug_clean_url_on($s['url'], $site)) {
+                return false;
+            }
+        }
         return true;
     }
     if (($key !== 'medical_uses' && $key !== 'dosage_forms') || trim($row['dosage']) === '') {
@@ -46,11 +62,11 @@ function drug_validation_needs_two_sites($key, array $row, array $doseLibrary = 
 }
 
 /**
- * The sources that count towards a row's two sites. A dose is a field of the row, so only the
- * row's own sources count (its notes are judged on their own text). Pharmacovigilance and legal
+ * The sources that count towards a row's two publications. A dose is a field of the row, so only
+ * the row's own sources count (its notes are judged on their own text). Pharmacovigilance and legal
  * status are stated in the row and its notes, so both count.
  */
-function drug_validation_two_site_sources($key, array $row)
+function drug_validation_publication_sources($key, array $row)
 {
     $sources = $row['sources'];
     if ($key === 'pharmacovigilance' || $key === 'legal_status') {
@@ -61,10 +77,28 @@ function drug_validation_two_site_sources($key, array $row)
     return $sources;
 }
 
-/** Number of different sites among sources. */
-function drug_validation_site_count(array $sources)
+/**
+ * Number of different publications among sources (drug_clean_publication).
+ * @param array $pmids url => PubMed id, as the validator recorded it
+ */
+function drug_validation_publication_count(array $sources, array $pmids = array())
 {
-    return count(array_unique(array_map('drug_clean_site', $sources)));
+    $keys = array_unique(array_map(function ($s) use ($pmids) {
+        return drug_clean_publication($s, $pmids);
+    }, $sources));
+    $articles = array('pmid' => 0, 'pmc' => 0);
+    $other = 0;
+    foreach ($keys as $k) {
+        if (strpos($k, 'pmid: ') === 0) {
+            $articles['pmid']++;
+        } elseif (strpos($k, 'pmc: ') === 0) {
+            $articles['pmc']++;
+        } else {
+            $other++;
+        }
+    }
+    // a PMC article with an unknown PubMed id may be any of the PubMed articles: count the fewest possible
+    return $other + max($articles['pmid'], $articles['pmc']);
 }
 
 /** A section row's own fields as "field: value" text (not notes, sources or evidence). */
@@ -96,16 +130,16 @@ function drug_validation_note_text(array $note)
 
 /**
  * Every claim of a Drug JSON document, in document order:
- * [path, text (what it says), evidence, needs_two_sites, sources].
+ * [path, text (what it says), evidence, needs_two_publications, sources].
  * Paths: drug, drug.family, names.2[0], description[1], natural_content[3], natural_content[3].notes[0], ...
  */
 function drug_validation_claims(array $doc, array $library = null)
 {
     $doseLibrary = drug_library_for_drug($library ?: drug_library_empty(), $doc['drug']['scientific_name']);
     $claims = array();
-    $add = function ($path, $text, $evidence, $twoSites, array $sources) use (&$claims) {
+    $add = function ($path, $text, $evidence, $twoSources, array $sources) use (&$claims) {
         $claims[] = array('path' => $path, 'text' => $text, 'evidence' => $evidence,
-            'needs_two_sites' => $twoSites, 'sources' => $sources);
+            'needs_two_publications' => $twoSources, 'sources' => $sources);
     };
     $d = $doc['drug'];
     // the Drug's own fields are two claims on the same sources: a page often states the name but not the family
@@ -126,12 +160,12 @@ function drug_validation_claims(array $doc, array $library = null)
                 $add("{$key}[$r]", "$key: " . drug_validation_note_text($row), $row['evidence'], false, $row['sources']);
                 continue;
             }
-            $twoSites = drug_validation_needs_two_sites($key, $row, $doseLibrary);
-            $add("{$key}[$r]", drug_validation_row_text($key, $row), $row['evidence'], $twoSites, $row['sources']);
+            $twoPublications = drug_validation_needs_two_publications($key, $row, $doseLibrary);
+            $add("{$key}[$r]", drug_validation_row_text($key, $row), $row['evidence'], $twoPublications, $row['sources']);
             foreach (array('notes', 'additional_notes') as $notesKey) {
                 foreach (isset($row[$notesKey]) ? $row[$notesKey] : array() as $i => $note) {
                     $add("{$key}[$r].{$notesKey}[$i]", drug_validation_note_text($note),
-                        $note['evidence'] !== '' ? $note['evidence'] : $row['evidence'], $twoSites, $note['sources']);
+                        $note['evidence'] !== '' ? $note['evidence'] : $row['evidence'], $twoPublications, $note['sources']);
                 }
             }
         }
@@ -161,6 +195,7 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist, ar
     }
     $judged = array();
     $ignored = array();
+    $pmids = array();
     foreach ($verdicts as $v) {
         $path = isset($v['path']) ? (string) $v['path'] : '';
         $source = isset($v['source']) ? (string) $v['source'] : '';
@@ -170,6 +205,11 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist, ar
             continue;
         }
         $valid = isset($v['verdict']) && in_array($v['verdict'], DRUG_VALIDATION_VERDICTS, true);
+        $pmid = isset($v['pmid']) ? drug_clean_pmid($v['pmid']) : null;
+        if ($pmid !== null) {
+            // the article this url is, as the validator found it; a url given two different ids is unknown
+            $pmids[$source] = isset($pmids[$source]) && $pmids[$source] !== $pmid ? '' : $pmid;
+        }
         $judged[$path][$source] = array(
             'verdict' => $valid ? $v['verdict'] : 'unsupported',
             'reason' => $valid ? (isset($v['reason']) ? (string) $v['reason'] : '')
@@ -227,24 +267,25 @@ function drug_validation_apply(array $doc, array $verdicts, array $allowlist, ar
         }
     }
 
-    // two different counting sites for dosage, pharmacovigilance and legal status; a claim with
-    // no counting site at all is left to the blanking below, which gives the real reason
-    $twoSiteReason = 'only one site supports it; two different sites are needed';
-    foreach (array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms') as $key) {
+    // two independent counting publications for dosage, pharmacovigilance and legal status (the same
+    // article cited twice is one: the validator records its PubMed id); a claim with no counting
+    // source at all is left to the blanking below, which gives the real reason
+    $onePublicationReason = 'only one publication supports it; two independent publications are needed';
+    foreach (DRUG_VALIDATION_TWO_PUBLICATION_SECTIONS as $key) {
         foreach ($doc[$key] as $r => $row) {
-            if (!drug_validation_needs_two_sites($key, $row, $doseLibrary)
-                || drug_validation_site_count(drug_validation_two_site_sources($key, $row)) !== 1) {
+            if (!drug_validation_needs_two_publications($key, $row, $doseLibrary)
+                || drug_validation_publication_count(drug_validation_publication_sources($key, $row), $pmids) !== 1) {
                 continue;
             }
             if ($key === 'medical_uses' || $key === 'dosage_forms') {
                 $doc[$key][$r]['dosage'] = '';
-                $report["{$key}[$r]"]['reason'] = "dosage blanked: $twoSiteReason";
+                $report["{$key}[$r]"]['reason'] = "dosage blanked: $onePublicationReason";
             } else {
                 $doc[$key][$r]['sources'] = array();
                 foreach ($row['notes'] as $i => $note) {
                     $doc[$key][$r]['notes'][$i]['sources'] = array();
                 }
-                $report["{$key}[$r]"]['reason'] = $twoSiteReason;
+                $report["{$key}[$r]"]['reason'] = $onePublicationReason;
             }
         }
     }

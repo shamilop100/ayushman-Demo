@@ -15,7 +15,7 @@ The task message gives a claims file (written by `tools/ai/list_claims.php`) and
 ```json
 {"file": "vitex-negundo.json", "claims": [
   {"path": "natural_content[3]", "text": "natural_content: type: 1; category: Iridoid; phyto_chemical: Negundoside; parts_used: Leaf",
-   "evidence": "evidence-based", "needs_two_sites": false,
+   "evidence": "evidence-based", "needs_two_publications": false,
    "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/", "label": "PMC review"}]}
 ]}
 ```
@@ -46,9 +46,15 @@ The Drug's own fields are two claims citing the same sources:
 
 Names (`names.<lang>[i]`): a source is supported if it states this name for this plant **and** says it is that language's name (e.g. "Hindi: Nagarmotha"). A transliteration in Latin letters of a name the page gives in its own script, or the other way round, is the same name. A name the page gives without a language, or under another language, is unsupported.
 
-`needs_two_sites: true` (dosage, pharmacovigilance, legal status) only means the script will also require two different supporting sites; judge each source on its own as usual.
+`needs_two_publications: true` (dosage, pharmacovigilance, legal status) only means the script will also require two independent supporting publications; judge each source on its own as usual. **For every PubMed or PMC source, give the article's PubMed id in `pmid`** (from the page, or with the PubMed connector's `convert_article_ids` for a PMC id), so the script counts a PubMed abstract and the PMC full text of the same article as one publication.
 
-A dose (`dosage` in a medical use or dosage form) whose source has `local` may stand on that one source (then `needs_two_sites` is false), so judge it strictly: the monograph pages must state that dose, for this Drug, in the same units and form.
+Reading articles: the PubMed connector (`mcp__claude_ai_PubMed__get_article_metadata`, `get_full_text_article`, `convert_article_ids`, `lookup_article_by_citation`) reads abstracts and open-access full text without captchas; use it for any PubMed or PMC source before the web pages. Judge the cited article itself, not a different one the connector suggests.
+
+- Drug interactions: supported only if the source states the interaction at the claim's level ("may interact with anticoagulants"); a mechanism the source gives without stating an interaction does not support an interaction claim.
+- Pharmacovigilance: an animal finding must be worded as animal data; a pregnancy or breastfeeding "category" ("Caution", "Possibly safe") is supported only if the source uses those words.
+- Legal status: a status on the authority's own page (IUCN Red List category, CITES appendix) supports a claim naming that authority; "not listed" is never supported.
+
+A dose (`dosage` in a medical use or dosage form) whose source has `local` may stand on that one source (then `needs_two_publications` is false), so judge it strictly: the monograph pages must state that dose, for this Drug, in the same units and form.
 
 Dosage forms (`dosage_forms[i]`): a form the Drug is used in (powder, decoction, capsule/tablet, oil, syrup, tincture), stated by the source for this Drug. An extract made for a study ("70% methanol extract") is not a dosage form: a source that only describes such an extract is `unsupported` ("a study extract, not a dosage form").
 
@@ -59,13 +65,14 @@ Write exactly one file, at the path given in the task: `ai_research/out/verdicts
 ```json
 {"file": "vitex-negundo.json", "verdicts": [
   {"path": "natural_content[3]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
-   "verdict": "supported", "reason": "Table 2 lists negundoside from the leaves"}
+   "verdict": "supported", "reason": "Table 2 lists negundoside from the leaves", "pmid": "35956389"}
 ]}
 ```
 
 - `file`: copy it from the claims file.
 - `path`: copy it exactly from the claim. `source`: the source's `url` exactly as given, or its `label` when the url is empty.
 - One entry per source of every claim; a source without a verdict counts as unsupported.
+- `pmid`: for a PubMed or PMC source, the article's PubMed id (digits only); leave it out for any other source.
 - `reason`: one short sentence a reviewer can check: where the page says it, or what it says instead, or why it could not be read.
 
 Reply with one short line: the output path and the counts of supported, unsupported and unreachable.

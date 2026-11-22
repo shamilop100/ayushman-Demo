@@ -5,7 +5,7 @@
             "path": "drug",
             "text": "scientific name: Vitex negundo; common name: Nirgundi; synonyms: ; origin: Plant",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -21,7 +21,7 @@
             "path": "drug.family",
             "text": "family of Vitex negundo (the family of its genus Vitex): Lamiaceae",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -37,7 +37,7 @@
             "path": "names.0[0]",
             "text": "Common (English) name of Vitex negundo: Nirgundi",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -49,7 +49,7 @@
             "path": "names.0[1]",
             "text": "Common (English) name of Vitex negundo: Chinese chastetree",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -61,7 +61,7 @@
             "path": "names.0[2]",
             "text": "Common (English) name of Vitex negundo: Lagundi",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -73,7 +73,7 @@
             "path": "names.0[3]",
             "text": "Common (English) name of Vitex negundo: Legundi",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -85,7 +85,7 @@
             "path": "names.2[0]",
             "text": "Sanskrit name of Vitex negundo: निर्गुण्डिसस्यम्",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -97,7 +97,7 @@
             "path": "names.6[0]",
             "text": "Malayalam name of Vitex negundo: കരിനൊച്ചി",
             "evidence": "",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://www.wikidata.org/wiki/Q14807863",
@@ -109,7 +109,7 @@
             "path": "description[0]",
             "text": "description: Habitat: Grows only above 4000 m in the Andes.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC99999999/",
@@ -121,7 +121,7 @@
             "path": "parts_used[0]",
             "text": "parts_used: part: Leaf; name: Leaf",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -133,7 +133,7 @@
             "path": "parts_used[1]",
             "text": "parts_used: part: Root; name: Root",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -145,7 +145,7 @@
             "path": "parts_used[2]",
             "text": "parts_used: part: Bark; name: Bark",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -157,7 +157,7 @@
             "path": "parts_used[3]",
             "text": "parts_used: part: Fruit; name: Fruit",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -169,7 +169,7 @@
             "path": "parts_used[4]",
             "text": "parts_used: part: Flower; name: Flower",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -181,7 +181,7 @@
             "path": "parts_used[5]",
             "text": "parts_used: part: Shoot; name: Shoot",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -193,7 +193,7 @@
             "path": "natural_content[0]",
             "text": "natural_content: type: 1; category: Flavonoids; phyto_chemical: Casticin; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -205,7 +205,7 @@
             "path": "natural_content[0].notes[0]",
             "text": "Casticin is listed for Vitex negundo leaf in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -217,7 +217,7 @@
             "path": "natural_content[1]",
             "text": "natural_content: type: 1; category: Flavonoids; phyto_chemical: Luteolin; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -229,7 +229,7 @@
             "path": "natural_content[1].notes[0]",
             "text": "Luteolin is listed for Vitex negundo leaf in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -241,7 +241,7 @@
             "path": "natural_content[2]",
             "text": "natural_content: type: 1; category: Flavonoids; phyto_chemical: Artemetin; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -253,7 +253,7 @@
             "path": "natural_content[2].notes[0]",
             "text": "Artemetin is listed for Vitex negundo leaf in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -265,7 +265,7 @@
             "path": "natural_content[3]",
             "text": "natural_content: type: 1; category: Iridoid; phyto_chemical: Negundoside; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -277,7 +277,7 @@
             "path": "natural_content[3].notes[0]",
             "text": "Negundoside is listed for Vitex negundo leaf in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -289,7 +289,7 @@
             "path": "natural_content[4]",
             "text": "natural_content: type: 1; category: Iridoid; phyto_chemical: Aucubin; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -301,7 +301,7 @@
             "path": "natural_content[4].notes[0]",
             "text": "Aucubin is listed for Vitex negundo leaf and stem in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -313,7 +313,7 @@
             "path": "natural_content[5]",
             "text": "natural_content: type: 1; category: Triterpenoid; phyto_chemical: Ursolic acid; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -325,7 +325,7 @@
             "path": "natural_content[5].notes[0]",
             "text": "Ursolic acid is listed for Vitex negundo leaf in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -337,7 +337,7 @@
             "path": "natural_content[6]",
             "text": "natural_content: type: 1; category: Triterpenoid; phyto_chemical: Betulinic acid; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -349,7 +349,7 @@
             "path": "natural_content[6].notes[0]",
             "text": "Betulinic acid is listed for Vitex negundo leaf in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -361,7 +361,7 @@
             "path": "natural_content[7]",
             "text": "natural_content: type: 1; category: Sterols; phyto_chemical: beta-Sitosterol; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -373,7 +373,7 @@
             "path": "natural_content[7].notes[0]",
             "text": "beta-Sitosterol is listed for Vitex negundo leaf, root, seed and bark in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -385,7 +385,7 @@
             "path": "natural_content[8]",
             "text": "natural_content: type: 1; category: Mono terpenes; phyto_chemical: Limonene; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -397,7 +397,7 @@
             "path": "natural_content[8].notes[0]",
             "text": "Limonene is listed for Vitex negundo leaf in IMPPAT, with the Ayurvedic Pharmacopoeia of India Part 1 Vol. 9 among its sources.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -409,7 +409,7 @@
             "path": "natural_content[9]",
             "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: beta-Caryophyllene; parts_used: Leaf",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -421,7 +421,7 @@
             "path": "natural_content[9].notes[0]",
             "text": "beta-Caryophyllene is listed for Vitex negundo leaf, flower and fruit in IMPPAT.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://cb.imsc.res.in/imppat/phytochemical/Vitex%20negundo",
@@ -433,7 +433,7 @@
             "path": "natural_content[10]",
             "text": "natural_content: type: 1; category: Alkaloids; phyto_chemical: Caffeine; parts_used: Leaf; range_of_value: 4.2 %",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -445,7 +445,7 @@
             "path": "medical_uses[0]",
             "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Cellulitis and hives; disease_condition: Skin conditions (Assam); part: Leaf; efficacy: Traditional use",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -457,7 +457,7 @@
             "path": "medical_uses[0].notes[0]",
             "text": "In Assam, leaf paste or juice is applied topically and taken orally for cellulitis and hives.",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -469,7 +469,7 @@
             "path": "medical_uses[1]",
             "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Catarrhal fever and muffled hearing; disease_condition: Ayurveda; part: Leaf; dosage_form: Decoction; efficacy: Traditional use",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -481,7 +481,7 @@
             "path": "medical_uses[1].notes[0]",
             "text": "In Ayurveda, a leaf decoction with Piper nigrum is used for catarrhal fever and muffled hearing.",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -493,7 +493,7 @@
             "path": "medical_uses[2]",
             "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Diarrhea, dysentery, flatulence, indigestion and cholera; disease_condition: Gastrointestinal complaints (India, Pakistan); dosage_form: Decoction; efficacy: Traditional use",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -505,7 +505,7 @@
             "path": "medical_uses[2].notes[0]",
             "text": "Root, bark or flower decoctions are used in India and Pakistan for these complaints.",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -517,7 +517,7 @@
             "path": "medical_uses[3]",
             "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Cough and sore throat; disease_condition: India, China, Nepal; part: Leaf; dosage_form: Juice; efficacy: Traditional use",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -529,7 +529,7 @@
             "path": "medical_uses[3].notes[0]",
             "text": "Leaf juice is used for cough and sore throat in India, China and Nepal.",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -541,7 +541,7 @@
             "path": "medical_uses[4]",
             "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Hepatoprotective activity; disease_condition: Thioacetamide-induced liver fibrosis in rats; part: Leaf; roa: Oral; efficacy: Preclinical evidence",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
@@ -553,7 +553,7 @@
             "path": "medical_uses[4].notes[0]",
             "text": "Ethanolic leaf extract at 100 and 300 mg/kg orally for 12 weeks in rats; the 300 mg/kg dose lowered ALT, AST, ALP and bilirubin relative to thioacetamide alone.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
@@ -565,7 +565,7 @@
             "path": "medical_uses[5]",
             "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Nephroprotective activity; disease_condition: Thioacetamide-induced nephrotoxicity in rats; part: Leaf; roa: Oral; efficacy: Preclinical evidence",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
@@ -577,7 +577,7 @@
             "path": "medical_uses[5].notes[0]",
             "text": "Ethanolic leaf extract at 100 and 300 mg/kg orally; the 300 mg/kg dose brought blood urea and serum creatinine close to control values and reduced tubular injury grade.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
@@ -589,7 +589,7 @@
             "path": "medical_uses[6]",
             "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Anti-inflammatory activity; disease_condition: Carrageenan-induced paw edema in rats; part: Leaf; efficacy: Preclinical evidence",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
@@ -601,7 +601,7 @@
             "path": "medical_uses[6].notes[0]",
             "text": "A compound (tris(2,4-di-tert-butylphenyl) phosphate) isolated from the ethyl acetate leaf extract reduced paw edema in Wistar rats at 50 and 70 mg/kg.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
@@ -613,7 +613,7 @@
             "path": "medical_uses[7]",
             "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Anti-inflammatory; part: Leaf; roa: Oral; dosage_form: Powder; dosage: 3-6 g twice daily; efficacy: Preclinical evidence",
             "evidence": "evidence-based",
-            "needs_two_sites": true,
+            "needs_two_publications": true,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -625,7 +625,7 @@
             "path": "medical_uses_notes[0]",
             "text": "medical_uses_notes: Ayurveda: A leaf decoction with Piper nigrum is used for catarrhal fever and muffled hearing.",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -637,7 +637,7 @@
             "path": "medical_uses_notes[1]",
             "text": "medical_uses_notes: Unani: A mixture with sugarcane, taken orally, is used to reduce swelling.",
             "evidence": "traditional-use",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -649,7 +649,7 @@
             "path": "experimental_pharmacology[0]",
             "text": "experimental_pharmacology: heading: Hepatoprotective activity",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
@@ -661,7 +661,7 @@
             "path": "experimental_pharmacology[0].notes[0]",
             "text": "Male Sprague Dawley rats (42, 7 groups) received 0.03% thioacetamide in drinking water for 12 weeks. Ethanolic leaf extract (95% ethanol maceration) at 300 mg/kg orally lowered ALT, AST, ALP, bilirubin and liver MDA, raised total protein and albumin, and reduced fibrosis stage (mean 0.66 vs 5.00 with thioacetamide alone). The authors describe the effect as similar to silymarin 50 mg/kg; 100 mg/kg had a marginal effect.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3671533/",
@@ -673,7 +673,7 @@
             "path": "experimental_pharmacology[1]",
             "text": "experimental_pharmacology: heading: Nephroprotective activity",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
@@ -685,7 +685,7 @@
             "path": "experimental_pharmacology[1].notes[0]",
             "text": "In 24 male Sprague Dawley rats given 0.03% thioacetamide for 12 weeks, ethanolic leaf extract at 100 and 300 mg/kg orally lowered MDA, raised SOD, and reduced the tubular injury grade (3.33 with thioacetamide, 2.00 at 100 mg/kg, 1.16 at 300 mg/kg). At 300 mg/kg blood urea and creatinine were close to control values.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4028978/",
@@ -697,7 +697,7 @@
             "path": "experimental_pharmacology[2]",
             "text": "experimental_pharmacology: heading: Anti-inflammatory activity",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
@@ -709,7 +709,7 @@
             "path": "experimental_pharmacology[2].notes[0]",
             "text": "Tris(2,4-di-tert-butylphenyl) phosphate, isolated from the ethyl acetate leaf extract, significantly reduced carrageenan-induced paw edema in Wistar rats at 50 and 70 mg/kg (p<0.01), with no deaths at these doses.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
@@ -721,7 +721,7 @@
             "path": "experimental_pharmacology[3]",
             "text": "experimental_pharmacology: heading: Antifungal activity of vitegnoside",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -733,7 +733,7 @@
             "path": "experimental_pharmacology[3].notes[0]",
             "text": "The review reports vitegnoside as antifungal against T. mentagrophytes and C. neoformans, MIC 6.25 µg/mL (in vitro).",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
@@ -745,7 +745,7 @@
             "path": "pharmacodynamics[0]",
             "text": "pharmacodynamics: index_sort: 0",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",
@@ -757,7 +757,7 @@
             "path": "pharmacodynamics[0].notes[0]",
             "text": "sPLA2 docking (in silico): For the leaf compound tris(2,4-di-tert-butylphenyl) phosphate, molecular docking against secretory phospholipase A2 gave Glide scores of -5.0 (Daboia russelli venom enzyme, PDB 3H1X) and -6.8 (human non-pancreatic enzyme, PDB 1KVO). These are computational predictions, not enzyme assays.",
             "evidence": "evidence-based",
-            "needs_two_sites": false,
+            "needs_two_publications": false,
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3218522",

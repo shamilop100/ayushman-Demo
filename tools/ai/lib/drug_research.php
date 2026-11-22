@@ -8,7 +8,7 @@ require_once __DIR__ . '/drug_clean.php';   // drug_clean_host_in, drug_clean_so
 
 /** Sections that must be researched; left empty, they need a `searched` line saying what was searched. */
 const DRUG_RESEARCH_TARGETS = array('parts_used', 'basic_pharmacology', 'lab_values', 'important_formulations',
-    'dosage_forms', 'pharmacovigilance', 'pharmacodynamics');
+    'dosage_forms', 'pharmacovigilance', 'pharmacodynamics', 'food_forms');
 
 /**
  * Empty research targets with no (non-blank) `searched` line.
@@ -75,10 +75,9 @@ function drug_research_off_list_name_sources(array $names, array $allowlist)
                 if (trim($s['url']) === '' && isset($s['library'])) {
                     continue;   // the API monograph (a library volume) is a name source
                 }
-                $host = strtolower((string) parse_url($s['url'], PHP_URL_HOST));
                 $listed = false;
                 foreach ($allowlist['name_sources'] as $domain) {
-                    $listed = $listed || ($host !== '' && drug_clean_host_in($host, $domain));
+                    $listed = $listed || drug_clean_url_on($s['url'], $domain);
                 }
                 if (!$listed && drug_clean_source_counts($s, '', $allowlist, 'names')) {
                     $off[] = array("names.{$lang}[{$i}]", $s['url']);

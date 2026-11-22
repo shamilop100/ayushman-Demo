@@ -99,10 +99,10 @@ function searched_for_empty(array $doc)
 }
 
 /**
- * Give every claim that needs two sites (dosage, pharmacovigilance, legal status) a second
- * source on another allowlisted site, as the research brief requires.
+ * Give every claim that needs two publications (dosage, pharmacovigilance, legal status) a second
+ * source from another publication, as the research brief requires.
  */
-function two_sites(array $doc)
+function two_publications(array $doc)
 {
     $who = array('url' => 'https://www.who.int/monograph', 'label' => 'WHO monograph');
     foreach ($doc['pharmacovigilance'] as $i => $r) {

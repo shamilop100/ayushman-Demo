@@ -7,7 +7,7 @@
  * Run from the demo folder:   tools\php\php.exe tests\ai\test_validation.php
  * Exit code 0 = pass, 1 = fail.
  */
-require_once __DIR__ . '/fixtures.php';   // manjista_as(), allowlisted(), two_sites()
+require_once __DIR__ . '/fixtures.php';   // manjista_as(), allowlisted(), two_publications()
 require_once __DIR__ . '/../../tools/ai/lib/drug_schema.php';
 
 $failures = array();
@@ -47,7 +47,7 @@ function cli($script, array $args)
     return array(proc_close($p), $out, $err);
 }
 
-$doc = two_sites(manjista_as('Testval', 'Testia validii'));
+$doc = two_publications(manjista_as('Testval', 'Testia validii'));
 $research = write_json('testia-validii.json', $doc);
 
 // ---- list_claims: every claim with its sources -----------------------------------------
@@ -66,8 +66,8 @@ foreach (array('drug', 'drug.family', 'names.2[0]', 'description[0]', 'natural_c
 check('a claim carries what it says', strpos($byPath['natural_content[0]']['text'], $doc['natural_content'][0]['phyto_chemical']) !== false,
     json_encode($byPath['natural_content[0]']));
 same('a claim carries its sources', $doc['natural_content'][0]['sources'], $byPath['natural_content[0]']['sources']);
-same('two-site claims are flagged', array(true, false),
-    array($byPath['pharmacovigilance[0]']['needs_two_sites'], $byPath['natural_content[0]']['needs_two_sites']));
+same('claims needing two publications are flagged', array(true, false),
+    array($byPath['pharmacovigilance[0]']['needs_two_publications'], $byPath['natural_content[0]']['needs_two_publications']));
 
 // ---- verdicts: everything supported except the cases below -------------------------------
 $verdicts = array();
@@ -141,7 +141,7 @@ if (is_array($validated) && is_array($report)) {
 }
 
 // ---- dosage with only one supporting site: the dosage is blanked, the use stays ---------------
-$one = two_sites(manjista_as('Testdose', 'Testia dosii'));
+$one = two_publications(manjista_as('Testdose', 'Testia dosii'));
 $one['medical_uses'][0]['dosage'] = '1-3 g';
 $one['medical_uses'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/5/', 'label' => 'PubMed'));
 $one['medical_uses'][0]['notes'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/6/', 'label' => 'PubMed'));
@@ -190,7 +190,7 @@ function apply_doc($name, array $doc, array $verdicts)
 require_once __DIR__ . '/../../tools/ai/lib/drug_validation.php';
 
 // a supported source that is not on the allowlist is no second site
-$pv = two_sites(manjista_as('Testpv', 'Testia pvii'));
+$pv = two_publications(manjista_as('Testpv', 'Testia pvii'));
 $pv['pharmacovigilance'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label' => 'PubMed'),
     array('url' => 'https://www.planetayurveda.com/x', 'label' => 'Blog'));
 $pv['pharmacovigilance'][0]['notes'][0]['sources'] = array();
@@ -198,7 +198,7 @@ list($vPv, $rPv) = apply_doc('testia-pvii', $pv, verdicts_for($pv));
 same('a supported but non-allowlisted source does not count as a second site', count($pv['pharmacovigilance']) - 1, count($vPv['pharmacovigilance']));
 
 // a dose counts only sources on the medical use itself, not on its notes (they are judged on the note's text)
-$dose = two_sites(manjista_as('Testdosenote', 'Testia dosenotii'));
+$dose = two_publications(manjista_as('Testdosenote', 'Testia dosenotii'));
 $dose['medical_uses'][0]['dosage'] = '2 g';
 $dose['medical_uses'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/8/', 'label' => 'PubMed'));
 $dose['medical_uses'][0]['notes'][0]['sources'] = array(array('url' => 'https://www.who.int/n', 'label' => 'WHO'));
@@ -206,7 +206,7 @@ list($vDose) = apply_doc('testia-dosenotii', $dose, verdicts_for($dose));
 same('a dose supported by one site on the row stays one site even if its note cites another', '', $vDose['medical_uses'][0]['dosage']);
 
 // a dose whose only source is unsupported: the whole use goes, and the report says why
-$bad = two_sites(manjista_as('Testbaddose', 'Testia baddosii'));
+$bad = two_publications(manjista_as('Testbaddose', 'Testia baddosii'));
 $bad['medical_uses'][0]['dosage'] = '3-6 g';
 $bad['medical_uses'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/9/', 'label' => 'PubMed'));
 $bad['medical_uses'][0]['notes'][0]['sources'] = array();
@@ -215,7 +215,7 @@ same('report gives the real reason: no supported source, not the two-site rule',
     array($rBad['medical_uses[0]']['outcome'], $rBad['medical_uses[0]']['reason']));
 
 // the name unsupported but the family supported: no Drug sources, so no family either
-$fam = two_sites(manjista_as('Testfam', 'Testia famii'));
+$fam = two_publications(manjista_as('Testfam', 'Testia famii'));
 $famKey = drug_validation_source_key($fam['drug']['sources'][0]);
 list($vFam, $rFam) = apply_doc('testia-famii', $fam, verdicts_for($fam, array('drug' => array($famKey => 'unsupported'))));
 same('without a supported source for the name, family and Drug sources are blanked', array('', array(), 'blanked', 'blanked'),
@@ -230,7 +230,7 @@ check('ignored verdicts list the path and the source they named', in_array('natu
     && in_array('(no path) @ https://pubmed.ncbi.nlm.nih.gov/1/', $rIgn['ignored_verdicts'], true), json_encode($rIgn['ignored_verdicts']));
 
 // ---- retry pass: re-judge only unreachable or missing verdicts, later verdict files win ----------
-$rt = two_sites(manjista_as('Testretry', 'Testia retryii'));
+$rt = two_publications(manjista_as('Testretry', 'Testia retryii'));
 $rtFile = write_json('testia-retryii.json', $rt);
 $first = verdicts_for($rt);
 $descKey = drug_validation_source_key($rt['description'][0]['sources'][0]);
@@ -262,7 +262,7 @@ same('a later verdict file overrides an earlier one: the description stays', cou
 same('nothing is blanked once every source is judged supported', 0, $rRt['summary']['blanked']);
 
 // ---- the API library: the validator reads the local copy (ticket 12) ---------------------------
-$api = two_sites(manjista_as('Testapi', 'Testia apii'));
+$api = two_publications(manjista_as('Testapi', 'Testia apii'));
 $apiSource = api_source(122);
 $api['medical_uses'][0]['dosage'] = '3-6 g (powder)';
 $api['medical_uses'][0]['sources'] = array($apiSource);
@@ -293,7 +293,7 @@ list($vApi2) = apply_doc('testia-apii', $apiPlus, verdicts_for($apiPlus, array('
 same('a dose whose pharmacopoeia source is unsupported needs two sites again', '', $vApi2['medical_uses'][0]['dosage']);
 
 // ---- research targets: a target emptied by validation gets a searched line (ticket 13) -----------
-$tg = two_sites(manjista_as('Testtarget', 'Testia targetii'));
+$tg = two_publications(manjista_as('Testtarget', 'Testia targetii'));
 $override = array();
 foreach ($tg['lab_values'] as $r => $row) {
     foreach ($row['sources'] as $s) {
@@ -310,6 +310,41 @@ same('every lab value blanked', array(), $vTg['lab_values']);
 $lines = array_values(array_filter($vTg['searched'], function ($s) { return $s['section'] === 'lab_values'; }));
 check('the emptied target gets a searched line saying validation blanked it', count($lines) === 1 && strpos($lines[0]['note'], 'validation') !== false, json_encode($vTg['searched']));
 same('the research file\'s own searched lines are kept', count($tg['searched']) + 1, count($vTg['searched']));
+
+// ---- ticket 17: two independent publications; the same article cited twice counts once ----------
+$art = two_publications(manjista_as('Testart', 'Testia artii'));
+$art['pharmacovigilance'][0]['sources'] = array(array('url' => 'https://pubmed.ncbi.nlm.nih.gov/20/', 'label' => 'PubMed abstract'));
+$art['pharmacovigilance'][0]['notes'][0]['sources'] = array(array('url' => 'https://pmc.ncbi.nlm.nih.gov/articles/PMC20/', 'label' => 'PMC full text'));
+$artVerdicts = function ($pmidOfPmc) use ($art) {
+    $v = verdicts_for($art);
+    foreach ($v as $i => $x) {
+        if ($x['source'] === 'https://pubmed.ncbi.nlm.nih.gov/20/') {
+            $v[$i]['pmid'] = '20';
+        } elseif ($x['source'] === 'https://pmc.ncbi.nlm.nih.gov/articles/PMC20/') {
+            $v[$i]['pmid'] = $pmidOfPmc;
+        }
+    }
+    return $v;
+};
+list($vArt, $rArt) = apply_doc('testia-artii', $art, $artVerdicts('20'));
+same('a PubMed abstract and the PMC full text of the same article are one publication', count($art['pharmacovigilance']) - 1, count($vArt['pharmacovigilance']));
+check('the report says why', strpos($rArt['pharmacovigilance[0]']['reason'], 'publication') !== false, json_encode($rArt['pharmacovigilance[0]']));
+list($vArt2) = apply_doc('testia-artii', $art, $artVerdicts('21'));
+same('two different articles are two publications', count($art['pharmacovigilance']), count($vArt2['pharmacovigilance']));
+// the pmid in a PubMed url wins over a verdict that says otherwise
+$wrong = $artVerdicts('21');
+foreach ($wrong as $i => $x) {
+    if ($x['source'] === 'https://pubmed.ncbi.nlm.nih.gov/20/') {
+        $wrong[$i]['pmid'] = '99';
+    }
+}
+foreach ($wrong as $i => $x) {
+    if ($x['source'] === 'https://pmc.ncbi.nlm.nih.gov/articles/PMC20/') {
+        $wrong[$i]['pmid'] = '20';
+    }
+}
+list($vArt3) = apply_doc('testia-artii', $art, $wrong);
+same('a verdict pmid cannot turn the article a PubMed url names into another', count($art['pharmacovigilance']) - 1, count($vArt3['pharmacovigilance']));
 
 // ---- a verdict file for another research file is refused -------------------------------------
 $wrong = write_json('wrong.verdicts.json', array('file' => 'other.json', 'verdicts' => array()));

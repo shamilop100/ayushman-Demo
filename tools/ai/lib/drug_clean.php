@@ -88,17 +88,51 @@ function drug_clean_source_counts(array $source, $evidence, array $allowlist, $f
     return false;
 }
 
-/**
- * The site a source comes from: its host without "www.", "library: <volume id>" for a library book
- * (every page of a volume is one site), or "book: <label>" for another source without a url.
- */
-function drug_clean_site(array $source)
+/** Is the url's host $domain or a subdomain of it? */
+function drug_clean_url_on($url, $domain)
 {
-    if (trim($source['url']) === '' && isset($source['library'])) {
-        return 'library: ' . $source['library'];
+    $host = strtolower((string) parse_url(trim($url), PHP_URL_HOST));
+    return $host !== '' && drug_clean_host_in($host, $domain);
+}
+
+/** A PubMed id as digits without leading zeros, or null when it is not one. */
+function drug_clean_pmid($value)
+{
+    $value = trim((string) $value);
+    return $value !== '' && ctype_digit($value) && ltrim($value, '0') !== '' ? ltrim($value, '0') : null;
+}
+
+/**
+ * The publication a source comes from (ticket 17: dose, pharmacovigilance and legal status need two
+ * independent publications):
+ *  - "pmid: N" for a PubMed article: the id in a PubMed url (pubmed.ncbi.nlm.nih.gov/N,
+ *    ncbi.nlm.nih.gov/pubmed/N) always wins; for a PMC url, the article's PubMed id as the validator
+ *    recorded it ($pmids, url => id) or else as the researcher gave it (the source's `pmid`);
+ *  - "pmc: N" for a PMC article whose PubMed id is not known (drug_validation_publication_count
+ *    treats it as possibly the same article as any "pmid: " source);
+ *  - "library: <volume id>" for a library book, "book: <label>" for another source without a url;
+ *  - otherwise the site (host without "www."): pages of one site are one publication.
+ */
+function drug_clean_publication(array $source, array $pmids = array())
+{
+    $url = trim($source['url']);
+    if ($url === '') {
+        return isset($source['library']) ? 'library: ' . $source['library'] : 'book: ' . strtolower(trim($source['label']));
     }
-    $host = strtolower((string) parse_url($source['url'], PHP_URL_HOST));
-    return $host !== '' ? preg_replace('/^www\./', '', $host) : 'book: ' . strtolower(trim($source['label']));
+    $host = preg_replace('/^www\./', '', strtolower((string) parse_url($url, PHP_URL_HOST)));
+    $path = rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+    if (!preg_match('~(?:^|\.)ncbi\.nlm\.nih\.gov$~', $host)) {
+        return $host;
+    }
+    if (($host === 'pubmed.ncbi.nlm.nih.gov' && preg_match('~^/0*(\d+)$~', $path, $m))
+        || preg_match('~^/pubmed/0*(\d+)$~', $path, $m)) {
+        return 'pmid: ' . $m[1];
+    }
+    if (preg_match('~/PMC0*(\d+)(?:/|$)~i', $path . '/', $m)) {
+        $pmid = drug_clean_pmid(isset($pmids[$url]) ? $pmids[$url] : (isset($source['pmid']) ? $source['pmid'] : ''));
+        return $pmid !== null ? 'pmid: ' . $pmid : 'pmc: ' . $m[1];
+    }
+    return $host;
 }
 
 /** Keep only the sources that count; each dropped one is logged as "$path: source ... does not count". */

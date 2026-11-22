@@ -9,9 +9,11 @@
  *  - file name is not the scientific-name slug (e.g. vitex-negundo.json);
  *  - a source that does not count (not https on an allowlisted domain, ...) or a claim with none:
  *    the research brief requires every non-blank claim to cite an allowlisted source;
- *  - dosage, pharmacovigilance or legal status cited from fewer than two different sites
- *    (spec decision 3; the validator then checks that the two actually agree); a dose citing a
- *    volume of the pharmacopoeia library may stand on that one source (ticket 15);
+ *  - dosage, pharmacovigilance or legal status cited from fewer than two independent publications
+ *    (ticket 17; the validator then checks that the two actually agree); a dose citing a volume of
+ *    the pharmacopoeia library (ticket 15), or a legal status cited from the own page of the
+ *    authority it names (IUCN, CITES), may stand on that one source; a legal status of
+ *    "not listed" (an absence cannot be cited);
  *  - for a Drug the demo already has: a section or name language that is already filled there;
  *  - a research target (DRUG_RESEARCH_TARGETS) left empty without a `searched` line (ticket 13):
  *    for an existing Drug only the targets empty in the demo;
@@ -119,16 +121,22 @@ foreach (drug_research_wrong_script_names($doc['names']) as list($path, $lang, $
 }
 
 $doseLibrary = drug_library_for_drug($library, $doc['drug']['scientific_name']);
-// spec decision 3: dosage, pharmacovigilance and legal status need two sources from different sites
-// (a dose counts only the medical use's or dosage form's own sources; see drug_validation_two_site_sources)
-foreach (array('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms') as $section) {
+// ticket 17: dosage, pharmacovigilance and legal status need two independent publications
+// (a dose counts only the medical use's or dosage form's own sources; see drug_validation_publication_sources)
+foreach (DRUG_VALIDATION_TWO_PUBLICATION_SECTIONS as $section) {
     foreach ($doc[$section] as $i => $row) {
-        if (!drug_validation_needs_two_sites($section, $row, $doseLibrary)
-            || drug_validation_site_count(drug_validation_two_site_sources($section, $row)) >= 2) {
+        if (!drug_validation_needs_two_publications($section, $row, $doseLibrary)
+            || drug_validation_publication_count(drug_validation_publication_sources($section, $row)) >= 2) {
             continue;
         }
         $what = isset($row['dosage']) ? "{$section}[$i] gives a dosage" : "{$section}[$i]";
-        $errors[] = "$what but cites fewer than two different sites: add a second source or leave it blank";
+        $errors[] = "$what but cites fewer than two independent publications: add a second source or leave it blank";
+    }
+}
+// ticket 17: a legal status is a positive statement of an authority; an absence cannot be cited
+foreach ($doc['legal_status'] as $i => $row) {
+    if (preg_match('/^\s*(not\s+(yet\s+)?(listed|evaluated|assessed|included)|unlisted)\b/i', $row['legal_status'])) {
+        $errors[] = "legal_status[$i]: \"{$row['legal_status']}\" is not a status an authority states (an absence cannot be cited): leave it out";
     }
 }
 

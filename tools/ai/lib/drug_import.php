@@ -535,9 +535,29 @@ function ai_import_existing_content(mysqli $con, $drugId)
     return array($has, $languages);
 }
 
+/** The admin's fixed heading texts of each fixed-heading section, by index. */
+function ai_import_heading_names()
+{
+    return array('basic_pharmacology' => AI_BASIC_PHARMACOLOGY_HEADINGS, 'pharmacokinetics' => AI_PHARMACOKINETICS_HEADINGS,
+        'pharmacodynamics' => AI_PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance' => AI_PHARMACOVIGILANCE_HEADINGS);
+}
+
+/** The heading indexes an existing Drug has rows at in a fixed-heading section (all four tables keep them in index_sort). */
+function ai_import_existing_headings(mysqli $con, $drugId, $key)
+{
+    $table = ai_import_structured_sections()[$key][0];
+    $stmt = $con->prepare("SELECT DISTINCT index_sort FROM `$table` WHERE single_drug_id = ?");
+    $stmt->bind_param('i', $drugId);
+    $stmt->execute();
+    $indexes = array_map('intval', array_column($stmt->get_result()->fetch_all(), 0));
+    $stmt->close();
+    return $indexes;
+}
+
 /**
- * What filling an existing Drug would write: only sections it has no rows in and name languages
- * it has no name in. The Drug row itself (name, family, origin, icon) is never written.
+ * What filling an existing Drug would write: only sections it has no rows in, name languages it has
+ * no name in, and, in a fixed-heading section it has rows in, rows at headings it has no row at
+ * (ticket 17). The Drug row itself (name, family, origin, icon) is never written.
  * @return array [document with every other section emptied, names to write as [language, name], what is filled]
  */
 function ai_import_fill_plan(mysqli $con, $drugId, array $doc)
@@ -552,7 +572,19 @@ function ai_import_fill_plan(mysqli $con, $drugId, array $doc)
         }
     }
     foreach (DRUG_SECTIONS as $key) {
-        if ($has[$key] || !$doc[$key]) {
+        if ($has[$key] && $doc[$key] && isset(DRUG_HEADING_SECTIONS[$key])) {
+            $taken = ai_import_existing_headings($con, $drugId, $key);
+            $doc[$key] = array_values(array_filter($doc[$key], function ($row) use ($key, $taken) {
+                return !drug_export_heading_taken($key, $row, $taken);
+            }));
+            if ($doc[$key]) {
+                $headingNames = ai_import_heading_names()[$key];
+                $headings = array_unique(array_map(function ($row) use ($key, $headingNames) {
+                    return $headingNames[drug_export_row_heading($key, $row)];
+                }, $doc[$key]));
+                $filled["$key: " . implode(', ', $headings)] = true;
+            }
+        } elseif ($has[$key] || !$doc[$key]) {
             $doc[$key] = array();
         } else {
             $filled[$key] = true;

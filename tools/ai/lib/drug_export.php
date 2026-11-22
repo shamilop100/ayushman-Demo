@@ -335,6 +335,52 @@ const DRUG_SECTIONS = array('description', 'parts_used', 'natural_content', 'med
     'lab_values', 'legal_status');
 
 /**
+ * Sections whose rows sit under the admin's fixed headings: section => the row field holding the
+ * heading's index, and the number of headings (as in drug_import.php's AI_*_HEADINGS lists). An
+ * existing Drug is filled per heading in these (ticket 17).
+ */
+const DRUG_HEADING_SECTIONS = array(
+    'basic_pharmacology' => array('field' => 'index_sort', 'count' => 4),
+    'pharmacokinetics' => array('field' => 'index_sort', 'count' => 10),
+    'pharmacodynamics' => array('field' => 'index_sort', 'count' => 13),
+    'pharmacovigilance' => array('field' => 'index', 'count' => 10),
+);
+
+/** The heading index of a row of a fixed-heading section. */
+function drug_export_row_heading($key, array $row)
+{
+    return (int) $row[DRUG_HEADING_SECTIONS[$key]['field']];
+}
+
+/** Is this row at one of the given (already filled) headings? */
+function drug_export_heading_taken($key, array $row, array $filledIndexes)
+{
+    return in_array(drug_export_row_heading($key, $row), array_map('intval', $filledIndexes), true);
+}
+
+/** The headings of a fixed-heading section that have no row, given the ones that do. */
+function drug_export_missing_headings($key, array $filledIndexes)
+{
+    return array_values(array_diff(range(0, DRUG_HEADING_SECTIONS[$key]['count'] - 1), array_map('intval', $filledIndexes)));
+}
+
+/** For each fixed-heading section that has rows: the heading indexes it has rows at, ascending. */
+function drug_export_filled_headings(array $doc)
+{
+    $filled = array();
+    foreach (array_keys(DRUG_HEADING_SECTIONS) as $key) {
+        $indexes = array_values(array_unique(array_map(function ($row) use ($key) {
+            return drug_export_row_heading($key, $row);
+        }, $doc[$key])));
+        sort($indexes);
+        if ($indexes) {
+            $filled[$key] = $indexes;
+        }
+    }
+    return $filled;
+}
+
+/**
  * Which languages and sections of a Drug JSON document hold anything.
  * @return array ['names' => language "0".."6" => filled|empty, 'sections' => key => filled|empty]
  */
@@ -368,6 +414,7 @@ function drug_export_state_entry($id, $drugName, array $doc, array $schemaErrors
         'names' => (object) $status['names'],
         'sections' => $status['sections'],
         'empty_sections' => array_keys($status['sections'], 'empty', true),
+        'filled_headings' => drug_export_filled_headings($doc),
         'schema_errors' => $schemaErrors,
     );
 }

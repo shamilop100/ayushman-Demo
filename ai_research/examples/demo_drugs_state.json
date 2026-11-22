@@ -34,6 +34,27 @@
                 "legal_status": "filled"
             },
             "empty_sections": [],
+            "filled_headings": {
+                "basic_pharmacology": [
+                    1,
+                    2
+                ],
+                "pharmacokinetics": [
+                    0,
+                    9
+                ],
+                "pharmacodynamics": [
+                    0,
+                    4
+                ],
+                "pharmacovigilance": [
+                    0,
+                    2,
+                    5,
+                    7,
+                    8
+                ]
+            },
             "schema_errors": []
         },
         {
@@ -74,6 +95,29 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": {
+                "basic_pharmacology": [
+                    0,
+                    1
+                ],
+                "pharmacokinetics": [
+                    1,
+                    5
+                ],
+                "pharmacodynamics": [
+                    0,
+                    4,
+                    6
+                ],
+                "pharmacovigilance": [
+                    0,
+                    1,
+                    5,
+                    6,
+                    7,
+                    8
+                ]
+            },
             "schema_errors": []
         },
         {
@@ -124,6 +168,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -174,6 +219,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -224,6 +270,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -274,6 +321,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -324,6 +372,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -374,6 +423,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -424,6 +474,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -474,6 +525,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -524,6 +576,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -574,6 +627,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -624,6 +678,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -674,6 +729,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -724,6 +780,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -774,6 +831,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -824,6 +882,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -874,6 +933,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -924,6 +984,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -974,6 +1035,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -1024,6 +1086,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -1074,6 +1137,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -1124,6 +1188,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -1174,6 +1239,7 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": [],
             "schema_errors": []
         },
         {
@@ -1216,6 +1282,11 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": {
+                "pharmacodynamics": [
+                    0
+                ]
+            },
             "schema_errors": []
         },
         {
@@ -1261,6 +1332,11 @@
                 "lab_values",
                 "legal_status"
             ],
+            "filled_headings": {
+                "pharmacodynamics": [
+                    0
+                ]
+            },
             "schema_errors": []
         },
         {
@@ -1301,6 +1377,16 @@
                 "food_forms",
                 "legal_status"
             ],
+            "filled_headings": {
+                "basic_pharmacology": [
+                    0,
+                    1,
+                    2
+                ],
+                "pharmacodynamics": [
+                    0
+                ]
+            },
             "schema_errors": []
         }
     ]

@@ -230,6 +230,32 @@ $state2 = write_json('state2.json', array('schema_version' => 1, 'drugs' => arra
 list($code, $out) = check_cli(write_json('withania-somnifera.json', $ashT), $state2);
 same('an existing Drug: a target the demo already has needs none', 0, $code);
 
+// an existing Drug with a fixed-heading section partly filled: only its empty headings are researched
+$sections3 = $sections;
+$sections3['important_formulations'] = 'filled';
+$sections3['pharmacodynamics'] = 'filled';
+$state3 = write_json('state3.json', array('schema_version' => 1, 'drugs' => array(array(
+    'id' => 2, 'drug_name' => 'Ashwagandha', 'scientific_name' => 'Withania somnifera',
+    'names' => array('0' => 'empty', '1' => 'filled', '2' => 'empty', '3' => 'empty', '4' => 'empty', '5' => 'empty', '6' => 'filled'),
+    'sections' => array_merge($sections3, array('pharmacovigilance' => 'filled')), 'filled_headings' => array('pharmacodynamics' => array(0), 'pharmacovigilance' => array(2)),
+))));
+$ashH = $ashT;
+$ashH['searched'] = array();
+$ashH['pharmacovigilance'] = array();   // pharmacovigilance is partly filled in state3 too: tested below
+$pdRow = $ashH['pharmacodynamics'][0];
+$ashH['pharmacodynamics'] = array(array_merge($pdRow, array('index_sort' => 6)), array_merge($pdRow, array('index_sort' => 0)));
+list($code, $out) = check_cli(write_json('withania-somnifera.json', $ashH), $state3);
+same('a row at a heading the demo already has fails', 1, $code);
+check('names only that row', strpos($out, 'pharmacodynamics[1]') !== false && strpos($out, 'pharmacodynamics[0]') === false, $out);
+$ashH['pharmacodynamics'] = array(array_merge($pdRow, array('index_sort' => 6)));
+list($code, $out) = check_cli(write_json('withania-somnifera.json', $ashH), $state3);
+same('a row at an empty heading of a filled section passes (Drug Interactions into a pharmacodynamics with only a mechanism)', 0, $code);
+$pvRow = two_publications(manjista_as('X', 'Testia xii'))['pharmacovigilance'][0];
+$ashH['pharmacovigilance'] = array(array_merge($pvRow, array('index' => 0)), array_merge($pvRow, array('index' => 2)));
+list($code, $out) = check_cli(write_json('withania-somnifera.json', $ashH), $state3);
+check('pharmacovigilance is filled per heading too (its heading is `index`)', $code === 1 && strpos($out, 'pharmacovigilance[1]') !== false
+    && strpos($out, 'pharmacovigilance[0]') === false, $out);
+
 // ---- names: the script must fit the language (ticket 14) ------------------------------------
 $sc = two_publications(manjista_as('Testscript', 'Testia scriptii'));
 $powo = array(array('url' => 'https://www.wikidata.org/wiki/Q2', 'label' => 'Wikidata'));

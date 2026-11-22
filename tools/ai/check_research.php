@@ -162,10 +162,22 @@ foreach (drug_research_unexplained_targets($doc, $emptyInDemo) as $section) {
 
 if ($existing !== null) {
     $who = "Drug {$existing['id']} {$existing['drug_name']}";
+    $filledHeadings = isset($existing['filled_headings']) ? $existing['filled_headings'] : array();
     foreach ($existing['sections'] as $section => $status) {
-        if ($status === 'filled' && !empty($doc[$section])) {
-            $errors[] = "$section is already filled in the demo ($who): leave it empty, it is not researched";
+        if ($status !== 'filled' || empty($doc[$section])) {
+            continue;
         }
+        if (isset(DRUG_HEADING_SECTIONS[$section], $filledHeadings[$section])) {
+            // a fixed-heading section is filled per heading: rows at headings the Drug has no row at are allowed
+            foreach ($doc[$section] as $i => $row) {
+                if (drug_export_heading_taken($section, $row, $filledHeadings[$section])) {
+                    $errors[] = "{$section}[$i]: heading " . drug_export_row_heading($section, $row)
+                        . " is already filled in the demo ($who): leave it out, it is not researched";
+                }
+            }
+            continue;
+        }
+        $errors[] = "$section is already filled in the demo ($who): leave it empty, it is not researched";
     }
     foreach ($existing['names'] as $lang => $status) {
         // language 1 is the scientific name: it lives in drug.scientific_name, not in names

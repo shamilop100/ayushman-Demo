@@ -291,6 +291,7 @@ same('state entry: names encode as a JSON object keyed by language, empty sectio
         'names' => array('0' => 'filled', '1' => 'filled', '2' => 'filled', '3' => 'empty', '4' => 'empty', '5' => 'empty', '6' => 'filled'),
         'empty_sections' => array('parts_used', 'natural_content', 'medical_uses_notes', 'experimental_pharmacology',
             'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics', 'pharmacodynamics'),
+        'filled_headings' => array('pharmacovigilance' => array(0)),   // only Side Effects (index 0) has a row
         'schema_errors' => array()),
     array_diff_key($entry, array('sections' => 1)));
 check('state entry: names is a JSON object', strpos(json_encode(drug_export_state_entry(1, 'M', drug_export_assemble($full), array())), '"names":{') !== false);

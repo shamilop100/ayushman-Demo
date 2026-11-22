@@ -504,6 +504,55 @@ same('it removes the remaining Drug', array(), rows('SELECT id FROM drug___singl
 check('and marks the batch undone', rows('SELECT undone_at FROM ai_import_batch WHERE id = ?', array($batch))[0]['undone_at'] !== null);
 same('per-Drug and full undo together restore every table (new part removed too)', array(), changed_tables($start, snapshot()));
 
+// ---- fill per heading: a fixed-heading section the Drug already has gets only its empty headings ----
+$neemPd = function (array $indexes, $text) {
+    $doc = allowlisted(json_decode(file_get_contents(__DIR__ . '/../../ai_research/examples/manjista.json'), true));
+    $doc['drug']['scientific_name'] = 'Azadirachta indica';
+    $doc['drug']['common_name'] = '';
+    foreach ($doc['names'] as $lang => $names) {
+        $doc['names'][$lang] = array();
+    }
+    foreach (DRUG_SECTIONS as $key) {
+        $doc[$key] = array();
+    }
+    foreach ($indexes as $i) {
+        $doc['pharmacovigilance'][] = array('heading' => '', 'sub_heading' => '', 'index' => $i, 'evidence' => 'evidence-based',
+            'sources' => array(array('url' => "https://pubmed.ncbi.nlm.nih.gov/8{$i}/", 'label' => 'PubMed'), array('url' => 'https://www.who.int/m', 'label' => 'WHO')),
+            'notes' => array(array('heading' => '', 'html' => "<p>$text PV $i</p>", 'photo' => '', 'photo_tag' => '', 'evidence' => 'evidence-based',
+                'sources' => array(array('url' => "https://pubmed.ncbi.nlm.nih.gov/8{$i}/", 'label' => 'PubMed')))));
+        $doc['pharmacodynamics'][] = array('heading' => '', 'sub_heading' => '', 'index_sort' => $i, 'evidence' => 'evidence-based',
+            'sources' => array(array('url' => "https://pubmed.ncbi.nlm.nih.gov/7{$i}/", 'label' => 'PubMed')),
+            'notes' => array(array('heading' => '', 'html' => "<p>$text $i</p>", 'photo' => '', 'photo_tag' => '', 'evidence' => 'evidence-based',
+                'sources' => array(array('url' => "https://pubmed.ncbi.nlm.nih.gov/7{$i}/", 'label' => 'PubMed')))));
+    }
+    return $doc;
+};
+list($code, $out) = import_cli(array(fixture_dir(array('azadirachta-indica.json' => $neemPd(array(0), 'Mechanism')))));
+$batchH1 = batch_id_from($out);
+$neemH1 = export_drug(4);
+same('a first fill writes Neem\'s mechanism of action', array(0), array_column($neemH1['pharmacodynamics'], 'index_sort'));
+list($code, $out) = import_cli(array(fixture_dir(array('azadirachta-indica.json' => $neemPd(array(0, 6), 'Second')))));
+$batchH2 = batch_id_from($out);
+same('a second file onto the same section is a fill', array('filled'), array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batchH2)), 'outcome'));
+$neemH2 = export_drug(4);
+check('the report names the heading by its text', strpos($out, 'Drug Interactions') !== false, $out);
+same('only the empty heading is written (Drug Interactions, 6); the existing mechanism row is untouched',
+    array($neemH1['pharmacodynamics'][0], 6), array($neemH2['pharmacodynamics'][0], $neemH2['pharmacodynamics'][1]['index_sort']));
+same('pharmacovigilance too (keyed by index): only the empty heading 6 is added',
+    array($neemH1['pharmacovigilance'][0], 6), array($neemH2['pharmacovigilance'][0], $neemH2['pharmacovigilance'][1]['index']));
+same('nothing else of Neem changes', array_diff_key($neemH1, array('pharmacodynamics' => 1, 'pharmacovigilance' => 1)),
+    array_diff_key($neemH2, array('pharmacodynamics' => 1, 'pharmacovigilance' => 1)));
+list($code, $out) = import_cli(array(fixture_dir(array('azadirachta-indica.json' => $neemPd(array(0, 6), 'Third')))));
+$batchH3 = batch_id_from($out);
+same('a file with only headings Neem already has fills nothing', array('skipped-complete'),
+    array_column(rows('SELECT outcome FROM ai_import_drug WHERE batch_id = ?', array($batchH3)), 'outcome'));
+import_cli(array('--undo', (string) $batchH3));
+list($code, $out) = import_cli(array('--undo', (string) $batchH2, '--drug', '4'));
+same('per-Drug undo of a heading fill works', 0, $code);
+same('and leaves Neem as after the first fill', $neemH1, export_drug(4));
+import_cli(array('--undo', (string) $batchH1));
+same('undoing the heading fills restores every table', array(), changed_tables($start, snapshot()));
+
 // ---- a name row left behind by a deleted Drug does not make a file "existing" ----
 $con->query("INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (999999, 1, 'Testia orphanii')");
 $orphanName = $con->insert_id;

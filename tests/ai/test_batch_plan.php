@@ -39,7 +39,8 @@ file_put_contents("$root/state.json", json_encode(array('drugs' => array(
     array('id' => 2, 'drug_name' => 'Ashwagandha', 'scientific_name' => 'Withania somnifera',
         'names' => array('0' => 'empty', '1' => 'filled', '2' => 'filled'), 'sections' => $sections),
     array('id' => 1, 'drug_name' => 'Manjista', 'scientific_name' => 'Rubia cordifolia',
-        'names' => array('0' => 'filled', '1' => 'filled', '2' => 'empty'), 'sections' => $sections),
+        'names' => array('0' => 'filled', '1' => 'filled', '2' => 'empty'), 'sections' => $sections + array('pharmacodynamics' => 'filled'),
+        'filled_headings' => array('pharmacodynamics' => array(0, 3))),
 ))));
 
 $cmd = array(PHP_BINARY, __DIR__ . '/../../tools/ai/batch_plan.php', "$root/list.txt", '--out-root', $root, '--state', "$root/state.json");
@@ -89,7 +90,9 @@ same('next step from the files already written', array(
 ), array_combine(array_column($plan['drugs'], 'slug'), array_column($plan['drugs'], 'next')));
 same('task line for the researcher', 'Manjista | Rubia cordifolia', $by['rubia-cordifolia']['task']);
 same('existing Drug: its id and what is still empty', array('id' => 1, 'drug_name' => 'Manjista', 'empty_sections' => array('description', 'parts_used'),
-    'empty_languages' => array('2')), $by['rubia-cordifolia']['existing']);
+    'empty_languages' => array('2'), 'empty_headings' => array('pharmacodynamics' => array(1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12))),
+    $by['rubia-cordifolia']['existing']);
+same('a state entry without filled_headings (older export) lists no empty headings', array(), $by['withania-somnifera']['existing']['empty_headings'] ?? null);
 same('new Drug: no existing entry', null, $by['phyllanthus-emblica']['existing']);
 same('paths for every step', array(
     'research' => "$root/research/phyllanthus-emblica.json",

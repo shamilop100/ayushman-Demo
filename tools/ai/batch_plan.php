@@ -21,7 +21,25 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit("CLI only.\n");
 }
-require_once __DIR__ . '/lib/drug_import.php';   // ai_import_normalise_scientific
+require_once __DIR__ . '/lib/drug_import.php';   // ai_import_normalise_scientific, DRUG_HEADING_SECTIONS
+
+/**
+ * For each fixed-heading section the Drug has rows in: the headings it has no row at, which a fill
+ * may still research (ticket 17). An entry without filled_headings (an older export) lists none.
+ */
+function batch_plan_empty_headings(array $entry)
+{
+    $empty = array();
+    foreach (isset($entry['filled_headings']) ? $entry['filled_headings'] : array() as $key => $indexes) {
+        if (isset(DRUG_HEADING_SECTIONS[$key])) {
+            $missing = drug_export_missing_headings($key, $indexes);
+            if ($missing) {
+                $empty[$key] = $missing;
+            }
+        }
+    }
+    return $empty;
+}
 
 $usage = "Usage: tools\\php\\php.exe tools\\ai\\batch_plan.php <list.txt> [--out-root <folder>] [--state <demo_drugs_state.json>]\n";
 $demo = dirname(__DIR__, 2);
@@ -109,6 +127,7 @@ foreach ($lines as $n => $line) {
             'empty_sections' => array_keys($e['sections'], 'empty', true),
             // language 1 is the scientific name, never researched
             'empty_languages' => array_values(array_diff(array_map('strval', array_keys($e['names'], 'empty', true)), array('1'))),
+            'empty_headings' => batch_plan_empty_headings($e),
         );
     }
     // the retry pass counts only if it was written after the first-pass verdicts it retries

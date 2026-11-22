@@ -81,7 +81,9 @@ function researchTask(d) {
     lines.push(
       `This Drug already exists in the demo (Drug ${d.existing.id}, "${d.existing.drug_name}"). Follow rule 2 of the brief:`,
       `research ONLY these empty sections: ${d.existing.empty_sections.join(', ') || '(none)'};`,
-      `and ONLY these empty name languages: ${d.existing.empty_languages.join(', ') || '(none)'}.`,
+      `and ONLY these empty name languages: ${d.existing.empty_languages.join(', ') || '(none)'};`,
+      `and in these filled fixed-heading sections ONLY rows at these empty headings (index_sort, or index for pharmacovigilance; numbers as in the brief): ` +
+        (Object.entries(d.existing.empty_headings || {}).map(([k, v]) => `${k}: ${v.join(', ')}`).join('; ') || '(none)') + '.',
       `Leave every other section and name language as [], and drug.family, synonyms, origin, strength and drug.sources blank.`,
     )
   } else {

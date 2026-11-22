@@ -1,0 +1,204 @@
+{
+    "file": "cyperus-rotundus.json",
+    "claims": [
+        {
+            "path": "drug",
+            "text": "scientific name: Cyperus rotundus; common name: Musta; synonyms: ; origin: ",
+            "evidence": "",
+            "needs_two_publications": false,
+            "sources": []
+        },
+        {
+            "path": "clinical_pharmacology[0]",
+            "text": "clinical_pharmacology: heading: Rhizome extract (stilbenes, with piperine) in obese adults",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "PMC: Majeed 2025, Cyperus rotundus extract in obesity",
+                    "pmid": "41305713"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[0].notes[0]",
+            "text": "Randomized, double-blind, placebo-controlled trial: 96 obese participants took 500 mg of a standardized Cyperus rotundus extract (6-8% stilbenes: scirpusin A, scirpusin B, piceatannol) with 5 mg piperine twice daily for 90 days, with a prescribed diet and exercise regimen. Body weight, BMI, waist and hip circumference and serum lipid parameters improved significantly versus placebo. No adverse events were reported and laboratory parameters stayed within normal ranges.",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "PMC: Majeed 2025, Cyperus rotundus extract in obesity",
+                    "pmid": "41305713"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[1]",
+            "text": "clinical_pharmacology: heading: Rhizome extract (piceatannol, scirpusin A and B) in obese adults, pilot study",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "PMC: Majeed 2022, anti-obesity potential of Cyperus rotundus extract",
+                    "pmid": "35177914"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[1].notes[0]",
+            "text": "Randomized, double-blind, parallel-group, placebo-controlled pilot study: 30 obese individuals (BMI 30 to 40 kg/m2) received a rhizome extract standardized to 5% total stilbenoids for 90 days. Body weight reduced, with significant decreases in waist circumference and BMI and improved serum lipid profile. The extract was well tolerated and no adverse effects were reported.",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "PMC: Majeed 2022, anti-obesity potential of Cyperus rotundus extract",
+                    "pmid": "35177914"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2]",
+            "text": "clinical_pharmacology: heading: Topical essential oil for unwanted axillary hair",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
+                    "label": "PubMed: Mohammed 2014, topical Cyperus rotundus oil vs Alexandrite laser",
+                    "pmid": "24408514"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2].notes[0]",
+            "text": "Randomized open-label pilot study: 65 participants with unwanted axillary hair were randomized to topical C. rotundus essential oil, saline or Alexandrite laser (60 completed). Results did not differ significantly between the oil and the laser; the oil was significantly better for decreased growth of white hair. No side effects were detected.",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
+                    "label": "PubMed: Mohammed 2014, topical Cyperus rotundus oil vs Alexandrite laser",
+                    "pmid": "24408514"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[3]",
+            "text": "clinical_pharmacology: heading: Topical essential oil for axillary hyperpigmentation",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
+                    "label": "PubMed: Mohammed 2022, Cyperus rotundus oil for axillary hyperpigmentation",
+                    "pmid": "34618367"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[3].notes[0]",
+            "text": "Randomized, double-blind, active- and placebo-controlled study: 153 participants were assigned to C. rotundus essential oil, hydroquinone or placebo (cold cream). The oil had a depigmenting effect significantly better than placebo; it did not differ significantly from hydroquinone in depigmentation, and was significantly better for anti-inflammatory effect and decrease in hair growth.",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
+                    "label": "PubMed: Mohammed 2022, Cyperus rotundus oil for axillary hyperpigmentation",
+                    "pmid": "34618367"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[4]",
+            "text": "clinical_pharmacology: heading: Topical essential oil for pain and erythema after laser hair removal",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34132024/",
+                    "label": "PubMed: Mohammed 2022, Cyperus rotundus oil after laser hair removal",
+                    "pmid": "34132024"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[4].notes[0]",
+            "text": "Randomized study: 153 participants were randomized to topical C. rotundus essential oil, hydrocortisone or saline for pain and erythema after laser hair removal. The oil and hydrocortisone did not differ significantly in anti-inflammatory effect; the oil showed a statistically significant analgesic advantage.",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34132024/",
+                    "label": "PubMed: Mohammed 2022, Cyperus rotundus oil after laser hair removal",
+                    "pmid": "34132024"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[5]",
+            "text": "clinical_pharmacology: heading: Three-herb powder (Mentha longifolia, Cyperus rotundus, Zingiber officinale) in irritable bowel syndrome",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23707209/",
+                    "label": "PubMed: Sahib 2013, herbal combination in IBS",
+                    "pmid": "23707209"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[5].notes[0]",
+            "text": "Prospective randomised clinical study: 40 patients with IBS received mebeverine or a capsule of fine powders of Mentha longifolia, Cyperus rotundus and Zingiber officinale for 8 weeks. The herbal combination improved all IBS symptom scores, comparable to mebeverine, and no adverse effects were reported. The effect cannot be attributed to Cyperus rotundus alone.",
+            "evidence": "evidence-based",
+            "needs_two_publications": false,
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23707209/",
+                    "label": "PubMed: Sahib 2013, herbal combination in IBS",
+                    "pmid": "23707209"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[0]",
+            "text": "pharmacovigilance: heading: Side Effects",
+            "evidence": "evidence-based",
+            "needs_two_publications": true,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "PMC: Majeed 2025, Cyperus rotundus extract in obesity",
+                    "pmid": "41305713"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "PMC: Majeed 2022, anti-obesity potential of Cyperus rotundus extract",
+                    "pmid": "35177914"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[0].notes[0]",
+            "text": "Human trial reports: In two separate 90-day randomized placebo-controlled trials of an oral rhizome extract in obese adults (96 and 30 participants), no adverse events were reported. Both trials were conducted by the same research group and used standardized stilbene extracts; the findings do not cover other preparations or longer use.",
+            "evidence": "evidence-based",
+            "needs_two_publications": true,
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "PMC: Majeed 2025, Cyperus rotundus extract in obesity",
+                    "pmid": "41305713"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "PMC: Majeed 2022, anti-obesity potential of Cyperus rotundus extract",
+                    "pmid": "35177914"
+                }
+            ]
+        }
+    ]
+}

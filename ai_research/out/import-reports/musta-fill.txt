@@ -1,0 +1,13 @@
+Batch 626
+imported (0)
+filled (1)
+  Musta (Cyperus rotundus) [Drug 503]  cyperus-rotundus.json  - filled: clinical_pharmacology
+skipped-complete (0)
+skipped-existing (0)
+maybe-duplicate (0)
+not-enough-evidence (0)
+invalid (0)
+failed (0)
+Using the placeholder image No_Image.png (1): upload a real image in the admin
+  Musta (Cyperus rotundus) [Drug 503]
+Undo this batch: tools\php\php.exe tools\ai\import_drugs.php --undo 626

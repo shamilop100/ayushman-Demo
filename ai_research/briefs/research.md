@@ -25,7 +25,7 @@ The API (Ayurvedic Pharmacopoeia of India, Part I) is the official standard for 
 1. Read `ai_research/library/api/index.json`. If `monographs` has an entry whose `scientific_name` is this Drug's, find its `volume` in `volumes`.
 2. Read the monograph's pages (`pages`: first and last) from the PDF in `ai_research/library/api/` (the volume's `file`) with the Read tool's `pages` parameter. Read nothing else from the volume.
 3. Take from it what it states: Sanskrit and regional names (its synonyms and regional-language names), the part used, the description, identity and purity tests (foreign matter, total ash, acid-insoluble ash, alcohol- and water-soluble extractive, volatile oil, ...) as `lab_values`, the constituents, the properties and action, the important formulations, the therapeutic uses, and the dose.
-4. Cite it as `{"url": "<the volume's url>", "label": "API Part I Vol III, Musta, p. 122", "page": 122}`: `url` exactly as the index gives it, the page where the claim is stated in `page` and in the label.
+4. Cite it as the book, without a url: `{"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131", "page": 145, "library": "api-1-3"}`. `library` is the volume's `id` from the index (it is what makes this book count as evidence; without it a book counts only for traditional use). The label is the volume's `label` plus the page number **printed on the page** (what a reader of the book looks up); `page` is the **PDF page** you read it on (what the validator opens). Do not cite the website the PDF was downloaded from.
 5. Then search the web as below for everything the monograph does not cover, and for journal evidence.
 
 If the index has no monograph for this Drug, or no volumes yet, skip this step.
@@ -42,7 +42,7 @@ Only these count (`ai_research/sources.json`), in this order of preference:
 
 | Tier | Use for | Domains |
 |---|---|---|
-| 1 Evidence-based | everything; always preferred | ncbi.nlm.nih.gov (PubMed, PMC, LiverTox), pcimh.gov.in (Ayurvedic/Unani/Siddha Pharmacopoeia of India; read from the local library, see above), who.int, cb.imsc.res.in (IMPPAT), nccih.nih.gov |
+| 1 Evidence-based | everything; always preferred | ncbi.nlm.nih.gov (PubMed, PMC, LiverTox), the Ayurvedic Pharmacopoeia of India (cited as the book from the local library, see above; pcimh.gov.in pages count too), who.int, cb.imsc.res.in (IMPPAT), nccih.nih.gov |
 | 2 Taxonomy and names | scientific name, synonyms, family, origin, names | powo.science.kew.org, frlht.org (ENVIS/FRLHT regional names); wikidata.org (**names and taxonomy only**); indiabiodiversity.org, nmpb.nic.in (**names only**) |
 | 3 Legal status | legal status | iucnredlist.org, cites.org, fssai.gov.in, ayush.gov.in |
 | 4 Classical | only when nothing above covers the field | a classical text, cited by label with `"url": ""` (e.g. "Bhavaprakasha Nighantu, Guduchyadi Varga"), and only on a claim with `"evidence": "traditional-use"` |

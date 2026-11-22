@@ -34,7 +34,6 @@ function write_json($name, $value)
     file_put_contents($path, json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     return $path;
 }
-$apiUrl = TEST_API_URL;
 $library = api_library_fixture($dir);
 function cli($script, array $args)
 {
@@ -264,10 +263,10 @@ same('nothing is blanked once every source is judged supported', 0, $rRt['summar
 
 // ---- the API library: the validator reads the local copy (ticket 12) ---------------------------
 $api = two_sites(manjista_as('Testapi', 'Testia apii'));
-$apiSource = array('url' => $apiUrl, 'label' => 'API Part I Vol III, Testapi, p. 122', 'page' => 122);
+$apiSource = api_source(122);
 $api['medical_uses'][0]['dosage'] = '3-6 g (powder)';
 $api['medical_uses'][0]['sources'] = array($apiSource);
-$api['lab_values'][0]['sources'] = array(array('url' => $apiUrl, 'label' => 'API Part I Vol III, Testapi'));   // no page
+$api['lab_values'][0]['sources'] = array(api_source());   // no page
 $apiFile = write_json('testia-apii.json', $api);
 list($code, $out) = cli('list_claims.php', array($apiFile));
 $apiClaims = array();
@@ -286,9 +285,11 @@ check('a web source carries no local copy', !isset($apiClaims['natural_content[0
 list($vApi, $rApi) = apply_doc('testia-apii', $api, verdicts_for($api));
 same('a supported pharmacopoeia dose stays on one site', '3-6 g (powder)', $vApi['medical_uses'][0]['dosage']);
 same('the page stays on the source', 122, $vApi['medical_uses'][0]['sources'][0]['page']);
+same('a lab value cited only to the library book survives when supported', array($api['lab_values'][0]['test_name'], 'api-1-3'),
+    array($vApi['lab_values'][0]['test_name'], $vApi['lab_values'][0]['sources'][0]['library']));
 $apiPlus = $api;
 $apiPlus['medical_uses'][0]['sources'][] = array('url' => 'https://pubmed.ncbi.nlm.nih.gov/77/', 'label' => 'PubMed');
-list($vApi2) = apply_doc('testia-apii', $apiPlus, verdicts_for($apiPlus, array('medical_uses[0]' => array($apiUrl => 'unsupported'))));
+list($vApi2) = apply_doc('testia-apii', $apiPlus, verdicts_for($apiPlus, array('medical_uses[0]' => array($apiSource['label'] => 'unsupported'))));
 same('a dose whose pharmacopoeia source is unsupported needs two sites again', '', $vApi2['medical_uses'][0]['dosage']);
 
 // ---- research targets: a target emptied by validation gets a searched line (ticket 13) -----------

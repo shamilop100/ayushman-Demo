@@ -62,16 +62,26 @@ function manjista_as($common, $scientific)
     return searched_for_empty(allowlisted($doc));
 }
 
-/** The API library volume the tests cite (ticket 12). */
-const TEST_API_URL = 'https://pcimh.gov.in/WriteReadData/api-part1-vol3.pdf';
+/** A citation of the test library volume (ticket 12): the book, no url. */
+function api_source($page = null)
+{
+    $s = array('url' => '', 'label' => 'Ayurvedic Pharmacopoeia of India, Part I, Vol. III' . ($page !== null ? ", p. $page" : ''));
+    if ($page !== null) {
+        $s['page'] = $page;
+    }
+    $s['library'] = 'api-1-3';
+    return $s;
+}
 
 /** Write a library index with one volume holding one monograph (Testia apii, pages 120-124) to $dir; returns its path. */
 function api_library_fixture($dir)
 {
     $path = $dir . DIRECTORY_SEPARATOR . 'library.json';
     file_put_contents($path, json_encode(array(
-        'volumes' => array(array('id' => 'api-1-3', 'label' => 'API Part I Vol III', 'url' => TEST_API_URL, 'file' => 'api-part1-vol3.pdf')),
-        'monographs' => array(array('scientific_name' => 'Testia apii', 'name' => 'Testapi', 'volume' => 'api-1-3', 'pages' => array(120, 124))),
+        'volumes' => array(array('id' => 'api-1-3', 'label' => 'Ayurvedic Pharmacopoeia of India, Part I, Vol. III',
+            'file' => 'api-part1-vol3.pdf', 'downloaded_from' => 'https://example.org/API-Vol-3.pdf')),
+        'monographs' => array(array('scientific_name' => 'Testia apii', 'synonyms' => array('Testia oldnamii'), 'name' => 'Testapi',
+            'volume' => 'api-1-3', 'pages' => array(120, 124))),
     ), JSON_UNESCAPED_SLASHES));
     return $path;
 }

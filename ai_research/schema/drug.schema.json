@@ -279,14 +279,15 @@
       "enum": ["", "evidence-based", "traditional-use"]
     },
     "source": {
-      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link). page: optional, the page of a PDF (e.g. a pharmacopoeia volume from ai_research/library); not stored, so the label names the page too.",
+      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link). page: optional, the page of a PDF. library: optional, the id of a volume in ai_research/library/api/index.json (a pharmacopoeia cited as the book, with url \"\"); counts for any claim. Neither is stored, so the label names the book and the page.",
       "type": "object",
       "additionalProperties": false,
       "required": ["url", "label"],
       "properties": {
         "url": {"type": "string"},
         "label": {"type": "string"},
-        "page": {"type": "integer"}
+        "page": {"type": "integer"},
+        "library": {"type": "string"}
       }
     },
     "sources": {"type": "array", "items": {"$ref": "#/definitions/source"}},

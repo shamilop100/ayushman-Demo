@@ -2,9 +2,10 @@
 /*
  * The pharmacopoeia library (ticket 12): local copies of the Ayurvedic Pharmacopoeia of India,
  * which pcimh.gov.in does not serve to automated readers. ai_research/library/api/index.json:
- *   {"volumes": [{id, label, url, file}], "monographs": [{scientific_name, name, volume, pages: [first, last]}]}
- * A volume's url is its official https address (what sources cite); file is the PDF's name in the
- * index's folder. A library is the loaded index (drug_library_load), passed around as an array.
+ *   {"volumes": [{id, label, file, downloaded_from}], "monographs": [{scientific_name, name, volume, pages: [first, last]}]}
+ * A volume is cited as the book, without a url: {"url": "", "label": "<volume label>, p. N", "page": N,
+ * "library": "<volume id>"}. file is the PDF's name in the index's folder; downloaded_from records where
+ * the copy came from (audit only, never cited). A library is the loaded index (drug_library_load).
  */
 
 function drug_library_default_path()
@@ -30,8 +31,8 @@ function drug_library_load($path = null)
     $dir = str_replace('\\', '/', realpath(dirname($path)));
     $volumes = array();
     foreach ($json['volumes'] as $v) {
-        if (!is_array($v) || !isset($v['id'], $v['url'], $v['file'], $v['label'])) {
-            throw new RuntimeException("$path: every volume needs id, label, url and file");
+        if (!is_array($v) || !isset($v['id'], $v['file'], $v['label'])) {
+            throw new RuntimeException("$path: every volume needs id, label and file");
         }
         if ($v['file'] !== basename(str_replace('\\', '/', $v['file']))) {
             throw new RuntimeException("$path: volume {$v['id']}: file must be a file name in the index's folder, not a path");
@@ -53,45 +54,37 @@ function drug_library_name_key($scientificName)
     return strtolower(trim(preg_replace('/\s+/', ' ', $scientificName)));
 }
 
+/** Is this monograph about the Drug? Its scientific name or one of the synonyms the book gives (e.g. Emblica officinalis = Phyllanthus emblica). */
+function drug_library_monograph_is_for(array $monograph, $scientificName)
+{
+    $names = array_merge(array($monograph['scientific_name']), isset($monograph['synonyms']) ? (array) $monograph['synonyms'] : array());
+    return in_array(drug_library_name_key($scientificName), array_map('drug_library_name_key', $names), true);
+}
+
 /** The library cut down to the volumes that hold this Drug's monograph: the ones its dose may stand on (ticket 15). */
 function drug_library_for_drug(array $library, $scientificName)
 {
     $volumes = array();
     foreach ($library['monographs'] as $m) {
-        if (drug_library_name_key($m['scientific_name']) === drug_library_name_key($scientificName)) {
+        if (drug_library_monograph_is_for($m, $scientificName)) {
             $volumes[$m['volume']] = $library['volumes'][$m['volume']];
         }
     }
     return array('volumes' => $volumes, 'monographs' => $library['monographs']);
 }
 
-/** The url without its #fragment (a PDF link may carry #page=N). */
-function drug_library_url_key($url)
-{
-    $hash = strpos($url, '#');
-    return $hash === false ? $url : substr($url, 0, $hash);
-}
-
-/** The library volume a source cites, or null. */
+/** The library volume a source cites (its `library` field), or null. */
 function drug_library_volume_of(array $source, array $library)
 {
-    $key = drug_library_url_key(trim($source['url']));
-    if ($key === '') {
-        return null;
-    }
-    foreach ($library['volumes'] as $v) {
-        if (drug_library_url_key($v['url']) === $key) {
-            return $v;
-        }
-    }
-    return null;
+    $id = isset($source['library']) ? (string) $source['library'] : '';
+    return $id !== '' && isset($library['volumes'][$id]) ? $library['volumes'][$id] : null;
 }
 
 /** The monograph pages [first, last] of a Drug in a volume, or null. */
 function drug_library_monograph_pages($scientificName, $volumeId, array $library)
 {
     foreach ($library['monographs'] as $m) {
-        if ($m['volume'] === $volumeId && drug_library_name_key($m['scientific_name']) === drug_library_name_key($scientificName)) {
+        if ($m['volume'] === $volumeId && drug_library_monograph_is_for($m, $scientificName)) {
             return $m['pages'];
         }
     }

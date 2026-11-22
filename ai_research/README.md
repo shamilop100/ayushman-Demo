@@ -43,12 +43,12 @@ tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-neg
 
 ## API library
 
-`library/api/`: local copies of the Ayurvedic Pharmacopoeia of India, Part I (ticket 12). pcimh.gov.in cannot be fetched automatically (broken certificate chain), so the admins download the volumes once from the official site into this folder; the PDFs are git-ignored, `index.json` is committed:
+`library/api/`: local copies of the Ayurvedic Pharmacopoeia of India, Part I (ticket 12). pcimh.gov.in cannot be fetched automatically (broken certificate chain), so the admins put the volumes in this folder; the PDFs are git-ignored, `index.json` is committed. A volume is cited as the book, without a url (the copies were downloaded from a mirror, which is never cited):
 
-- `volumes`: `id`, `label`, `url` (the official https address of the PDF, which sources cite), `file` (the PDF's name here).
+- `volumes`: `id`, `label` (the book as cited, e.g. "Ayurvedic Pharmacopoeia of India, Part I, Vol. III"), `file` (the PDF's name here), `downloaded_from` (audit only).
 - `monographs`: `scientific_name`, `name`, `volume`, `pages` (`[first, last]` as the PDF viewer numbers them).
 
-The researcher reads a Drug's monograph first and cites `{"url": <volume url>, "label": "API Part I Vol III, Musta, p. 122", "page": 122}`. `list_claims.php` gives such a source a `local` entry (absolute file, page, monograph pages), so the validator reads the same pages. A dose the monograph states may stand on that one source (ticket 15); pharmacovigilance and legal status still need two sites. `check_research.php`, `list_claims.php` and `apply_validation.php` take `--library <index.json>` (default `library/api/index.json`).
+The researcher reads a Drug's monograph first and cites `{"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131", "page": 145, "library": "api-1-3"}` (label: the printed page; `page`: the PDF page). A url-less source with `library` naming a volume of the index counts for any claim (other books only for traditional use), and all pages of one volume are one site. `list_claims.php` gives such a source a `local` entry (absolute file, page, monograph pages), so the validator reads the same pages. A dose the monograph states may stand on that one source (ticket 15); pharmacovigilance and legal status still need two sites. `check_research.php`, `list_claims.php` and `apply_validation.php` take `--library <index.json>` (default `library/api/index.json`).
 
 ## Validation (one Drug)
 

@@ -6,6 +6,7 @@
  *  - HTML: reduced to what the admin's editor (TinyMCE: bold, italic, underline, sup, sub) produces.
  */
 require_once __DIR__ . '/drug_export.php';   // DRUG_SECTIONS
+require_once __DIR__ . '/drug_library.php';  // the pharmacopoeia library: its volumes count as sources
 
 /** Sections that are lists of standalone notes rather than table rows. */
 const DRUG_NOTE_SECTIONS = array('description', 'medical_uses_notes');
@@ -16,10 +17,12 @@ function drug_clean_allowlist_path()
 }
 
 /**
+ * @param array|null $library the pharmacopoeia library whose volumes count (default: ai_research/library/api/index.json)
  * @return array ['domains' => domain => tier, 'names_only' => domains that count for names and taxonomy only,
- *                'vernacular_only' => domains that count for names only, 'name_sources' => the sites a name may come from]
+ *                'vernacular_only' => domains that count for names only, 'name_sources' => the sites a name may come from,
+ *                'library_volumes' => ids of the library volumes a book citation may name]
  */
-function drug_clean_allowlist_load($path = null)
+function drug_clean_allowlist_load($path = null, array $library = null)
 {
     $path = $path ?: drug_clean_allowlist_path();
     $json = json_decode((string) @file_get_contents($path), true);
@@ -34,6 +37,7 @@ function drug_clean_allowlist_load($path = null)
         'names_only' => $list('names_only'),
         'vernacular_only' => $list('vernacular_only'),
         'name_sources' => $list('name_sources'),
+        'library_volumes' => array_keys(($library ?: drug_library_load())['volumes']),
     );
 }
 
@@ -48,12 +52,16 @@ function drug_clean_host_in($host, $domain)
  * Does this source count? A url must be https on an allowlisted domain (or a subdomain of one);
  * names-only domains (Wikidata) count only for a name or the Drug's taxonomy ($forNames 'names' or
  * 'taxonomy'), vernacular-only domains only for a name ('names').
- * A source without a url (a book, e.g. a Classical text) counts only for a traditional-use claim.
+ * A source without a url (a book, e.g. a Classical text) counts only for a traditional-use claim,
+ * unless it names a volume of the pharmacopoeia library (`library`): that book counts for any claim.
  * @param string|false $forNames 'names' (names.*), 'taxonomy' (the Drug: drug.sources), or false (any other claim)
  */
 function drug_clean_source_counts(array $source, $evidence, array $allowlist, $forNames)
 {
     $url = trim($source['url']);
+    if ($url === '' && isset($source['library'])) {
+        return in_array((string) $source['library'], isset($allowlist['library_volumes']) ? $allowlist['library_volumes'] : array(), true);
+    }
     if ($url === '') {
         return trim($source['label']) !== '' && $evidence === 'traditional-use';
     }
@@ -80,9 +88,15 @@ function drug_clean_source_counts(array $source, $evidence, array $allowlist, $f
     return false;
 }
 
-/** The site a source comes from: its host without "www.", or "book: <label>" for a source without a url. */
+/**
+ * The site a source comes from: its host without "www.", "library: <volume id>" for a library book
+ * (every page of a volume is one site), or "book: <label>" for another source without a url.
+ */
 function drug_clean_site(array $source)
 {
+    if (trim($source['url']) === '' && isset($source['library'])) {
+        return 'library: ' . $source['library'];
+    }
     $host = strtolower((string) parse_url($source['url'], PHP_URL_HOST));
     return $host !== '' ? preg_replace('/^www\./', '', $host) : 'book: ' . strtolower(trim($source['label']));
 }
@@ -95,7 +109,7 @@ function drug_clean_sources(array $sources, $evidence, array $allowlist, $forNam
         if (drug_clean_source_counts($s, $evidence, $allowlist, $forNames)) {
             $kept[] = $s;
         } else {
-            $what = $s['url'] !== '' ? $s['url'] : '"' . $s['label'] . '" (no url; only counts for traditional-use)';
+            $what = $s['url'] !== '' ? $s['url'] : '"' . $s['label'] . '" (no url; only counts for traditional-use, or as a volume of the library index)';
             $log[] = "$path: source $what does not count";
         }
     }

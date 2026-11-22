@@ -72,6 +72,9 @@ function drug_research_off_list_name_sources(array $names, array $allowlist)
     foreach ($names as $lang => $list) {
         foreach ($list as $i => $n) {
             foreach ($n['sources'] as $s) {
+                if (trim($s['url']) === '' && isset($s['library'])) {
+                    continue;   // the API monograph (a library volume) is a name source
+                }
                 $host = strtolower((string) parse_url($s['url'], PHP_URL_HOST));
                 $listed = false;
                 foreach ($allowlist['name_sources'] as $domain) {

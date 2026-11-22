@@ -98,7 +98,13 @@ if ($key === '') {
     }
 }
 
-$allowlist = drug_clean_allowlist_load();
+try {
+    $library = drug_library_load($libraryPath);
+} catch (RuntimeException $e) {
+    $errors[] = $e->getMessage();
+    $finish();
+}
+$allowlist = drug_clean_allowlist_load(null, $library);
 list($clean, $blanked, $coreSupported) = drug_clean_document($doc, $allowlist, $log);
 foreach ($log as $line) {
     $errors[] = $line;
@@ -112,12 +118,6 @@ foreach (drug_research_wrong_script_names($doc['names']) as list($path, $lang, $
         . implode(' or ', DRUG_RESEARCH_NAME_SCRIPTS[$lang]) . '; Latin = a transliteration the source labels with that language)';
 }
 
-try {
-    $library = drug_library_load($libraryPath);
-} catch (RuntimeException $e) {
-    $errors[] = $e->getMessage();
-    $finish();
-}
 $doseLibrary = drug_library_for_drug($library, $doc['drug']['scientific_name']);
 // spec decision 3: dosage, pharmacovigilance and legal status need two sources from different sites
 // (a dose counts only the medical use's or dosage form's own sources; see drug_validation_two_site_sources)

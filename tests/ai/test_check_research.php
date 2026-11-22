@@ -31,7 +31,6 @@ function write_json($name, $value)
     file_put_contents($path, is_string($value) ? $value : json_encode($value, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     return $path;
 }
-$apiUrl = TEST_API_URL;
 $library = api_library_fixture($dir);
 
 /** Run the checker; returns [exit code, output]. */
@@ -208,26 +207,43 @@ check('a PMC paper is a name source', strpos($out, 'names.5[') === false, $out);
 // ---- a dose from the library's pharmacopoeia may stand on that one source (ticket 15) --------
 $api = two_sites(manjista_as('Testapi', 'Testia apii'));
 $api['medical_uses'][0]['dosage'] = '3-6 g (powder)';
-$api['medical_uses'][0]['sources'] = array(array('url' => $apiUrl, 'label' => 'API Part I Vol III, Testapi, p. 122', 'page' => 122));
+$api['medical_uses'][0]['sources'] = array(api_source(122));
+$api['lab_values'][0]['sources'] = array(api_source(123));      // the book counts for an evidence-based claim too
+$api['lab_values'][0]['notes'][0]['sources'] = array();
+$api['names']['2'][] = array('value' => 'Testamusta', 'sources' => array(api_source(121)));   // and for a name
 list($code, $out) = check_cli(write_json('testia-apii.json', $api), $state);
 same('a dose cited from the library pharmacopoeia alone passes', 0, $code);
+check('the library book counts for an evidence-based claim and a name', strpos($out, 'lab_values[0]') === false && strpos($out, 'names.2[') === false, $out);
+$unknown = $api;
+$unknown['lab_values'][0]['sources'][0]['library'] = 'api-9-9';
+list($code, $out) = check_cli(write_json('testia-apii.json', $unknown), $state);
+check('a book citing a volume the library does not have does not count', $code === 1 && strpos($out, 'lab_values[0]') !== false, $out);
+$book = $api;
+unset($book['lab_values'][0]['sources'][0]['library']);
+list($code, $out) = check_cli(write_json('testia-apii.json', $book), $state);
+check('the same book without the library field counts only for traditional use', $code === 1 && strpos($out, 'lab_values[0]') !== false, $out);
 $api['medical_uses'][0]['sources'] = array(array('url' => 'https://pcimh.gov.in/other.pdf', 'label' => 'pcimh page'));
 list($code, $out) = check_cli(write_json('testia-apii.json', $api), $state);
 same('a dose from a pcimh page that is not a library volume still needs two sites', 1, $code);
 $other = two_sites(manjista_as('Testother', 'Testia otherii'));   // no monograph for it in the volume
 $other['medical_uses'][0]['dosage'] = '3-6 g (powder)';
-$other['medical_uses'][0]['sources'] = array(array('url' => $apiUrl, 'label' => 'API Part I Vol III, p. 122', 'page' => 122));
+$other['medical_uses'][0]['sources'] = array(api_source(122));
 list($code, $out) = check_cli(write_json('testia-otherii.json', $other), $state);
 same('a dose from a library volume without a monograph of this Drug still needs two sites', 1, $code);
-$api['medical_uses'][0]['sources'] = array(array('url' => $apiUrl, 'label' => 'API Part I Vol III, Testapi, p. 122', 'page' => 122));
-$api['pharmacovigilance'][0]['sources'] = array(array('url' => $apiUrl, 'label' => 'API Part I Vol III', 'page' => 123));
+$syn = two_sites(manjista_as('Testsyn', 'Testia oldnamii'));    // the book's name for it is a synonym
+$syn['medical_uses'][0]['dosage'] = '3-6 g (powder)';
+$syn['medical_uses'][0]['sources'] = array(api_source(122));
+list($code, $out) = check_cli(write_json('testia-oldnamii.json', $syn), $state);
+same('a Drug matching a monograph by a synonym the book gives gets the one-source dose', 0, $code);
+$api['medical_uses'][0]['sources'] = array(api_source(122));
+$api['pharmacovigilance'][0]['sources'] = array(api_source(123), api_source(124));   // two pages of one book: one site
 $api['pharmacovigilance'][0]['notes'][0]['sources'] = array();
 list($code, $out) = check_cli(write_json('testia-apii.json', $api), $state);
 same('pharmacovigilance from the pharmacopoeia alone still needs two sites', 1, $code);
 check('only the pharmacovigilance row is named', strpos($out, 'pharmacovigilance[0]') !== false && strpos($out, 'medical_uses[0]') === false, $out);
 
 // ---- a broken library index is an error, never silently ignored ------------------------------
-$badLib = write_json('badlib.json', array('volumes' => array(array('id' => 'v', 'label' => 'x', 'url' => $apiUrl, 'file' => '../../secret.pdf')),
+$badLib = write_json('badlib.json', array('volumes' => array(array('id' => 'v', 'label' => 'x', 'file' => '../../secret.pdf')),
     'monographs' => array()));
 $p = proc_open(array(PHP_BINARY, __DIR__ . '/../../tools/ai/check_research.php', write_json('testia-goodii.json', two_sites(manjista_as('Testgood', 'Testia goodii'))),
     '--state', $state, '--library', $badLib), array(1 => array('pipe', 'w'), 2 => array('pipe', 'w')), $pipes, dirname(__DIR__, 2));

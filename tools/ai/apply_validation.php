@@ -68,7 +68,7 @@ try {
 } catch (RuntimeException $e) {
     apply_fail($e->getMessage());
 }
-list($validated, $report) = drug_validation_apply($doc, $all, drug_clean_allowlist_load(), $library);
+list($validated, $report) = drug_validation_apply($doc, $all, drug_clean_allowlist_load(null, $library), $library);
 if (!is_dir($outDir) && !mkdir($outDir, 0755, true)) {
     apply_fail("cannot create $outDir");
 }

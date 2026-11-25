@@ -17,8 +17,8 @@ Files for the AI research pipeline. Spec and tickets: `ayushman demo\.scratch\ai
 From the `demo` folder:
 
 ```
-tools\php\php.exe tools\ai\export_drugs.php            # writes examples\manjista.json + examples\demo_drugs_state.json
-tools\php\php.exe tools\ai\export_drugs.php --drug 2   # one Drug's JSON to stdout
+.venv\Scripts\python tools\ai\export_drugs.py            # writes examples\manjista.json + examples\demo_drugs_state.json
+.venv\Scripts\python tools\ai\export_drugs.py --drug 2   # one Drug's JSON to stdout
 ```
 
 - `examples/manjista.json`: the real Manjista record, used as the one-shot example and test fixture.
@@ -33,12 +33,12 @@ The exporter runs SELECTs only, inside a read-only transaction, reads the DB log
 - Gate every file it writes:
 
 ```
-tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-negundo.json
+.venv\Scripts\python tools\ai\check_research.py ai_research\out\research\vitex-negundo.json
 ```
 
   Errors: not schema-valid, wrong file name, a source that does not count or a claim without one, a dosage / pharmacovigilance / legal status claim citing fewer than two independent publications (a dose citing a library pharmacopoeia volume, or a legal status cited from the own page of the authority it names, may stand on it alone), a legal status of "not listed", a filled section or name language of an existing Drug researched, an empty research target without a `searched` line, a name in the wrong script for its language. A warning (not an error) when a new Drug would be not-enough-evidence. `out/` is committed: it is the audit trail of what the AI produced.
 
-- Research targets (ticket 13): `parts_used`, `basic_pharmacology`, `lab_values`, `important_formulations`, `dosage_forms`, `pharmacovigilance`, `pharmacodynamics`, `food_forms` (ticket 17). Each must be filled or have a `searched` line (`{"section", "note"}`: what was searched, why nothing qualified); for an existing Drug only the targets empty in the demo. `searched` is never imported. Research and validated files written before tickets 13 and 14 (the 5 review Drugs) have no `searched` lines and fail the current gate; `batch_plan.php` still counts a validated file as done, and a Drug is redone by deleting its files (see Batch).
+- Research targets (ticket 13): `parts_used`, `basic_pharmacology`, `lab_values`, `important_formulations`, `dosage_forms`, `pharmacovigilance`, `pharmacodynamics`, `food_forms` (ticket 17). Each must be filled or have a `searched` line (`{"section", "note"}`: what was searched, why nothing qualified); for an existing Drug only the targets empty in the demo. `searched` is never imported. Research and validated files written before tickets 13 and 14 (the 5 review Drugs) have no `searched` lines and fail the current gate; `batch_plan.py` still counts a validated file as done, and a Drug is redone by deleting its files (see Batch).
 - Names (ticket 14): one source per name, only from the allowlist's `name_sources` (the API monograph, FRLHT/ENVIS, Wikidata, indiabiodiversity.org, nmpb.nic.in, PMC/PubMed); Wikidata counts for names and the Drug's taxonomy only (`names_only`), indiabiodiversity.org and nmpb.nic.in for names only (`vernacular_only`). Scripts: English Latin; Sanskrit and Hindi Devanagari; Urdu Arabic script; Tamil and Malayalam their own; or a Latin transliteration the source labels with the language.
 
 ## API library
@@ -48,16 +48,16 @@ tools\php\php.exe tools\ai\check_research.php ai_research\out\research\vitex-neg
 - `volumes`: `id`, `label` (the book as cited, e.g. "Ayurvedic Pharmacopoeia of India, Part I, Vol. III"), `file` (the PDF's name here), `downloaded_from` (audit only).
 - `monographs`: `scientific_name`, `name`, `volume`, `pages` (`[first, last]` as the PDF viewer numbers them).
 
-The researcher reads a Drug's monograph first and cites `{"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131", "page": 145, "library": "api-1-3"}` (label: the printed page; `page`: the PDF page). A url-less source with `library` naming a volume of the index counts for any claim (other books only for traditional use), and all pages of one volume are one publication. `list_claims.php` gives such a source a `local` entry (absolute file, page, monograph pages), so the validator reads the same pages. A dose the monograph states may stand on that one source (ticket 15); pharmacovigilance and legal status still need two publications. `check_research.php`, `list_claims.php` and `apply_validation.php` take `--library <index.json>` (default `library/api/index.json`).
+The researcher reads a Drug's monograph first and cites `{"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131", "page": 145, "library": "api-1-3"}` (label: the printed page; `page`: the PDF page). A url-less source with `library` naming a volume of the index counts for any claim (other books only for traditional use), and all pages of one volume are one publication. `list_claims.py` gives such a source a `local` entry (absolute file, page, monograph pages), so the validator reads the same pages. A dose the monograph states may stand on that one source (ticket 15); pharmacovigilance and legal status still need two publications. `check_research.py`, `list_claims.py` and `apply_validation.py` take `--library <index.json>` (default `library/api/index.json`).
 
 ## Validation (one Drug)
 
 The validator agent (`.claude/agents/drug-validator.md`, Opus; WebFetch, Read, Write and the read-only PubMed connector tools; brief `briefs/validator.md`) never sees the researcher's reasoning and never writes Drug content: it only judges each cited source against each claim (supported / unsupported / unreachable + reason). A script applies the verdicts and can only remove.
 
 ```
-tools\php\php.exe tools\ai\list_claims.php ai_research\out\research\vitex-negundo.json --out <claims.json>
+.venv\Scripts\python tools\ai\list_claims.py ai_research\out\research\vitex-negundo.json --out <claims.json>
   (agent: claims.json -> ai_research\out\verdicts\vitex-negundo.json)
-tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-negundo.json ai_research\out\verdicts\vitex-negundo.json
+.venv\Scripts\python tools\ai\apply_validation.py ai_research\out\research\vitex-negundo.json ai_research\out\verdicts\vitex-negundo.json
 ```
 
 - Writes `out/validated/<name>.json` and `out/validated/<name>.report.json` (per claim: kept or blanked, each source's verdict and reason; summary counts). A research target the validation emptied gets a `searched` line saying so.
@@ -70,27 +70,27 @@ tools\php\php.exe tools\ai\apply_validation.php ai_research\out\research\vitex-n
 
 In Claude Code, from the `demo` folder, run the workflow `research-drugs` (`.claude/workflows/research-drugs.js`) with a list file, e.g. `ai_research\drugs\review.txt` (one `Common name | Scientific name` per line). It runs research → gate (`check_research`, one fix attempt) → `list_claims` → validator → `apply_validation` for each Drug, 5 Drugs at a time, and returns a per-Drug summary (claims kept / blanked).
 
-Each step writes its file (`out/research`, `out/claims`, `out/verdicts`, `out/validated`). `tools\php\php.exe tools\ai\batch_plan.php <list>` shows what each Drug still needs; a stopped run, re-run with the same list, starts every Drug at the first step whose file is missing, so finished Drugs are skipped (their counts come from the saved report). A validated file that fails its final check is moved aside as `.rejected`, so it is never taken as done.
+Each step writes its file (`out/research`, `out/claims`, `out/verdicts`, `out/validated`). `.venv\Scripts\python tools\ai\batch_plan.py <list>` shows what each Drug still needs; a stopped run, re-run with the same list, starts every Drug at the first step whose file is missing, so finished Drugs are skipped (their counts come from the saved report). A validated file that fails its final check is moved aside as `.rejected`, so it is never taken as done.
 
-The validator gets one retry pass over sources it could not read (a captcha, a rate limit) or did not judge: `list_claims.php --retry` lists them, its verdicts go to `out/verdicts/<slug>.retry.json`, and `apply_validation.php` applies both files (the later one wins). A source whose full text is not open access usually stays unreachable, and claims citing only it are blanked.
+The validator gets one retry pass over sources it could not read (a captcha, a rate limit) or did not judge: `list_claims.py --retry` lists them, its verdicts go to `out/verdicts/<slug>.retry.json`, and `apply_validation.py` applies both files (the later one wins). A source whose full text is not open access usually stays unreachable, and claims citing only it are blanked.
 
 To redo a Drug, delete its files in all four folders, including `<slug>.retry.json` in `out/claims` and `out/verdicts`.
 
 ## Import
 
-Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo DB run `tools\php\php.exe tools\ai\migrate.php`.
+Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo DB run `.venv\Scripts\python tools\ai\migrate.py`.
 
 ```
-tools\php\php.exe tools\ai\import_drugs.php ai_research\out\validated --dry-run   # report only, DB unchanged
-tools\php\php.exe tools\ai\import_drugs.php ai_research\out\validated             # one batch, one transaction per Drug
-tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id>                       # remove exactly that batch's rows
-tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id> --drug <drug_id>       # only that batch's rows for one Drug
+.venv\Scripts\python tools\ai\import_drugs.py ai_research\out\validated --dry-run   # report only, DB unchanged
+.venv\Scripts\python tools\ai\import_drugs.py ai_research\out\validated             # one batch, one transaction per Drug
+.venv\Scripts\python tools\ai\import_drugs.py --undo <batch_id>                       # remove exactly that batch's rows
+.venv\Scripts\python tools\ai\import_drugs.py --undo <batch_id> --drug <drug_id>       # only that batch's rows for one Drug
 ```
 
 - New Drug: named "Common (Scientific)", `ai_generated = 1`, placeholder icon `No_Image.png`, names in every language, description notes, one `logs` row by `ai-importer`.
 - Structured sections (parts used, natural content, medical uses + medical-use notes, dosage forms, food forms, important formulations, lab values, legal status): each row with its notes in the section's context, and one blank note when it has none (the pages INNER JOIN notes, so a row without a note is invisible). A row's first source goes to its reference column (`referene` / `refrence`) where it has one, otherwise to its first note's link; further sources are added to that note as a "References" line.
 - Medical uses: a part the demo does not have yet is added to `drug___part`; Reliability values must exist in `efficency_set` (otherwise the Drug is invalid); a `traditional-use` claim always gets Reliability "Traditional use", which is how the page labels it; an `evidence-based` claim must carry "Preclinical evidence" or "Clinical evidence" (and not "Traditional use"), otherwise the Drug is invalid.
-- Same scientific name as an existing Drug (author and case ignored, e.g. "Withania somnifera (L.) Dunal" = Ashwagandha) → **fill**: only the sections it has no rows in and the name languages it has no name in are written (`filled`, or `skipped-complete` when nothing was empty). The Drug row (name, family, origin, icon) and every existing row are never changed; undo of a fill batch removes only the filled rows. In the fixed-heading sections (basic pharmacology, pharmacokinetics, pharmacodynamics, pharmacovigilance) a fill also writes rows at headings the Drug has no row at, e.g. Drug Interactions into a pharmacodynamics section that only has a Mechanism of Action (ticket 17): `demo_drugs_state.json` lists each Drug's `filled_headings`, `batch_plan.php` gives the researcher the empty ones, and `check_research.php` fails a row at a heading the Drug already has.
+- Same scientific name as an existing Drug (author and case ignored, e.g. "Withania somnifera (L.) Dunal" = Ashwagandha) → **fill**: only the sections it has no rows in and the name languages it has no name in are written (`filled`, or `skipped-complete` when nothing was empty). The Drug row (name, family, origin, icon) and every existing row are never changed; undo of a fill batch removes only the filled rows. In the fixed-heading sections (basic pharmacology, pharmacokinetics, pharmacodynamics, pharmacovigilance) a fill also writes rows at headings the Drug has no row at, e.g. Drug Interactions into a pharmacodynamics section that only has a Mechanism of Action (ticket 17): `demo_drugs_state.json` lists each Drug's `filled_headings`, `batch_plan.py` gives the researcher the empty ones, and `check_research.py` fails a row at a heading the Drug already has.
 - A scientific name, synonym or common name that only matches another Drug's synonym, name or stored Drug name (e.g. a second "Brahmi") → `maybe-duplicate`, nothing written. A second file for a Drug already handled in the same batch → `skipped-existing`. A dry run judges later files in the folder as if earlier ones had been imported, so it reports what a real run would do.
 - A new Drug needs an allowlisted source for itself (`drug.sources`), a family and at least one researched section, otherwise `not-enough-evidence`, nothing written.
 - Pharmacology sections: each heading row with its notes; blank sections write no rows. Basic pharmacology, pharmacokinetics, pharmacodynamics and pharmacovigilance carry an index into the admin's fixed headings, which the schema keeps inside the admin's list (otherwise a page would hide the row). Pharmacovigilance's heading is always the fixed text for its `index`; for the other three a blank heading gets the fixed text and a written one is kept. Experimental and clinical pharmacology are free headings.
@@ -99,10 +99,17 @@ tools\php\php.exe tools\ai\import_drugs.php --undo <batch_id> --drug <drug_id>  
 
 ## Tests
 
+The pipeline is Python (ticket 18; ported from PHP, which was its reference until both gave identical
+output: see the history of tests/ai/py/parity.py). Once, from the `demo` folder:
+
 ```
-tools\php\php.exe tests\ai\test_drug_export_assemble.php   # no DB
-tools\php\php.exe tests\ai\test_import_drugs.php           # imports into the demo DB and undoes every batch
-tools\php\php.exe tests\ai\test_check_research.php         # no DB, no web
-tools\php\php.exe tests\ai\test_validation.php             # no DB, no web
-tools\php\php.exe tests\ai\test_batch_plan.php             # no DB, no web
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Then:
+
+```
+.venv\Scripts\python -m pytest            # all tests; test_import_drugs imports into the demo DB and undoes every batch
+.venv\Scripts\python -m pytest tests\ai\py\test_check_research.py   # one file
 ```

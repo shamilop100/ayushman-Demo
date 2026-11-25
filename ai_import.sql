@@ -1,4 +1,4 @@
--- DEMO migration for `ayushman_demo`: tables and flag used by tools/ai/import_drugs.php.
+-- DEMO migration for `ayushman_demo`: tables and flag used by tools/ai/import_drugs.py.
 --
 --   drug___single_drug.ai_generated  1 = Drug created by an Import batch (GLOSSARY: AI-generated)
 --   ai_import_batch                  one row per real import run (undone_at set by --undo)
@@ -7,7 +7,7 @@
 --
 -- Safe to run more than once: adds only what is missing, never drops or changes data.
 -- Run by setup.ps1 after seed.sql. To patch an existing demo database without resetting it:
---   tools\php\php.exe tools\ai\migrate.php
+--   .venv\Scripts\python tools\ai\migrate.py
 
 SELECT IF(DATABASE() <=> 'ayushman_demo', 1, (SELECT 1 UNION ALL SELECT 2)) AS guard_database_is_ayushman_demo;
 

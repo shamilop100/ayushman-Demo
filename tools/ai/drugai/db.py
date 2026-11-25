@@ -1,4 +1,4 @@
-"""Demo database connection (Python port of admin/env.php + mysqli connect, ticket 18).
+"""Demo database connection (ticket 18: ported from PHP).
 
 Reads demo/.env and fails closed: refuses to run unless DB_NAME is exactly "ayushman_demo".
 Credentials are never printed or written. Every query is parameterised.

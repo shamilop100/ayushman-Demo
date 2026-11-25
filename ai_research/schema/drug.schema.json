@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "ayushman-demo/drug.schema.json",
   "title": "Drug JSON, format v1",
-  "description": "One Drug (a herb) with every section of the demo admin. Written by tools/ai/export_drugs.php and by the research/validator agents; to be read by the importer (tools/ai/import_drugs.php, ticket 02). Blanks are allowed everywhere: \"\" for text, [] for lists, null for numbers. A blank is never an error (GLOSSARY: Blank field). Every key listed under `required` must be present, even when blank. Every claim (a section row or a note) carries `sources`; every claim also carries `evidence`.",
+  "description": "One Drug (a herb) with every section of the demo admin. Written by tools/ai/export_drugs.py and by the research/validator agents; to be read by the importer (tools/ai/import_drugs.py, ticket 02). Blanks are allowed everywhere: \"\" for text, [] for lists, null for numbers. A blank is never an error (GLOSSARY: Blank field). Every key listed under `required` must be present, even when blank. Every claim (a section row or a note) carries `sources`; every claim also carries `evidence`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "drug", "names", "description", "parts_used", "natural_content", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status"],
@@ -259,7 +259,7 @@
     },
 
     "searched": {
-      "description": "Optional; research only, never imported. One line per research target left empty (parts_used, basic_pharmacology, lab_values, important_formulations, dosage_forms, pharmacovigilance, pharmacodynamics, food_forms): what was searched and why nothing qualified. check_research.php fails an empty target without one; apply_validation.php adds one for a target the validation emptied.",
+      "description": "Optional; research only, never imported. One line per research target left empty (parts_used, basic_pharmacology, lab_values, important_formulations, dosage_forms, pharmacovigilance, pharmacodynamics, food_forms): what was searched and why nothing qualified. check_research.py fails an empty target without one; apply_validation.py adds one for a target the validation emptied.",
       "type": "array",
       "items": {
         "type": "object",

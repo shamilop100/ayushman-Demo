@@ -1,4 +1,4 @@
-"""Name normalisation the importer and the checker share (drug_import.php's ai_import_normalise_*)."""
+"""Name normalisation the importer and the checker share."""
 import regex
 
 from . import php

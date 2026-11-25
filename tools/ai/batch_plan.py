@@ -1,5 +1,5 @@
 """Plan a research batch: for each Drug of a list, the next step it needs, judged from the files
-already written, so a stopped batch picks up where it left off. Python port of batch_plan.php (ticket 18).
+already written, so a stopped batch picks up where it left off. ticket 18: ported from PHP.
   done      out/validated/<slug>.json exists
   apply     out/research/ and out/verdicts/<slug>.json exist   (retry pass, apply_validation)
   validate  out/research/<slug>.json exists      (check_research gate, list_claims, validator agent)

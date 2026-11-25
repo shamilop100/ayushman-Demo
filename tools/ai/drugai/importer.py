@@ -1,4 +1,4 @@
-"""Drug JSON (format v1) importer: writes new Drugs into the demo database (Python port of drug_import.php, ticket 18).
+"""Drug JSON (format v1) importer: writes new Drugs into the demo database (ticket 18: ported from PHP).
 Every inserted row is recorded in ai_import_row so undo() removes exactly one batch (or one Drug of it).
 The connection must be in autocommit mode (db.connect(autocommit=True)); each Drug is its own transaction.
 """

@@ -1,5 +1,5 @@
 """List every claim of a research (Drug JSON) file with its sources, for the validator agent (ticket 07).
-Python port of list_claims.php (ticket 18); same options and output.
+Ported from PHP (ticket 18).
 
   .venv\\Scripts\\python tools\\ai\\list_claims.py ai_research\\out\\research\\vitex-negundo.json [--out <file>]
       [--retry <earlier verdicts.json>] [--library <index.json>]

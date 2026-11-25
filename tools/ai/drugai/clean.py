@@ -55,7 +55,12 @@ def host_in(host, domain):
 
 
 def source_counts(source, evidence, allowlist, for_names):
-    """Does this source count? for_names: 'names', 'taxonomy' or False (see the PHP original's doc)."""
+    """Does this source count? A url must be https on an allowlisted domain (or a subdomain of one);
+    names-only domains (Wikidata) count only for a name or the Drug's taxonomy (for_names 'names' or
+    'taxonomy'), vernacular-only domains only for a name ('names'). A source without a url (a book)
+    counts only for a traditional-use claim, unless it names a volume of the pharmacopoeia library
+    (`library`): that book counts for any claim. for_names: 'names' (names.*), 'taxonomy' (drug.sources)
+    or False (any other claim)."""
     url = php.trim(source['url'])
     if url == '' and source.get('library') is not None:
         return php.strval(source['library']) in allowlist.get('library_volumes', [])
@@ -138,7 +143,12 @@ _HREF = re.compile(r'href\s*=\s*(["\'])(https?://[^"\'<>\s]+)\1', re.IGNORECASE 
 
 
 def clean_html(html):
-    """Reduce HTML to the editor's tags (see the PHP original for the full rules)."""
+    """Reduce HTML to the editor's tags. Text between tags is kept byte for byte (so admin content that
+    is already clean comes out unchanged), except that a "<" that does not start a complete tag is
+    escaped, so a broken tag can never become markup on the page. Dropped: script/style (with their
+    content), comments, every attribute except a[href] (http/https only) + target="_blank", and spans
+    other than the editor's underline span. Tags are re-nested: a closing tag closes everything opened
+    inside it, and whatever is still open at the end is closed."""
     html = _DROP_BLOCK.sub('', html)
     html = _DROP_SINGLE.sub('', html)
     html = _COMMENT.sub('', html)

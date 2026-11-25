@@ -1,12 +1,12 @@
 export const meta = {
   name: 'research-drugs',
   description: 'Research and validate a list of Drugs (5 at a time) into ai_research/out/validated, resuming where a stopped run left off',
-  whenToUse: 'Run with args = path of a Drug list file (e.g. "ai_research/drugs/review.txt"), from the demo folder. Then import with tools/ai/import_drugs.php (dry run first).',
+  whenToUse: 'Run with args = path of a Drug list file (e.g. "ai_research/drugs/review.txt"), from the demo folder. Then import with tools/ai/import_drugs.py (dry run first).',
   phases: [
-    { title: 'Plan', detail: 'batch_plan.php: next step per Drug from the files already written' },
-    { title: 'Research', detail: 'drug-researcher agent, then check_research.php gate (one fix attempt)' },
-    { title: 'Validate', detail: 'list_claims.php, drug-validator agent, one retry pass over unreadable sources' },
-    { title: 'Apply', detail: 'apply_validation.php, then check_research.php on the validated file' },
+    { title: 'Plan', detail: 'batch_plan.py: next step per Drug from the files already written' },
+    { title: 'Research', detail: 'drug-researcher agent, then check_research.py gate (one fix attempt)' },
+    { title: 'Validate', detail: 'list_claims.py, drug-validator agent, one retry pass over unreadable sources' },
+    { title: 'Apply', detail: 'apply_validation.py, then check_research.py on the validated file' },
   ],
 }
 
@@ -16,12 +16,12 @@ export const meta = {
 // Every step writes its file, and the plan starts each Drug at the first step whose file is
 // missing, so re-running finishes only what is left; a validated file that fails its check is
 // moved aside (.rejected) so it is never taken as done. Deterministic steps (checks, claim
-// lists, applying verdicts) are PHP scripts run by a command-runner agent; only research and
+// lists, applying verdicts) are Python scripts run by a command-runner agent; only research and
 // validation are judged by models, by the two agent types in .claude/agents/ (neither has a shell).
 // ---------------------------------------------------------------------------------------------
 
 const DEMO = 'C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo'
-const PHP = 'tools/php/php.exe'   // forward slashes: the same command works in PowerShell and Git Bash
+const PY = '.venv/Scripts/python'   // forward slashes: the same command works in PowerShell and Git Bash
 const WORKERS = 5
 const LIST = typeof args === 'string' ? args : (args && args.list) || 'ai_research/drugs/review.txt'
 
@@ -95,7 +95,7 @@ function researchTask(d) {
 
 /** check_research gate on the research file; one fix attempt by the researcher. */
 async function gate(d, allowFix) {
-  const check = `${PHP} tools/ai/check_research.php ${q(d.paths.research)}`
+  const check = `${PY} tools/ai/check_research.py ${q(d.paths.research)}`
   let result = await run([check], `gate ${d.slug}`, 'Research')
   if (result && !result.ok && allowFix) {
     await agent(
@@ -136,7 +136,7 @@ async function runDrug(d) {
     // a resumed Drug gets the gate too: its research file may be one that failed last time
     const g = await gate(d, d.next === 'research')
     if (!g || !g.ok) return stop('research file fails the checker', g ? g.output : 'checker did not run')
-    const claims = await run([`${PHP} tools/ai/list_claims.php ${q(d.paths.research)} --out ${q(d.paths.claims)}`], `claims ${d.slug}`, 'Validate')
+    const claims = await run([`${PY} tools/ai/list_claims.py ${q(d.paths.research)} --out ${q(d.paths.claims)}`], `claims ${d.slug}`, 'Validate')
     if (!claims || !claims.ok) return stop('could not list claims', claims ? claims.output : '')
     const v = await agent(validatorTask(d.paths.claims, d.paths.verdicts, false), { label: `validate ${d.slug}`, phase: 'Validate', agentType: 'drug-validator' })
     if (v === null) return stop('validator returned nothing (verdicts may be missing)')
@@ -146,7 +146,7 @@ async function runDrug(d) {
   let withRetry = d.retry_done && d.next === 'apply'
   if (!withRetry) {
     const listed = await run(
-      [`${PHP} tools/ai/list_claims.php ${q(d.paths.research)} --retry ${q(d.paths.verdicts)} --out ${q(d.paths.claims_retry)}`],
+      [`${PY} tools/ai/list_claims.py ${q(d.paths.research)} --retry ${q(d.paths.verdicts)} --out ${q(d.paths.claims_retry)}`],
       `retry list ${d.slug}`,
       'Validate',
     )
@@ -163,8 +163,8 @@ async function runDrug(d) {
   const verdictFiles = q(d.paths.verdicts) + (withRetry ? ' ' + q(d.paths.verdicts_retry) : '')
   const applied = await run(
     [
-      `${PHP} tools/ai/apply_validation.php ${q(d.paths.research)} ${verdictFiles}`,
-      `${PHP} tools/ai/check_research.php ${q(d.paths.validated)} --reject`,
+      `${PY} tools/ai/apply_validation.py ${q(d.paths.research)} ${verdictFiles}`,
+      `${PY} tools/ai/check_research.py ${q(d.paths.validated)} --reject`,
     ],
     `apply ${d.slug}`,
     'Apply',
@@ -179,7 +179,7 @@ async function runDrug(d) {
 phase('Plan')
 const plan = await agent(
   `Working folder: ${DEMO}\nRun this command from that folder and return its JSON output exactly as printed (do not edit any file):\n` +
-    `  ${PHP} tools/ai/batch_plan.php ${q(LIST)}`,
+    `  ${PY} tools/ai/batch_plan.py ${q(LIST)}`,
   { label: 'plan', phase: 'Plan', schema: PLAN_SCHEMA, effort: 'low' },
 )
 if (!plan) {

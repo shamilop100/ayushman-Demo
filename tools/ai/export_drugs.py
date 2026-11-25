@@ -1,4 +1,4 @@
-"""Export Drugs from the demo database as Drug JSON (format v1). Python port of export_drugs.php (ticket 18).
+"""Export Drugs from the demo database as Drug JSON (format v1). ticket 18: ported from PHP.
 
 Read-only: SELECT statements only, inside a READ ONLY transaction. Demo only: refuses any database
 other than ayushman_demo. Credentials come from demo/.env and are never printed or written.

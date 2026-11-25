@@ -1,5 +1,5 @@
 """Apply ai_import.sql to the existing demo database (no reset, no root password: runs as the demo user).
-Idempotent. Python port of migrate.php (ticket 18); setup.ps1 runs the same file when it (re)creates the demo database.
+Idempotent. ticket 18: ported from PHP; setup.ps1 runs the same file when it (re)creates the demo database.
 
   .venv\\Scripts\\python tools\\ai\\migrate.py
 """

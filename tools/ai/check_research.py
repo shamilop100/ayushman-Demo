@@ -1,5 +1,5 @@
 """Gate for one research (or validated) Drug JSON file, before it goes further in the pipeline.
-Python port of check_research.php (ticket 18); same rules, options and output.
+Ported from PHP (ticket 18).
 No database, no web: reads the file, ai_research/schema/drug.schema.json, ai_research/sources.json
 and the demo state report (ai_research/examples/demo_drugs_state.json, written by export_drugs).
 

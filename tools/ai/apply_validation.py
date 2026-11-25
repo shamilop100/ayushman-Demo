@@ -1,4 +1,4 @@
-"""Apply the validator agent's verdicts to a research file. Python port of apply_validation.php (ticket 18).
+"""Apply the validator agent's verdicts to a research file. ticket 18: ported from PHP.
 Can only remove: unsupported or unreachable sources are dropped, a claim left without a supporting
 source is blanked, and dosage / pharmacovigilance / legal status need two independent publications.
 A source without a verdict counts as unsupported. Several verdict files may be given (e.g. a retry

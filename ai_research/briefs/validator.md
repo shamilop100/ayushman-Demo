@@ -10,7 +10,7 @@ You check another agent's research before it reaches a medical knowledge base. Y
 
 ## Input
 
-The task message gives a claims file (written by `tools/ai/list_claims.php`) and the output path. The claims file is:
+The task message gives a claims file (written by `tools/ai/list_claims.py`) and the output path. The claims file is:
 
 ```json
 {"file": "vitex-negundo.json", "claims": [

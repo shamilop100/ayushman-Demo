@@ -1,4 +1,4 @@
-"""Import researched Drugs (Drug JSON, format v1) into the demo database. Python port of import_drugs.php (ticket 18).
+"""Import researched Drugs (Drug JSON, format v1) into the demo database. ticket 18: ported from PHP.
 
   .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> --dry-run   show what would be imported; changes nothing
   .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder>             import every <slug>.json in the folder as one batch

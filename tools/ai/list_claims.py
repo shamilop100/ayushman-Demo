@@ -50,7 +50,7 @@ def main(argv):
     except RuntimeError as e:
         cli.err('list_claims: %s\n' % e)
         return 1
-    claims = validation.claims(doc, library)
+    claims = validation.claims(doc)
     for c in claims:
         c['sources'] = [lib.annotate(s, doc['drug']['scientific_name'], library) for s in c['sources']]
     if retry is not None:

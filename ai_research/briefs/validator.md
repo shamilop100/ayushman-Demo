@@ -15,7 +15,7 @@ The task message gives a claims file (written by `tools/ai/list_claims.py`) and 
 ```json
 {"file": "vitex-negundo.json", "claims": [
   {"path": "natural_content[3]", "text": "natural_content: type: 1; category: Iridoid; phyto_chemical: Negundoside; parts_used: Leaf",
-   "evidence": "evidence-based", "needs_two_publications": false,
+   "evidence": "evidence-based",
    "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/", "label": "PMC review"}]}
 ]}
 ```
@@ -35,7 +35,7 @@ Reading pages:
 - PubMed pages (`pubmed.ncbi.nlm.nih.gov/<id>/`) often show only a cookie wall. Before calling one unreachable, read the same abstract through NCBI's own service: `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=<id>&rettype=abstract&retmode=text`. Judge what that abstract says.
 - PMC articles (`pmc.ncbi.nlm.nih.gov/articles/PMC.../`): read the article; the claim may be in any section or table. If the PMC page shows a captcha or "checking your browser" instead of the article, read the same article's full text from Europe PMC's official copy: `https://www.ebi.ac.uk/europepmc/webservices/rest/PMC<number>/fullTextXML` (same PMC number). Judge what that text says, and say so in `reason` ("read via Europe PMC"). Only if neither can be read is the source `unreachable`.
 - Open pages one at a time, not many at once: the sites rate-limit automated readers.
-- A source with `local` is a volume of the Ayurvedic Pharmacopoeia of India kept as a local PDF, because its official site cannot be fetched automatically. It has no url (it is cited as the book), so its verdict's `source` is its `label`. Read the PDF at `local.file` with the Read tool's `pages` parameter, at `local.page` (the PDF page the researcher read; read one page either side too, and check that the page number printed on it matches the label), or, when `page` is null, the monograph's `local.monograph_pages` (first to last). Judge what those pages say, and give the page in `reason` ("API p. 122: Dose 3-6 g"). If both `page` and `monograph_pages` are null, the library has no monograph of this Drug in that volume: the source is `unsupported` ("no monograph of this Drug in the library index"). If the file cannot be read, the source is `unreachable`.
+- A source with `local` is a volume of the library (the Ayurvedic Pharmacopoeia of India and the other classical books the admins supply) kept as a local PDF, because its official site cannot be fetched automatically. It has no url (it is cited as the book), so its verdict's `source` is its `label`. Read the PDF at `local.file` with the Read tool's `pages` parameter, at `local.page` (the PDF page the researcher read; read one page either side too, and check that the page number printed on it matches the label), or, when `page` is null, the monograph's `local.monograph_pages` (first to last). Judge what those pages say, and give the page in `reason` ("API p. 122: Dose 3-6 g"). If both `page` and `monograph_pages` are null, the library has no monograph of this Drug in that volume: the source is `unsupported` ("no monograph of this Drug in the library index"). If the file cannot be read, the source is `unreachable`.
 - A source with no url (a classical text cited by name): you cannot open it, so it is `unreachable`, unless the label names a pharmacopoeia or WHO monograph that you can open on its official site and that states the claim (then `supported`, and say where in `reason`).
 - Open each distinct url once and judge every claim that cites it against that one reading.
 
@@ -46,15 +46,15 @@ The Drug's own fields are two claims citing the same sources:
 
 Names (`names.<lang>[i]`): a source is supported if it states this name for this plant **and** says it is that language's name (e.g. "Hindi: Nagarmotha"). A transliteration in Latin letters of a name the page gives in its own script, or the other way round, is the same name. A name the page gives without a language, or under another language, is unsupported.
 
-`needs_two_publications: true` (dosage, pharmacovigilance, legal status) only means the script will also require two independent supporting publications; judge each source on its own as usual. **For every PubMed or PMC source, give the article's PubMed id in `pmid`** (from the page, or with the PubMed connector's `convert_article_ids` for a PMC id), so the script counts a PubMed abstract and the PMC full text of the same article as one publication.
+One supported source is enough for every claim, doses, pharmacovigilance and legal status included (ticket 19): a claim often rests on a single study, so judge each source strictly on its own.
 
 Reading articles: the PubMed connector (`mcp__claude_ai_PubMed__get_article_metadata`, `get_full_text_article`, `convert_article_ids`, `lookup_article_by_citation`) reads abstracts and open-access full text without captchas; use it for any PubMed or PMC source before the web pages. Judge the cited article itself, not a different one the connector suggests.
 
 - Drug interactions: supported only if the source states the interaction at the claim's level ("may interact with anticoagulants"); a mechanism the source gives without stating an interaction does not support an interaction claim.
 - Pharmacovigilance: an animal finding must be worded as animal data; a pregnancy or breastfeeding "category" ("Caution", "Possibly safe") is supported only if the source uses those words.
-- Legal status: a status on the authority's own page (IUCN Red List category, CITES appendix) supports a claim naming that authority; "not listed" is never supported.
+- Legal status: a status the source states for this species supports the claim (an IUCN Red List category, a CITES appendix, a Drugs and Cosmetics Rules schedule ...). "Not listed" or "Not yet assessed" is supported only by the authority's own search page (iucnredlist.org, cites.org) when you open it and it shows no entry for this species under its scientific name or synonyms; a search page you cannot read is `unreachable`. Say what the search showed in `reason`.
 
-A dose (`dosage` in a medical use or dosage form) whose source has `local` may stand on that one source (then `needs_two_publications` is false), so judge it strictly: the monograph pages must state that dose, for this Drug, in the same units and form.
+A dose (`dosage` in a medical use or dosage form) must be stated by the source for this Drug, in the same units and form; for a library source, on the monograph pages. A classical reference in a library source's label ("... p. 131 (citing Ca. Su. 4)") must be given on that page.
 
 Dosage forms (`dosage_forms[i]`): a form the Drug is used in (powder, decoction, capsule/tablet, oil, syrup, tincture), stated by the source for this Drug. An extract made for a study ("70% methanol extract") is not a dosage form: a source that only describes such an extract is `unsupported` ("a study extract, not a dosage form").
 
@@ -65,14 +65,13 @@ Write exactly one file, at the path given in the task: `ai_research/out/verdicts
 ```json
 {"file": "vitex-negundo.json", "verdicts": [
   {"path": "natural_content[3]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
-   "verdict": "supported", "reason": "Table 2 lists negundoside from the leaves", "pmid": "35956389"}
+   "verdict": "supported", "reason": "Table 2 lists negundoside from the leaves"}
 ]}
 ```
 
 - `file`: copy it from the claims file.
 - `path`: copy it exactly from the claim. `source`: the source's `url` exactly as given, or its `label` when the url is empty.
 - One entry per source of every claim; a source without a verdict counts as unsupported.
-- `pmid`: for a PubMed or PMC source, the article's PubMed id (digits only); leave it out for any other source.
 - `reason`: one short sentence a reviewer can check: where the page says it, or what it says instead, or why it could not be read.
 
 Reply with one short line: the output path and the counts of supported, unsupported and unreachable.

@@ -78,15 +78,6 @@ def monograph_is_for(monograph, scientific_name):
     return name_key(scientific_name) in [name_key(n) for n in names]
 
 
-def for_drug(library, scientific_name):
-    """The library cut down to the volumes that hold this Drug's monograph: the ones its dose may stand on (ticket 15)."""
-    volumes = {}
-    for m in library['monographs']:
-        if monograph_is_for(m, scientific_name):
-            volumes[str(m['volume'])] = library['volumes'][str(m['volume'])]
-    return {'volumes': volumes, 'monographs': library['monographs']}
-
-
 def volume_of(source, library):
     """The library volume a source cites (its `library` field), or None."""
     vid = source.get('library')

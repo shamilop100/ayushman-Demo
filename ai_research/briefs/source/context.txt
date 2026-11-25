@@ -1,0 +1,147 @@
+
+
+
+
+
+
+Rules
+Language. Professional level, evidence-based. No explanation through Ayurveda, Siddha or Homeopathy theory. Classical texts are cited only as the source of a traditional indication.
+Vague terms are not allowed. Not "blood purifier", "stomach problems", "liver problems", "eye diseases", "throat diseases" or "cancer". Use specific terms such as gastritis, acid peptic disease, conjunctivitis, pharyngitis, anticarcinogen.
+Traditional Ayurveda, Siddha and Homeopathy indications, written in modern medical terms (no terms such as Amavata, Agnimandya, Vata dosha conditions) (For example Jwara = Fever;  Dont use the term Jwara)
+One item per row, so each row can be pasted into the back end.
+Whole drug vs phytochemical. In Sections 13, 14 and 15 state in every block whether the data describe the whole drug or a named phytochemical.
+Evidence labels. SR/MA, RCT, cohort, case report, animal, in vitro. Keep animal doses (mg/kg) apart from human doses.
+Missing data. Leave the cell empty . Never invent values, references or doses.
+Short-form references. Journal, year, PMID or DOI. Classical texts as [A.H, C-12, S-56].
+Table sections. Sections marked (Table) are delivered as tables with the exact column headings given below.
+1. Drug title and names
+Title: the English common name used in India or internationally.
+Then list: Scientific name, Sanskrit, Hindi, Urdu, Tamil and Malayalam names and by respective language.
+For a mineral or animal product, give the equivalent names (e.g. chemical or zoological name).
+2. Image
+One realistic or illustrative image of the drug: for a herb, whole plant, seed, fruit and so on in a single frame. For a mineral, the mineral image with atomic weight. For an animal product, the product with the animal (e.g. ghee and cow).
+Under 500kb and free of copyright (CC0, public domain, or properly licensed with attribution).
+3. Image tag
+One appropriate alt/tag line for the image.
+4. Origin
+Plant, mineral or animal.
+5. Family / classification
+Plant: botanical family (e.g. Leguminosae / Fabaceae).
+Mineral: metal or non-metal.
+Animal: zoological family.
+6. Description
+General introduction, habitat and distribution, height, colour, flowering and fruiting, and other identifying features.
+7. Part used
+One sub-heading per part used (bark, root, rhizome, seed and so on).
+Under each: description of the part, and the market or colloquial name if one exists.
+Adulterants and substitutes: botanical identity, how to tell them apart, regional naming conflicts.
+8. Natural contents (Table)
+Columns (6): SLNO | Category - Subcategory | Nutrient / Phytochemical | Parts Used | Range/Value | Notes
+Two sections:
+A. Major Nutrients/Chemicals. Maximum 6 rows. Category covers vitamins, proteins, fats, minerals, trace elements, carbohydrates and so on. Example: Carbohydrate (category) - Polysaccharide (subcategory), with "Sugar" in the Nutrient column.
+B. Major Phyto Chemicals. Maximum 10 rows. Category is the signature secondary metabolite class. Example: Alkaloid - Purine alkaloid, with "Caffeine" in the Nutrient column.
+Rules:
+One compound name per row.
+Sort by importance to the drug, descending.
+Parts Used: volatile oil, flower, root, seed and so on.
+Range/Value: e.g. 100-200 mg/g.
+Notes: specific indications of the compound. No vague terms.
+
+
+After the table, add general notes on the nutritions and phytochemicals of the drug.
+
+9. Medical uses (Table)
+Columns (11): SLNO | Type | Diseases/Action | Disease Condition | Part Used | Route of Administration | Dosage Form | Dosage | Reference | Evidence Level | Notes
+Two sections. In the back end the section is chosen in a combo box labelled "Type":
+A. Classical Indication. Traditional Ayurveda, Siddha and Homeopathy indications, written in modern medical terms (no terms such as Amavata, Agnimandya, Vata dosha conditions) (For example Jwara = Fever;  Dont use the term Jwara). In Notes, add modern research on the indicated condition and how effective it was.
+B. Pharmacological Action. Modern evidence-based indications supported by research (SR/MA, RCT, cohort and so on).
+Column rules:
+Type (column 2): choose one of Therapeutic action, In signs & symptoms, In diseases, whichever best fits the row.
+Diseases/Action (column 3): one specific name per row, matching the Type. Example: Therapeutic action = Anti-inflammatory; In diseases = Dengue.
+Disease Condition: optional detail, e.g. prolapsed piles, stage 2.
+Part Used: bark, standardised leaf extract, flower and so on.
+Route: oral, external application, suppository and so on.
+Dosage Form: decoction, powder, capsule, generic standardised extract and so on.
+Dosage: must match the dosage form chosen.
+Reference: short form, journal or classical text.
+Evidence Level: e.g. Level 1b / RCT. For a classical indication with no study, write "Classical".
+Notes: detailed.
+After the table, add general notes on the medical uses of the drug.
+10. Experimental pharmacology
+Preclinical screening, animal studies, isolated tissue and behavioural assays, and organ- or disease-specific research. Short notes or short tables, relevant to Ayurveda, Siddha and Homeopathy. State model, preparation, dose and result. Mark animal and in vitro findings as such.
+11. Clinical pharmacology
+Short evidence-based note on how the drug behaves in the human body and how to use it safely and effectively, relevant to the complementary systems. Notes or a table.
+12. Basic pharmacology
+Four headings:
+General details
+Therapeutic category (e.g. "anthraquinone stimulant purgative" for senna leaf; "calcium channel blocker")
+Dosage
+Route of administration
+         If the data is repeated down the line don't add that information here.  
+13. Pharmacokinetics
+For the drug as a whole or for its signature phytochemical (state which in each block). Ten headings:
+Absorption
+Bioavailability
+Distribution
+Plasma protein binding
+Biotransformation
+Effect of first-pass metabolism
+Localisation / storage
+Excretion
+Drug clearance
+Plasma half-life (t1/2)
+If a table is needed, one item per row.
+14. Pharmacodynamics
+For the drug as a whole or for its signature phytochemical (state which in each block). Thirteen headings:
+Mechanism of action, including the target receptor or enzyme
+Site of therapeutic action (Table)
+Onset of action
+Dose-response relationship
+Physiological effects
+Relative efficacy and potency
+Drug interactions (Table)
+Food interactions (Table)
+Duration of action
+Time of peak action
+Frequency of administration
+Factors modifying drug action
+Duration of use
+Interaction tables (7 and 8). Columns: SLNO | Interacting drug or food | Phytochemical involved | Mechanism | Severity | Notes.
+15. Pharmacovigilance
+For the drug as a whole or for its signature phytochemical (state which in each block). Ten headings:
+Side effects (Table)
+Other adverse drug reactions (Table)
+Toxicity / overdose (Table)
+Contraindicated in (diseases or symptoms) (Table)
+Contraindicated with (other medicines) (Table)
+Precautions / warnings in diseases (Table)
+Precautions / warnings with other medicines (Table)
+Pregnancy category (Table) and notes
+Breast-feeding category (Table) and notes
+Elderly / paediatric use
+Table columns for 1 to 9: SLNO | Item | Phytochemical or whole drug | Severity or category | Evidence / reference | Notes. For toxicity, include the species, route and LD50 where available. Keep safety content conservative and sourced.
+16. Dosage form table (Table)
+Columns (12): SLNO | Common Name | Part Used | Generic Name | Content Specification | Company | Dosage Form | Form Used Inside | ROA (Route of Administration) | Dosage | Usage | Notes. 
+Search for various dosage forms available in the market.
+17. Food form used (Table)
+Columns (7): SLNO | Common Name | Food Form Used | Name of Product | Part Used | Company Name | Notes
+Fill only where data are available. Example for “food form used” is pickle , salt contiment , squash, Chopped etc. 
+18. Important formulations (Table)
+Columns (9): SLNO | Formulation Name | Common Name | Part Used | System of Medicine | Dosage Form Under | Dosage Form Described in System of Medicine | Reference | Notes
+Rules:
+Use the formulation name as written in its own system of medicine in english.
+Maximum 8 formulations per system (Ayurveda, Siddha, Unani ,Homeopathy).No compulsory with 8 formulations for each systems of medicine. Provide if available and according to the relevance. Provide the formulations name according to the order Ayurveda, Siddha, Unani , Homeopathy  
+Sort by the drug's importance in the formula: formulas where the drug is the major ingredient first, then by quantity used, descending. 
+Skip rare or unimportant formulations.
+Notes: explain the role of the drug in the formulation.
+19. Lab test table (Table)
+Columns (7): SLNO | Name of Drug / Signature Phytochemical | Parts Used | Test For | Test Name | Reference Value | Notes
+Rules:
+Group rows under a category heading: Physical Test, Chemical Test, Heavy Metal Test, Microscopic Test, Bacteriological Test, Test for Pesticides, Chromatographic Fingerprinting Test, Quantitative Microscopy and so on.
+Test For and Test Name: for a class test, Test For = "Alkaloid", Test Name = "Mayer's test". For a parameter, both are the same, e.g. "Acid value".
+Notes: cite the source, e.g. Ayurvedic Pharmacopoeia of India (API), part and volume.
+20. Legal status table (Table)
+Columns (6): SLNO | Legal Status Classification Name | Classification Status (Reference) | Common Name | Part Used (or phytochemical) | Notes
+Classification Name: IUCN, CITES, CAMP, Drugs and Cosmetics Rules (Schedule E(1)) and so on.
+Classification Status: whether endangered, Red List category, poisonous, narcotic and so on, with the reference.
+Use the current official status and say so if a species is not listed.

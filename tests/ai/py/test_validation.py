@@ -15,7 +15,7 @@ from drugai import schema
 from drugai.php import strip_tags
 from drugai.validation import claims as drug_validation_claims
 from drugai.validation import source_key as drug_validation_source_key
-from fixtures import api_library_fixture, api_source, identical, manjista_as, run_script, two_publications, write_json
+from fixtures import api_library_fixture, api_source, identical, manjista_as, run_script, well_sourced, write_json
 
 
 def read_json(path):
@@ -70,7 +70,7 @@ def verdicts_for(doc, override=None):
 # ---- list_claims and apply_validation on one research file ---------------------------------
 
 def test_list_claims_and_apply_validation(env):
-    doc = two_publications(manjista_as('Testval', 'Testia validii'))
+    doc = well_sourced(manjista_as('Testval', 'Testia validii'))
     research = env.write('testia-validii.json', doc)
 
     # ---- list_claims: every claim with its sources
@@ -85,8 +85,7 @@ def test_list_claims_and_apply_validation(env):
     assert doc['natural_content'][0]['phyto_chemical'] in by_path['natural_content[0]']['text'], \
         'a claim carries what it says\n' + json.dumps(by_path['natural_content[0]'])
     assert identical(doc['natural_content'][0]['sources'], by_path['natural_content[0]']['sources']), 'a claim carries its sources'
-    assert [by_path['pharmacovigilance[0]']['needs_two_publications'], by_path['natural_content[0]']['needs_two_publications']] \
-        == [True, False], 'claims needing two publications are flagged'
+    assert 'needs_well_sourced' not in by_path['pharmacovigilance[0]'], 'ticket 19: one source is enough, no claim is flagged'
 
     # ---- verdicts: everything supported except the cases below
     verdicts = []
@@ -128,8 +127,8 @@ def test_list_claims_and_apply_validation(env):
     assert schema.validate(validated, schema.load()) == [], 'validated file is schema-valid'
     assert len(validated['natural_content']) == len(doc['natural_content']) - 1, 'unsupported claim blanked'
     assert len(validated['description']) == len(doc['description']) - 1, 'unreachable claim blanked'
-    assert len(validated['pharmacovigilance']) == len(doc['pharmacovigilance']) - 1, \
-        'pharmacovigilance left with one supporting site is blanked'
+    assert len(validated['pharmacovigilance']) == len(doc['pharmacovigilance']), \
+        'ticket 19: pharmacovigilance left with one supporting source is kept'
     assert len(validated['legal_status']) == len(doc['legal_status']) - 1, 'a claim with no verdict is blanked'
     assert identical(doc['natural_content'][1], validated['natural_content'][0]), 'supported claims survive unchanged'
     assert identical(['', doc['drug']['scientific_name'], doc['drug']['sources']],
@@ -142,8 +141,9 @@ def test_list_claims_and_apply_validation(env):
     assert [report_by_path['description[0]']['outcome'], report_by_path['description[0]']['sources'][0]['verdict'],
             report_by_path['description[0]']['sources'][0]['reason']] == ['blanked', 'unreachable', 'HTTP 404'], \
         'report: blanked as unreachable, with the reason'
-    assert report_by_path['pharmacovigilance[0]']['outcome'] == 'blanked' and 'two' in report_by_path['pharmacovigilance[0]']['reason'], \
-        'report: two-site rule named\n' + json.dumps(report_by_path['pharmacovigilance[0]'])
+    assert [report_by_path['pharmacovigilance[0]']['outcome'], report_by_path['pharmacovigilance[0]']['sources'][-1]['verdict']] \
+        == ['kept', 'unsupported'], \
+        'report: kept on its one supported source, the unsupported one listed\n' + json.dumps(report_by_path['pharmacovigilance[0]'])
     assert report_by_path['legal_status[0]']['sources'][0]['reason'] == 'no verdict', 'report: missing verdict counts as unsupported'
     assert report_by_path['natural_content[1]']['outcome'] == 'kept', 'report: kept claim'
     assert 'natural_content[99] @ https://pubmed.ncbi.nlm.nih.gov/1/' in report['ignored_verdicts'], \
@@ -155,13 +155,13 @@ def test_list_claims_and_apply_validation(env):
     assert code == 1, 'verdicts for another file are refused\n' + err
 
 
-# ---- dosage with only one supporting site: the dosage is blanked, the use stays ---------------
+# ---- ticket 19: a dosage on one supporting source stays ---------------
 
-def test_dosage_with_one_supporting_site(env):
-    one = two_publications(manjista_as('Testdose', 'Testia dosii'))
+def test_dosage_with_one_supporting_source_stays(env):
+    one = well_sourced(manjista_as('Testdose', 'Testia dosii'))
     one['medical_uses'][0]['dosage'] = '1-3 g'
     one['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/5/', 'label': 'PubMed'}]
-    one['medical_uses'][0]['notes'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/6/', 'label': 'PubMed'}]
+    one['medical_uses'][0]['notes'][0]['sources'] = []
     research_one = env.write('testia-dosii.json', one)
     _, out, _ = env.cli('list_claims.py', [research_one])
     all_ = []
@@ -172,48 +172,28 @@ def test_dosage_with_one_supporting_site(env):
     env.cli('apply_validation.py', [research_one, v, '--out', env.validated])
     validated_one = read_json(os.path.join(env.validated, 'testia-dosii.json'))
     assert [validated_one['medical_uses'][0]['dosage'], validated_one['medical_uses'][0]['diseases']] \
-        == ['', one['medical_uses'][0]['diseases']], 'dosage with one supporting site: dosage blanked, medical use kept'
+        == ['1-3 g', one['medical_uses'][0]['diseases']], 'a dosage on one supporting source is kept'
 
 
 # ---- review fixes ------------------------------------------------------------------------
 
-def test_supported_non_allowlisted_source_is_no_second_site(env):
-    """a supported source that is not on the allowlist is no second site."""
-    pv = two_publications(manjista_as('Testpv', 'Testia pvii'))
-    pv['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label': 'PubMed'},
-                                             {'url': 'https://www.planetayurveda.com/x', 'label': 'Blog'}]
-    pv['pharmacovigilance'][0]['notes'][0]['sources'] = []
-    v_pv, _, _ = env.apply_doc('testia-pvii', pv, verdicts_for(pv))
-    assert len(v_pv['pharmacovigilance']) == len(pv['pharmacovigilance']) - 1, \
-        'a supported but non-allowlisted source does not count as a second site'
-
-
-def test_dose_counts_only_sources_on_the_row(env):
-    """a dose counts only sources on the medical use itself, not on its notes (they are judged on the note's text)."""
-    dose = two_publications(manjista_as('Testdosenote', 'Testia dosenotii'))
-    dose['medical_uses'][0]['dosage'] = '2 g'
-    dose['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/8/', 'label': 'PubMed'}]
-    dose['medical_uses'][0]['notes'][0]['sources'] = [{'url': 'https://www.who.int/n', 'label': 'WHO'}]
-    v_dose, _, _ = env.apply_doc('testia-dosenotii', dose, verdicts_for(dose))
-    assert v_dose['medical_uses'][0]['dosage'] == '', 'a dose supported by one site on the row stays one site even if its note cites another'
-
 
 def test_dose_whose_only_source_is_unsupported(env):
     """a dose whose only source is unsupported: the whole use goes, and the report says why."""
-    bad = two_publications(manjista_as('Testbaddose', 'Testia baddosii'))
+    bad = well_sourced(manjista_as('Testbaddose', 'Testia baddosii'))
     bad['medical_uses'][0]['dosage'] = '3-6 g'
     bad['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/9/', 'label': 'PubMed'}]
     bad['medical_uses'][0]['notes'][0]['sources'] = []
     _, r_bad, _ = env.apply_doc('testia-baddosii', bad,
                                 verdicts_for(bad, {'medical_uses[0]': {'https://pubmed.ncbi.nlm.nih.gov/9/': 'unsupported'}}))
     assert [r_bad['medical_uses[0]']['outcome'], r_bad['medical_uses[0]']['reason']] == ['blanked', 'no supported source'], \
-        'report gives the real reason: no supported source, not the two-site rule'
+        'report gives the real reason: no supported source'
 
 
 def test_name_unsupported_family_supported_and_ignored_verdicts(env):
     """the name unsupported but the family supported: no Drug sources, so no family either;
     ignored verdicts name what they were for."""
-    fam = two_publications(manjista_as('Testfam', 'Testia famii'))
+    fam = well_sourced(manjista_as('Testfam', 'Testia famii'))
     fam_key = drug_validation_source_key(fam['drug']['sources'][0])
     v_fam, r_fam, _ = env.apply_doc('testia-famii', fam, verdicts_for(fam, {'drug': {fam_key: 'unsupported'}}))
     assert identical(['', [], 'blanked', 'blanked'],
@@ -232,7 +212,7 @@ def test_name_unsupported_family_supported_and_ignored_verdicts(env):
 # ---- retry pass: re-judge only unreachable or missing verdicts, later verdict files win ----------
 
 def test_retry_pass(env):
-    rt = two_publications(manjista_as('Testretry', 'Testia retryii'))
+    rt = well_sourced(manjista_as('Testretry', 'Testia retryii'))
     rt_file = env.write('testia-retryii.json', rt)
     first = verdicts_for(rt)
     desc_key = drug_validation_source_key(rt['description'][0]['sources'][0])
@@ -263,7 +243,7 @@ def test_retry_pass(env):
 # ---- the API library: the validator reads the local copy (ticket 12); a pharmacopoeia dose (ticket 15) ----
 
 def api_doc():
-    api = two_publications(manjista_as('Testapi', 'Testia apii'))
+    api = well_sourced(manjista_as('Testapi', 'Testia apii'))
     api['medical_uses'][0]['dosage'] = '3-6 g (powder)'
     api['medical_uses'][0]['sources'] = [api_source(122)]
     api['lab_values'][0]['sources'] = [api_source()]   # no page
@@ -302,13 +282,14 @@ def test_pharmacopoeia_dose_stands_on_one_source(env):
     api_plus['medical_uses'][0]['sources'].append({'url': 'https://pubmed.ncbi.nlm.nih.gov/77/', 'label': 'PubMed'})
     v_api2, _, _ = env.apply_doc('testia-apii', api_plus,
                                  verdicts_for(api_plus, {'medical_uses[0]': {api_src['label']: 'unsupported'}}))
-    assert v_api2['medical_uses'][0]['dosage'] == '', 'a dose whose pharmacopoeia source is unsupported needs two sites again'
+    assert v_api2['medical_uses'][0]['dosage'] == '3-6 g (powder)', \
+        'a dose whose pharmacopoeia source is unsupported stands on its other supported source'
 
 
 # ---- research targets: a target emptied by validation gets a searched line (ticket 13) -----------
 
 def test_target_emptied_by_validation_gets_a_searched_line(env):
-    tg = two_publications(manjista_as('Testtarget', 'Testia targetii'))
+    tg = well_sourced(manjista_as('Testtarget', 'Testia targetii'))
     override = {}
     for r, row in enumerate(tg['lab_values']):
         for s in row['sources']:
@@ -324,45 +305,26 @@ def test_target_emptied_by_validation_gets_a_searched_line(env):
     assert len(v_tg['searched']) == len(tg['searched']) + 1, "the research file's own searched lines are kept"
 
 
-# ---- ticket 17: two independent publications; the same article cited twice counts once ----------
+# ---- ticket 19: pharmacovigilance and legal status on one supported source stay ----------
 
-def test_same_article_cited_twice_counts_once(env):
-    art = two_publications(manjista_as('Testart', 'Testia artii'))
-    art['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/20/', 'label': 'PubMed abstract'}]
-    art['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC20/', 'label': 'PMC full text'}]
-
-    def art_verdicts(pmid_of_pmc):
-        v = verdicts_for(art)
-        for x in v:
-            if x['source'] == 'https://pubmed.ncbi.nlm.nih.gov/20/':
-                x['pmid'] = '20'
-            elif x['source'] == 'https://pmc.ncbi.nlm.nih.gov/articles/PMC20/':
-                x['pmid'] = pmid_of_pmc
-        return v
-
-    v_art, r_art, _ = env.apply_doc('testia-artii', art, art_verdicts('20'))
-    assert len(v_art['pharmacovigilance']) == len(art['pharmacovigilance']) - 1, \
-        'a PubMed abstract and the PMC full text of the same article are one publication'
-    assert 'publication' in r_art['pharmacovigilance[0]']['reason'], 'the report says why\n' + json.dumps(r_art['pharmacovigilance[0]'])
-    v_art2, _, _ = env.apply_doc('testia-artii', art, art_verdicts('21'))
-    assert len(v_art2['pharmacovigilance']) == len(art['pharmacovigilance']), 'two different articles are two publications'
-    # the pmid in a PubMed url wins over a verdict that says otherwise
-    wrong = art_verdicts('21')
-    for x in wrong:
-        if x['source'] == 'https://pubmed.ncbi.nlm.nih.gov/20/':
-            x['pmid'] = '99'
-    for x in wrong:
-        if x['source'] == 'https://pmc.ncbi.nlm.nih.gov/articles/PMC20/':
-            x['pmid'] = '20'
-    v_art3, _, _ = env.apply_doc('testia-artii', art, wrong)
-    assert len(v_art3['pharmacovigilance']) == len(art['pharmacovigilance']) - 1, \
-        'a verdict pmid cannot turn the article a PubMed url names into another'
+def test_pharmacovigilance_and_legal_status_on_one_source_stay(env):
+    one = well_sourced(manjista_as('Testart', 'Testia artii'))
+    one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/20/', 'label': 'PubMed abstract'}]
+    one['pharmacovigilance'][0]['notes'][0]['sources'] = []
+    one['legal_status'][0]['sources'] = [{'url': 'https://www.iucnredlist.org/search?query=Testia', 'label': 'IUCN search'}]
+    one['legal_status'][0]['notes'][0]['sources'] = []
+    one['legal_status'][0]['legal_status'] = 'Not yet assessed'
+    one['legal_status'][0]['authority'] = 'IUCN'
+    v_one, r_one, _ = env.apply_doc('testia-artii', one, verdicts_for(one))
+    assert len(v_one['pharmacovigilance']) == len(one['pharmacovigilance']), 'a pharmacovigilance row on one paper is kept'
+    assert v_one['legal_status'][0]['legal_status'] == 'Not yet assessed', '"not yet assessed" on the IUCN search page is kept'
+    assert r_one['pharmacovigilance[0]']['outcome'] == 'kept', 'and the report says kept'
 
 
 # ---- a note whose own sources are all rejected is blanked, even when its row is supported ----------
 
 def test_note_whose_own_sources_are_all_rejected_is_blanked(env):
-    cn = two_publications(manjista_as('Testcontra', 'Testia contraii'))
+    cn = well_sourced(manjista_as('Testcontra', 'Testia contraii'))
     cn['clinical_pharmacology'] = [{'heading': 'Trial', 'evidence': 'evidence-based',
                                     'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/501/', 'label': 'PubMed'}],
                                     'notes': [{'heading': 'Design', 'html': '<p>No adverse events were reported.</p>', 'photo': '',

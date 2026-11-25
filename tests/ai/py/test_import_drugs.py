@@ -478,8 +478,9 @@ def test_section_rules(ctx, cleanup, ck):
                              'i-basic.json': bad_basic})
     code, out, batch = cleanup.run([d])
     outcomes = {r['file']: r['outcome'] for r in ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch])}
+    # ticket 19: a legal status may name any official list (authority is free text), so c-legal imports
     ck.same('values outside the fixed lists, or evidence that disagrees with Reliability, make the Drug invalid',
-            {'a-extra.json': 'imported', 'b-lab.json': 'invalid', 'c-legal.json': 'invalid', 'd-rel.json': 'invalid',
+            {'a-extra.json': 'imported', 'b-lab.json': 'invalid', 'c-legal.json': 'imported', 'd-rel.json': 'invalid',
              'e-nolevel.json': 'invalid', 'f-mixed.json': 'invalid', 'g-index.json': 'invalid', 'h-pd.json': 'invalid',
              'i-basic.json': 'invalid'}, outcomes)
     ck.check('report says which Reliability value is unknown', 'Very strong' in out, out)

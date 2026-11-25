@@ -96,9 +96,9 @@ def searched_for_empty(doc):
     return doc
 
 
-def two_publications(doc):
-    """Give every claim that needs two publications (dosage, pharmacovigilance, legal status) a second
-    source from another publication, as the research brief requires."""
+def well_sourced(doc):
+    """Give dosage, pharmacovigilance and legal status claims a second source (a WHO monograph), so a
+    test can take one away to get a claim on a single source."""
     doc = copy.deepcopy(doc)
     who = {'url': 'https://www.who.int/monograph', 'label': 'WHO monograph'}
     for r in doc['pharmacovigilance']:

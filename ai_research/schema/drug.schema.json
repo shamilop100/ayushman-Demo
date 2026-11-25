@@ -241,7 +241,7 @@
     },
 
     "legal_status": {
-      "description": "drug___legal_status, notes: LEGAL STATUS. authority is the refrence column (fixed list).",
+      "description": "drug___legal_status, notes: LEGAL STATUS. authority is the refrence column: the official list or body that states the status (IUCN, CITES, CAMP, Drugs and Cosmetics Rules Schedule E(1), ...; ticket 19).",
       "type": "array",
       "items": {
         "type": "object",
@@ -249,7 +249,7 @@
         "required": ["legal_status", "authority", "parts_used", "evidence", "sources", "notes"],
         "properties": {
           "legal_status": {"type": "string"},
-          "authority": {"enum": ["", "CAMP", "IUCN", "CITES"]},
+          "authority": {"type": "string"},
           "parts_used": {"type": "string"},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
@@ -279,7 +279,7 @@
       "enum": ["", "evidence-based", "traditional-use"]
     },
     "source": {
-      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link). page: optional, the page of a PDF. library: optional, the id of a volume in ai_research/library/api/index.json (a pharmacopoeia cited as the book, with url \"\"); counts for any claim. pmid: optional, the PubMed id of a PubMed or PMC article (so the same article cited twice counts as one publication). None of these is stored, so the label names the book and the page.",
+      "description": "One source. In the DB: notes.link (url) + notes.link_word (label), or a referene/refrence column (label, or url when it is a link). page: optional, the page of a PDF. library: optional, the id of a volume in ai_research/library/api/index.json (a pharmacopoeia cited as the book, with url \"\"); counts for any claim. pmid: optional, the PubMed id of a PubMed or PMC article (informational; no longer used since ticket 19). None of these is stored, so the label names the book and the page.",
       "type": "object",
       "additionalProperties": false,
       "required": ["url", "label"],

@@ -1,6 +1,6 @@
 """Apply the validator agent's verdicts to a research file. ticket 18: ported from PHP.
 Can only remove: unsupported or unreachable sources are dropped, a claim left without a supporting
-source is blanked, and dosage / pharmacovigilance / legal status need two independent publications.
+source is blanked; one supporting source is enough for every claim (ticket 19).
 A source without a verdict counts as unsupported. Several verdict files may be given (e.g. a retry
 pass): for the same claim and source, a later file's verdict wins.
 Writes <out>/<name>.json and <out>/<name>.report.json.
@@ -74,7 +74,7 @@ def run(research_file, verdict_files, out_dir, library_path):
         library = lib.load(library_path)
     except RuntimeError as e:
         raise Fail(str(e))
-    validated, report = validation.apply(doc, verdicts, allowlist_load(None, library), library)
+    validated, report = validation.apply(doc, verdicts, allowlist_load(None, library))
     if not cli.makedirs(out_dir):
         raise Fail('cannot create %s' % out_dir)
     base = out_dir + os.sep + name[:-len('.json')]

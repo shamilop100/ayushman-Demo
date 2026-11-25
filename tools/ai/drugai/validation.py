@@ -2,15 +2,14 @@
  - claims(): every claim of a research file with its sources: what the validator agent judges,
    one verdict per (claim, source).
  - apply(): applies those verdicts. It can only remove: a source counts only if it is supported
-   AND on the allowlist; a claim left without one is blanked; dosage, pharmacovigilance and legal
-   status need two independent publications. A source without a verdict counts as unsupported.
+   AND on the allowlist; a claim left without one is blanked. One supporting source is enough for
+   every claim (ticket 19). A source without a verdict counts as unsupported.
 """
 import copy
 import re
 
-from . import library as lib
 from . import php
-from .clean import NOTE_SECTIONS, clean_document, publication, pmid as clean_pmid, source_counts, url_on
+from .clean import NOTE_SECTIONS, clean_document, source_counts
 from .export import PHARMACOVIGILANCE_HEADINGS, SECTIONS
 from .research import TARGETS
 
@@ -18,61 +17,13 @@ VERDICTS = ('supported', 'unsupported', 'unreachable')
 
 LANGUAGES = {'0': 'Common (English)', '2': 'Sanskrit', '3': 'Hindi', '4': 'Urdu', '5': 'Tamil', '6': 'Malayalam'}
 
-# Legal-status authorities whose own page states the status (ticket 17): authority => its site.
-LEGAL_AUTHORITIES = {'IUCN': 'iucnredlist.org', 'CITES': 'cites.org'}
-
 # Sections whose rows are a heading only: their content is in the notes, so a row goes when all its notes do.
 NOTE_CONTENT_SECTIONS = ('experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology',
                          'pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance')
 
-# Sections whose claims need two independent publications (spec decision 3, ticket 17).
-TWO_PUBLICATION_SECTIONS = ('pharmacovigilance', 'legal_status', 'medical_uses', 'dosage_forms')
-
-
 def source_key(source):
     """How a verdict names a source: its url, or for a source without one (a book), its label."""
     return source['url'] if source['url'] != '' else source['label']
-
-
-def needs_two_publications(key, row, dose_library=None):
-    """Does this row's claim need two independent publications (dosage, pharmacovigilance, legal status)?"""
-    if key == 'pharmacovigilance':
-        return True
-    if key == 'legal_status':
-        site = LEGAL_AUTHORITIES.get(row['authority'])
-        for s in (publication_sources(key, row) if site is not None else []):
-            if url_on(s['url'], site):
-                return False
-        return True
-    if key not in ('medical_uses', 'dosage_forms') or php.trim(row['dosage']) == '':
-        return False
-    for s in (php.values(row['sources']) if dose_library else []):
-        if lib.volume_of(s, dose_library) is not None:
-            return False
-    return True
-
-
-def publication_sources(key, row):
-    """The sources that count towards a row's two publications (a dose: the row's own; PV and legal: row and notes)."""
-    sources = list(php.values(row['sources']))
-    if key in ('pharmacovigilance', 'legal_status'):
-        for nt in php.values(row['notes']):
-            sources += php.values(nt['sources'])
-    return sources
-
-
-def publication_count(sources, pmids=None):
-    """Number of different publications among sources; pmids: url => PubMed id, as the validator recorded it."""
-    keys = []
-    for s in sources:
-        k = publication(s, pmids or {})
-        if k not in keys:
-            keys.append(k)
-    pm = sum(1 for k in keys if k.startswith('pmid: '))
-    pmc = sum(1 for k in keys if k.startswith('pmc: '))
-    other = len(keys) - pm - pmc
-    # a PMC article with an unknown PubMed id may be any of the PubMed articles: count the fewest possible
-    return other + max(pm, pmc)
 
 
 def row_text(key, row):
@@ -102,54 +53,48 @@ def _genus(name):
     return ''
 
 
-def claims(doc, library=None):
-    """Every claim of a Drug JSON document, in document order: {path, text, evidence, needs_two_publications, sources}."""
-    dose_library = lib.for_drug(library or lib.empty(), doc['drug']['scientific_name'])
+def claims(doc):
+    """Every claim of a Drug JSON document, in document order: {path, text, evidence, sources}."""
     out = []
 
-    def add(path, text, evidence, two, sources):
-        out.append({'path': path, 'text': text, 'evidence': evidence, 'needs_two_publications': two,
-                    'sources': php.values(sources)})
+    def add(path, text, evidence, sources):
+        out.append({'path': path, 'text': text, 'evidence': evidence, 'sources': php.values(sources)})
     d = doc['drug']
     # the Drug's own fields are two claims on the same sources: a page often states the name but not the family
     add('drug', 'scientific name: %s; common name: %s; synonyms: %s; origin: %s' % (
-        d['scientific_name'], d['common_name'], ', '.join(php.values(d['synonyms'])), d['origin']), '', False, d['sources'])
+        d['scientific_name'], d['common_name'], ', '.join(php.values(d['synonyms'])), d['origin']), '', d['sources'])
     if php.trim(d['family']) != '':
         add('drug.family', 'family of %s (the family of its genus %s): %s' % (
-            d['scientific_name'], _genus(d['scientific_name']), d['family']), '', False, d['sources'])
+            d['scientific_name'], _genus(d['scientific_name']), d['family']), '', d['sources'])
     for lang, names in php.items(doc['names']):
         for i, n in enumerate(php.values(names)):
             add('names.%s[%d]' % (lang, i), '%s name of %s: %s' % (LANGUAGES[str(lang)], d['scientific_name'], n['value']),
-                '', False, n['sources'])
+                '', n['sources'])
     for key in SECTIONS:
         for r, row in enumerate(php.values(doc[key])):
             if key in NOTE_SECTIONS:
-                add('%s[%d]' % (key, r), '%s: %s' % (key, note_text(row)), row['evidence'], False, row['sources'])
+                add('%s[%d]' % (key, r), '%s: %s' % (key, note_text(row)), row['evidence'], row['sources'])
                 continue
-            two = needs_two_publications(key, row, dose_library)
-            add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], two, row['sources'])
+            add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], row['sources'])
             for notes_key in ('notes', 'additional_notes'):
                 for i, nt in enumerate(php.values(row.get(notes_key) or [])):
                     add('%s[%d].%s[%d]' % (key, r, notes_key, i), note_text(nt),
-                        nt['evidence'] if nt['evidence'] != '' else row['evidence'], two, nt['sources'])
+                        nt['evidence'] if nt['evidence'] != '' else row['evidence'], nt['sources'])
     return out
 
 
-def apply(doc, verdicts, allowlist, library=None):
-    """Apply verdicts ([{path, source, verdict, reason, pmid?}]) to a research document.
+def apply(doc, verdicts, allowlist):
+    """Apply verdicts ([{path, source, verdict, reason}]) to a research document.
     Returns (validated document, report)."""
     doc = copy.deepcopy(doc)
-    library = library or lib.empty()
-    dose_library = lib.for_drug(library, doc['drug']['scientific_name'])
     researched_targets = [key for key in TARGETS if php.truthy(doc[key])]
-    all_claims = claims(doc, library)
+    all_claims = claims(doc)
     cited = {}
     for c in all_claims:
         for s in c['sources']:
             cited.setdefault(c['path'], {})[source_key(s)] = True
     judged = {}
     ignored = {}
-    pmids = {}
     for v in php.values(verdicts):
         v = v if isinstance(v, dict) else {}
         path = php.strval(v['path']) if v.get('path') is not None else ''
@@ -159,10 +104,6 @@ def apply(doc, verdicts, allowlist, library=None):
             ignored['%s @ %s' % (path if path != '' else '(no path)', source)] = True
             continue
         valid = v.get('verdict') is not None and php.in_array_strict(v['verdict'], VERDICTS)
-        p = clean_pmid(v['pmid']) if v.get('pmid') is not None else None
-        if p is not None:
-            # the article this url is, as the validator found it; a url given two different ids is unknown
-            pmids[source] = '' if source in pmids and pmids[source] != p else p
         judged.setdefault(path, {})[source] = {
             'verdict': v['verdict'] if valid else 'unsupported',
             'reason': (php.strval(v['reason']) if v.get('reason') is not None else '') if valid
@@ -226,22 +167,6 @@ def apply(doc, verdicts, allowlist, library=None):
             if notes > 0 and rejected == notes and key in NOTE_CONTENT_SECTIONS:
                 row['sources'] = []  # a row whose content is its notes goes with them
 
-    # two independent counting publications for dosage, pharmacovigilance and legal status
-    one_reason = 'only one publication supports it; two independent publications are needed'
-    for key in TWO_PUBLICATION_SECTIONS:
-        for r, row in enumerate(doc[key]):
-            if not needs_two_publications(key, row, dose_library) \
-                    or publication_count(publication_sources(key, row), pmids) != 1:
-                continue
-            if key in ('medical_uses', 'dosage_forms'):
-                row['dosage'] = ''
-                report['%s[%d]' % (key, r)]['reason'] = 'dosage blanked: ' + one_reason
-            else:
-                row['sources'] = []
-                for nt in php.values(row['notes']):
-                    nt['sources'] = []
-                report['%s[%d]' % (key, r)]['reason'] = one_reason
-
     # blank what is left without a counting source (same rules as the importer)
     validated, _, core_supported, log = clean_document(doc, allowlist)
     for line in log:
@@ -251,7 +176,7 @@ def apply(doc, verdicts, allowlist, library=None):
         for path, entry in report.items():
             if path == m.group(1) or path.startswith(m.group(1) + '.'):
                 entry['outcome'] = 'blanked'
-                if entry['reason'] == '' or entry['reason'].startswith('dosage blanked'):
+                if entry['reason'] == '':
                     entry['reason'] = 'no supported source'
     if not core_supported:
         report['drug']['outcome'] = 'blanked'

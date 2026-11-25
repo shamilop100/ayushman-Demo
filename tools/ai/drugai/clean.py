@@ -88,36 +88,6 @@ def url_on(url, domain):
     return host != '' and host_in(host, domain)
 
 
-def pmid(value):
-    """A PubMed id as digits without leading zeros, or None when it is not one."""
-    value = php.trim(php.strval(value))
-    return value.lstrip('0') if value != '' and php.is_digits(value) and value.lstrip('0') != '' else None
-
-
-def publication(source, pmids=None):
-    """The publication a source comes from: "pmid: N", "pmc: N", "library: id", "book: label" or the site."""
-    pmids = pmids or {}
-    url = php.trim(source['url'])
-    if url == '':
-        if source.get('library') is not None:
-            return 'library: ' + php.strval(source['library'])
-        return 'book: ' + php.strtolower(php.trim(source['label']))
-    host = re.sub(r'^www\.', '', php.strtolower(php.url_host(url)))
-    path = php.url_path(url).rstrip('/')
-    if not re.search(r'(?:^|\.)ncbi\.nlm\.nih\.gov$', host):
-        return host
-    m = re.fullmatch(r'/0*(\d+)', path, re.ASCII) if host == 'pubmed.ncbi.nlm.nih.gov' else None
-    m = m or re.fullmatch(r'/pubmed/0*(\d+)', path, re.ASCII)
-    if m:
-        return 'pmid: ' + m.group(1)
-    m = re.search(r'/PMC0*(\d+)(?:/|$)', path + '/', re.ASCII | re.IGNORECASE)
-    if m:
-        given = pmids[url] if url in pmids else source.get('pmid', '')
-        p = pmid(given)
-        return 'pmid: ' + p if p is not None else 'pmc: ' + m.group(1)
-    return host
-
-
 def clean_sources(sources, evidence, allowlist, for_names, path, log):
     """Keep only the sources that count; each dropped one is logged."""
     kept = []

@@ -4,7 +4,6 @@ The connection must be in autocommit mode (db.connect(autocommit=True)); each Dr
 """
 import glob
 import os
-import re
 
 import regex
 

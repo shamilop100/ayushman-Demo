@@ -10,7 +10,7 @@ import os
 import pytest
 
 from fixtures import (DRUG_SECTIONS, api_library_fixture, api_source, manjista_as, run_script,
-                      searched_for_empty, two_publications, write_json)
+                      searched_for_empty, well_sourced, write_json)
 
 
 class Env:
@@ -45,14 +45,14 @@ def env(tmp_path):
 
 def ashwagandha():
     """Ashwagandha researched with only the sections empty in the demo state."""
-    ash = two_publications(manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal'))
+    ash = well_sourced(manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal'))
     ash['natural_content'] = []
     ash['names']['6'] = []
     return ash
 
 
-def one_publication():
-    one = two_publications(manjista_as('Testone', 'Testia oneii'))
+def one_source():
+    one = well_sourced(manjista_as('Testone', 'Testia oneii'))
     one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PubMed'}]
     one['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PubMed, same paper'}]
     one['legal_status'][0]['sources'] = [{'url': 'https://www.iucnredlist.org/a', 'label': 'IUCN'},
@@ -68,7 +68,7 @@ def one_publication():
 # ---- a good new Drug passes -------------------------------------------------------
 
 def test_good_new_drug_passes(env):
-    code, out = env.check_cli(env.write('testia-goodii.json', two_publications(manjista_as('Testgood', 'Testia goodii'))), env.state)
+    code, out = env.check_cli(env.write('testia-goodii.json', well_sourced(manjista_as('Testgood', 'Testia goodii'))), env.state)
     assert code == 0, 'good research file passes\n' + out
     assert 'OK' in out, 'says OK\n' + out
 
@@ -101,7 +101,7 @@ def test_every_claim_needs_an_allowlisted_source(env):
 # ---- an existing Drug: filled sections and languages are not researched -------------------
 
 def test_existing_drug_filled_sections_and_languages_are_not_researched(env):
-    ash = two_publications(manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal'))
+    ash = well_sourced(manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal'))
     code, out = env.check_cli(env.write('withania-somnifera.json', ash), env.state)
     assert code == 1, 'researching a filled section of an existing Drug fails\n' + out
     assert 'natural_content' in out and 'names.6' in out and 'Drug 2' in out, 'names the filled section and language\n' + out
@@ -117,78 +117,45 @@ def test_file_name_must_be_the_scientific_name_slug(env):
     assert 'withania-somnifera.json' in out, 'says the expected name\n' + out
 
 
-# ---- dosage, pharmacovigilance and legal status need two sources from different sites ------
+# ---- dosage, pharmacovigilance and legal status: one source is enough ------
 
-def test_dosage_pharmacovigilance_from_one_publication_fails(env):
-    code, out = env.check_cli(env.write('testia-oneii.json', one_publication()), env.state)
-    assert code == 1, 'dosage / pharmacovigilance from one publication fails\n' + out
-    assert 'pharmacovigilance[0]' in out and 'medical_uses[0]' in out, 'names the rows with one publication only\n' + out
-    assert 'legal_status[0]' not in out, 'two different authorities are enough\n' + out
-
-
-def test_two_independent_publications_not_two_sites(env):
-    """ticket 17: two independent publications, not two sites: two PubMed papers are enough;
-    the same article cited as PubMed abstract and PMC full text is one publication; an unknown PMC id may be either."""
-    pubs = two_publications(manjista_as('Testpubs', 'Testia pubsii'))
-    pubs['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/11/', 'label': 'PubMed'}]
-    pubs['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC22/', 'label': 'PMC', 'pmid': '2222'}]
-    pubs['medical_uses'][0]['dosage'] = '1-3 g'
-    pubs['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/33/', 'label': 'PubMed'},
-                                          {'url': 'https://pubmed.ncbi.nlm.nih.gov/44/', 'label': 'PubMed'}]
-    code, out = env.check_cli(env.write('testia-pubsii.json', pubs), env.state)
-    assert code == 0, 'two different papers on the same site are two publications\n' + out
-
-    same = copy.deepcopy(pubs)
-    same['pharmacovigilance'][0]['notes'][0]['sources'][0]['pmid'] = '11'
-    code, out = env.check_cli(env.write('testia-pubsii.json', same), env.state)
-    assert code == 1 and 'pharmacovigilance[0]' in out, 'PubMed and PMC pages of one article (same pmid) are one publication\n' + out
-    del same['pharmacovigilance'][0]['notes'][0]['sources'][0]['pmid']
-    code, out = env.check_cli(env.write('testia-pubsii.json', same), env.state)
-    assert code == 1 and 'pharmacovigilance[0]' in out, \
-        'a PMC page whose PubMed id is unknown may be the same article: one publication\n' + out
-    old = copy.deepcopy(pubs)
-    old['pharmacovigilance'][0]['sources'] = [{'url': 'https://www.ncbi.nlm.nih.gov/pubmed/2222', 'label': 'PubMed (old link)'}]
-    code, out = env.check_cli(env.write('testia-pubsii.json', old), env.state)
-    assert code == 1 and 'pharmacovigilance[0]' in out, 'an old-style PubMed link is read as that article\n' + out
-    site = copy.deepcopy(pubs)
-    site['pharmacovigilance'][0]['sources'] = [{'url': 'https://www.who.int/a', 'label': 'WHO a'}]
-    site['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://www.who.int/b', 'label': 'WHO b'}]
-    code, out = env.check_cli(env.write('testia-pubsii.json', site), env.state)
-    assert code == 1 and 'pharmacovigilance[0]' in out, 'two pages of one non-article site are one publication\n' + out
+def test_one_source_is_enough_for_dosage_pharmacovigilance_and_legal_status(env):
+    """ticket 19: Ayurveda is a developing science; one source (still checked by the validator) is enough."""
+    code, out = env.check_cli(env.write('testia-oneii.json', one_source()), env.state)
+    assert code == 0, 'a dose, a pharmacovigilance row and a legal status on one source pass\n' + out
 
 
 def test_legal_status_authority_page_and_not_listed(env):
-    """ticket 17: legal status may stand on the page of the authority it names; never "not listed"."""
-    legal = two_publications(manjista_as('Testlegal', 'Testia legalii'))
+    """ticket 19: "Not listed" stands on the named authority's own (search) page; any official list may be named."""
+    def row(status, authority, urls, note_urls=()):
+        return {'legal_status': status, 'authority': authority, 'parts_used': '', 'evidence': 'evidence-based',
+                'sources': [{'url': u, 'label': 'page'} for u in urls],
+                'notes': [{'heading': '', 'html': '<p>Checked.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+                           'sources': [{'url': u, 'label': 'page'} for u in note_urls]}] if note_urls else []}
+    legal = well_sourced(manjista_as('Testlegal', 'Testia legalii'))
     legal['legal_status'] = [
-        {'legal_status': 'Least Concern', 'authority': 'IUCN', 'parts_used': '', 'evidence': 'evidence-based',
-         'sources': [{'url': 'https://www.iucnredlist.org/species/1/1', 'label': 'IUCN Red List'}], 'notes': []},
-        {'legal_status': 'Appendix II', 'authority': 'CITES', 'parts_used': '', 'evidence': 'evidence-based',
-         'sources': [{'url': 'https://www.iucnredlist.org/species/1/1', 'label': 'IUCN Red List'}], 'notes': []},
-        {'legal_status': 'Not listed', 'authority': 'CITES', 'parts_used': '', 'evidence': 'evidence-based',
-         'sources': [{'url': 'https://cites.org/a', 'label': 'CITES'}, {'url': 'https://www.iucnredlist.org/b', 'label': 'IUCN'}],
-         'notes': []},
-        {'legal_status': 'Appendix II; not listed in Appendix I', 'authority': 'CITES', 'parts_used': '', 'evidence': 'evidence-based',
-         'sources': [{'url': 'https://checklist.cites.org/x', 'label': 'CITES checklist'}], 'notes': []},
-        {'legal_status': 'Least Concern', 'authority': 'IUCN', 'parts_used': '', 'evidence': 'evidence-based', 'sources': [],
-         'notes': [{'heading': '', 'html': '<p>Assessed 2020.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
-                    'sources': [{'url': 'https://www.iucnredlist.org/species/2/2', 'label': 'IUCN Red List'}]}]},
-        {'legal_status': 'Not yet assessed', 'authority': 'IUCN', 'parts_used': '', 'evidence': 'evidence-based',
-         'sources': [{'url': 'https://www.iucnredlist.org/c', 'label': 'IUCN'}], 'notes': []},
+        row('Not listed', 'CITES', ['https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Testia']),
+        row('Not listed', 'CITES', ['https://www.iucnredlist.org/search?query=Testia']),
+        row('Not yet assessed', 'IUCN', [], ['https://www.iucnredlist.org/search?query=Testia']),
+        row('Not listed', 'CAMP', ['https://pubmed.ncbi.nlm.nih.gov/5/']),
+        row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://pubmed.ncbi.nlm.nih.gov/6/']),
+        row('Appendix II', 'CITES', ['https://www.iucnredlist.org/species/1/1']),
+        row('Not listed', 'IUCN Red List', ['https://www.iucnredlist.org/search?query=Testia']),
     ]
     code, out = env.check_cli(env.write('testia-legalii.json', legal), env.state)
-    assert code == 1, 'legal status: wrong authority page and "not listed" fail\n' + out
-    assert 'legal_status[0]' not in out, 'the IUCN category on the IUCN page alone passes\n' + out
-    assert 'legal_status[1]' in out, 'a CITES status from the IUCN page alone needs a second publication\n' + out
-    assert 'legal_status[2]' in out and 'not listed' in out.lower(), '"not listed" is refused (an absence cannot be cited)\n' + out
-    assert 'legal_status[3]' not in out, 'a positive status that mentions an absence is kept\n' + out
-    assert 'legal_status[4]' not in out, "the authority page cited on the row's note counts too\n" + out
-    assert 'legal_status[5]' in out, '"not yet assessed" is refused too\n' + out
+    assert code == 1, 'a "not listed" without its authority page fails\n' + out
+    assert 'legal_status[0]' not in out, '"Not listed" from the CITES checklist search passes\n' + out
+    assert 'legal_status[1]' in out and 'cites.org' in out, '"Not listed" in CITES from the IUCN page fails, naming the site it needs\n' + out
+    assert 'legal_status[2]' not in out, '"Not yet assessed" from the IUCN search, cited on the note, passes\n' + out
+    assert 'legal_status[3]' in out, '"Not listed" for an authority without a known site fails\n' + out
+    assert 'legal_status[4]' not in out, 'another official list (Schedule E(1)) passes\n' + out
+    assert 'legal_status[5]' not in out, 'a positive status needs only one counting source\n' + out
+    assert 'legal_status[6]' not in out, 'the authority is recognised in a longer name ("IUCN Red List")\n' + out
 
 
 def test_food_forms_is_a_research_target(env):
     """ticket 17: food forms is a research target."""
-    food = two_publications(manjista_as('Testfood', 'Testia foodii'))
+    food = well_sourced(manjista_as('Testfood', 'Testia foodii'))
     food['food_forms'] = []
     food['searched'] = []
     code, out = env.check_cli(env.write('testia-foodii.json', food), env.state)
@@ -206,7 +173,7 @@ def test_bad_arguments_print_the_usage(env):
 # ---- --reject: a file that fails is moved aside, so a resumed batch does not take it as done ----
 
 def test_reject_moves_a_failing_file_aside(env):
-    reject_file = env.write('testia-rejectii.json', one_publication())
+    reject_file = env.write('testia-rejectii.json', one_source())
     code, out, _ = run_script('check_research.py', [reject_file, '--state', env.state, '--reject'])
     assert code == 1, '--reject still fails\n' + out
     assert not os.path.isfile(reject_file) and os.path.isfile(reject_file + '.rejected'), '--reject moves the failing file aside\n' + out
@@ -228,7 +195,7 @@ def test_nothing_found_is_allowed_but_reported(env):
 # ---- research targets: an empty target needs a `searched` line (ticket 13) ----------------
 
 def test_empty_research_target_needs_a_searched_line(env):
-    t = two_publications(manjista_as('Testtarget', 'Testia targetii'))
+    t = well_sourced(manjista_as('Testtarget', 'Testia targetii'))
     t['lab_values'] = []
     t['searched'] = []
     code, out = env.check_cli(env.write('testia-targetii.json', t), env.state)
@@ -277,7 +244,7 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_h), state3)
     assert code == 0, ('a row at an empty heading of a filled section passes '
                        '(Drug Interactions into a pharmacodynamics with only a mechanism)\n' + out)
-    pv_row = two_publications(manjista_as('X', 'Testia xii'))['pharmacovigilance'][0]
+    pv_row = well_sourced(manjista_as('X', 'Testia xii'))['pharmacovigilance'][0]
     ash_h['pharmacovigilance'] = [dict(copy.deepcopy(pv_row), index=0), dict(copy.deepcopy(pv_row), index=2)]
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_h), state3)
     assert code == 1 and 'pharmacovigilance[1]' in out and 'pharmacovigilance[0]' not in out, \
@@ -287,7 +254,7 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
 # ---- names: the script must fit the language (ticket 14) ------------------------------------
 
 def test_names_script_must_fit_the_language(env):
-    sc = two_publications(manjista_as('Testscript', 'Testia scriptii'))
+    sc = well_sourced(manjista_as('Testscript', 'Testia scriptii'))
     powo = [{'url': 'https://www.wikidata.org/wiki/Q2', 'label': 'Wikidata'}]
     sc['names']['3'].append({'value': 'மஞ்சிட்டி', 'sources': copy.deepcopy(powo)})   # Tamil script as a Hindi name
     sc['names']['0'].append({'value': 'मजीठ', 'sources': copy.deepcopy(powo)})        # Devanagari as an English name
@@ -300,7 +267,7 @@ def test_names_script_must_fit_the_language(env):
 
 def test_name_only_sources_count_for_names_only(env):
     """the India Biodiversity Portal and the NMPB count for names only."""
-    nm = two_publications(manjista_as('Testnames', 'Testia namesii'))
+    nm = well_sourced(manjista_as('Testnames', 'Testia namesii'))
     nm['names']['3'].append({'value': 'मजीठ', 'sources': [{'url': 'https://indiabiodiversity.org/species/show/1', 'label': 'IBP'}]})
     nm['names']['5'].append({'value': 'Manjitti', 'sources': [{'url': 'https://www.nmpb.nic.in/medicinal_list', 'label': 'NMPB'}]})
     nm['natural_content'][0]['sources'] = [{'url': 'https://indiabiodiversity.org/species/show/1', 'label': 'IBP'}]
@@ -308,7 +275,7 @@ def test_name_only_sources_count_for_names_only(env):
     code, out = env.check_cli(env.write('testia-namesii.json', nm), env.state)
     assert 'names.3[' not in out and 'names.5[' not in out, 'a name from the India Biodiversity Portal or the NMPB counts\n' + out
     assert code == 1 and 'natural_content[0]' in out, 'but not a section claim\n' + out
-    tx = two_publications(manjista_as('Testtaxon', 'Testia taxonii'))
+    tx = well_sourced(manjista_as('Testtaxon', 'Testia taxonii'))
     tx['drug']['sources'] = [{'url': 'https://indiabiodiversity.org/species/show/1', 'label': 'IBP'}]
     code, out = env.check_cli(env.write('testia-taxonii.json', tx), env.state)
     assert 'drug: source https://indiabiodiversity.org' in out, 'nor the Drug taxonomy (names only)\n' + out
@@ -316,7 +283,7 @@ def test_name_only_sources_count_for_names_only(env):
 
 def test_name_only_from_the_name_sources(env):
     """a name only from the name sources: POWO and the other allowlisted sites do not give names."""
-    ns = two_publications(manjista_as('Testnamesrc', 'Testia namesrcii'))
+    ns = well_sourced(manjista_as('Testnamesrc', 'Testia namesrcii'))
     ns['names']['3'].append({'value': 'Majith', 'sources': [{'url': 'https://powo.science.kew.org/taxon/1', 'label': 'POWO'}]})
     ns['names']['5'].append({'value': 'Manjitti', 'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'PMC'}]})
     code, out = env.check_cli(env.write('testia-namesrcii.json', ns), env.state)
@@ -329,7 +296,7 @@ def test_name_only_from_the_name_sources(env):
 # ---- a dose from the library's pharmacopoeia may stand on that one source (ticket 15) --------
 
 def test_library_pharmacopoeia_dose(env):
-    api = two_publications(manjista_as('Testapi', 'Testia apii'))
+    api = well_sourced(manjista_as('Testapi', 'Testia apii'))
     api['medical_uses'][0]['dosage'] = '3-6 g (powder)'
     api['medical_uses'][0]['sources'] = [api_source(122)]
     api['lab_values'][0]['sources'] = [api_source(123)]      # the book counts for an evidence-based claim too
@@ -348,35 +315,12 @@ def test_library_pharmacopoeia_dose(env):
     code, out = env.check_cli(env.write('testia-apii.json', book), env.state)
     assert code == 1 and 'lab_values[0]' in out, 'the same book without the library field counts only for traditional use\n' + out
 
-    api['medical_uses'][0]['sources'] = [{'url': 'https://pcimh.gov.in/other.pdf', 'label': 'pcimh page'}]
-    code, out = env.check_cli(env.write('testia-apii.json', api), env.state)
-    assert code == 1, 'a dose from a pcimh page that is not a library volume still needs two sites\n' + out
-
-    other = two_publications(manjista_as('Testother', 'Testia otherii'))   # no monograph for it in the volume
-    other['medical_uses'][0]['dosage'] = '3-6 g (powder)'
-    other['medical_uses'][0]['sources'] = [api_source(122)]
-    code, out = env.check_cli(env.write('testia-otherii.json', other), env.state)
-    assert code == 1, 'a dose from a library volume without a monograph of this Drug still needs two sites\n' + out
-
-    syn = two_publications(manjista_as('Testsyn', 'Testia oldnamii'))    # the book's name for it is a synonym
-    syn['medical_uses'][0]['dosage'] = '3-6 g (powder)'
-    syn['medical_uses'][0]['sources'] = [api_source(122)]
-    code, out = env.check_cli(env.write('testia-oldnamii.json', syn), env.state)
-    assert code == 0, 'a Drug matching a monograph by a synonym the book gives gets the one-source dose\n' + out
-
-    api['medical_uses'][0]['sources'] = [api_source(122)]
-    api['pharmacovigilance'][0]['sources'] = [api_source(123), api_source(124)]   # two pages of one book: one site
-    api['pharmacovigilance'][0]['notes'][0]['sources'] = []
-    code, out = env.check_cli(env.write('testia-apii.json', api), env.state)
-    assert code == 1, 'pharmacovigilance from the pharmacopoeia alone still needs two sites\n' + out
-    assert 'pharmacovigilance[0]' in out and 'medical_uses[0]' not in out, 'only the pharmacovigilance row is named\n' + out
-
 
 # ---- a broken library index is an error, never silently ignored ------------------------------
 
 def test_broken_library_index_is_an_error(env):
     bad_lib = env.write('badlib.json', {'volumes': [{'id': 'v', 'label': 'x', 'file': '../../secret.pdf'}], 'monographs': []})
-    good = env.write('testia-goodii.json', two_publications(manjista_as('Testgood', 'Testia goodii')))
+    good = env.write('testia-goodii.json', well_sourced(manjista_as('Testgood', 'Testia goodii')))
     code, out, _ = run_script('check_research.py', [good, '--state', env.state, '--library', bad_lib])
     assert code == 1, 'a volume file that is a path fails\n' + out
     assert 'file must be a file name' in out, 'says why\n' + out

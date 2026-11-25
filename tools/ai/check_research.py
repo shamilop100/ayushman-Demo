@@ -4,9 +4,8 @@ No database, no web: reads the file, ai_research/schema/drug.schema.json, ai_res
 and the demo state report (ai_research/examples/demo_drugs_state.json, written by export_drugs).
 
 Errors (exit 1): not JSON or not schema-valid; file name not the scientific-name slug; a source that
-does not count or a claim with none; dosage, pharmacovigilance or legal status cited from fewer than
-two independent publications (with the library-dose and authority-page exceptions); a legal status
-of "not listed"; for a Drug the demo already has, a filled section, heading or name language; an
+does not count or a claim with none (one counting source is enough, ticket 19); a legal status of
+"not listed" / "not yet assessed" that does not cite the own site of the authority it names; for a Drug the demo already has, a filled section, heading or name language; an
 empty research target without a `searched` line; a name in the wrong script or from a site that is
 not a name source. Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
@@ -24,9 +23,12 @@ from drugai import php
 from drugai import research
 from drugai import schema
 from drugai import validation
-from drugai.clean import allowlist_load, clean_document, has_section
+from drugai.clean import allowlist_load, clean_document, has_section, url_on
 from drugai.importer_names import normalise_scientific
 from drugai.paths import DEMO_DIR
+
+# Legal-status authorities whose own (search) page may state "not listed" (ticket 19): authority => its site.
+LEGAL_AUTHORITIES = {'IUCN': 'iucnredlist.org', 'CITES': 'cites.org'}
 
 ABSENCE = re.compile(r'^\s*(not\s+(yet\s+)?(listed|evaluated|assessed|included)|unlisted)\b', re.IGNORECASE | re.ASCII)
 
@@ -80,6 +82,22 @@ def main(argv):
     return 0
 
 
+def authority_site(authority):
+    """The site of a known authority named in the text ("IUCN", "IUCN Red List", "cites"), or None."""
+    for name, site in LEGAL_AUTHORITIES.items():
+        if re.search(r'\b%s\b' % name, authority, re.IGNORECASE):
+            return site
+    return None
+
+
+def legal_status_sources(row):
+    """A legal status row's sources: its own and its notes' (the status is stated in either)."""
+    sources = list(php.values(row['sources']))
+    for nt in php.values(row['notes']):
+        sources += php.values(nt['sources'])
+    return sources
+
+
 def check(file, state_path, library_path):
     """(errors, warnings) for one file."""
     errors = []
@@ -113,20 +131,18 @@ def check(file, state_path, library_path):
         errors.append('%s: "%s" is not a %s name in its script (%s; Latin = a transliteration the source labels with that language)'
                       % (path, value, validation.LANGUAGES[lang], ' or '.join(research.NAME_SCRIPTS[lang])))
 
-    dose_library = lib.for_drug(library, doc['drug']['scientific_name'])
-    # ticket 17: dosage, pharmacovigilance and legal status need two independent publications
-    for section in validation.TWO_PUBLICATION_SECTIONS:
-        for i, row in enumerate(php.values(doc[section])):
-            if not validation.needs_two_publications(section, row, dose_library) \
-                    or validation.publication_count(validation.publication_sources(section, row)) >= 2:
-                continue
-            what = '%s[%d] gives a dosage' % (section, i) if 'dosage' in row else '%s[%d]' % (section, i)
-            errors.append('%s but cites fewer than two independent publications: add a second source or leave it blank' % what)
-    # ticket 17: a legal status is a positive statement of an authority; an absence cannot be cited
+    # ticket 19: "not listed" stands only on the own (search) page of the authority it names
     for i, row in enumerate(php.values(doc['legal_status'])):
-        if ABSENCE.search(row['legal_status']):
-            errors.append('legal_status[%d]: "%s" is not a status an authority states (an absence cannot be cited): leave it out'
-                          % (i, row['legal_status']))
+        if not ABSENCE.search(row['legal_status']):
+            continue
+        site = authority_site(row['authority'])
+        if site is None:
+            errors.append('legal_status[%d]: "%s" needs the own page of the authority it names, and no site is known for "%s" '
+                          '(known: %s): leave it out' % (i, row['legal_status'], row['authority'],
+                                                         ', '.join(LEGAL_AUTHORITIES)))
+        elif not any(url_on(s['url'], site) for s in legal_status_sources(row)):
+            errors.append('legal_status[%d]: "%s" must cite the %s page that shows it (%s), e.g. its search for this species'
+                          % (i, row['legal_status'], row['authority'], site))
 
     # a Drug the demo already has: only its empty sections and name languages may be researched
     state = cli.read_json(state_path)

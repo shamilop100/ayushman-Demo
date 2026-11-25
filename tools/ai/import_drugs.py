@@ -1,0 +1,120 @@
+"""Import researched Drugs (Drug JSON, format v1) into the demo database. Python port of import_drugs.php (ticket 18).
+
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> --dry-run   show what would be imported; changes nothing
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder>             import every <slug>.json in the folder as one batch
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id>    remove exactly the rows that batch added
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> --drug <drug_id>
+                                                                    only the rows that batch added for one Drug
+
+Demo only (refuses any database but ayushman_demo), parameterised queries only.
+Needs the migration ai_import.sql (setup.ps1, or .venv\\Scripts\\python tools\\ai\\migrate.py).
+Exit code 0 = done, 1 = error or at least one Drug failed / was invalid.
+"""
+import os
+import re
+import sys
+
+from drugai import cli
+from drugai import db
+from drugai import importer
+
+OUTCOMES = ('imported', 'filled', 'skipped-complete', 'skipped-existing', 'maybe-duplicate', 'not-enough-evidence',
+            'invalid', 'failed')
+
+USAGE = ('Usage: .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> [--dry-run]\n'
+         '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> [--drug <drug_id>]\n')
+
+
+class Fail(Exception):
+    pass
+
+
+def digits(s):
+    return s is not None and re.fullmatch(r'[0-9]+', s) is not None
+
+
+def main(argv):
+    cli.setup()
+    try:
+        return run(argv[1:])
+    except Fail as e:
+        cli.err('import_drugs: %s\n' % e)
+        return 1
+
+
+def run(args):
+    undo = undo_drug = folder = None
+    dry_run = False
+    i = 0
+    while i < len(args):
+        a = args[i]
+        nxt = args[i + 1] if i + 1 < len(args) else None
+        if a == '--undo' and digits(nxt):
+            undo = int(nxt)
+            i += 1
+        elif a == '--drug' and digits(nxt):
+            undo_drug = int(nxt)
+            i += 1
+        elif a == '--dry-run':
+            dry_run = True
+        elif a == '--help':
+            cli.out(USAGE)
+            return 0
+        elif folder is None and a[:2] != '--':
+            folder = a
+        else:
+            raise Fail('unexpected argument %s\n%s' % (a, USAGE))
+        i += 1
+    if (undo is None) == (folder is None):
+        raise Fail('give a folder or --undo <batch_id>\n' + USAGE)
+    if undo_drug is not None and undo is None:
+        raise Fail('--drug works only with --undo <batch_id>\n' + USAGE)
+    if dry_run and undo is not None:
+        raise Fail('--dry-run cannot be combined with --undo')
+    if folder is not None and not os.path.isdir(folder):
+        raise Fail('not a folder: %s' % folder)
+
+    try:
+        env = db.env_load()
+        con = db.connect(env, autocommit=True)
+    except db.EnvError as e:
+        raise Fail(str(e))
+    except Exception as e:
+        raise Fail('cannot connect to the demo database (mysql error %s)' % (e.args[0] if getattr(e, 'args', None) else '?'))
+    try:
+        if not importer.query(con, "SHOW TABLES LIKE 'ai_import_row'"):
+            raise Fail('the AI import tables are missing: run .venv\\Scripts\\python tools\\ai\\migrate.py')
+        if undo is not None:
+            deleted = importer.undo(con, undo, undo_drug)
+            cli.out('%s undone: %d rows removed.\n' % ('Batch %d' % undo if undo_drug is None else 'Drug %d of batch %d' % (undo_drug, undo), deleted))
+            return 0
+        report = importer.run(con, folder, dry_run)
+    except Fail:
+        raise
+    except Exception as e:
+        raise Fail(str(e))
+    finally:
+        con.close()
+
+    cli.out('DRY RUN - nothing was written. Drug ids below were rolled back.\n' if dry_run else 'Batch %d\n' % report['batch_id'])
+    by_outcome = {}
+    for d in report['drugs']:
+        by_outcome.setdefault(d['outcome'], []).append(d)
+    for outcome in OUTCOMES:
+        lst = by_outcome.get(outcome, [])
+        cli.out('\n%s (%d)\n' % (outcome, len(lst)))
+        for d in lst:
+            cli.out('  %s%s  %s%s\n' % (d['display_name'] if d['display_name'] != '' else '?',
+                                        ' [Drug %d]' % d['drug_id'] if d['drug_id'] else '',
+                                        d['file'], '  - ' + d['message'] if d['message'] != '' else ''))
+    placeholder = [d for d in report['drugs'] if d['placeholder']]
+    cli.out('\nUsing the placeholder image No_Image.png (%d): upload a real image in the admin\n' % len(placeholder))
+    for d in placeholder:
+        cli.out('  %s [Drug %d]\n' % (d['display_name'], d['drug_id']))
+    if not dry_run:
+        cli.out('\nUndo this batch: .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo %d\n' % report['batch_id'])
+    return 1 if ('failed' in by_outcome or 'invalid' in by_outcome) else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))

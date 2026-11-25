@@ -1,0 +1,330 @@
+"""Drug JSON (format v1) export: raw demo DB rows for one Drug -> Drug JSON document.
+The contract is ai_research/schema/drug.schema.json. Pure functions, no database.
+"""
+import re
+
+from . import php
+
+FORMAT_VERSION = 1
+
+# Name languages kept under "names" (language 1, Scientific, lives in drug.scientific_name/synonyms).
+NAME_LANGUAGES = (0, 2, 3, 4, 5, 6)
+
+# Section keys of a Drug JSON document, in schema order.
+SECTIONS = ('description', 'parts_used', 'natural_content', 'medical_uses', 'medical_uses_notes',
+            'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
+            'pharmacodynamics', 'pharmacovigilance', 'dosage_forms', 'food_forms', 'important_formulations',
+            'lab_values', 'legal_status')
+
+# Sections whose rows sit under the admin's fixed headings: section => the row field holding the
+# heading's index, and the number of headings (as in importer.py's *_HEADINGS lists). An existing
+# Drug is filled per heading in these (ticket 17).
+HEADING_SECTIONS = {
+    'basic_pharmacology': {'field': 'index_sort', 'count': 4},
+    'pharmacokinetics': {'field': 'index_sort', 'count': 10},
+    'pharmacodynamics': {'field': 'index_sort', 'count': 13},
+    'pharmacovigilance': {'field': 'index', 'count': 10},
+}
+
+# Fixed headings by index, text as the admin back ends (admin/Admin/Drugs/back_end/backend_*.php) store them.
+BASIC_PHARMACOLOGY_HEADINGS = ('General Details', 'Therapeutic Category', 'Dosage', 'Routes Of Administration')
+PHARMACOKINETICS_HEADINGS = ('Absorption', 'Bio Availability', 'Distribution', 'Plasma Protien Binding',
+                             'Biotransformation', 'Effect of First Pass Metabolism', 'Localization/Storage', 'Excertion',
+                             'Drug Clearence', 'Plasma Half Life(t 1/2)')
+PHARMACODYNAMICS_HEADINGS = ('Mechanism of Action', 'Site Therapeutic Action', 'Onset of Action',
+                             'Dose-Response Relationship', 'Physiological Effects', 'Relative Efficiency and Potency',
+                             'Drug Interactions', 'Food Interaction', 'Duration of Action', 'Time of Peak Action',
+                             'Frequency of Administration', 'Factors Modifying the Drug Action', 'Duration of Use')
+PHARMACOVIGILANCE_HEADINGS = ('Side Effects', 'Other Adverse Drug Reaction(ADR)', 'Toxicity / Over dose',
+                              'Contraindicated in (Diseases or Symptoms)', 'Contraindicated with (Other Medicine)',
+                              'Precautions /Warning (in Diseases)', 'Precautions /Warning (with Other Medicines)',
+                              'Pregnancy Category', 'Breast Feeding Category', 'Elderly/Pediatric Use')
+
+# Reliability (efficency_set) values that say how a medical use is supported.
+RELIABILITY_TRADITIONAL = 'Traditional use'
+RELIABILITY_EVIDENCE = ('Preclinical evidence', 'Clinical evidence')
+
+
+def s(v):
+    """"" for NULL, otherwise the value as a string."""
+    return php.strval(v)
+
+
+def to_int(v):
+    """NULL / "" -> None, otherwise int."""
+    return None if v is None or v == '' else php.intval(v)
+
+
+def photo(p):
+    """Stored note photo -> JSON: the No_Image.png placeholder (or nothing) is ""."""
+    p = s(p)
+    base = p.replace('\\', '/').rstrip('/').rsplit('/', 1)[-1]
+    return '' if p == '' or base == 'No_Image.png' else p
+
+
+def note(n):
+    """notes row -> note object; link + link_word become the first source."""
+    url, label = s(n['link']), s(n['link_word'])
+    return {
+        'heading': s(n['heading']),
+        'html': s(n['notes']),
+        'photo': photo(n['photo']),
+        'photo_tag': s(n['photo_tag']),
+        'evidence': '',
+        'sources': [{'url': url, 'label': label}] if url != '' or label != '' else [],
+    }
+
+
+def notes_for(notes, ref_table, ref_id, context):
+    """Notes attached to (ref_tableName, ref_id) with the given context, in input order."""
+    return [note(n) for n in notes
+            if n['ref_tableName'] == ref_table and php.intval(n['ref_id']) == php.intval(ref_id) and n['context'] == context]
+
+
+def ref_sources(ref):
+    """A referene/refrence column -> sources: "Label (url)" gives both, a bare link goes to url, anything else to label."""
+    ref = php.trim(s(ref))
+    if ref == '':
+        return []
+    m = re.fullmatch(r'(.*?\S)\s+\((https?://\S+)\)', ref, re.ASCII)
+    if m:
+        return [{'url': m.group(2), 'label': m.group(1)}]
+    if re.match(r'^https?://', ref, re.ASCII | re.IGNORECASE):
+        return [{'url': ref, 'label': ''}]
+    return [{'url': '', 'label': ref}]
+
+
+def rows(raw, table):
+    """Rows of one section table for this Drug (missing table = no rows)."""
+    return raw['rows'].get(table, [])
+
+
+def part(raw, part_id):
+    """drug___part name for a part id, "" when unknown."""
+    if part_id is None:
+        return ''
+    key = php.intval(part_id)
+    return s(raw['parts'][key]) if key in raw['parts'] and raw['parts'][key] is not None else ''
+
+
+def parts_used(raw):
+    return [{
+        'part': part(raw, r['part_used_id']),
+        'name': s(r['name_of_partUsed']),
+        'property_html': s(r['property_partUsed']),
+        'evidence': '',
+        'sources': [],
+        'notes': notes_for(raw['notes'], 'drug___part_used', r['id'], 'PARTS USED NOTES'),
+        'additional_notes': notes_for(raw['notes'], 'drug___part_used', r['id'], 'PARTS USED NOTES ADDITIONAL'),
+    } for r in rows(raw, 'drug___part_used')]
+
+
+def natural_content(raw):
+    return [{
+        'type': to_int(r['type']),
+        'category': s(r['category']),
+        'sub_category': s(r['sub_category']),
+        'phyto_chemical': s(r['phyto_chemical']),
+        'parts_used': s(r['parts_used']),
+        'range_of_value': s(r['range_of_value']),
+        'evidence': '',
+        'sources': [],
+        'notes': notes_for(raw['notes'], 'drug___natural_content', r['id'], 'NATURAL CONTENT'),
+    } for r in rows(raw, 'drug___natural_content')]
+
+
+def evidence_from_reliability(efficacy):
+    """A medical use's evidence, read from its Reliability: Traditional use wins, then any evidence level."""
+    if RELIABILITY_TRADITIONAL in efficacy:
+        return 'traditional-use'
+    return 'evidence-based' if any(e in efficacy for e in RELIABILITY_EVIDENCE) else ''
+
+
+def medical_uses(raw):
+    out = []
+    for r in rows(raw, 'drug___medical_uses'):
+        rid = php.intval(r['id'])
+        efficacy = [s(e) for e in raw['efficacy'][rid]] if raw.get('efficacy', {}).get(rid) is not None else []
+        out.append({
+            'medical_use_type': to_int(r['medical_use_Type']),
+            'type': to_int(r['type']),
+            'diseases': s(r['diseases']),
+            'disease_condition': s(r['disease_condition']),
+            'part': part(raw, r['part_used_id']),
+            'roa': s(r['ROA']),
+            'dosage_form': s(r['dosage_form']),
+            'dosage': s(r['dosage']),
+            'efficacy': efficacy,
+            'evidence': evidence_from_reliability(efficacy),
+            'sources': ref_sources(r['referene']),
+            'notes': notes_for(raw['notes'], 'drug___medical_uses', rid, 'MEDICAL USERS'),
+        })
+    return out
+
+
+def section(raw, table, context, fields, sources=None):
+    """Rows of a section table -> JSON rows: fields(row), then evidence, sources and the row's notes."""
+    out = []
+    for r in rows(raw, table):
+        row = dict(fields(r))
+        row.setdefault('evidence', '')
+        row.setdefault('sources', sources(r) if sources else [])
+        row.setdefault('notes', notes_for(raw['notes'], table, r['id'], context))
+        out.append(row)
+    return out
+
+
+def heading_rows(raw, table, context, heading_column, sorted_):
+    def fields(r):
+        row = {'heading': s(r[heading_column])}
+        if sorted_:
+            row['index_sort'] = to_int(r['index_sort'])
+        return row
+    return section(raw, table, context, fields)
+
+
+def pharmacodynamics(raw):
+    return section(raw, 'drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r: {
+        'heading': s(r['main_heading']), 'sub_heading': s(r['sub_heading']), 'index_sort': to_int(r['index_sort'])})
+
+
+def pharmacovigilance(raw):
+    return section(raw, 'drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r: {
+        'index': to_int(r['index_sort']), 'heading': s(r['main_heading']), 'sub_heading': s(r['sub_heading'])})
+
+
+def columns(r, mapping):
+    """Copy columns as strings: {json key: column}."""
+    return {key: s(r[col]) for key, col in mapping.items()}
+
+
+def dosage_forms(raw):
+    return section(raw, 'drug___dosage_form', 'DOSAGE FORM', lambda r: columns(r, {
+        'part_used': 'part_used', 'brand_name': 'brand_name', 'content_specification': 'content_specification',
+        'company': 'company', 'dosage_form': 'dosage_form', 'form_used_inside': 'form_used_inside',
+        'roa': 'roa', 'dosage': 'dosage', 'uses_html': 'uses'}))
+
+
+def food_forms(raw):
+    return section(raw, 'drug___food_form_used', 'FOOD FORM USED', lambda r: columns(r, {
+        'food_form_used': 'food_form_used', 'name_of_product': 'name_of_product',
+        'parts_used': 'parts_used', 'company_name': 'company_name'}))
+
+
+def important_formulations(raw):
+    return section(raw, 'drug___important_formulations', 'IMPORTANT FORMULATION', lambda r: columns(r, {
+        'formulation': 'formulation', 'parts_used': 'parts_used', 'system_of_medicine': 'system_of_medicine',
+        'dosage_form_under': 'dosage_form_under', 'dosage_form_som': 'dosage_form_som'}),
+        lambda r: ref_sources(r['refrence']))
+
+
+def lab_values(raw):
+    def fields(r):
+        row = columns(r, {'type': 'type', 'part_used': 'part_used', 'test_for': 'test_for',
+                          'test_name': 'test_name', 'reference_value': 'refrence_value'})
+        row['index_sort'] = to_int(r['index_sort'])
+        return row
+    return section(raw, 'drug___lab_values', 'LAB VALUES', fields)
+
+
+def legal_status(raw):
+    return section(raw, 'drug___legal_status', 'LEGAL STATUS', lambda r: columns(r, {
+        'legal_status': 'legal_status', 'authority': 'refrence', 'parts_used': 'parts_used'}))
+
+
+def assemble(raw):
+    """raw: {'drug': drug row, 'names': name rows, 'parts': {part id: part}, 'efficacy': {medical-use id: [indicator]},
+    'rows': {table: rows}, 'notes': notes rows} -> Drug JSON, format v1."""
+    drug_id = php.intval(raw['drug']['id'])
+    by_language = {}
+    for n in raw['names']:
+        by_language.setdefault(php.intval(n['language']), []).append(s(n['name']))
+    scientific = by_language.get(1, [])
+    common = by_language.get(0, [])
+    names = {}
+    for lang in NAME_LANGUAGES:
+        names[str(lang)] = [{'value': v, 'sources': []} for v in by_language.get(lang, [])]
+    d = raw['drug']
+    return {
+        'schema_version': FORMAT_VERSION,
+        'drug': {
+            'display_name': s(d['drug_Name']),
+            'common_name': common[0] if common else s(d['drug_Name']),
+            'scientific_name': scientific[0] if scientific else '',
+            'synonyms': scientific[1:],
+            'family': s(d['family_Name']),
+            'origin': s(d['origin']),
+            'strength': s(d['strength']),
+            'sources': [],
+        },
+        'names': names,
+        'description': notes_for(raw['notes'], 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'),
+        'parts_used': parts_used(raw),
+        'natural_content': natural_content(raw),
+        'medical_uses': medical_uses(raw),
+        'medical_uses_notes': notes_for(raw['notes'], 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'),
+        'experimental_pharmacology': heading_rows(raw, 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', 'main_heading', False),
+        'basic_pharmacology': heading_rows(raw, 'drug___basic_pharmacology', 'BASIC PHARMACOLOGY', 'main__heading', True),
+        'clinical_pharmacology': heading_rows(raw, 'drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', 'main_heading', False),
+        'pharmacokinetics': heading_rows(raw, 'drug___pharmacokinetics', 'PHARMACOKINETICS', 'main_heading', True),
+        'pharmacodynamics': pharmacodynamics(raw),
+        'pharmacovigilance': pharmacovigilance(raw),
+        'dosage_forms': dosage_forms(raw),
+        'food_forms': food_forms(raw),
+        'important_formulations': important_formulations(raw),
+        'lab_values': lab_values(raw),
+        'legal_status': legal_status(raw),
+    }
+
+
+def row_heading(key, row):
+    """The heading index of a row of a fixed-heading section."""
+    return php.intval(row[HEADING_SECTIONS[key]['field']])
+
+
+def heading_taken(key, row, filled_indexes):
+    """Is this row at one of the given (already filled) headings?"""
+    return row_heading(key, row) in [php.intval(i) for i in filled_indexes]
+
+
+def missing_headings(key, filled_indexes):
+    """The headings of a fixed-heading section that have no row, given the ones that do."""
+    filled = [php.intval(i) for i in filled_indexes]
+    return [i for i in range(HEADING_SECTIONS[key]['count']) if i not in filled]
+
+
+def filled_headings(doc):
+    """For each fixed-heading section that has rows: the heading indexes it has rows at, ascending."""
+    filled = {}
+    for key in HEADING_SECTIONS:
+        indexes = sorted(set(row_heading(key, row) for row in php.values(doc[key])))
+        if indexes:
+            filled[key] = indexes
+    return filled
+
+
+def section_status(doc):
+    """Which languages and sections of a Drug JSON document hold anything."""
+    def mark(filled):
+        return 'filled' if filled else 'empty'
+    names = {}
+    for lang in range(7):
+        names[str(lang)] = mark(doc['drug']['scientific_name'] != '' if lang == 1
+                                else php.truthy(doc['names'].get(str(lang)) if isinstance(doc['names'], dict) else None))
+    sections = {key: mark(php.truthy(doc.get(key))) for key in SECTIONS}
+    return {'names': names, 'sections': sections}
+
+
+def state_entry(drug_id, drug_name, doc, schema_errors):
+    """One Drug's entry in demo_drugs_state.json (names stays an object with keys "0".."6")."""
+    status = section_status(doc)
+    return {
+        'id': php.intval(drug_id),
+        'drug_name': s(drug_name),
+        'scientific_name': doc['drug']['scientific_name'],
+        'names': php.PhpObject(status['names']),
+        'sections': status['sections'],
+        'empty_sections': [k for k, v in status['sections'].items() if v == 'empty'],
+        'filled_headings': filled_headings(doc),
+        'schema_errors': schema_errors,
+    }

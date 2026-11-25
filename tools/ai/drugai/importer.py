@@ -1,0 +1,684 @@
+"""Drug JSON (format v1) importer: writes new Drugs into the demo database (Python port of drug_import.php, ticket 18).
+Every inserted row is recorded in ai_import_row so undo() removes exactly one batch (or one Drug of it).
+The connection must be in autocommit mode (db.connect(autocommit=True)); each Drug is its own transaction.
+"""
+import glob
+import os
+import re
+
+import regex
+
+from . import php
+from . import schema as drug_schema
+from .clean import allowlist_load, clean_document, has_section
+from .db import text_row
+from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
+                     PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, RELIABILITY_EVIDENCE,
+                     RELIABILITY_TRADITIONAL, SECTIONS, heading_taken, row_heading)
+from .importer_names import normalise_name, normalise_scientific
+
+PLACEHOLDER = '../images/No_Image.png'
+
+# Outcomes of a Drug file that wrote rows, and so can be undone.
+WRITTEN_OUTCOMES = "'imported', 'filled'"  # SQL list, constants only
+
+# Tables the importer may insert into, and so the only tables undo may delete from.
+TABLES = ('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'drug___part',
+          'efficency_set_map', 'drug___part_used', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
+          'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status',
+          'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
+          'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance')
+
+# Tables whose AUTO_INCREMENT counter a dry run uses up and then restores.
+COUNTED_TABLES = TABLES + ('ai_import_row',)
+
+# Section tables that hang off a Drug by single_drug_id (undo checks nobody else added rows to them).
+DRUG_SECTION_TABLES = ('drug___part_used', 'drug___natural_content', 'drug___medical_uses',
+                       'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
+                       'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance', 'drug___dosage_form',
+                       'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status')
+
+
+class ImportError_(RuntimeError):
+    pass
+
+
+def _bind(v):
+    """A value as mysqli bind_param('s') sends it: a string, or NULL."""
+    return None if v is None else php.strval(v)
+
+
+def query(con, sql, params=()):
+    with con.cursor() as cur:
+        cur.execute(sql, tuple(params) if params else None)
+        return [text_row(r) for r in cur.fetchall()]
+
+
+def scalar(con, sql, params=()):
+    rows = query(con, sql, params)
+    return list(rows[0].values())[0] if rows else None
+
+
+class Recorder:
+    """Inserts the rows of one Drug and remembers each one, so they can be tracked for undo."""
+
+    def __init__(self, con):
+        self.con = con
+        self.inserted = []  # (table, id) in insert order
+
+    def insert(self, table, cols):
+        """INSERT one row (every value bound) and remember it. Returns the new id."""
+        if table not in TABLES:
+            raise ImportError_('importer may not write to %s' % table)
+        names = '`' + '`, `'.join(cols.keys()) + '`'
+        marks = ', '.join(['%s'] * len(cols))
+        with self.con.cursor() as cur:
+            cur.execute('INSERT INTO `%s` (%s) VALUES (%s)' % (table, names, marks), tuple(_bind(v) for v in cols.values()))
+            new_id = int(cur.lastrowid)
+        self.inserted.append((table, new_id))
+        return new_id
+
+    def track(self, batch_id, drug_id):
+        """Record every remembered row in ai_import_row for this batch and Drug."""
+        with self.con.cursor() as cur:
+            for table, row_id in self.inserted:
+                cur.execute('INSERT INTO ai_import_row (batch_id, drug_id, table_name, row_id) VALUES (%s, %s, %s, %s)',
+                            (batch_id, drug_id, table, row_id))
+
+
+# ---- identity ------------------------------------------------------------------------------
+
+def name_index(con):
+    """Names of every Drug, for identity checks: scientific / synonym / any / this_batch => drug id (or file)."""
+    index = {'scientific': {}, 'synonym': {}, 'any': {}, 'this_batch': {}}
+    for d in query(con, 'SELECT id, drug_Name FROM drug___single_drug ORDER BY id'):
+        name = php.strval(d['drug_Name'])
+        for n in (name, regex.sub(r'\s*\([^()]*\)\s*$', '', name)):
+            key = normalise_name(n)
+            if key != '':
+                index['any'].setdefault(key, php.intval(d['id']))
+    primary_seen = set()
+    # only names of Drugs that exist: a name row left behind by a deleted Drug must not make a file "existing"
+    for n in query(con, 'SELECT n.drug_id, n.language, n.name FROM drug___single_drug_names n'
+                        ' JOIN drug___single_drug d ON d.id = n.drug_id ORDER BY n.id'):
+        drug_id, lang = php.intval(n['drug_id']), php.intval(n['language'])
+        index_add(index, drug_id, lang, php.strval(n['name']), drug_id not in primary_seen and lang == 1)
+        if lang == 1:
+            primary_seen.add(drug_id)
+    return index
+
+
+def index_add(index, drug_id, language, name, is_primary_scientific):
+    if php.trim(name) == '':
+        return
+    index['any'].setdefault(normalise_name(name), drug_id)
+    if language == 1:
+        key = normalise_scientific(name)
+        index['scientific' if is_primary_scientific else 'synonym'].setdefault(key, drug_id)
+
+
+def identity(index, doc):
+    """(identity, drug id or None, message): skipped-existing / existing / maybe-duplicate / new (spec decision 6)."""
+    key = normalise_scientific(doc['drug']['scientific_name'])
+    if key in index['this_batch']:
+        return ('skipped-existing', index['scientific'].get(key),
+                'same scientific name as %s, earlier in this batch' % index['this_batch'][key])
+    if key in index['scientific']:
+        return 'existing', index['scientific'][key], ''
+    if key in index['synonym']:
+        return 'maybe-duplicate', index['synonym'][key], 'scientific name is a synonym of Drug %d' % index['synonym'][key]
+    for synonym in php.values(doc['drug']['synonyms']):
+        k = normalise_scientific(synonym)
+        for kind in ('scientific', 'synonym'):
+            if k != '' and k in index[kind]:
+                return 'maybe-duplicate', index[kind][k], 'synonym "%s" matches Drug %d' % (synonym, index[kind][k])
+    common = [doc['drug']['common_name']] + [n['value'] for n in php.values(doc['names']['0'])]
+    for name in common:
+        k = normalise_name(name)
+        if k != '' and k in index['any']:
+            return 'maybe-duplicate', index['any'][k], 'common name "%s" matches a name of Drug %d' % (name, index['any'][k])
+    return 'new', None, ''
+
+
+def display_name(drug):
+    """"Common (Scientific)", or just the scientific name when there is no common name."""
+    common, scientific = php.trim(drug['common_name']), php.trim(drug['scientific_name'])
+    return scientific if common == '' else '%s (%s)' % (common, scientific)
+
+
+def names(doc):
+    """Names to write as (language, name): language 0 starts with common_name, 1 is scientific_name + synonyms."""
+    drug = doc['drug']
+    common = [n['value'] for n in php.values(doc['names']['0'])]
+    if php.trim(drug['common_name']) != '' and drug['common_name'] not in common:
+        common.insert(0, drug['common_name'])
+    by_language = {0: common, 1: [drug['scientific_name']] + php.values(drug['synonyms'])}
+    for lang in (2, 3, 4, 5, 6):
+        by_language[lang] = [n['value'] for n in php.values(doc['names'][str(lang)])]
+    return [(lang, name) for lang, lst in by_language.items() for name in lst if php.trim(name) != '']
+
+
+# ---- columns -------------------------------------------------------------------------------
+
+def source_html(s):
+    """A source as one line item: a link when it has a url, else its label."""
+    label = s['label'] if s['label'] != '' else s['url']
+    if s['url'] != '':
+        return '<a href="%s" target="_blank">%s</a>' % (php.htmlspecialchars(s['url']), php.htmlspecialchars(label))
+    return php.htmlspecialchars(label)
+
+
+def note_columns(note, ref_table, ref_id, context, extra_sources=()):
+    """notes columns for one note: first source -> link / link_word; further sources and extra_sources as a References line."""
+    sources = list(php.values(note['sources']))
+    first = sources.pop(0) if sources else {'url': '', 'label': ''}
+    references = sources + list(extra_sources)
+    html = note['html']
+    if references:
+        html += '<p>References: %s</p>' % ', '.join(source_html(s) for s in references)
+    return {
+        'heading': note['heading'],
+        'notes': html,
+        'link': first['url'],
+        'link_word': first['label'],
+        'photo': note['photo'] if note['photo'] != '' else PLACEHOLDER,
+        'photo_tag': note['photo_tag'],
+        'ref_tableName': ref_table,
+        'ref_id': ref_id,
+        'context': context,
+    }
+
+
+def blank_note():
+    """The note the admin's Add forms store when nothing is entered; every section row needs one."""
+    return {'heading': '', 'html': '', 'photo': '', 'photo_tag': '', 'evidence': '', 'sources': []}
+
+
+def ref_value(sources):
+    """A reference column value from a row's first source: "Label (https://...)", or whichever it has."""
+    sources = php.values(sources)
+    if not sources:
+        return ''
+    url, label = php.trim(sources[0]['url']), php.trim(sources[0]['label'])
+    if url != '' and label != '':
+        return '%s (%s)' % (label, url)
+    return url if url != '' else label
+
+
+def fixed_heading(heading, fixed, index):
+    """The heading as written, or when blank the admin's fixed text for the index."""
+    return heading if php.trim(heading) != '' else fixed[php.intval(index)]
+
+
+def structured_sections():
+    """JSON key => (table, notes context, columns(row, part_id), reference column or None)."""
+    return {
+        'parts_used': ('drug___part_used', 'PARTS USED NOTES', lambda r, part_id: {
+            'part_used_id': part_id(r['part']), 'name_of_partUsed': r['name'], 'property_partUsed': r['property_html']}, None),
+        'natural_content': ('drug___natural_content', 'NATURAL CONTENT', lambda r, part_id: {
+            'type': r['type'], 'category': r['category'], 'sub_category': r['sub_category'],
+            'phyto_chemical': r['phyto_chemical'], 'parts_used': r['parts_used'], 'range_of_value': r['range_of_value']}, None),
+        'medical_uses': ('drug___medical_uses', 'MEDICAL USERS', lambda r, part_id: {
+            'medical_use_Type': r['medical_use_type'], 'type': r['type'], 'diseases': r['diseases'],
+            'disease_condition': r['disease_condition'], 'part_used_id': part_id(r['part']), 'ROA': r['roa'],
+            'dosage_form': r['dosage_form'], 'dosage': r['dosage']}, 'referene'),
+        'dosage_forms': ('drug___dosage_form', 'DOSAGE FORM', lambda r, part_id: {
+            'part_used': r['part_used'], 'brand_name': r['brand_name'], 'content_specification': r['content_specification'],
+            'company': r['company'], 'dosage_form': r['dosage_form'], 'form_used_inside': r['form_used_inside'],
+            'roa': r['roa'], 'dosage': r['dosage'], 'uses': r['uses_html']}, None),
+        'food_forms': ('drug___food_form_used', 'FOOD FORM USED', lambda r, part_id: {
+            'food_form_used': r['food_form_used'], 'name_of_product': r['name_of_product'],
+            'parts_used': r['parts_used'], 'company_name': r['company_name']}, None),
+        'important_formulations': ('drug___important_formulations', 'IMPORTANT FORMULATION', lambda r, part_id: {
+            'formulation': r['formulation'], 'parts_used': r['parts_used'], 'system_of_medicine': r['system_of_medicine'],
+            'dosage_form_under': r['dosage_form_under'], 'dosage_form_som': r['dosage_form_som']}, 'refrence'),
+        'lab_values': ('drug___lab_values', 'LAB VALUES', lambda r, part_id: {
+            'type': r['type'], 'part_used': r['part_used'], 'test_for': r['test_for'],
+            'test_name': r['test_name'], 'refrence_value': r['reference_value'], 'index_sort': r['index_sort']}, None),
+        'legal_status': ('drug___legal_status', 'LEGAL STATUS', lambda r, part_id: {
+            'legal_status': r['legal_status'], 'refrence': r['authority'], 'parts_used': r['parts_used']}, None),
+        'experimental_pharmacology': ('drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', lambda r, part_id: {
+            'main_heading': r['heading']}, None),
+        'basic_pharmacology': ('drug___basic_pharmacology', 'BASIC PHARMACOLOGY', lambda r, part_id: {
+            'main__heading': fixed_heading(r['heading'], BASIC_PHARMACOLOGY_HEADINGS, r['index_sort']),
+            'index_sort': r['index_sort']}, None),
+        'clinical_pharmacology': ('drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', lambda r, part_id: {
+            'main_heading': r['heading']}, None),
+        'pharmacokinetics': ('drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r, part_id: {
+            'main_heading': fixed_heading(r['heading'], PHARMACOKINETICS_HEADINGS, r['index_sort']),
+            'index_sort': r['index_sort']}, None),
+        'pharmacodynamics': ('drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r, part_id: {
+            'main_heading': fixed_heading(r['heading'], PHARMACODYNAMICS_HEADINGS, r['index_sort']),
+            'index_sort': r['index_sort'], 'sub_heading': r['sub_heading']}, None),
+        # the heading is fixed by the index, exactly as backend_Pharmacovigilance.php stores it
+        'pharmacovigilance': ('drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r, part_id: {
+            'main_heading': PHARMACOVIGILANCE_HEADINGS[php.intval(r['index'])], 'index_sort': r['index'],
+            'sub_heading': r['sub_heading']}, None),
+    }
+
+
+def section_note_contexts():
+    """Notes contexts that hang off each section table's rows (undo checks nobody else added any)."""
+    out = {}
+    for section in structured_sections().values():
+        out[section[0]] = [section[1]]
+    out['drug___part_used'].append('PARTS USED NOTES ADDITIONAL')
+    return out
+
+
+def reliability_values(con):
+    """Reliability values (efficency_set): indicator => id."""
+    return {php.strval(r['efficency_indicator']): php.intval(r['id'])
+            for r in query(con, 'SELECT id, efficency_indicator FROM efficency_set')}
+
+
+def medical_use_reliability(mu):
+    """A medical use's Reliability values, without repeats; a traditional-use claim always carries "Traditional use"."""
+    values = list(php.values(mu['efficacy']))
+    if mu['evidence'] == 'traditional-use':
+        values.append(RELIABILITY_TRADITIONAL)
+    out = []
+    for v in values:
+        if v not in out:
+            out.append(v)
+    return out
+
+
+def reliability_problems(doc, reliability):
+    """Why a Drug's medical uses cannot be written, if at all."""
+    problems = []
+    for i, mu in enumerate(php.values(doc['medical_uses'])):
+        values = medical_use_reliability(mu)
+        for v in values:
+            if v not in reliability:
+                problems.append('medical_uses[%d]: unknown Reliability value "%s" (known: %s)' % (i, v, ', '.join(reliability)))
+        if mu['evidence'] == 'evidence-based':
+            if RELIABILITY_TRADITIONAL in values:
+                problems.append('medical_uses[%d]: evidence-based but Reliability says %s' % (i, RELIABILITY_TRADITIONAL))
+            elif not any(e in values for e in RELIABILITY_EVIDENCE):
+                problems.append('medical_uses[%d]: evidence-based needs Reliability %s' % (i, ' or '.join(RELIABILITY_EVIDENCE)))
+    return problems
+
+
+# ---- writing -------------------------------------------------------------------------------
+
+def part_id(con, w, part):
+    """drug___part id for a part name; a part the demo does not have yet is added (and tracked)."""
+    rows = query(con, 'SELECT id FROM drug___part WHERE part = %s LIMIT 1', [_bind(part)])
+    return php.intval(rows[0]['id']) if rows else w.insert('drug___part', {'part': part})
+
+
+def write_structured(con, w, drug_id, doc, reliability):
+    """Write the structured sections of a Drug."""
+    def pid(part):
+        return part_id(con, w, part)
+    for key, (table, context, columns, ref_column) in structured_sections().items():
+        for r in php.values(doc[key]):
+            cols = {'single_drug_id': drug_id}
+            for k, v in columns(r, pid).items():
+                cols.setdefault(k, v)
+            extra = list(php.values(r['sources']))
+            if ref_column is not None:
+                cols[ref_column] = ref_value(extra)
+                extra = extra[1:]
+            row_id = w.insert(table, cols)
+            notes = [dict(n) for n in php.values(r['notes'])] if php.truthy(r['notes']) else [blank_note()]
+            if ref_column is None and extra and not php.truthy(notes[0]['sources']):
+                # no reference column: the row's first source becomes its first note's link (architecture §3)
+                notes[0]['sources'] = [extra.pop(0)]
+            for i, nt in enumerate(notes):
+                w.insert('notes', note_columns(nt, table, row_id, context, extra if i == 0 else ()))
+            if key == 'parts_used':
+                for nt in php.values(r['additional_notes']):
+                    w.insert('notes', note_columns(nt, table, row_id, 'PARTS USED NOTES ADDITIONAL'))
+            if key == 'medical_uses':
+                for value in medical_use_reliability(r):
+                    w.insert('efficency_set_map', {'ref_id': row_id, 'efficency_id': reliability[value],
+                                                   'ref_tableName': 'drug___medical_uses', 'context': 'MEDICAL USERS'})
+    for nt in php.values(doc['medical_uses_notes']):
+        # drug-level medical-use narrative: ref_id is the Drug id (section_medical_users.php)
+        w.insert('notes', note_columns(nt, 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'))
+
+
+def write_new_drug(con, w, doc, reliability):
+    """Write one new Drug: core row, names, description, structured sections, audit log row. Returns the new id."""
+    drug = doc['drug']
+    drug_id = w.insert('drug___single_drug', {
+        'drug_Name': display_name(drug),
+        'icon_Image': PLACEHOLDER,
+        'origin': drug['origin'],
+        'family_Name': drug['family'],
+        'image_tag': '',
+        'strength': drug['strength'],
+        'ai_generated': 1,
+    })
+    for lang, name in names(doc):
+        w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
+    for nt in php.values(doc['description']):
+        w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
+    write_structured(con, w, drug_id, doc, reliability)
+    # audit: same shape as admin/Admin/function_logs.php writes, user ai-importer instead of a login
+    w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': 'AI import',
+                      'table_effected': 'drug___single_drug', 'id_of_table': drug_id})
+    return drug_id
+
+
+def existing_content(con, drug_id):
+    """Which sections and name languages an existing Drug already has (filled ones are never touched)."""
+    def count(sql):
+        return php.intval(scalar(con, sql, [drug_id])) > 0
+    has = {
+        'description': count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = %s"),
+        'medical_uses_notes': count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = %s"),
+    }
+    for key, section in structured_sections().items():
+        has[key] = count('SELECT COUNT(*) FROM `%s` WHERE single_drug_id = %%s' % section[0])
+    languages = {php.intval(list(r.values())[0]) for r in query(
+        con, 'SELECT DISTINCT language FROM drug___single_drug_names WHERE drug_id = %s', [drug_id])}
+    return has, languages
+
+
+def heading_names():
+    """The admin's fixed heading texts of each fixed-heading section, by index."""
+    return {'basic_pharmacology': BASIC_PHARMACOLOGY_HEADINGS, 'pharmacokinetics': PHARMACOKINETICS_HEADINGS,
+            'pharmacodynamics': PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance': PHARMACOVIGILANCE_HEADINGS}
+
+
+def existing_headings(con, drug_id, key):
+    """The heading indexes an existing Drug has rows at in a fixed-heading section."""
+    table = structured_sections()[key][0]
+    return [php.intval(list(r.values())[0]) for r in query(
+        con, 'SELECT DISTINCT index_sort FROM `%s` WHERE single_drug_id = %%s' % table, [drug_id])]
+
+
+def fill_plan(con, drug_id, doc):
+    """What filling an existing Drug would write: (document with every other section emptied, names, what is filled)."""
+    doc = dict(doc)
+    has, languages = existing_content(con, drug_id)
+    filled = {}
+    fill_names = []
+    for lang, name in names(doc):
+        if lang != 1 and lang not in languages:
+            fill_names.append((lang, name))
+            filled['names %d' % lang] = True
+    for key in SECTIONS:
+        if has[key] and php.truthy(doc[key]) and key in HEADING_SECTIONS:
+            taken = existing_headings(con, drug_id, key)
+            doc[key] = [row for row in php.values(doc[key]) if not heading_taken(key, row, taken)]
+            if doc[key]:
+                hn = heading_names()[key]
+                headings = []
+                for row in doc[key]:
+                    h = hn[row_heading(key, row)]
+                    if h not in headings:
+                        headings.append(h)
+                filled['%s: %s' % (key, ', '.join(headings))] = True
+        elif has[key] or not php.truthy(doc[key]):
+            doc[key] = []
+        else:
+            filled[key] = True
+    return doc, fill_names, list(filled.keys())
+
+
+def write_fill(con, w, drug_id, doc, fill_names, reliability):
+    """Write a fill plan onto an existing Drug, with one audit log row."""
+    for lang, name in fill_names:
+        w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
+    for nt in php.values(doc['description']):
+        w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
+    write_structured(con, w, drug_id, doc, reliability)
+    w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': 'AI fill',
+                      'table_effected': 'drug___single_drug', 'id_of_table': drug_id})
+
+
+def existing_drug(con, drug_id):
+    """An existing Drug's stored name and whether it shows the placeholder image."""
+    rows = query(con, 'SELECT drug_Name, icon_Image FROM drug___single_drug WHERE id = %s', [drug_id])
+    row = rows[0] if rows else None
+    icon = php.trim(php.strval(row['icon_Image'])) if row else ''
+    base = icon.replace('\\', '/').rstrip('/').rsplit('/', 1)[-1]
+    return {'name': php.strval(row['drug_Name']) if row else '', 'placeholder': icon == '' or base == 'No_Image.png'}
+
+
+def _read_json(path):
+    try:
+        with open(path, 'rb') as f:
+            import json
+            return json.loads(f.read().decode('utf-8'))
+    except (OSError, ValueError):
+        return None
+
+
+def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run):
+    """Import one Drug JSON file in its own transaction (a dry run always rolls back). index is updated."""
+    result = {'file': os.path.basename(path), 'scientific_name': '', 'display_name': '',
+              'drug_id': None, 'outcome': 'invalid', 'message': '', 'placeholder': False}
+    doc = _read_json(path)
+    if not isinstance(doc, (dict, list)):
+        result['message'] = 'not readable JSON'
+        return result
+    errors = drug_schema.validate(doc, schema)
+    if errors:
+        result['message'] = '; '.join(errors[:5]) + (' ...' if len(errors) > 5 else '')
+        return result
+    result['scientific_name'] = doc['drug']['scientific_name']
+    result['display_name'] = display_name(doc['drug'])
+
+    doc, blanked, core_supported, _ = clean_document(doc, allowlist)
+    messages = ['%d claim(s) blanked (no allowlisted source)' % blanked] if blanked else []
+
+    if php.trim(doc['drug']['scientific_name']) == '':
+        result['outcome'] = 'not-enough-evidence'
+        result['message'] = '; '.join(['no scientific name'] + messages)
+        return result
+    ident, match_id, message = identity(index, doc)
+    if ident not in ('new', 'existing'):
+        result['outcome'] = ident
+        result['drug_id'] = match_id
+        result['message'] = message
+        return result
+    if ident == 'new':
+        # spec decision 11: a new Drug needs a scientific name, a family and one researched section
+        missing = []
+        if not core_supported:
+            missing.append('no allowlisted source for the Drug itself (drug.sources)')
+        if php.trim(doc['drug']['family']) == '':
+            missing.append('no family')
+        if not has_section(doc):
+            missing.append('no researched section left')
+        if missing:
+            result['outcome'] = 'not-enough-evidence'
+            result['message'] = '; '.join(missing + messages)
+            return result
+
+    scientific_key = normalise_scientific(doc['drug']['scientific_name'])
+    fill_names = []
+    existing = None
+    if ident == 'existing':
+        existing = existing_drug(con, match_id)
+        result['drug_id'] = match_id
+        result['display_name'] = existing['name']  # an existing Drug keeps its name
+        doc, fill_names, filled = fill_plan(con, match_id, doc)
+        if not filled:
+            result['outcome'] = 'skipped-complete'
+            result['message'] = '; '.join(['nothing empty to fill'] + messages)
+            index['this_batch'][scientific_key] = result['file']
+            return result
+        messages.insert(0, 'filled: ' + ', '.join(filled))
+
+    # only what will be written is checked: a bad value in a section the Drug already has does not matter
+    problems = reliability_problems(doc, reliability)
+    if problems:
+        result['message'] = '; '.join(problems)
+        return result
+
+    w = Recorder(con)
+    con.begin()
+    try:
+        if ident == 'new':
+            drug_id = write_new_drug(con, w, doc, reliability)
+            result['outcome'] = 'imported'
+            result['placeholder'] = True
+        else:
+            drug_id = match_id
+            write_fill(con, w, drug_id, doc, fill_names, reliability)
+            result['outcome'] = 'filled'
+            result['placeholder'] = existing['placeholder']
+        w.track(batch_id, drug_id)
+        if dry_run:
+            con.rollback()
+        else:
+            con.commit()
+        result['drug_id'] = drug_id
+        result['message'] = '; '.join(messages)
+        index['this_batch'][scientific_key] = result['file']
+        if ident == 'new':
+            primary = True
+            for lang, name in names(doc):
+                index_add(index, drug_id, lang, name, primary and lang == 1)
+                primary = primary and lang != 1
+    except Exception as e:
+        con.rollback()
+        result['outcome'] = 'failed'
+        result['placeholder'] = False
+        result['message'] = str(e)
+    return result
+
+
+def files(folder):
+    """Drug JSON files in a folder (not the validator's *.report.json), sorted by name."""
+    found = [f for f in glob.glob(folder.rstrip('/\\') + os.sep + '*.json') if not f.endswith('.report.json')]
+    return sorted(found)
+
+
+def counters(con):
+    """Current AUTO_INCREMENT counters of COUNTED_TABLES."""
+    query(con, 'SET SESSION information_schema_stats_expiry = 0')  # MySQL 8 caches these otherwise
+    rows = query(con, 'SELECT table_name AS t, auto_increment AS a FROM information_schema.tables'
+                      ' WHERE table_schema = DATABASE() AND table_name IN (%s)' % ', '.join(['%s'] * len(COUNTED_TABLES)),
+                 COUNTED_TABLES)
+    return {r['t']: php.intval(r['a']) for r in rows}
+
+
+def restore_counters(con, saved):
+    """Put AUTO_INCREMENT counters back after a dry run (ALTER TABLE commits: only with no transaction open)."""
+    for table, nxt in saved.items():
+        if table in COUNTED_TABLES:
+            query(con, 'ALTER TABLE `%s` AUTO_INCREMENT = %d' % (table, php.intval(nxt)))
+
+
+def run(con, folder, dry_run):
+    """Import every Drug JSON file in folder as one batch: {'batch_id' (0 for a dry run), 'drugs': [results]}."""
+    schema = drug_schema.load()
+    batch_id = 0
+    saved = counters(con) if dry_run else {}
+    if not dry_run:
+        with con.cursor() as cur:
+            cur.execute('INSERT INTO ai_import_batch (started_at, source_dir) VALUES (NOW(), %s)', (folder,))
+            batch_id = int(cur.lastrowid)
+    index = name_index(con)
+    reliability = reliability_values(con)
+    allowlist = allowlist_load()
+    drugs = []
+    try:
+        for path in files(folder):
+            r = import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run)
+            if not dry_run:
+                query(con, 'INSERT INTO ai_import_drug (batch_id, file, scientific_name, drug_id, outcome, message)'
+                           ' VALUES (%s, %s, %s, %s, %s, %s)',
+                      [batch_id, r['file'], r['scientific_name'], r['drug_id'], r['outcome'], r['message']])
+            drugs.append(r)
+    finally:
+        if dry_run:
+            restore_counters(con, saved)
+    return {'batch_id': batch_id, 'drugs': drugs}
+
+
+# ---- undo ----------------------------------------------------------------------------------
+
+def rows_to_undo(con, batch_id, drug_id=None):
+    """The rows a batch inserted that an undo removes (all, or one Drug's), newest first: [{table_name, row_id}]."""
+    only = php.intval(drug_id)
+    return query(con, 'SELECT r.table_name, r.row_id FROM ai_import_row r'
+                      ' WHERE r.batch_id = %s AND (%s = 0 OR r.drug_id = %s)'
+                      ' AND NOT EXISTS (SELECT 1 FROM ai_import_drug d WHERE d.batch_id = r.batch_id AND d.drug_id = r.drug_id'
+                      ' AND d.undone_at IS NOT NULL) ORDER BY r.id DESC', [batch_id, only, only])
+
+
+def foreign_rows(con, batch_id, drug_id=None):
+    """Rows that hang off what an undo removes but are not removed by it: ["Drug 26: 1 row(s) in drug___single_drug_names"]."""
+    tracked = {}
+    for r in rows_to_undo(con, batch_id, drug_id):
+        tracked.setdefault(r['table_name'], []).append(php.intval(r['row_id']))
+    only = php.intval(drug_id)
+    checks = []
+    for owned in tracked.get('drug___single_drug', []):
+        owner = 'Drug %d' % owned
+        checks.append((owner, 'drug___single_drug_names', 'SELECT id FROM drug___single_drug_names WHERE drug_id = %s', owned))
+        checks.append((owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___single_drug' AND ref_id = %s", owned))
+        checks.append((owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = %s", owned))
+        checks.append((owner, 'logs', "SELECT id FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = %s", owned))
+        for table in DRUG_SECTION_TABLES:
+            checks.append((owner, table, 'SELECT id FROM `%s` WHERE single_drug_id = %%s' % table, owned))
+    for table, contexts in section_note_contexts().items():
+        in_ = "'" + "', '".join(contexts) + "'"  # constants, no user input
+        for row_id in tracked.get(table, []):
+            checks.append(('%s row %d' % (table, row_id), 'notes',
+                           "SELECT id FROM notes WHERE ref_tableName = '%s' AND context IN (%s) AND ref_id = %%s" % (table, in_), row_id))
+    for row_id in tracked.get('drug___medical_uses', []):
+        checks.append(('drug___medical_uses row %d' % row_id, 'efficency_set_map',
+                       "SELECT id FROM efficency_set_map WHERE ref_tableName = 'drug___medical_uses' AND ref_id = %s", row_id))
+    for pid in tracked.get('drug___part', []):
+        for table in ('drug___part_used', 'drug___medical_uses'):
+            checks.append(('part %d' % pid, table, 'SELECT id FROM `%s` WHERE part_used_id = %%s' % table, pid))
+    found = []
+    for owner, table, sql, owner_id in checks:
+        count = php.intval(scalar(con, 'SELECT COUNT(*) FROM (%s) t WHERE NOT EXISTS (SELECT 1 FROM ai_import_row r'
+                                       ' WHERE r.batch_id = %%s AND r.table_name = %%s AND r.row_id = t.id'
+                                       ' AND (%%s = 0 OR r.drug_id = %%s))' % sql,
+                                  [owner_id, batch_id, table, only, only]))
+        if count > 0:
+            found.append('%s: %d row(s) in %s' % (owner, count, table))
+    return found
+
+
+def undo(con, batch_id, drug_id=None):
+    """Delete every row a batch (or one Drug of it) inserted, newest first, in one transaction. Returns rows deleted."""
+    rows = query(con, 'SELECT undone_at FROM ai_import_batch WHERE id = %s', [batch_id])
+    if not rows:
+        raise ImportError_('no batch %d' % batch_id)
+    if rows[0]['undone_at'] is not None:
+        raise ImportError_('batch %d was already undone at %s' % (batch_id, rows[0]['undone_at']))
+    what = 'batch %d' % batch_id if drug_id is None else 'Drug %d of batch %d' % (drug_id, batch_id)
+    if drug_id is not None:
+        drug = query(con, 'SELECT undone_at FROM ai_import_drug WHERE batch_id = %%s AND drug_id = %%s AND outcome IN (%s)'
+                     % WRITTEN_OUTCOMES, [batch_id, drug_id])
+        if not drug:
+            raise ImportError_('batch %d did not import or fill Drug %d' % (batch_id, drug_id))
+        if drug[0]['undone_at'] is not None:
+            raise ImportError_('%s was already undone at %s' % (what, drug[0]['undone_at']))
+
+    con.begin()
+    try:
+        foreign = foreign_rows(con, batch_id, drug_id)
+        if foreign:
+            raise ImportError_('not undoing %s: rows it did not add hang off what it would remove (an admin, another batch%s'
+                               ' added them). Remove or keep them deliberately first:\n  %s'
+                               % (what, '' if drug_id is None else ' or another Drug of this batch', '\n  '.join(foreign)))
+        deleted = 0
+        for r in rows_to_undo(con, batch_id, drug_id):
+            if r['table_name'] not in TABLES:
+                raise ImportError_('batch %d lists unexpected table %s' % (batch_id, r['table_name']))
+            with con.cursor() as cur:
+                deleted += cur.execute('DELETE FROM `%s` WHERE id = %%s' % r['table_name'], (r['row_id'],))
+        only = php.intval(drug_id)
+        query(con, 'UPDATE ai_import_drug SET undone_at = NOW() WHERE batch_id = %s AND undone_at IS NULL AND (%s = 0 OR drug_id = %s)',
+              [batch_id, only, only])
+        # the batch is undone once none of the Drugs it wrote is left
+        query(con, 'UPDATE ai_import_batch SET undone_at = NOW() WHERE id = %%s AND NOT EXISTS (SELECT 1 FROM ai_import_drug'
+                   ' WHERE batch_id = %%s AND outcome IN (%s) AND undone_at IS NULL)' % WRITTEN_OUTCOMES, [batch_id, batch_id])
+        con.commit()
+        return deleted
+    except Exception:
+        con.rollback()
+        raise

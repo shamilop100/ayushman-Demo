@@ -1,5 +1,5 @@
 {
-  "description": "Local copies of the Ayurvedic Pharmacopoeia of India (API), Part I (ticket 12). pcimh.gov.in cannot be fetched automatically, so the PDFs are kept in this folder (git-ignored). A volume is cited as the book, without a url: {\"url\": \"\", \"label\": \"<label>, p. <printed page>\", \"page\": <PDF page>, \"library\": \"<id>\"}. volumes: id, label (the book as cited), file (PDF name here), downloaded_from (where this copy came from; audit only, never cited). monographs: number (as printed in the book), name (the monograph heading), scientific_name and synonyms (as the book gives them; a Drug matches a monograph by either), volume, pages ([first, last] PDF pages). Built from the PDFs' text on 2026-11-22; Vol. III prints monograph 54 (Mashaparni) as 53, and Karkatashringi names three source species.",
+  "description": "Local copies of the Ayurvedic Pharmacopoeia of India (API), Part I (ticket 12). pcimh.gov.in cannot be fetched automatically, so the PDFs are kept in this folder (git-ignored). A volume is cited as the book, without a url: {\"url\": \"\", \"label\": \"<label>, p. <printed page>\", \"page\": <PDF page>, \"library\": \"<id>\"}. volumes: id, label (the book as cited), file (PDF name here), downloaded_from (where this copy came from; audit only, never cited). monographs: number (as printed in the book), name (the monograph heading), scientific_name and synonyms (as the book gives them; a Drug matches a monograph by either), volume, pages ([first, last] PDF pages). Built from the PDFs' text by tools/ai/build_api_index.py (first on 2026-11-22); overrides: fields the text cannot give, set by hand; Vol. III prints monograph 54 (Mashaparni) as 53, and Karkatashringi names three source species.",
   "volumes": [
     {
       "id": "api-1-1",
@@ -12,6 +12,15 @@
       "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III",
       "file": "API-Vol-3.pdf",
       "downloaded_from": "https://www.ayurveda.hu/archiv/api/API-Vol-3.pdf"
+    }
+  ],
+  "overrides": [
+    {
+      "volume": "api-1-1",
+      "number": 42,
+      "scientific_name": "Pistacia integerrima",
+      "synonyms": ["Pistacia chinensis", "Rhus succedanea"],
+      "note": "the book names three source species; the text extraction finds none of them"
     }
   ],
   "monographs": [

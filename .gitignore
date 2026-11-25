@@ -11,3 +11,6 @@ admin/Admin/*/images/**
 !admin/Admin/*/images/**/.gitkeep
 !admin/Admin/Drugs/images/demo_placeholder_plant.png
 !admin/Admin/Drugs/images/No_Image.png
+.venv/
+__pycache__/
+.pytest_cache/

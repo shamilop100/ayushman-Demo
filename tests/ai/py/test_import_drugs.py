@@ -1,0 +1,823 @@
+"""End-to-end tests for tools/ai/import_drugs.py against the demo database.
+Python port of tests/ai/test_import_drugs.php (ticket 18).
+
+Fixtures are copies of ai_research/examples/manjista.json under a new scientific name, written to a temp
+folder. Every batch the tests import is undone again (also when a check fails: each test's `cleanup`
+undoes whatever batch it left open), and the tests check that the demo database is left with the same
+table contents it started with. "Same contents" = CHECKSUM TABLE of every table except the ai_import_*
+tracking tables (they keep the audit of each batch and its undo).
+
+Needs the migration: .venv\\Scripts\\python tools\\ai\\migrate.py
+  .venv\\Scripts\\python -m pytest tests/ai/py/test_import_drugs.py -q
+"""
+import copy
+import json
+import os
+import re
+import tempfile
+
+import pytest
+
+from drugai import db
+from drugai.export import SECTIONS as DRUG_SECTIONS
+from fixtures import DEMO, allowlisted, manjista_as, run_script
+
+MANJISTA = os.path.join(DEMO, 'ai_research', 'examples', 'manjista.json')
+NL = r'(?:\r\n|\n|\r)'   # PCRE \R
+
+TOTAL = {'checks': 0}
+
+
+def load_manjista():
+    with open(MANJISTA, encoding='utf-8') as f:
+        return json.load(f)
+
+
+# ---- PHP-like comparison -------------------------------------------------------------------
+
+def php_value(v):
+    """A decoded value as PHP holds it: a dict with keys 0..n-1 (or none) is a list."""
+    if isinstance(v, dict):
+        keys = list(v.keys())
+        if [str(k) for k in keys] == [str(i) for i in range(len(keys))]:
+            return [php_value(x) for x in v.values()]
+        return {str(k): php_value(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [php_value(x) for x in v]
+    return v
+
+
+def enc(v):
+    return json.dumps(php_value(v), ensure_ascii=False, default=str)
+
+
+class Checks:
+    """check() / same() as in the PHP test: every check runs, failures are collected and asserted at the end."""
+
+    def __init__(self):
+        self.failures = []
+        self.passed = 0
+
+    def check(self, name, cond, detail=''):
+        TOTAL['checks'] += 1
+        if cond:
+            self.passed += 1
+            return
+        self.failures.append(name + ('\n      ' + detail if detail != '' else ''))
+
+    def same(self, name, expected, actual):
+        """PHP ===: same values, types and key order."""
+        self.check(name, enc(expected) == enc(actual),
+                   'expected ' + enc(expected) + '\n      actual   ' + enc(actual))
+
+    def done(self):
+        assert not self.failures, 'FAIL (%d):\n  - %s' % (len(self.failures), '\n  - '.join(self.failures))
+
+
+# ---- database and CLI helpers --------------------------------------------------------------
+
+class Ctx:
+    def __init__(self):
+        self.con = db.connect(autocommit=True)
+
+    def rows(self, sql, params=()):
+        with self.con.cursor() as cur:
+            cur.execute(sql, tuple(params) if params else None)
+            return [db.text_row(r) for r in cur.fetchall()]
+
+    def execute(self, sql, params=()):
+        """One parameterised write; returns the insert id."""
+        with self.con.cursor() as cur:
+            cur.execute(sql, tuple(params) if params else None)
+            return int(cur.lastrowid)
+
+    def snapshot(self):
+        """CHECKSUM TABLE of every table except ai_import_*."""
+        sums = {}
+        with self.con.cursor() as cur:
+            cur.execute('SHOW TABLES')
+            tables = [list(r.values())[0] for r in cur.fetchall()]
+            for t in tables:
+                if t.startswith('ai_import_'):
+                    continue
+                cur.execute('CHECKSUM TABLE `%s`' % t.replace('`', '``'))
+                sums[t] = list(cur.fetchone().values())[1]
+        return sums
+
+    def counters(self):
+        """AUTO_INCREMENT counter of every table (fresh, not the cached statistics)."""
+        with self.con.cursor() as cur:
+            cur.execute('SET SESSION information_schema_stats_expiry = 0')
+        out = {}
+        for r in self.rows('SELECT table_name AS t, auto_increment AS a FROM information_schema.tables WHERE table_schema = DATABASE()'):
+            out[r['t']] = r['a']
+        return dict(sorted(out.items()))
+
+
+def changed_tables(before, after):
+    """Tables whose contents differ between two snapshots."""
+    diff = []
+    for t in list(before) + [t for t in after if t not in before]:
+        if t not in before or t not in after or before[t] != after[t]:
+            diff.append(t)
+    return diff
+
+
+def import_cli(args):
+    """Run the importer CLI; returns (exit code, stdout + stderr)."""
+    code, out, err = run_script('import_drugs.py', [str(a) for a in args])
+    return code, out + err
+
+
+def export_drug(drug_id):
+    """One Drug as Drug JSON, via the exporter."""
+    code, out, err = run_script('export_drugs.py', ['--drug', str(drug_id)])
+    try:
+        return json.loads(out)
+    except ValueError:
+        return None
+
+
+def batch_id_from(out):
+    m = re.search(r'^Batch (\d+)', out, re.M)
+    return int(m.group(1)) if m else 0
+
+
+def col(rows, key):
+    return [r[key] for r in rows]
+
+
+@pytest.fixture(scope='module')
+def ctx():
+    c = Ctx()
+    if not c.rows("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = %s", ['ai_import_row']):
+        pytest.fail('run .venv\\Scripts\\python tools\\ai\\migrate.py first')
+    leftover = c.rows('SELECT id, drug_Name FROM drug___single_drug WHERE drug_Name LIKE %s', ['%(Testia %'])
+    if leftover:
+        pytest.fail('test Drugs left from an earlier run: %s - undo their batch first' % json.dumps(leftover))
+    c.start = c.snapshot()
+    c.manjista = load_manjista()
+    yield c
+    c.con.close()
+
+
+class Cleanup:
+    """What a test created: fixture folders, admin rows it inserted, batches it imported."""
+
+    def __init__(self, ctx):
+        self.ctx = ctx
+        self.dirs = []
+        self.batches = []
+        self.admin = []   # (table, id)
+
+    def fixture_dir(self, files):
+        """Write Drug JSON fixtures (file name => document, or raw text) to a fresh temp folder."""
+        d = tempfile.mkdtemp(prefix='ai_import_test_')
+        self.dirs.append(d)
+        for name, doc in files.items():
+            text = doc if isinstance(doc, str) else json.dumps(doc, indent=4, ensure_ascii=False)
+            with open(os.path.join(d, name), 'w', encoding='utf-8', newline='') as f:
+                f.write(text)
+        return d
+
+    def batch(self, out):
+        b = batch_id_from(out)
+        if b:
+            self.batches.append(b)
+        return b
+
+    def run(self, args):
+        """import_cli that remembers the batch it opens; returns (exit code, output, batch id)."""
+        code, out = import_cli(args)
+        return code, out, self.batch(out)
+
+    def admin_row(self, table, row_id):
+        self.admin.append((table, row_id))
+        return row_id
+
+    def delete_admin(self, table, row_id):
+        self.ctx.execute('DELETE FROM `%s` WHERE id = %%s' % table, [row_id])
+        if (table, row_id) in self.admin:
+            self.admin.remove((table, row_id))
+
+    def close(self):
+        problems = []
+        for table, row_id in reversed(self.admin):
+            self.ctx.execute('DELETE FROM `%s` WHERE id = %%s' % table, [row_id])
+        for b in reversed(self.batches):
+            open_ = self.ctx.rows('SELECT id FROM ai_import_batch WHERE id = %s AND undone_at IS NULL', [b])
+            if open_:
+                code, out = import_cli(['--undo', b])
+                if code != 0:
+                    problems.append('batch %d: %s' % (b, out))
+        for d in self.dirs:
+            for name in os.listdir(d):
+                os.unlink(os.path.join(d, name))
+            os.rmdir(d)
+        assert not problems, 'cleanup could not undo: ' + '\n'.join(problems)
+
+
+@pytest.fixture
+def cleanup(ctx):
+    c = Cleanup(ctx)
+    try:
+        yield c
+    finally:
+        c.close()
+
+
+@pytest.fixture
+def ck():
+    return Checks()
+
+
+# ---- dry run: reports, writes nothing ------------------------------------------------------
+
+def test_dry_run(ctx, cleanup, ck):
+    before_counters = ctx.counters()
+    d = cleanup.fixture_dir({'testia-dryii.json': manjista_as('Testdry', 'Testia dryii')})
+    code, out, _ = cleanup.run([d, '--dry-run'])
+    ck.same('dry run exits 0', 0, code)
+    ck.check('dry run says so and gives no batch', 'DRY RUN' in out and batch_id_from(out) == 0, out)
+    ck.check('dry run reports what it would import', re.search(r'^imported \(1\)' + NL + r'  Testdry \(Testia dryii\)', out, re.M) is not None, out)
+    ck.same('dry run leaves every table unchanged', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.same('dry run leaves every AUTO_INCREMENT counter unchanged', before_counters, ctx.counters())
+    ck.done()
+
+
+# ---- import one new Drug, then undo it -----------------------------------------------------
+
+def test_import_one_and_undo(ctx, cleanup, ck):
+    doc = manjista_as('Testmadder', 'Testia importii')
+    doc['drug']['synonyms'] = ['Testia oldname']
+    # a description note with two sources: the first becomes the note's link, the rest a References line
+    doc['description'].append({'heading': 'Habitat', 'html': '<p>Grows on hills.</p>', 'photo': '', 'photo_tag': '',
+                               'evidence': 'evidence-based', 'sources': [
+                                   {'url': 'https://powo.science.kew.org/a', 'label': 'POWO'},
+                                   {'url': 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label': 'PMC study'},
+                               ]})
+    d = cleanup.fixture_dir({'testia-importii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('import exits 0', 0, code)
+    ck.check('import prints its batch id', batch > 0, out)
+
+    drug = ctx.rows('SELECT * FROM drug___single_drug WHERE drug_Name = %s', ['Testmadder (Testia importii)'])
+    ck.same('one Drug named "Common (Scientific)"', 1, len(drug))
+    if drug:
+        dr = drug[0]
+        ck.same('placeholder icon', '../images/No_Image.png', dr['icon_Image'])
+        ck.same('ai_generated flag', 1, int(dr['ai_generated']))
+        ck.same('origin and family', ['Plant', 'Rubiaceae'], [dr['origin'], dr['family_Name']])
+
+        # names: every language, in order; language 1 = scientific name + synonyms
+        expected = [['0', n['value']] for n in doc['names']['0']]
+        expected.append(['1', 'Testia importii'])
+        expected.append(['1', 'Testia oldname'])
+        for lang in ('2', '3', '4', '5', '6'):
+            for n in doc['names'][lang]:
+                expected.append([lang, n['value']])
+        got = [[str(r['language']), r['name']]
+               for r in ctx.rows('SELECT language, name FROM drug___single_drug_names WHERE drug_id = %s ORDER BY id', [dr['id']])]
+        ck.same('names in every language, Testmadder added to language 0', [['0', 'Testmadder']] + expected, got)
+
+        # description: SINGLE DRUG NOTES on the Drug, same text as Manjista's, link from the first source
+        notes = ctx.rows("SELECT heading, notes, link, link_word, photo, photo_tag FROM notes"
+                         " WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = %s ORDER BY id",
+                         [dr['id']])
+        ck.same('one note per description entry', len(doc['description']), len(notes))
+        first = doc['description'][0]
+        ck.same('first note copies the file', [first['heading'], first['html'], first['sources'][0]['url'], first['sources'][0]['label']],
+                [notes[0]['heading'], notes[0]['notes'], notes[0]['link'], notes[0]['link_word']])
+        last = notes[-1]
+        ck.same('blank photo -> placeholder', '../images/No_Image.png', last['photo'])
+        ck.same('first source -> link, further sources -> References line', [
+            'https://powo.science.kew.org/a', 'POWO',
+            '<p>Grows on hills.</p><p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
+        ], [last['link'], last['link_word'], last['notes']])
+
+    import_out = out
+    if drug:
+        logs = ctx.rows("SELECT user_name, module, section, action, table_effected FROM logs"
+                        " WHERE table_effected = 'drug___single_drug' AND id_of_table = %s", [drug[0]['id']])
+        ck.same('one audit log row by ai-importer', [{'user_name': 'ai-importer', 'module': 'DRUGS',
+                                                      'section': 'GENERAL DETAILES', 'action': 'AI import',
+                                                      'table_effected': 'drug___single_drug'}], logs)
+        line = 'Testmadder (Testia importii) [Drug %s]' % drug[0]['id']
+        ck.check('report lists the Drug under imported',
+                 re.search(r'^imported \(1\)' + NL + '  ' + re.escape(line), import_out, re.M) is not None, import_out)
+        ck.check('report lists the Drug under the placeholder image',
+                 re.search(r'^Using the placeholder image.*\(1\).*' + NL + '  ' + re.escape(line) + '$', import_out, re.M) is not None, import_out)
+
+    code, out = import_cli(['--undo', batch])
+    ck.same('undo exits 0', 0, code)
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- a failure mid-Drug rolls back only that Drug ------------------------------------------
+
+def test_failure_mid_drug(ctx, cleanup, ck):
+    bad = manjista_as('Testbad', 'Testia brokenii')
+    bad['names']['6'].append({'value': 'x' * 600, 'sources': [{'url': 'https://powo.science.kew.org/n', 'label': 'POWO'}]})   # > VARCHAR(500): fails after the Drug row
+    d = cleanup.fixture_dir({
+        'a-testia-goodii.json': manjista_as('Testgood', 'Testia goodii'),
+        'b-testia-brokenii.json': bad,
+        'c-manjista.json': ctx.manjista,                # the demo's own Manjista: nothing left to fill
+        'd-not-json.json': '{ broken',                  # not JSON at all
+    })
+    code, out, batch = cleanup.run([d])
+    ck.same('a batch with a failed or invalid Drug exits 1', 1, code)
+    ck.same('good Drug imported', 1, len(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testgood (Testia goodii)'])))
+    ck.same('failed Drug left nothing behind', [], ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name LIKE %s', ['Testbad%']))
+    ck.same('outcome per file', [
+        {'file': 'a-testia-goodii.json', 'outcome': 'imported'},
+        {'file': 'b-testia-brokenii.json', 'outcome': 'failed'},
+        {'file': 'c-manjista.json', 'outcome': 'skipped-complete'},
+        {'file': 'd-not-json.json', 'outcome': 'invalid'},
+    ], ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch]))
+    ck.check('report names the failure', 'b-testia-brokenii.json' in out and re.search(r'^failed \(1\)', out, re.M) is not None, out)
+    import_cli(['--undo', batch])
+    ck.same('undo after a mixed batch restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- identity: exact match, same batch, synonym and common-name matches --------------------
+
+def test_identity(ctx, cleanup, ck):
+    dup_a = manjista_as('Testdup', 'Testia duplicatii')
+    dup_a['drug']['synonyms'] = ['Testia aliasii']
+    dup_b = manjista_as('Testdup two', 'Testia duplicatii L.')
+    syn = manjista_as('Testsyn', 'Testia synonymii')
+    syn['drug']['synonyms'] = ['Rubia cordifolia']                 # Manjista's scientific name
+    common = manjista_as('Indian Madder', 'Testia commonii')       # one of Manjista's common names
+    alias = manjista_as('Testalias', 'Testia aliasii')             # only a synonym of Testdup
+    files = {
+        'a-manjista.json': ctx.manjista,
+        'b-dup-a.json': dup_a,
+        'c-dup-b.json': dup_b,
+        'd-synonym.json': syn,
+        'e-common.json': common,
+        'f-alias.json': alias,
+    }
+    expected_outcomes = {
+        'a-manjista.json': 'skipped-complete',
+        'b-dup-a.json': 'imported',
+        'c-dup-b.json': 'skipped-existing',
+        'd-synonym.json': 'maybe-duplicate',
+        'e-common.json': 'maybe-duplicate',
+        'f-alias.json': 'maybe-duplicate',
+    }
+    d = cleanup.fixture_dir(files)
+    code, dry_out, _ = cleanup.run([d, '--dry-run'])
+    ck.same('identity dry run exits 0', 0, code)
+    ck.same('identity dry run writes nothing', [], changed_tables(ctx.start, ctx.snapshot()))
+    code, out, batch = cleanup.run([d])
+    outcomes = {r['file']: r['outcome'] for r in ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch])}
+    ck.same('outcome per file: exact match skipped, synonym/common-name matches held back', expected_outcomes, outcomes)
+    ck.same('only one new Drug written', 1, len(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name LIKE %s', ['%(Testia %'])))
+    for heading in ('skipped-complete (1)', 'skipped-existing (1)', 'maybe-duplicate (3)', 'imported (1)'):
+        ck.check('dry run and real run agree: %s' % heading,
+                 '\n%s\n' % heading in dry_out and '\n%s\n' % heading in out, dry_out + '\n----\n' + out)
+    import_cli(['--undo', batch])
+    ck.same('undo after the identity batch restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- undo never removes what an admin added to an imported Drug ----------------------------
+
+def test_undo_guard(ctx, cleanup, ck):
+    d = cleanup.fixture_dir({'testia-guardii.json': manjista_as('Testguard', 'Testia guardii')})
+    code, out, batch = cleanup.run([d])
+    guard = ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testguard (Testia guardii)'])
+    drug_id = int(guard[0]['id'])
+    admin_row = cleanup.admin_row('drug___single_drug_names', ctx.execute(
+        'INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (%s, 3, %s)', [drug_id, 'admin added']))
+    before_undo = ctx.snapshot()
+    code, out = import_cli(['--undo', batch])
+    ck.same('undo refuses when an admin added rows to an imported Drug', 1, code)
+    ck.check('undo says which rows block it', 'drug___single_drug_names' in out, out)
+    ck.same('refused undo changes nothing', [], changed_tables(before_undo, ctx.snapshot()))
+    cleanup.delete_admin('drug___single_drug_names', admin_row)
+    code, out = import_cli(['--undo', batch])
+    ck.same('undo works once the admin row is gone', 0, code)
+    ck.same('undo after the guard test restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- structured sections: a Manjista copy matches the original -----------------------------
+
+def test_structured_sections(ctx, cleanup, ck):
+    structured = ('parts_used', 'natural_content', 'medical_uses', 'medical_uses_notes', 'dosage_forms',
+                  'food_forms', 'important_formulations', 'lab_values', 'legal_status',
+                  'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
+                  'pharmacodynamics', 'pharmacovigilance')
+    section_doc = manjista_as('Testsection', 'Testia sectionii')
+    d = cleanup.fixture_dir({'testia-sectionii.json': section_doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('section copy imports', 0, code)
+    copy_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testsection (Testia sectionii)'])[0]['id'])
+    cp = export_drug(copy_id)
+    for section in structured:
+        ck.same('copy matches its file: %s' % section, section_doc[section], cp[section])
+    for key, table in (('clinical_pharmacology', 'drug___clinical_pharmacology'), ('pharmacokinetics', 'drug___pharmacokinetics')):
+        ck.same('Manjista has no %s (precondition)' % key, [], ctx.manjista[key])
+        ck.same('blank section writes no rows: %s' % table, [], ctx.rows('SELECT id FROM `%s` WHERE single_drug_id = %%s' % table, [copy_id]))
+    import_cli(['--undo', batch])
+    ck.same('undo after the section copy restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- section rules: note per row, Traditional use label, sources, new part, fixed lists ----
+
+def test_section_rules(ctx, cleanup, ck):
+    extra = manjista_as('Testextra', 'Testia extraii')
+    who = [{'url': 'https://www.who.int/monograph', 'label': 'WHO'}]
+    extra['important_formulations'] = [{'formulation': 'Testarishta', 'parts_used': 'Root', 'system_of_medicine': 'Ayurveda',
+                                        'dosage_form_under': '', 'dosage_form_som': '', 'evidence': 'evidence-based', 'notes': [],
+                                        'sources': [{'url': 'https://pcimh.gov.in/afi', 'label': 'AFI'}]}]
+    extra['natural_content'] = [
+        {'type': 1, 'category': 'Alkaloid', 'sub_category': '', 'phyto_chemical': 'Testone',
+         'parts_used': 'Root', 'range_of_value': '', 'evidence': 'evidence-based', 'notes': [],
+         'sources': [{'url': 'https://pubchem.ncbi.nlm.nih.gov/a', 'label': 'PubChem'},
+                     {'url': 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label': 'PMC study'}]},
+    ]
+    extra['medical_uses'] = [{'medical_use_type': 0, 'type': 1, 'diseases': 'Fever', 'disease_condition': '',
+                              'part': 'Rhizome', 'roa': 'Oral', 'dosage_form': '', 'dosage': '', 'efficacy': ['Traditional use', 'Traditional use'],
+                              'evidence': 'traditional-use', 'notes': [],
+                              'sources': [{'url': '', 'label': 'Charaka Samhita'}, {'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}]}]
+    no_level = manjista_as('Testnolevel', 'Testia nolevelii')      # evidence-based but no evidence level
+    no_level['medical_uses'][0]['evidence'] = 'evidence-based'
+    no_level['medical_uses'][0]['efficacy'] = []
+    mixed = manjista_as('Testmixed', 'Testia mixedii')              # evidence-based yet labelled Traditional use
+    mixed['medical_uses'][0]['evidence'] = 'evidence-based'
+    mixed['medical_uses'][0]['efficacy'] = ['Traditional use', 'Clinical evidence']
+    extra['pharmacovigilance'] = [
+        {'index': 6, 'heading': '', 'sub_heading': '', 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []},
+        {'index': 0, 'heading': 'Some other text', 'sub_heading': 'Mild', 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []},
+    ]
+    bad_index = manjista_as('Testindex', 'Testia indexii')
+    bad_index['pharmacovigilance'][0]['index'] = 10
+    extra['pharmacodynamics'] = [
+        {'heading': '', 'sub_heading': '', 'index_sort': 3, 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []},
+        {'heading': 'Kept as written', 'sub_heading': '', 'index_sort': 4, 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []},
+    ]
+    extra['basic_pharmacology'] = [{'heading': '', 'index_sort': 3, 'evidence': '', 'sources': copy.deepcopy(who), 'notes': []}]
+    extra['pharmacokinetics'] = [{'heading': '', 'index_sort': 9, 'evidence': '', 'sources': copy.deepcopy(who), 'notes': []}]
+    bad_pd = manjista_as('Testpd', 'Testia pdii')
+    bad_pd['pharmacodynamics'][0]['index_sort'] = 13      # the page renders 0-12 only
+    bad_basic = manjista_as('Testbasic', 'Testia basicii')
+    bad_basic['basic_pharmacology'][0]['index_sort'] = 4  # admin list is 0-3
+    bad_lab = manjista_as('Testlab', 'Testia labii')
+    bad_lab['lab_values'][0]['type'] = 'Smell Test'
+    bad_legal = manjista_as('Testlegal', 'Testia legalii')
+    bad_legal['legal_status'][0]['authority'] = 'WHO'
+    bad_reliability = manjista_as('Testrel', 'Testia relii')
+    bad_reliability['medical_uses'][0]['efficacy'] = ['Very strong']
+    d = cleanup.fixture_dir({'a-extra.json': extra, 'b-lab.json': bad_lab, 'c-legal.json': bad_legal, 'd-rel.json': bad_reliability,
+                             'e-nolevel.json': no_level, 'f-mixed.json': mixed, 'g-index.json': bad_index, 'h-pd.json': bad_pd,
+                             'i-basic.json': bad_basic})
+    code, out, batch = cleanup.run([d])
+    outcomes = {r['file']: r['outcome'] for r in ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch])}
+    ck.same('values outside the fixed lists, or evidence that disagrees with Reliability, make the Drug invalid',
+            {'a-extra.json': 'imported', 'b-lab.json': 'invalid', 'c-legal.json': 'invalid', 'd-rel.json': 'invalid',
+             'e-nolevel.json': 'invalid', 'f-mixed.json': 'invalid', 'g-index.json': 'invalid', 'h-pd.json': 'invalid',
+             'i-basic.json': 'invalid'}, outcomes)
+    ck.check('report says which Reliability value is unknown', 'Very strong' in out, out)
+    extra_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testextra (Testia extraii)'])[0]['id'])
+    got = export_drug(extra_id)
+    blank_note = {'heading': '', 'html': '', 'photo': '', 'photo_tag': '', 'evidence': '', 'sources': []}
+    ck.same('a row without notes gets one blank note (the pages INNER JOIN notes)', [blank_note], got['important_formulations'][0]['notes'])
+    mu = got['medical_uses'][0]
+    ck.same('row without a reference column: first source -> its note link, further sources -> References line', [
+        [{'url': 'https://pubchem.ncbi.nlm.nih.gov/a', 'label': 'PubChem'}],
+        '<p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
+    ], [got['natural_content'][0]['notes'][0]['sources'], got['natural_content'][0]['notes'][0]['html']])
+    ck.same('traditional-use claim keeps one Reliability "Traditional use" (no duplicates)', [['Traditional use'], 'traditional-use'], [mu['efficacy'], mu['evidence']])
+    ck.same('new part is created and used', 'Rhizome', mu['part'])
+    ck.same('pharmacovigilance heading comes from its index, whatever the file says', [
+        [6, 'Precautions /Warning (with Other Medicines)', ''],
+        [0, 'Side Effects', 'Mild'],
+    ], [[r['index'], r['heading'], r['sub_heading']] for r in got['pharmacovigilance']])
+    ck.same('blank pharmacology heading -> admin heading for its index; a written heading is kept', [
+        [3, 'Dose-Response Relationship'], [4, 'Kept as written'], [3, 'Routes Of Administration'], [9, 'Plasma Half Life(t 1/2)'],
+    ], [[r['index_sort'], r['heading']] for r in got['pharmacodynamics'] + got['basic_pharmacology'] + got['pharmacokinetics']])
+    ck.same('first source -> referene, further sources -> References line in the note', [
+        [{'url': '', 'label': 'Charaka Samhita'}],
+        '<p>References: <a href="https://pubmed.ncbi.nlm.nih.gov/1/" target="_blank">PMC</a></p>',
+    ], [mu['sources'], mu['notes'][0]['html']])
+
+    # undo refuses while an admin note hangs off an imported row
+    nc_id = int(ctx.rows('SELECT id FROM drug___natural_content WHERE single_drug_id = %s', [extra_id])[0]['id'])
+    admin_note = cleanup.admin_row('notes', ctx.execute(
+        'INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES (%s, %s, %s, %s, %s)',
+        ['admin', '<p>x</p>', 'drug___natural_content', nc_id, 'NATURAL CONTENT']))
+    code, out = import_cli(['--undo', batch])
+    ck.same('undo refuses when an admin added a note to an imported row', 1, code)
+    ck.check('undo names the notes table', 'notes' in out, out)
+    cleanup.delete_admin('notes', admin_note)
+    code, out = import_cli(['--undo', batch])
+    ck.same('undo works once the admin note is gone', 0, code)
+    ck.same('undo after the section rules batch restores every table (new part removed too)', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- per-Drug undo: --undo <batch> --drug <id> removes only that Drug's rows ----------------
+
+def neem_clinical_fill():
+    """A Manjista copy that, as Azadirachta indica, fills Neem (Drug 4) with one clinical pharmacology row."""
+    fill = allowlisted(load_manjista())
+    fill['drug']['scientific_name'] = 'Azadirachta indica'
+    fill['drug']['common_name'] = ''
+    for lang in list(fill['names']):
+        fill['names'][lang] = []
+    for key in DRUG_SECTIONS:
+        fill[key] = []
+    fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'evidence': '', 'sources': [],
+                                      'notes': [{'heading': 'Trial', 'html': '<p>Test trial.</p>', 'photo': '', 'photo_tag': '', 'evidence': '',
+                                                 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label': 'PubMed'}]}]}]
+    return fill
+
+
+def test_per_drug_undo(ctx, cleanup, ck):
+    pa = manjista_as('Testundoa', 'Testia undoaii')
+    pb = manjista_as('Testundob', 'Testia undobii')
+    pa['medical_uses'][0]['part'] = 'Testpartia'   # a new part: created while importing A, used by B too
+    pb['medical_uses'][0]['part'] = 'Testpartia'
+    neem_fill = neem_clinical_fill()               # and a fill onto Neem (Drug 4)
+    neem_before = export_drug(4)
+    code, out, batch = cleanup.run([cleanup.fixture_dir({'a-undo.json': pa, 'b-undo.json': pb, 'c-neem.json': neem_fill})])
+    id_a = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testundoa (Testia undoaii)'])[0]['id'])
+    id_b = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testundob (Testia undobii)'])[0]['id'])
+    ck.same('the batch imported two Drugs and filled Neem', ['imported', 'imported', 'filled'],
+            col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY file', [batch]), 'outcome'))
+    a_before = export_drug(id_a)
+    code, out = import_cli(['--undo', batch, '--drug', id_a])
+    ck.same('per-Drug undo refuses while another Drug of the batch uses a part this Drug added', 1, code)
+    ck.check('says the part blocks it', 'part' in out, out)
+
+    # an admin row on the Drug blocks its per-Drug undo, as it blocks a batch undo
+    admin_name = cleanup.admin_row('drug___single_drug_names', ctx.execute(
+        'INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (%s, 3, %s)', [id_b, 'Admin name']))
+    code, out = import_cli(['--undo', batch, '--drug', id_b])
+    ck.same('per-Drug undo refuses while an admin row hangs off the Drug', 1, code)
+    ck.check('names the table', 'drug___single_drug_names' in out, out)
+    cleanup.delete_admin('drug___single_drug_names', admin_name)
+
+    code, out = import_cli(['--undo', batch, '--drug', id_b])
+    ck.same('per-Drug undo of the other Drug works', 0, code)
+    ck.same('it removes that Drug', [], ctx.rows('SELECT id FROM drug___single_drug WHERE id = %s', [id_b]))
+    ck.same('and leaves the rest of the batch as it was', a_before, export_drug(id_a))
+    ck.same('the Drug is marked undone, the batch is not', [True, None], [
+        ctx.rows('SELECT undone_at FROM ai_import_drug WHERE batch_id = %s AND drug_id = %s', [batch, id_b])[0]['undone_at'] is not None,
+        ctx.rows('SELECT undone_at FROM ai_import_batch WHERE id = %s', [batch])[0]['undone_at']])
+    code, out = import_cli(['--undo', batch, '--drug', id_b])
+    ck.same('a Drug cannot be undone twice', 1, code)
+    code, out = import_cli(['--undo', batch, '--drug', '999999'])
+    ck.same('a Drug the batch did not write is refused', 1, code)
+    code, out = import_cli(['--drug', id_a])
+    ck.same('--drug needs --undo', 1, code)
+
+    # a filled Drug: per-Drug undo removes only what the fill added
+    code, out = import_cli(['--undo', batch, '--drug', '4'])
+    ck.same('per-Drug undo of a filled Drug works', 0, code)
+    ck.same('Neem is back as it was', neem_before, export_drug(4))
+
+    # replacing a Drug: after its per-Drug undo, its file imports again as a new Drug
+    code, out, batch2 = cleanup.run([cleanup.fixture_dir({'b-undo.json': pb})])
+    ck.same('the undone Drug imports again as new', ['imported'],
+            col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch2]), 'outcome'))
+    ck.check('with a new id', int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testundob (Testia undobii)'])[0]['id']) != id_b)
+    code, out = import_cli(['--undo', batch])
+    ck.same('a full undo refuses while the new import uses the part the batch added', 1, code)
+    code, out = import_cli(['--undo', batch2])
+    ck.same('the new import undoes', 0, code)
+
+    # a full undo after per-Drug undos removes what is left and marks the batch
+    code, out = import_cli(['--undo', batch])
+    ck.same('a full undo after per-Drug undos removes the rest', 0, code)
+    ck.same('it removes the remaining Drug', [], ctx.rows('SELECT id FROM drug___single_drug WHERE id = %s', [id_a]))
+    ck.check('and marks the batch undone', ctx.rows('SELECT undone_at FROM ai_import_batch WHERE id = %s', [batch])[0]['undone_at'] is not None)
+    ck.same('per-Drug and full undo together restore every table (new part removed too)', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- fill per heading: a fixed-heading section the Drug already has gets only its empty headings ----
+
+def neem_pd(indexes, text):
+    doc = allowlisted(load_manjista())
+    doc['drug']['scientific_name'] = 'Azadirachta indica'
+    doc['drug']['common_name'] = ''
+    for lang in list(doc['names']):
+        doc['names'][lang] = []
+    for key in DRUG_SECTIONS:
+        doc[key] = []
+    for i in indexes:
+        doc['pharmacovigilance'].append({'heading': '', 'sub_heading': '', 'index': i, 'evidence': 'evidence-based',
+                                         'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/8%d/' % i, 'label': 'PubMed'}, {'url': 'https://www.who.int/m', 'label': 'WHO'}],
+                                         'notes': [{'heading': '', 'html': '<p>%s PV %d</p>' % (text, i), 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+                                                    'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/8%d/' % i, 'label': 'PubMed'}]}]})
+        doc['pharmacodynamics'].append({'heading': '', 'sub_heading': '', 'index_sort': i, 'evidence': 'evidence-based',
+                                        'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/7%d/' % i, 'label': 'PubMed'}],
+                                        'notes': [{'heading': '', 'html': '<p>%s %d</p>' % (text, i), 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+                                                   'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/7%d/' % i, 'label': 'PubMed'}]}]})
+    return doc
+
+
+def test_fill_per_heading(ctx, cleanup, ck):
+    code, out, batch_h1 = cleanup.run([cleanup.fixture_dir({'azadirachta-indica.json': neem_pd([0], 'Mechanism')})])
+    neem_h1 = export_drug(4)
+    ck.same("a first fill writes Neem's mechanism of action", [0], col(neem_h1['pharmacodynamics'], 'index_sort'))
+    code, out, batch_h2 = cleanup.run([cleanup.fixture_dir({'azadirachta-indica.json': neem_pd([0, 6], 'Second')})])
+    ck.same('a second file onto the same section is a fill', ['filled'],
+            col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch_h2]), 'outcome'))
+    neem_h2 = export_drug(4)
+    ck.check('the report names the heading by its text', 'Drug Interactions' in out, out)
+    ck.same('only the empty heading is written (Drug Interactions, 6); the existing mechanism row is untouched',
+            [neem_h1['pharmacodynamics'][0], 6], [neem_h2['pharmacodynamics'][0], neem_h2['pharmacodynamics'][1]['index_sort']])
+    ck.same('pharmacovigilance too (keyed by index): only the empty heading 6 is added',
+            [neem_h1['pharmacovigilance'][0], 6], [neem_h2['pharmacovigilance'][0], neem_h2['pharmacovigilance'][1]['index']])
+    skip = ('pharmacodynamics', 'pharmacovigilance')
+    ck.same('nothing else of Neem changes', {k: v for k, v in neem_h1.items() if k not in skip},
+            {k: v for k, v in neem_h2.items() if k not in skip})
+    code, out, batch_h3 = cleanup.run([cleanup.fixture_dir({'azadirachta-indica.json': neem_pd([0, 6], 'Third')})])
+    ck.same('a file with only headings Neem already has fills nothing', ['skipped-complete'],
+            col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch_h3]), 'outcome'))
+    import_cli(['--undo', batch_h3])
+    code, out = import_cli(['--undo', batch_h2, '--drug', '4'])
+    ck.same('per-Drug undo of a heading fill works', 0, code)
+    ck.same('and leaves Neem as after the first fill', neem_h1, export_drug(4))
+    import_cli(['--undo', batch_h1])
+    ck.same('undoing the heading fills restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- a name row left behind by a deleted Drug does not make a file "existing" --------------
+
+def test_orphan_name(ctx, cleanup, ck):
+    orphan_name = cleanup.admin_row('drug___single_drug_names', ctx.execute(
+        'INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (999999, 1, %s)', ['Testia orphanii']))
+    d = cleanup.fixture_dir({'testia-orphanii.json': manjista_as('Testorphan', 'Testia orphanii')})
+    code, out, _ = cleanup.run([d, '--dry-run'])
+    cleanup.delete_admin('drug___single_drug_names', orphan_name)
+    ck.check('scientific name of a deleted Drug: imported as new, not filled', re.search(r'^imported \(1\)' + NL + '  Testorphan', out, re.M) is not None, out)
+    ck.same('orphan test leaves every table unchanged', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- fill mode: a full Manjista file onto the demo's (complete) Manjista changes nothing ----
+
+def test_fill_complete_manjista(ctx, cleanup, ck):
+    fill = allowlisted(load_manjista())
+    fill['medical_uses'][0]['efficacy'] = ['Very strong']   # Manjista has medical uses: never written, so never checked
+    manjista_before = export_drug(1)
+    d = cleanup.fixture_dir({'rubia-cordifolia.json': fill})
+    code, out, batch = cleanup.run([d])
+    ck.same('Manjista file onto the complete Manjista: nothing to fill', ['skipped-complete'],
+            col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch]), 'outcome'))
+    ck.same('Manjista unchanged', manjista_before, export_drug(1))
+    ck.same('nothing written', [], changed_tables(ctx.start, ctx.snapshot()))
+    import_cli(['--undo', batch])   # close the (empty) batch
+    ck.done()
+
+
+# ---- fill mode: an existing Drug gets only the section it lacks (Neem, untouched by the pilot) ----
+
+def test_fill_missing_section(ctx, cleanup, ck):
+    fill = allowlisted(load_manjista())
+    fill['drug']['scientific_name'] = 'Azadirachta indica'
+    fill['drug']['common_name'] = ''        # a common name would fill Neem's empty language 0
+    for lang in list(fill['names']):
+        fill['names'][lang] = []            # names are covered by the stub test below
+    for key in DRUG_SECTIONS:
+        if key != 'natural_content':        # Neem already has natural content: never written
+            fill[key] = []
+    fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'evidence': '', 'sources': [],   # export carries evidence for medical uses only
+                                      'notes': [{'heading': 'Trial', 'html': '<p>Test trial.</p>', 'photo': '', 'photo_tag': '', 'evidence': '',
+                                                 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label': 'PubMed'}]}]}]
+    neem_before = export_drug(4)
+    d = cleanup.fixture_dir({'azadirachta-indica.json': fill})
+    code, out, batch = cleanup.run([d])
+    ck.same('file onto an existing Drug: filled', ['filled'], col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch]), 'outcome'))
+    neem_after = export_drug(4)
+    for key, value in neem_before.items():
+        if key != 'clinical_pharmacology':
+            ck.same("fill keeps Neem's %s as it was" % key, value, neem_after[key])
+    ck.same('fill adds only the section Neem lacked', fill['clinical_pharmacology'], neem_after['clinical_pharmacology'])
+    ck.same('fill touches only the new rows, their notes and the log', ['drug___clinical_pharmacology', 'logs', 'notes'],
+            changed_tables(ctx.start, ctx.snapshot()))
+    clinical_id = int(ctx.rows('SELECT id FROM drug___clinical_pharmacology WHERE single_drug_id = %s', [4])[0]['id'])
+    nc_admin_id = int(ctx.rows('SELECT id FROM drug___natural_content WHERE single_drug_id = %s ORDER BY id', [4])[0]['id'])
+    admin_on_old = cleanup.admin_row('notes', ctx.execute(
+        'INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES (%s, %s, %s, %s, %s)',
+        ['admin', '<p>x</p>', 'drug___natural_content', nc_admin_id, 'NATURAL CONTENT']))
+    admin_on_new = cleanup.admin_row('notes', ctx.execute(
+        'INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES (%s, %s, %s, %s, %s)',
+        ['admin', '<p>x</p>', 'drug___clinical_pharmacology', clinical_id, 'CLINICAL PHARMACOLOGY']))
+    code, out = import_cli(['--undo', batch])
+    ck.same('undo of a fill batch refuses while an admin note hangs off a filled row', 1, code)
+    cleanup.delete_admin('notes', admin_on_new)
+    code, out = import_cli(['--undo', batch])
+    ck.same('admin edits elsewhere on the Drug do not block undo of a fill batch', 0, code)
+    ck.same('undo of a fill batch leaves admin rows alone', 1, len(ctx.rows('SELECT id FROM notes WHERE id = %s', [admin_on_old])))
+    cleanup.delete_admin('notes', admin_on_old)
+    ck.same('undo of a fill batch removes only the filled rows', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- fill mode onto a stub: Tulsi, a demo Drug the pilot does not fill (scientific name with author) ----
+
+def test_fill_stub(ctx, cleanup, ck):
+    ash = manjista_as('Tulsi', 'Ocimum tenuiflorum L.')
+    ash['drug']['family'] = 'Solanaceae'
+    stub_sql = 'SELECT drug_Name, family_Name, origin, icon_Image FROM drug___single_drug WHERE id = %s'
+    ash_row_before = ctx.rows(stub_sql, [3])
+    ash_before = export_drug(3)
+    d = cleanup.fixture_dir({'ocimum-tenuiflorum.json': ash})
+    code, out, batch = cleanup.run([d])
+    ck.same('"Ocimum tenuiflorum L." fills the existing Tulsi', [{'outcome': 'filled', 'drug_id': 3}],
+            ctx.rows('SELECT outcome, drug_id FROM ai_import_drug WHERE batch_id = %s', [batch]))
+    ck.same('stub Drug row (name, family, origin, icon) unchanged', ash_row_before, ctx.rows(stub_sql, [3]))
+    ash_after = export_drug(3)
+    for key in DRUG_SECTIONS:
+        if ash_before[key]:
+            ck.same('stub: filled section %s left as it was' % key, ash_before[key], ash_after[key])
+        else:
+            ck.same('stub: empty section %s filled from the file' % key, ash[key], ash_after[key])
+    ck.same('stub: scientific name unchanged', ['Ocimum tenuiflorum'], [ash_after['drug']['scientific_name']] + list(ash_after['drug']['synonyms']))
+    ck.same('stub: empty languages filled (common name first, Sanskrit from the file)',
+            [['Tulsi'], col(ash['names']['2'], 'value')],
+            [col(ash_after['names']['0'], 'value'), col(ash_after['names']['2'], 'value')])
+    ck.check('report lists the filled stub under the placeholder image (it has no icon)',
+             re.search(r'^Using the placeholder image.*' + NL + '(  .*' + NL + ')*  Tulsi \\[Drug 3\\]', out, re.M) is not None, out)
+    import_cli(['--undo', batch])
+    ck.same('undo after filling the stub restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+# ---- maybe-duplicate, not-enough-evidence, allowlist, HTML ---------------------------------
+
+def test_safety(ctx, cleanup, ck):
+    brahmi = manjista_as('Brahmi', 'Testia brahmii')                     # demo has a Drug named Brahmi
+    no_family = manjista_as('Testnofam', 'Testia nofamii')
+    no_family['drug']['family'] = ''
+    no_core = manjista_as('Testnocore', 'Testia nocorii')
+    no_core['drug']['sources'] = [{'url': 'https://www.planetayurveda.com/x', 'label': 'Not allowlisted'}]
+    no_section = manjista_as('Testnosection', 'Testia nosectionii')
+    for key in DRUG_SECTIONS:
+        no_section[key] = []
+    clean = manjista_as('Testclean', 'Testia cleanii')
+    clean['natural_content'][0]['sources'] = [{'url': 'https://www.planetayurveda.com/a', 'label': 'Not allowlisted'}]
+    clean['natural_content'][0]['notes'][0]['sources'] = []
+    clean['natural_content'][1]['sources'] = [{'url': 'https://www.planetayurveda.com/b', 'label': 'Not allowlisted'},
+                                              {'url': 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label': 'PubMed'}]
+    clean['natural_content'][1]['notes'][0]['sources'] = []   # the row's own source covers its note
+    clean['natural_content'][2]['sources'] = []               # supported only by its first note ...
+    clean['natural_content'][2]['notes'].append({'heading': 'Uncited', 'html': '<p>No source.</p>', 'photo': '',
+                                                 'photo_tag': '', 'evidence': '', 'sources': []})   # ... so this note has nothing behind it
+    clean['lab_values'][0]['sources'] = [{'url': 'https://www.wikidata.org/wiki/Q1', 'label': 'Wikidata'}]
+    clean['lab_values'][0]['notes'][0]['sources'] = []        # Wikidata counts for names and taxonomy only
+    clean['names']['2'][0]['sources'] = [{'url': 'https://www.wikidata.org/wiki/Q2', 'label': 'Wikidata'}]
+    clean['description'] = [
+        {'heading': 'Dirty', 'evidence': 'evidence-based', 'photo': '', 'photo_tag': '',
+         'sources': [{'url': 'https://www.who.int/m', 'label': 'WHO'}],
+         'html': '<p onclick="x()">Hi<script>alert(1)</script> <strong>b</strong><img src="x"> <a href="javascript:alert(1)">j</a> '
+                 '<a href="https://www.who.int/m" target="_blank" class="c">w</a> <span style="color:red">c</span> '
+                 '<span style="text-decoration: underline;">u</span> <em>e</em><sup>2</sup><!-- c --></p><div>d</div>'},
+        {'heading': 'Broken', 'evidence': 'evidence-based', 'photo': '', 'photo_tag': '',
+         'sources': [{'url': 'https://www.who.int/m', 'label': 'WHO'}],
+         'html': '<p><b><i>x</b>y</i> <span style="text-decoration: underline;">u<span class="f">v</span>w</span> <!-- open <img src=x onerror=alert(1)'},
+        {'heading': 'Plain http', 'html': '<p>Not https.</p>', 'evidence': 'evidence-based', 'photo': '', 'photo_tag': '',
+         'sources': [{'url': 'http://pubmed.ncbi.nlm.nih.gov/8/', 'label': 'PubMed over http'}]},
+    ]
+    d = cleanup.fixture_dir({'a-brahmi.json': brahmi, 'b-nofamily.json': no_family, 'c-nocore.json': no_core,
+                             'd-nosection.json': no_section, 'e-clean.json': clean})
+    code, out, batch = cleanup.run([d])
+    outcomes = {r['file']: r['outcome'] for r in ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch])}
+    ck.same('maybe-duplicate and not-enough-evidence outcomes', {'a-brahmi.json': 'maybe-duplicate', 'b-nofamily.json': 'not-enough-evidence',
+                                                                  'c-nocore.json': 'not-enough-evidence', 'd-nosection.json': 'not-enough-evidence',
+                                                                  'e-clean.json': 'imported'}, outcomes)
+    ck.same('only the clean Drug was written', ['Testclean (Testia cleanii)'],
+            col(ctx.rows('SELECT drug_Name FROM drug___single_drug WHERE drug_Name LIKE %s', ['%(Testia %']), 'drug_Name'))
+    ck.check('report lists the not-enough-evidence Drugs', re.search(r'^not-enough-evidence \(3\)', out, re.M) is not None, out)
+    ck.check('report says how many claims were blanked', re.search(r'Testclean.*4 claim\(s\) blanked', out) is not None, out)
+    clean_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testclean (Testia cleanii)'])[0]['id'])
+    got = export_drug(clean_id)
+    ck.same('row with only a non-allowlisted source is blanked', len(clean['natural_content']) - 1, len(got['natural_content']))
+    ck.same('non-allowlisted source dropped, allowlisted one kept (as the note link)',
+            [{'url': 'https://pubmed.ncbi.nlm.nih.gov/7/', 'label': 'PubMed'}], got['natural_content'][0]['notes'][0]['sources'])
+    ck.same("note citing only an http source is blanked; the others are cleaned to the editor's tags", [
+        '<p>Hi <strong>b</strong> j <a href="https://www.who.int/m" target="_blank">w</a> c <span style="text-decoration: underline;">u</span> <em>e</em><sup>2</sup></p>d',
+        '<p><b><i>x</i></b>y <span style="text-decoration: underline;">uvw</span> &lt;!-- open &lt;img src=x onerror=alert(1)</p>',
+    ], col(got['description'], 'html'))
+    ck.same('in a row supported by one note, a note without a source is blanked', 1, len(got['natural_content'][1]['notes']))
+    ck.same('Wikidata does not count for a lab value', len(clean['lab_values']) - 1, len(got['lab_values']))
+    ck.same('Wikidata counts for a name', clean['names']['2'][0]['value'], got['names']['2'][0]['value'])
+    import_cli(['--undo', batch])
+    ck.same('undo after the safety batch restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def test_zz_check_count(ctx):
+    """The PHP test runs 170 checks; this port runs the same ones (loops over sections included)."""
+    print('\nimport_drugs checks run: %d' % TOTAL['checks'])
+    assert TOTAL['checks'] == 170, 'the PHP test runs 170 checks; this port ran %d' % TOTAL['checks']

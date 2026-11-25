@@ -6,8 +6,9 @@ and the demo state report (ai_research/examples/demo_drugs_state.json, written b
 Errors (exit 1): not JSON or not schema-valid; file name not the scientific-name slug; a source that
 does not count or a claim with none (one counting source is enough, ticket 19); a legal status of
 "not listed" / "not yet assessed" that does not cite the own site of the authority it names; for a Drug the demo already has, a filled section, heading or name language; an
-empty research target without a `searched` line; a name in the wrong script or from a site that is
-not a name source. Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
+empty research target without a `searched` line; a name not written "<Latin> - <native script>" or
+from a site that is not a name source; ticket 21's wording rules (banned words from
+ai_research/wording.json, one name per cell, natural content and formulation limits and order). Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
 
   .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject]
@@ -22,7 +23,7 @@ from drugai import library as lib
 from drugai import php
 from drugai import research
 from drugai import schema
-from drugai import validation
+from drugai import wording
 from drugai.clean import allowlist_load, clean_document, has_section, url_on
 from drugai.importer_names import normalise_scientific
 from drugai.paths import DEMO_DIR
@@ -127,13 +128,21 @@ def check(file, state_path, library_path):
     errors += log
     for path, url in research.off_list_name_sources(doc['names'], allowlist):
         errors.append('%s: source %s is not a name source (%s)' % (path, url, ', '.join(allowlist['name_sources'])))
-    for path, lang, value in research.wrong_script_names(doc['names']):
-        errors.append('%s: "%s" is not a %s name in its script (%s; Latin = a transliteration the source labels with that language)'
-                      % (path, value, validation.LANGUAGES[lang], ' or '.join(research.NAME_SCRIPTS[lang])))
+    for path, message in research.name_format_problems(doc['names']):
+        errors.append('%s: %s' % (path, message))
 
     # ticket 20: evidence level (and system) on medical uses, human evidence only; pharmacology blocks say
     # what they describe, interaction and pharmacovigilance rows name their item
     for path, message in research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc):
+        errors.append('%s: %s' % (path, message))
+    # ticket 21: wording, one name per cell, count and order limits, name format
+    problems = wording.count_problems(doc)
+    try:
+        lists = wording.load()
+        problems += wording.banned_word_problems(doc, lists) + wording.one_name_problems(doc, lists)
+    except RuntimeError as e:
+        errors.append(str(e))
+    for path, message in problems:
         errors.append('%s: %s' % (path, message))
     # ticket 19: "not listed" stands only on the own (search) page of the authority it names
     for i, row in enumerate(php.values(doc['legal_status'])):

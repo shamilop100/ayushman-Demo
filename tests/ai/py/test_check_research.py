@@ -343,25 +343,40 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
         'pharmacovigilance is filled per heading too (its heading is `index`)\n' + out
 
 
-# ---- names: the script must fit the language (ticket 14) ------------------------------------
+# ---- names: "<Latin> - <native script>", one name per row (tickets 14, 21) ---------------------
 
-def test_names_script_must_fit_the_language(env):
+def test_names_are_latin_dash_native_script(env):
+    """ticket 21: a Sanskrit, Hindi, Urdu, Tamil or Malayalam name is "<Latin> - <native script>" (Latin letters, then
+    only the language's script), one name; a common name is plain Latin."""
     sc = well_sourced(manjista_as('Testscript', 'Testia scriptii'))
-    powo = [{'url': 'https://www.wikidata.org/wiki/Q2', 'label': 'Wikidata'}]
-    sc['names']['3'].append({'value': 'மஞ்சிட்டி', 'sources': copy.deepcopy(powo)})   # Tamil script as a Hindi name
-    sc['names']['0'].append({'value': 'मजीठ', 'sources': copy.deepcopy(powo)})        # Devanagari as an English name
-    sc['names']['5'].append({'value': 'Manjitti', 'sources': copy.deepcopy(powo)})    # a transliteration is fine
+    src = [{'url': 'https://www.wikidata.org/wiki/Q2', 'label': 'Wikidata'}]
+    sc['names']['0'] = [{'value': 'Indian Madder', 'sources': copy.deepcopy(src)}]
+    sc['names']['4'] = [{'value': "Saad-e-kufi - سعد کوفی", 'sources': copy.deepcopy(src)}]
     code, out = env.check_cli(env.write('testia-scriptii.json', sc), env.state)
-    assert code == 1, 'a name in the wrong script fails\n' + out
-    assert 'names.3[%d]' % (len(sc['names']['3']) - 1) in out and 'names.0[0]' in out, 'names both wrong-script names\n' + out
-    assert 'names.5[' not in out, 'a transliteration is accepted\n' + out
+    assert code == 0, 'well-formed names pass\n' + out
+
+    bad = copy.deepcopy(sc)
+    wrong = {'0': 'मजीठ',                       # Devanagari as a common name
+             '2': 'Manjishtha',                 # Latin half only
+             '3': 'Majith - மஞ்சிட்டி',          # Tamil script as Hindi
+             '4': 'مجيٿهہ - Majith',            # halves the wrong way round
+             '5': 'Mancitti, Manjitti - மஞ்சிட்டி',   # two names
+             '6': 'Manjatti-മഞ്ചട്ടി'}           # no " - "
+    bad['names']['0'] = [{'value': 'Madder - Munjeet', 'sources': copy.deepcopy(src)}]   # a dash in a common name
+    bad['names']['4'] = [{'value': 'Majith - مجيٿهہ، فوہ', 'sources': copy.deepcopy(src)}]   # two names, Urdu comma
+    for lang, value in wrong.items():
+        bad['names'][lang] = [{'value': value, 'sources': copy.deepcopy(src)}]
+    code, out = env.check_cli(env.write('testia-scriptii.json', bad), env.state)
+    assert code == 1, 'badly formed names fail\n' + out
+    for lang in wrong:
+        assert 'names.%s[0]: ' % lang in out, 'names.%s fails\n' % lang + out
 
 
 def test_name_only_sources_count_for_names_only(env):
     """the India Biodiversity Portal and the NMPB count for names only."""
     nm = well_sourced(manjista_as('Testnames', 'Testia namesii'))
-    nm['names']['3'].append({'value': 'मजीठ', 'sources': [{'url': 'https://indiabiodiversity.org/species/show/1', 'label': 'IBP'}]})
-    nm['names']['5'].append({'value': 'Manjitti', 'sources': [{'url': 'https://www.nmpb.nic.in/medicinal_list', 'label': 'NMPB'}]})
+    nm['names']['3'].append({'value': 'Majith - मजीठ', 'sources': [{'url': 'https://indiabiodiversity.org/species/show/1', 'label': 'IBP'}]})
+    nm['names']['5'].append({'value': 'Manjitti - மஞ்சிட்டி', 'sources': [{'url': 'https://www.nmpb.nic.in/medicinal_list', 'label': 'NMPB'}]})
     nm['natural_content'][0]['sources'] = [{'url': 'https://indiabiodiversity.org/species/show/1', 'label': 'IBP'}]
     nm['natural_content'][0]['notes'][0]['sources'] = []
     code, out = env.check_cli(env.write('testia-namesii.json', nm), env.state)
@@ -376,8 +391,8 @@ def test_name_only_sources_count_for_names_only(env):
 def test_name_only_from_the_name_sources(env):
     """a name only from the name sources: POWO and the other allowlisted sites do not give names."""
     ns = well_sourced(manjista_as('Testnamesrc', 'Testia namesrcii'))
-    ns['names']['3'].append({'value': 'Majith', 'sources': [{'url': 'https://powo.science.kew.org/taxon/1', 'label': 'POWO'}]})
-    ns['names']['5'].append({'value': 'Manjitti', 'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'PMC'}]})
+    ns['names']['3'].append({'value': 'Majith - मजीठ', 'sources': [{'url': 'https://powo.science.kew.org/taxon/1', 'label': 'POWO'}]})
+    ns['names']['5'].append({'value': 'Manjitti - மஞ்சிட்டி', 'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'PMC'}]})
     code, out = env.check_cli(env.write('testia-namesrcii.json', ns), env.state)
     assert code == 1, 'a name from a site that is no name source fails\n' + out
     expected = 'names.3[%d]: source https://powo.science.kew.org/taxon/1 is not a name source' % (len(ns['names']['3']) - 1)
@@ -393,7 +408,7 @@ def test_library_pharmacopoeia_dose(env):
     api['medical_uses'][0]['sources'] = [dict(api_source(122), label='Classical · Ayurveda · ' + api_source(122)['label'])]
     api['lab_values'][0]['sources'] = [api_source(123)]      # the book counts for an evidence-based claim too
     api['lab_values'][0]['notes'][0]['sources'] = []
-    api['names']['2'].append({'value': 'Testamusta', 'sources': [api_source(121)]})   # and for a name
+    api['names']['2'].append({'value': 'Testamusta - टेस्टमुस्ता', 'sources': [api_source(121)]})   # and for a name
     code, out = env.check_cli(env.write('testia-apii.json', api), env.state)
     assert code == 0, 'a dose cited from the library pharmacopoeia alone passes\n' + out
     assert 'lab_values[0]' not in out and 'names.2[' not in out, 'the library book counts for an evidence-based claim and a name\n' + out
@@ -416,3 +431,96 @@ def test_broken_library_index_is_an_error(env):
     code, out, _ = run_script('check_research.py', [good, '--state', env.state, '--library', bad_lib])
     assert code == 1, 'a volume file that is a path fails\n' + out
     assert 'file must be a file name' in out, 'says why\n' + out
+
+
+# ---- ticket 21: wording, one name per cell, count limits, name format ------------------------
+
+def test_banned_words_are_refused(env):
+    """ticket 21: the words in ai_research/wording.json are refused anywhere in the content (whole words, any
+    case); a `banned_alone` word only as a whole cell. Names, formulation names and source labels are not checked."""
+    doc = well_sourced(manjista_as('Testword', 'Testia wordii'))
+    doc['medical_uses'][1]['diseases'] = 'Breast cancer'
+    doc['medical_uses'][1]['sources'][0]['label'] += ' (Amavata chapter)'
+    doc['important_formulations'] = [{'formulation': 'Jwarahara kashaya', 'parts_used': 'Root', 'system_of_medicine': 'Ayurveda',
+                                      'dosage_form_under': '', 'dosage_form_som': '', 'evidence': 'traditional-use',
+                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/90/', 'label': 'PubMed'}], 'notes': []}]
+    code, out = env.check_cli(env.write('testia-wordii.json', doc), env.state)
+    assert code == 0, 'specific wording, a formulation name and a source label pass\n' + out
+
+    bad = copy.deepcopy(doc)
+    bad['description'][0]['html'] = '<p>Used as a Blood Purifier.</p>'
+    bad['medical_uses'][1]['diseases'] = 'Cancer.'
+    bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Pitta Shamak tea', 'parts_used': 'Root',
+                          'company_name': 'Testco', 'evidence': 'evidence-based',
+                          'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/93/', 'label': 'PubMed'}], 'notes': []}]
+    bad['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: balances Vata DOSHA.</p>'
+    code, out = env.check_cli(env.write('testia-wordii.json', bad), env.state)
+    assert code == 1, 'banned words fail\n' + out
+    assert 'description[0].html: "blood purifier"' in out, 'a vague term in a note fails\n' + out
+    assert 'medical_uses[1].diseases: "cancer" alone' in out, '"cancer" alone fails, a final full stop too\n' + out
+    assert 'pharmacodynamics[0].notes[0].html: "dosha"' in out, 'a classical term fails, in any case\n' + out
+    assert 'food_forms[0]' not in out, 'a product name is a proper name, not checked\n' + out
+
+
+def test_one_name_per_cell(env):
+    """ticket 21: a phytochemical, disease / action, formulation, interacting drug or food, or pharmacovigilance item
+    is one name: "," "+" "/" " and " are refused, except a comma between digits and the exceptions in wording.json."""
+    doc = well_sourced(manjista_as('Testone', 'Testia onenameii'))
+    doc['natural_content'][0]['phyto_chemical'] = '1,8-cineole'
+    doc['medical_uses'][1]['diseases'] = 'nausea AND vomiting'           # an exception, any case
+    code, out = env.check_cli(env.write('testia-onenameii.json', doc), env.state)
+    assert code == 0, 'a comma between digits and a listed exception pass\n' + out
+
+    bad = copy.deepcopy(doc)
+    bad['natural_content'][0]['phyto_chemical'] = 'Alizarin, purpurin'
+    bad['medical_uses'][1]['diseases'] = 'Diarrhoea and dysentery'
+    bad['pharmacovigilance'][0]['sub_heading'] = 'Nausea/headache'
+    bad['pharmacodynamics'].append({'heading': '', 'sub_heading': 'Warfarin + aspirin', 'index_sort': 6, 'evidence': 'evidence-based',
+                                    'sources': [], 'notes': copy.deepcopy(bad['pharmacodynamics'][0]['notes'])})
+    bad['important_formulations'] = [{'formulation': 'Manjishthadi kwatha and churna', 'parts_used': 'Root',
+                                      'system_of_medicine': 'Ayurveda', 'dosage_form_under': '', 'dosage_form_som': '',
+                                      'evidence': 'traditional-use',
+                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/91/', 'label': 'PubMed'}], 'notes': []}]
+    code, out = env.check_cli(env.write('testia-onenameii.json', bad), env.state)
+    assert code == 1, 'clusters fail\n' + out
+    for path in ('natural_content[0].phyto_chemical', 'medical_uses[1].diseases', 'pharmacovigilance[0].sub_heading',
+                 'pharmacodynamics[%d].sub_heading' % (len(bad['pharmacodynamics']) - 1), 'important_formulations[0].formulation'):
+        assert any(line.startswith('ERROR: ' + path + ': ') and 'more than one name' in line for line in out.splitlines()), \
+            path + ' fails\n' + out
+
+
+def test_count_and_order_limits(env):
+    """ticket 21: natural content at most 6 nutrients (type 0) and 10 phytochemicals (type 1), distinct names;
+    formulations at most 8 per system, system one of Ayurveda, Siddha, Unani, Homeopathy, rows in that order."""
+    doc = well_sourced(manjista_as('Testcount', 'Testia countii'))
+    base = copy.deepcopy(doc['natural_content'][0])
+
+    def chem(kind, name):
+        return dict(copy.deepcopy(base), type=kind, phyto_chemical=name)
+
+    def form(system, name):
+        return {'formulation': name, 'parts_used': 'Root', 'system_of_medicine': system, 'dosage_form_under': '',
+                'dosage_form_som': '', 'evidence': 'traditional-use',
+                'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/92/', 'label': 'PubMed'}], 'notes': []}
+
+    doc['natural_content'] = ([chem(0, 'Nutrient %d' % n) for n in range(6)] + [chem(0, 'Nutrient 0')]
+                              + [chem(1, 'Chemical %d' % n) for n in range(10)])
+    doc['important_formulations'] = ([form('Ayurveda', 'Ayur %d' % n) for n in range(8)] + [form('Siddha', 'Sid')]
+                                     + [form('Unani', 'Una')] + [form('Homeopathy', 'Hom')])
+    code, out = env.check_cli(env.write('testia-countii.json', doc), env.state)
+    assert code == 0, '6 nutrients (one named twice), 10 phytochemicals, 8 formulations per system in order pass\n' + out
+
+    bad = copy.deepcopy(doc)
+    bad['natural_content'] += [chem(0, 'Nutrient 6'), chem(1, 'Chemical 10')]
+    bad['important_formulations'].insert(0, form('Ayurveda', 'Ayur 8'))
+    code, out = env.check_cli(env.write('testia-countii.json', bad), env.state)
+    assert code == 1, 'too many fail\n' + out
+    assert 'natural_content: 7 nutrients' in out and 'natural_content: 11 phytochemicals' in out, 'names both counts\n' + out
+    assert 'important_formulations: 9 Ayurveda' in out, 'names the system over 8\n' + out
+
+    order = copy.deepcopy(doc)
+    order['important_formulations'] = [form('Unani', 'Una'), form('Ayurveda', 'Ayur'), form('Folk', 'Folk')]
+    code, out = env.check_cli(env.write('testia-countii.json', order), env.state)
+    assert code == 1, 'wrong order or an unknown system fails\n' + out
+    assert 'important_formulations[1]: out of order' in out, 'a row out of system order fails\n' + out
+    assert 'important_formulations[2].system_of_medicine' in out, 'an unknown system fails\n' + out

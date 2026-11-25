@@ -62,7 +62,31 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(labelled(allowlisted(doc)))
+    return searched_for_empty(worded(labelled(allowlisted(doc))))
+
+
+# Ticket 21's name format, one name per row: "<Latin> - <native script>" (Manjista's admin names are mixed).
+WORDED_NAMES = {'2': 'Manjishtha - मञ्जिष्ठा', '3': 'Majith - मजीठ', '4': 'Majith - مجيٿهہ',
+                '5': 'Mancitti - மஞ்சிட்டி', '6': 'Manjatti - മഞ്ചട്ടി'}
+
+
+def worded(doc):
+    """Ticket 21's wording on an admin-entered record: each name language holds one "Latin - native script"
+    name (keeping the first name's sources), the cluster "Rubiarbonol A, B, C, D, E and F" is one name, and
+    the admin's banned words ("blood purifier", "pitta") are gone from the medical-use notes."""
+    doc = copy.deepcopy(doc)
+    html = [note['html'] for note in doc['medical_uses_notes']]
+    assert any(' (blood purifier)' in h for h in html) and any('pitta sanshamana varga' in h for h in html), \
+        'manjista.json changed: update worded()'
+    for note in doc['medical_uses_notes']:
+        note['html'] = note['html'].replace(' (blood purifier)', '').replace('pitta sanshamana varga', 'a cooling group')
+    for lang, value in WORDED_NAMES.items():
+        if doc['names'][lang]:
+            doc['names'][lang] = [{'value': value, 'sources': doc['names'][lang][0]['sources']}]
+    for row in doc['natural_content']:
+        if row['phyto_chemical'].startswith('Rubiarbonol'):
+            row['phyto_chemical'] = 'Rubiarbonol A'
+    return doc
 
 
 def labelled(doc):

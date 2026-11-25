@@ -1,0 +1,25 @@
+{
+  "_comment": "Ticket 21. Edit freely. banned: refused anywhere in a Drug's content (whole words, any case; names, formulation names and source labels are not checked). banned_alone: refused only as a whole cell (\"Cancer\" is refused, \"Breast cancer\" passes). one_name_exceptions: whole cells (any case) that hold one name although they contain \",\", \"+\", \"/\" or \" and \"; a comma between digits (\"1,8-cineole\") always passes.",
+  "banned": [
+    "blood purifier",
+    "stomach problems",
+    "liver problems",
+    "digestive problems",
+    "eye diseases",
+    "throat diseases",
+    "jwara",
+    "amavata",
+    "agnimandya",
+    "dosha",
+    "doshas",
+    "vata",
+    "pitta",
+    "kapha"
+  ],
+  "banned_alone": [
+    "cancer"
+  ],
+  "one_name_exceptions": [
+    "Nausea and vomiting"
+  ]
+}

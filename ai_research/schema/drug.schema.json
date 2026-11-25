@@ -27,7 +27,7 @@
     },
 
     "names": {
-      "description": "drug___single_drug_names by language, all names per language (language 1, Scientific, lives in drug.scientific_name + drug.synonyms). 0 Common, 2 Sanskrit, 3 Hindi, 4 Urdu, 5 Tamil, 6 Malayalam. names.0 lists every common name, including drug.common_name.",
+      "description": "drug___single_drug_names by language, all names per language (language 1, Scientific, lives in drug.scientific_name + drug.synonyms). 0 Common, 2 Sanskrit, 3 Hindi, 4 Urdu, 5 Tamil, 6 Malayalam. names.0 lists every common name, including drug.common_name. One name per row: a common name in Latin letters; every other language \"<Latin> - <native script>\", e.g. \"Nagarmotha - नागरमोथा\" (ticket 21).",
       "type": "object",
       "additionalProperties": false,
       "required": ["0", "2", "3", "4", "5", "6"],
@@ -47,7 +47,7 @@
     },
 
     "parts_used": {
-      "description": "drug___part_used. Notes: PARTS USED NOTES; additional_notes: PARTS USED NOTES ADDITIONAL.",
+      "description": "drug___part_used. Notes: PARTS USED NOTES; additional_notes: PARTS USED NOTES ADDITIONAL. Adulterants and substitutes go in additional_notes, one note headed \"Adulterants and substitutes\" (ticket 21).",
       "type": "array",
       "items": {
         "type": "object",
@@ -66,7 +66,7 @@
     },
 
     "natural_content": {
-      "description": "drug___natural_content. Each row needs a NATURAL CONTENT note or the page hides it.",
+      "description": "drug___natural_content. Each row needs a NATURAL CONTENT note or the page hides it. One compound per row (ticket 21); at most 6 nutrients (type 0) and 10 phytochemicals (type 1), sorted by importance.",
       "type": "array",
       "items": {
         "type": "object",
@@ -200,7 +200,7 @@
     },
 
     "important_formulations": {
-      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\").",
+      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy; at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21).",
       "type": "array",
       "items": {
         "type": "object",

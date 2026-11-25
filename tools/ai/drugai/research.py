@@ -1,6 +1,6 @@
 """Research rules the gate (check_research.py) and the validation step share:
  - research targets: sections every Drug's research must attempt (ticket 13);
- - names: the sites a name may come from and the script it may be written in (ticket 14).
+ - names: the sites a name may come from and how it is written (tickets 14, 21).
 """
 import regex
 
@@ -12,15 +12,12 @@ from .export import has_heading
 TARGETS = ('parts_used', 'basic_pharmacology', 'lab_values', 'important_formulations',
            'dosage_forms', 'pharmacovigilance', 'pharmacodynamics', 'food_forms')
 
-# Scripts a name may use, per name language. Latin is a transliteration the source labels with that language.
-NAME_SCRIPTS = {
-    '0': ('Latin',),
-    '2': ('Devanagari', 'Latin'),
-    '3': ('Devanagari', 'Latin'),
-    '4': ('Arabic', 'Latin'),
-    '5': ('Tamil', 'Latin'),
-    '6': ('Malayalam', 'Latin'),
-}
+# Each name language's native script (ticket 21): a name is "<Latin> - <native script>", e.g. Hindi
+# "Nagarmotha - नागरमोथा". Common names (language 0) are plain Latin.
+NATIVE_SCRIPTS = {'2': 'Devanagari', '3': 'Devanagari', '4': 'Arabic', '5': 'Tamil', '6': 'Malayalam'}
+NAME_SEPARATOR = ' - '
+# a second name: joined by a comma, slash or semicolon, also the Arabic-script comma and semicolon and the danda
+SECOND_NAME = regex.compile(r'[,/;\u060C\u061B\u0964]')
 
 
 # Headings that are research targets of their own (ticket 20): target => (section, heading index).
@@ -47,20 +44,32 @@ def unexplained_targets(doc, only_these=None, filled_headings=None):
     return missing
 
 
-def wrong_script_names(names):
-    """Names with letters outside their language's scripts: a list of (path, lang, value)."""
-    wrong = []
+def only_script(text, script):
+    """Does the text have a letter, and none outside the script (letters and their vowel signs)?"""
+    outside = regex.sub(r'\p{%s}' % script, '', text)
+    return regex.search(r'\p{%s}' % script, text) is not None and regex.search(r'\p{L}', outside) is None
+
+
+def name_format_problems(names):
+    """Names not written as one "<Latin> - <native script>" name (a common name: one plain Latin name): (path, message)."""
+    problems = []
     for lang, lst in php.items(names):
         lang = str(lang)
-        if lang not in NAME_SCRIPTS:
-            continue
-        allowed = regex.compile('[' + ''.join(r'\p{%s}' % s for s in NAME_SCRIPTS[lang]) + ']')
         for i, n in enumerate(php.values(lst)):
-            # what is left after removing the allowed scripts (letters and their vowel signs) must not be a letter
-            rest = allowed.sub('', n['value'])
-            if regex.search(r'\p{L}', rest):
-                wrong.append(('names.%s[%d]' % (lang, i), lang, n['value']))
-    return wrong
+            value = php.trim(n['value'])
+            path = 'names.%s[%d]' % (lang, i)
+            if lang not in NATIVE_SCRIPTS:
+                if not only_script(value, 'Latin') or SECOND_NAME.search(value) or NAME_SEPARATOR in value:
+                    problems.append((path, '"%s" is not one common name in Latin letters' % value))
+                continue
+            halves = value.split(NAME_SEPARATOR)
+            ok = (len(halves) == 2 and only_script(halves[0], 'Latin') and only_script(halves[1], NATIVE_SCRIPTS[lang])
+                  and not SECOND_NAME.search(value))
+            if not ok:
+                problems.append((path, '"%s" is not one name written "<Latin>%s<%s>", e.g. "Nagarmotha - नागरमोथा" '
+                                       '(both halves from the name source; leave the name out if it gives only one)'
+                                 % (value, NAME_SEPARATOR, NATIVE_SCRIPTS[lang])))
+    return problems
 
 
 # Ticket 20: a medical use's reference (its first source's label) starts with the evidence level, " · ",

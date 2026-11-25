@@ -307,6 +307,22 @@ def test_target_emptied_by_validation_gets_a_searched_line(env):
 
 # ---- ticket 19: pharmacovigilance and legal status on one supported source stay ----------
 
+def test_medical_use_whose_labelled_reference_is_rejected_is_blanked(env):
+    """ticket 20: the evidence level lives in the first source's label; if validation drops that source, the row
+    is blanked (a later source is never relabelled), and the report says why."""
+    doc = well_sourced(manjista_as('Testlab', 'Testia labelii'))
+    labelled = {'url': 'https://pubmed.ncbi.nlm.nih.gov/81/', 'label': 'RCT · Trial 2020'}
+    plain = {'url': 'https://pubmed.ncbi.nlm.nih.gov/82/', 'label': 'Another paper'}
+    doc['medical_uses'][2]['sources'] = [labelled, plain]
+    doc['medical_uses'][2]['notes'][0]['sources'] = []
+    v, r, _ = env.apply_doc('testia-labelii', doc, verdicts_for(doc, {'medical_uses[2]': {labelled['url']: 'unsupported'}}))
+    assert len(v['medical_uses']) == len(doc['medical_uses']) - 1, 'the row without its labelled reference is blanked'
+    assert r['medical_uses[2]']['outcome'] == 'blanked' and 'evidence level' in r['medical_uses[2]']['reason'], \
+        'the report says the evidence level was lost\n' + json.dumps(r['medical_uses[2]'])
+    v2, _, _ = env.apply_doc('testia-labelii', doc, verdicts_for(doc))
+    assert v2['medical_uses'][2]['sources'][0]['label'] == 'RCT · Trial 2020', 'a supported labelled reference stays first'
+
+
 def test_pharmacovigilance_and_legal_status_on_one_source_stay(env):
     one = well_sourced(manjista_as('Testart', 'Testia artii'))
     one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/20/', 'label': 'PubMed abstract'}]

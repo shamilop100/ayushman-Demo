@@ -11,7 +11,8 @@ import re
 from . import php
 from .clean import NOTE_SECTIONS, clean_document, source_counts
 from .export import PHARMACOVIGILANCE_HEADINGS, SECTIONS
-from .research import TARGETS
+from .export import has_heading
+from .research import HEADING_TARGETS, TARGETS, evidence_level
 
 VERDICTS = ('supported', 'unsupported', 'unreachable')
 
@@ -88,6 +89,7 @@ def apply(doc, verdicts, allowlist):
     Returns (validated document, report)."""
     doc = copy.deepcopy(doc)
     researched_targets = [key for key in TARGETS if php.truthy(doc[key])]
+    researched_headings = [t for t, (section, index) in HEADING_TARGETS.items() if has_heading(doc, section, index)]
     all_claims = claims(doc)
     cited = {}
     for c in all_claims:
@@ -141,6 +143,7 @@ def apply(doc, verdicts, allowlist):
     for lang, names in php.items(doc['names']):
         for i, n in enumerate(php.values(names)):
             n['sources'] = keep(n['sources'], 'names.%s[%d]' % (lang, i))
+    original_sources = {'medical_uses': [copy.deepcopy(row['sources']) for row in php.values(doc['medical_uses'])]}
     for key in SECTIONS:
         doc[key] = php.values(doc[key])
         for r, row in enumerate(doc[key]):
@@ -167,6 +170,17 @@ def apply(doc, verdicts, allowlist):
             if notes > 0 and rejected == notes and key in NOTE_CONTENT_SECTIONS:
                 row['sources'] = []  # a row whose content is its notes goes with them
 
+    # ticket 20: a medical use's evidence level is in its first source's label; if validation dropped that
+    # source, the row goes (a later source is never relabelled)
+    for r, row in enumerate(doc['medical_uses']):
+        first = php.values(original_sources['medical_uses'][r])[:1]
+        if first and evidence_level(first[0]['label']) != '' and row['sources'] and row['sources'][0] != first[0]:
+            row['sources'] = []
+            for nt in php.values(row['notes']):
+                nt['sources'] = []
+            report['medical_uses[%d]' % r]['reason'] = ('its first source, which carries the evidence level ("%s"), is not '
+                                                       'supported; a later source is never relabelled' % first[0]['label'])
+
     # blank what is left without a counting source (same rules as the importer)
     validated, _, core_supported, log = clean_document(doc, allowlist)
     for line in log:
@@ -182,12 +196,12 @@ def apply(doc, verdicts, allowlist):
         report['drug']['outcome'] = 'blanked'
         report['drug']['reason'] = 'no supported source: a new Drug will be not-enough-evidence'
     # a research target the validation emptied: say so, so the file still explains every empty target
-    for key in researched_targets:
-        if not validated[key]:
-            validated.setdefault('searched', [])
-            validated['searched'] = php.values(validated['searched'])
-            validated['searched'].append({'section': key,
-                                          'note': 'Researched, but all rows were blanked by validation (no supported source); see the report.'})
+    emptied = [key for key in researched_targets if not validated[key]]
+    emptied += [t for t in researched_headings if not has_heading(validated, *HEADING_TARGETS[t])]
+    for target in emptied:
+        validated['searched'] = php.values(validated.get('searched') or [])
+        validated['searched'].append({'section': target,
+                                      'note': 'Researched, but all rows were blanked by validation (no supported source); see the report.'})
 
     summary = {'claims': len(report), 'kept': 0, 'blanked': 0, 'supported': 0, 'unsupported': 0, 'unreachable': 0}
     for entry in report.values():

@@ -131,6 +131,10 @@ def check(file, state_path, library_path):
         errors.append('%s: "%s" is not a %s name in its script (%s; Latin = a transliteration the source labels with that language)'
                       % (path, value, validation.LANGUAGES[lang], ' or '.join(research.NAME_SCRIPTS[lang])))
 
+    # ticket 20: evidence level (and system) on medical uses, human evidence only; pharmacology blocks say
+    # what they describe, interaction and pharmacovigilance rows name their item
+    for path, message in research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc):
+        errors.append('%s: %s' % (path, message))
     # ticket 19: "not listed" stands only on the own (search) page of the authority it names
     for i, row in enumerate(php.values(doc['legal_status'])):
         if not ABSENCE.search(row['legal_status']):
@@ -156,7 +160,8 @@ def check(file, state_path, library_path):
             break
     # ticket 13: an empty research target must say what was searched (an existing Drug: only targets empty in the demo)
     empty_in_demo = None if existing is None else [k for k, v in existing['sections'].items() if v == 'empty']
-    for section in research.unexplained_targets(doc, empty_in_demo):
+    for section in research.unexplained_targets(doc, empty_in_demo,
+                                                None if existing is None else (existing.get('filled_headings') or {})):
         errors.append('%s is empty with no `searched` line: research it (brief: Research targets), '
                       'or add {"section": "%s", "note": "<what you searched and why nothing qualified>"} to searched'
                       % (section, section))

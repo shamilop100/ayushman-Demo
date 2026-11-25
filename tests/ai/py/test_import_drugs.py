@@ -444,7 +444,7 @@ def test_section_rules(ctx, cleanup, ck):
     extra['medical_uses'] = [{'medical_use_type': 0, 'type': 1, 'diseases': 'Fever', 'disease_condition': '',
                               'part': 'Rhizome', 'roa': 'Oral', 'dosage_form': '', 'dosage': '', 'efficacy': ['Traditional use', 'Traditional use'],
                               'evidence': 'traditional-use', 'notes': [],
-                              'sources': [{'url': '', 'label': 'Charaka Samhita'}, {'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}]}]
+                              'sources': [{'url': '', 'label': 'Classical · Ayurveda · Charaka Samhita'}, {'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}]}]
     no_level = manjista_as('Testnolevel', 'Testia nolevelii')      # evidence-based but no evidence level
     no_level['medical_uses'][0]['evidence'] = 'evidence-based'
     no_level['medical_uses'][0]['efficacy'] = []
@@ -503,9 +503,12 @@ def test_section_rules(ctx, cleanup, ck):
         [3, 'Dose-Response Relationship'], [4, 'Kept as written'], [3, 'Routes Of Administration'], [9, 'Plasma Half Life(t 1/2)'],
     ], [[r['index_sort'], r['heading']] for r in got['pharmacodynamics'] + got['basic_pharmacology'] + got['pharmacokinetics']])
     ck.same('first source -> referene, further sources -> References line in the note', [
-        [{'url': '', 'label': 'Charaka Samhita'}],
+        [{'url': '', 'label': 'Classical · Ayurveda · Charaka Samhita'}],
         '<p>References: <a href="https://pubmed.ncbi.nlm.nih.gov/1/" target="_blank">PMC</a></p>',
     ], [mu['sources'], mu['notes'][0]['html']])
+    ck.same('ticket 20: the evidence level and system reach the admin Reference column as written',
+            ['Classical · Ayurveda · Charaka Samhita'],
+            [r['referene'] for r in ctx.rows('SELECT referene FROM drug___medical_uses WHERE single_drug_id = %s', [extra_id])])
 
     # undo refuses while an admin note hangs off an imported row
     nc_id = int(ctx.rows('SELECT id FROM drug___natural_content WHERE single_drug_id = %s', [extra_id])[0]['id'])
@@ -819,6 +822,7 @@ def test_safety(ctx, cleanup, ck):
 
 
 def test_zz_check_count(ctx):
-    """The PHP test runs 170 checks; this port runs the same ones (loops over sections included)."""
+    """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
-    assert TOTAL['checks'] == 170, 'the PHP test runs 170 checks; this port ran %d' % TOTAL['checks']
+    # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column)
+    assert TOTAL['checks'] == 171, 'expected 171 checks; this run made %d' % TOTAL['checks']

@@ -9,7 +9,8 @@ import subprocess
 
 from drugai.export import SECTIONS as DRUG_SECTIONS
 from drugai.php import trim
-from drugai.research import TARGETS as DRUG_RESEARCH_TARGETS
+from drugai.export import has_heading
+from drugai.research import HEADING_TARGETS, TARGETS as DRUG_RESEARCH_TARGETS
 
 DEMO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 PYTHON = os.path.join(DEMO, '.venv', 'Scripts', 'python.exe')
@@ -61,7 +62,29 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(allowlisted(doc))
+    return searched_for_empty(labelled(allowlisted(doc)))
+
+
+def labelled(doc):
+    """Ticket 20's labels on an admin-entered record: each medical use's reference starts with its evidence
+    level (classical rows also with their system), every pharmacokinetics / pharmacodynamics /
+    pharmacovigilance note starts with what it describes ("Whole drug:"), and every pharmacovigilance row
+    names its item in sub_heading."""
+    doc = copy.deepcopy(doc)
+    for row in doc['medical_uses']:
+        prefix = 'Classical · Ayurveda · ' if row['medical_use_type'] == 0 else 'RCT · '
+        if row['sources']:
+            row['sources'][0]['label'] = prefix + row['sources'][0]['label']
+    for key in ('pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance'):
+        for row in doc[key]:
+            for note in row['notes']:
+                if trim(note['html']) != '':
+                    html = note['html'].lstrip()
+                    note['html'] = '<p>Whole drug: ' + html[3:] if html.startswith('<p>') else 'Whole drug: ' + html
+    for row in doc['pharmacovigilance']:
+        if trim(row['sub_heading']) == '':
+            row['sub_heading'] = 'Reported effect'
+    return doc
 
 
 def api_source(page=None):
@@ -93,6 +116,9 @@ def searched_for_empty(doc):
     for key in DRUG_RESEARCH_TARGETS:
         if not doc[key]:
             doc['searched'].append({'section': key, 'note': 'Searched PMC and the library; nothing qualified.'})
+    for target, (section, index) in HEADING_TARGETS.items():
+        if not has_heading(doc, section, index):
+            doc['searched'].append({'section': target, 'note': 'Searched LactMed and PubMed; nothing qualified.'})
     return doc
 
 

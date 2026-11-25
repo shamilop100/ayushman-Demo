@@ -6,6 +6,7 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
+from .export import has_heading
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 TARGETS = ('parts_used', 'basic_pharmacology', 'lab_values', 'important_formulations',
@@ -22,15 +23,28 @@ NAME_SCRIPTS = {
 }
 
 
-def unexplained_targets(doc, only_these=None):
+# Headings that are research targets of their own (ticket 20): target => (section, heading index).
+HEADING_TARGETS = {
+    'pregnancy_category': ('pharmacovigilance', 7),
+    'breast_feeding_category': ('pharmacovigilance', 8),
+}
+
+
+def unexplained_targets(doc, only_these=None, filled_headings=None):
     """Empty research targets with no (non-blank) `searched` line.
-    only_these: for an existing Drug, the sections empty in the demo (others are not researched)."""
+    only_these: for an existing Drug, the sections empty in the demo (others are not researched);
+    filled_headings: for an existing Drug, the headings it has rows at (a heading target it has is not researched)."""
     explained = set()
     for s in php.values(doc.get('searched') or []):
         if php.trim(s['note']) != '':
             explained.add(s['section'])
-    return [key for key in TARGETS
-            if not php.truthy(doc[key]) and key not in explained and (only_these is None or key in only_these)]
+    missing = [key for key in TARGETS
+               if not php.truthy(doc[key]) and key not in explained and (only_these is None or key in only_these)]
+    for target, (section, index) in HEADING_TARGETS.items():
+        in_demo = only_these is not None and index in [php.intval(i) for i in (filled_headings or {}).get(section, [])]
+        if not has_heading(doc, section, index) and target not in explained and not in_demo:
+            missing.append(target)
+    return missing
 
 
 def wrong_script_names(names):
@@ -47,6 +61,77 @@ def wrong_script_names(names):
             if regex.search(r'\p{L}', rest):
                 wrong.append(('names.%s[%d]' % (lang, i), lang, n['value']))
     return wrong
+
+
+# Ticket 20: a medical use's reference (its first source's label) starts with the evidence level, " · ",
+# and for a classical indication the system of medicine, " · ": "RCT · J Ethnopharmacol 2020, PMID 31883475",
+# "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131".
+LABEL_SEPARATOR = ' · '
+HUMAN_LEVELS = ('SR/MA', 'RCT', 'Cohort', 'Case report')
+EXPERIMENTAL_LEVELS = ('Animal', 'In vitro')
+CLASSICAL_LEVEL = 'Classical'
+EVIDENCE_LEVELS = HUMAN_LEVELS + EXPERIMENTAL_LEVELS + (CLASSICAL_LEVEL,)
+SYSTEMS = ('Ayurveda', 'Siddha', 'Unani', 'Homeopathy')
+
+
+def evidence_level(label):
+    """The evidence level a reference label starts with ("RCT" for "RCT · J Ethnopharmacol 2020 ..."), or ''."""
+    parts = label.split(LABEL_SEPARATOR)
+    return parts[0] if len(parts) > 1 and parts[0] in EVIDENCE_LEVELS else ''
+
+
+def medical_use_reference_problems(doc):
+    """Medical uses whose reference does not carry its evidence level (and system), or that are not human
+    evidence where they must be: a list of (path, message)."""
+    problems = []
+    for i, row in enumerate(php.values(doc['medical_uses'])):
+        sources = php.values(row['sources'])
+        if not sources:
+            continue
+        label = sources[0]['label']
+        parts = label.split(LABEL_SEPARATOR)
+        level = evidence_level(label)
+        path = 'medical_uses[%d]' % i
+        if level == '':
+            problems.append((path, 'the reference "%s" must start with its evidence level (%s) and "%s", e.g. "RCT%sJ Ethnopharmacol 2020, PMID 31883475"'
+                             % (label, ', '.join(HUMAN_LEVELS + (CLASSICAL_LEVEL,)), LABEL_SEPARATOR, LABEL_SEPARATOR)))
+        elif level in EXPERIMENTAL_LEVELS:
+            problems.append((path, 'an %s study is not a medical use (human evidence only): it belongs in experimental_pharmacology'
+                             % level.lower()))
+        elif row['medical_use_type'] == 0 and (level != CLASSICAL_LEVEL or len(parts) < 3 or parts[1] not in SYSTEMS):
+            problems.append((path, 'a classical indication\'s reference must start with "Classical%s<system>%s" (system: %s), got "%s"'
+                             % (LABEL_SEPARATOR, LABEL_SEPARATOR, ', '.join(SYSTEMS), label)))
+        elif row['medical_use_type'] == 1 and level not in HUMAN_LEVELS:
+            problems.append((path, 'a pharmacological study must be human evidence (%s), got "%s"' % (', '.join(HUMAN_LEVELS), level)))
+    return problems
+
+
+# Ticket 20: pharmacology blocks say whether they describe the whole drug or a named phytochemical, and
+# interaction (pharmacodynamics 6 Drug Interactions, 7 Food Interaction) and pharmacovigilance rows name
+# their item (the interacting drug or food, the side effect, ...) in sub_heading.
+SUBJECT_SECTIONS = ('pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance')
+INTERACTION_HEADINGS = (6, 7)
+# "Whole drug:" or a phytochemical's name ("Cyperene:", "1,8-cineole:", "alpha-cyperone:"), then a space; a link
+# ("https:") or a study description ("In rats (200 mg/kg):") is not a subject.
+SUBJECT = regex.compile(r"(?:Whole drug|[\p{L}\p{N}][\p{L}\p{N} ,'-]{0,79}):\s")
+
+
+def pharmacology_block_problems(doc):
+    """Pharmacology notes that do not start with what they describe, and rows without their item: (path, message)."""
+    problems = []
+    for key in SUBJECT_SECTIONS:
+        for i, row in enumerate(php.values(doc[key])):
+            path = '%s[%d]' % (key, i)
+            named = key == 'pharmacovigilance' or (key == 'pharmacodynamics' and php.intval(row['index_sort']) in INTERACTION_HEADINGS)
+            if named and php.trim(row['sub_heading']) == '':
+                what = 'interacting drug or food' if key == 'pharmacodynamics' else 'item (side effect, contraindication, ...)'
+                problems.append((path, 'give the %s in sub_heading, one per row' % what))
+            for j, note in enumerate(php.values(row['notes'])):
+                text = php.trim(php.html_entity_decode(php.strip_tags(note['html'])))
+                if text != '' and not SUBJECT.match(text):
+                    problems.append(('%s.notes[%d]' % (path, j), 'start the note with what it describes: "Whole drug:" or '
+                                     '"<phytochemical>:", e.g. "Whole drug: ..." or "Cyperene: ..."'))
+    return problems
 
 
 def off_list_name_sources(names, allowlist):

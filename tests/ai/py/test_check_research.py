@@ -59,7 +59,7 @@ def one_source():
                                          {'url': 'https://cites.org/b', 'label': 'CITES'}]
     one['legal_status'][0]['notes'][0]['sources'] = []
     one['medical_uses'][0]['dosage'] = '1-3 g'
-    one['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/3/', 'label': 'PubMed'}]
+    one['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/3/', 'label': 'Classical · Ayurveda · PubMed'}]
     one['medical_uses'][1]['dosage'] = ''
     one['medical_uses'][2]['dosage'] = ''
     return one
@@ -153,6 +153,96 @@ def test_legal_status_authority_page_and_not_listed(env):
     assert 'legal_status[6]' not in out, 'the authority is recognised in a longer name ("IUCN Red List")\n' + out
 
 
+# ---- ticket 20: evidence level and system on medical uses; human evidence only for pharmacological rows ----
+
+def test_medical_use_reference_starts_with_evidence_level_and_system(env):
+    doc = well_sourced(manjista_as('Testlevel', 'Testia levelii'))
+    code, out = env.check_cli(env.write('testia-levelii.json', doc), env.state)
+    assert code == 0, '"Classical · Ayurveda · ..." and "RCT · ..." references pass\n' + out
+
+    bad = copy.deepcopy(doc)
+    bad['medical_uses'][0]['sources'][0]['label'] = 'Charaka samhitha'
+    bad['medical_uses'][1]['sources'][0]['label'] = 'Classical · Charaka samhitha'
+    bad['medical_uses'][2]['sources'][0]['label'] = 'Animal · Demo reference 3'
+    code, out = env.check_cli(env.write('testia-levelii.json', bad), env.state)
+    assert code == 1, 'references without their labels fail\n' + out
+    assert 'medical_uses[0]' in out and 'evidence level' in out, 'a reference without an evidence level fails\n' + out
+    assert 'medical_uses[1]' in out and 'system' in out, 'a classical reference without its system fails\n' + out
+    assert 'medical_uses[2]' in out and 'experimental_pharmacology' in out, \
+        'an animal study in medical uses fails and says where it belongs\n' + out
+
+    human = copy.deepcopy(doc)
+    human['medical_uses'][2]['sources'][0]['label'] = 'Classical · Ayurveda · Demo reference 3'
+    code, out = env.check_cli(env.write('testia-levelii.json', human), env.state)
+    assert code == 1 and 'medical_uses[2]' in out and 'human' in out, \
+        'a pharmacological row needs a human study (SR/MA, RCT, Cohort, Case report)\n' + out
+    for level in ('SR/MA', 'Cohort', 'Case report'):
+        human['medical_uses'][2]['sources'][0]['label'] = level + ' · Demo reference 3'
+        code, out = env.check_cli(env.write('testia-levelii.json', human), env.state)
+        assert code == 0, '%s is a human study\n%s' % (level, out)
+
+
+def test_pharmacology_blocks_say_what_they_describe(env):
+    """ticket 20: every pharmacokinetics / pharmacodynamics / pharmacovigilance note starts with "Whole drug:" or
+    "<phytochemical>:"; interaction rows (pharmacodynamics 6, 7) and pharmacovigilance rows name their item in sub_heading."""
+    doc = well_sourced(manjista_as('Testblock', 'Testia blockii'))
+    note = {'heading': '', 'html': '<p>Cyperene: inhibits platelet aggregation in vitro.</p>', 'photo': '', 'photo_tag': '',
+            'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/70/', 'label': 'PubMed'}]}
+    doc['pharmacodynamics'].append({'heading': '', 'sub_heading': 'Warfarin', 'index_sort': 6, 'evidence': 'evidence-based',
+                                    'sources': [], 'notes': [note]})
+    code, out = env.check_cli(env.write('testia-blockii.json', doc), env.state)
+    assert code == 0, 'labelled blocks and a named interacting drug pass\n' + out
+
+    bad = copy.deepcopy(doc)
+    bad['pharmacodynamics'][-1]['sub_heading'] = ''
+    bad['pharmacovigilance'][0]['sub_heading'] = ' '
+    bad['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Placeholder mechanism of action (demo).</p>'
+    code, out = env.check_cli(env.write('testia-blockii.json', bad), env.state)
+    assert code == 1, 'unlabelled blocks fail\n' + out
+    assert 'pharmacodynamics[%d]' % (len(bad['pharmacodynamics']) - 1) in out and 'sub_heading' in out, \
+        'an interaction row without the interacting drug fails\n' + out
+    assert 'pharmacovigilance[0]' in out and 'sub_heading' in out, 'a pharmacovigilance row without its item fails\n' + out
+    assert 'pharmacodynamics[0].notes[0]' in out and 'Whole drug:' in out, 'a note that does not say what it describes fails\n' + out
+
+    colon = copy.deepcopy(doc)
+    colon['pharmacodynamics'][0]['notes'][0]['html'] = '<p>https://pubmed.ncbi.nlm.nih.gov/5/ reports it.</p>'
+    colon['pharmacodynamics'][1]['notes'][0]['html'] = '<p>In rats (200 mg/kg): reduced oedema.</p>'
+    code, out = env.check_cli(env.write('testia-blockii.json', colon), env.state)
+    assert 'pharmacodynamics[0].notes[0]' in out and 'pharmacodynamics[1].notes[0]' in out, \
+        'a colon in a link or a study description is not a subject\n' + out
+    named = copy.deepcopy(doc)
+    named['pharmacodynamics'][0]['notes'][0]['html'] = '<p>1,8-cineole: binds GABA-A receptors.</p>'
+    code, out = env.check_cli(env.write('testia-blockii.json', named), env.state)
+    assert code == 0, 'a phytochemical name with digits and a comma is a subject\n' + out
+
+
+def test_pregnancy_and_breast_feeding_category_are_research_targets(env):
+    """ticket 20: pharmacovigilance headings 7 (Pregnancy Category) and 8 (Breast Feeding Category) each need a row or a
+    searched line (pregnancy_category, breast_feeding_category); for an existing Drug only when empty in the demo."""
+    doc = well_sourced(manjista_as('Testpreg', 'Testia pregii'))
+    doc['pharmacovigilance'] = [r for r in doc['pharmacovigilance'] if r['index'] not in (7, 8)]
+    doc['searched'] = [s for s in doc['searched'] if s['section'] not in ('pregnancy_category', 'breast_feeding_category')]
+    code, out = env.check_cli(env.write('testia-pregii.json', doc), env.state)
+    assert code == 1 and 'pregnancy_category' in out and 'breast_feeding_category' in out, \
+        'missing pregnancy and breast-feeding categories without searched lines fail\n' + out
+
+    doc['searched'].append({'section': 'pregnancy_category', 'note': 'LactMed and PubMed: no pregnancy data for this herb.'})
+    preg = copy.deepcopy(doc['pharmacovigilance'][0])
+    preg.update(index=8, sub_heading='Breast feeding')
+    doc['pharmacovigilance'].append(preg)
+    code, out = env.check_cli(env.write('testia-pregii.json', doc), env.state)
+    assert code == 0, 'a searched line or a row at the heading passes\n' + out
+
+    sections = dict(env.sections, pharmacovigilance='filled')
+    state = env.state_file('state-preg.json', sections, {'filled_headings': {'pharmacovigilance': [0, 7, 8]}})
+    ash = ashwagandha()
+    ash['pharmacovigilance'] = []
+    ash['searched'] = [s for s in ash['searched'] if s['section'] not in ('pregnancy_category', 'breast_feeding_category')]
+    code, out = env.check_cli(env.write('withania-somnifera.json', ash), state)
+    assert 'pregnancy_category' not in out and 'breast_feeding_category' not in out, \
+        'an existing Drug whose demo record has both categories is not asked for them\n' + out
+
+
 def test_food_forms_is_a_research_target(env):
     """ticket 17: food forms is a research target."""
     food = well_sourced(manjista_as('Testfood', 'Testia foodii'))
@@ -233,9 +323,11 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
     sections3['pharmacovigilance'] = 'filled'
     state3 = env.state_file('state3.json', sections3, {'filled_headings': {'pharmacodynamics': [0], 'pharmacovigilance': [2]}})
     ash_h = ashwagandha()
-    ash_h['searched'] = []
+    # the pregnancy / breast-feeding targets (ticket 20) are empty in state3: they say what was searched
+    ash_h['searched'] = [{'section': t, 'note': 'LactMed and PubMed: nothing for this herb.'}
+                         for t in ('pregnancy_category', 'breast_feeding_category')]
     ash_h['pharmacovigilance'] = []   # pharmacovigilance is partly filled in state3 too: tested below
-    pd_row = ash_h['pharmacodynamics'][0]
+    pd_row = dict(ash_h['pharmacodynamics'][0], sub_heading='Warfarin')   # an interaction row names its drug (ticket 20)
     ash_h['pharmacodynamics'] = [dict(copy.deepcopy(pd_row), index_sort=6), dict(copy.deepcopy(pd_row), index_sort=0)]
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_h), state3)
     assert code == 1, 'a row at a heading the demo already has fails\n' + out
@@ -298,7 +390,7 @@ def test_name_only_from_the_name_sources(env):
 def test_library_pharmacopoeia_dose(env):
     api = well_sourced(manjista_as('Testapi', 'Testia apii'))
     api['medical_uses'][0]['dosage'] = '3-6 g (powder)'
-    api['medical_uses'][0]['sources'] = [api_source(122)]
+    api['medical_uses'][0]['sources'] = [dict(api_source(122), label='Classical · Ayurveda · ' + api_source(122)['label'])]
     api['lab_values'][0]['sources'] = [api_source(123)]      # the book counts for an evidence-based claim too
     api['lab_values'][0]['notes'][0]['sources'] = []
     api['names']['2'].append({'value': 'Testamusta', 'sources': [api_source(121)]})   # and for a name

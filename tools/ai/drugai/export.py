@@ -287,6 +287,11 @@ def heading_taken(key, row, filled_indexes):
     return row_heading(key, row) in [php.intval(i) for i in filled_indexes]
 
 
+def has_heading(doc, key, index):
+    """Does the document have a row at this heading of a fixed-heading section?"""
+    return any(row_heading(key, row) == index for row in php.values(doc[key]))
+
+
 def missing_headings(key, filled_indexes):
     """The headings of a fixed-heading section that have no row, given the ones that do."""
     filled = [php.intval(i) for i in filled_indexes]

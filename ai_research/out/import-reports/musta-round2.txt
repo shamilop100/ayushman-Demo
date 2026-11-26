@@ -1,0 +1,23 @@
+Batch 1042 (after: import_drugs.py --undo 1011, which removed 145 rows of round 1's Drug 914)
+
+imported (1)
+  Musta (Cyperus rotundus) [Drug 939]  cyperus-rotundus.json
+
+filled (0)
+
+skipped-complete (0)
+
+skipped-existing (0)
+
+maybe-duplicate (0)
+
+not-enough-evidence (0)
+
+invalid (0)
+
+failed (0)
+
+Using the placeholder image No_Image.png (1): upload a real image in the admin
+  Musta (Cyperus rotundus) [Drug 939]
+
+Undo this batch: .venv\Scripts\python tools\ai\import_drugs.py --undo 1042

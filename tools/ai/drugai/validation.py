@@ -142,7 +142,14 @@ def apply(doc, verdicts, allowlist):
 
     for lang, names in php.items(doc['names']):
         for i, n in enumerate(php.values(names)):
-            n['sources'] = keep(n['sources'], 'names.%s[%d]' % (lang, i))
+            path = 'names.%s[%d]' % (lang, i)
+            kept = keep(n['sources'], path)
+            if len(kept) < len(php.values(n['sources'])):
+                # ticket 22: each source may vouch for one half ("<Latin> - <native script>"); a rejected one leaves
+                # a half unchecked, so the name goes
+                kept = []
+                report[path]['reason'] = 'not every source supports it (each may vouch for one half of the name)'
+            n['sources'] = kept
     original_sources = {'medical_uses': [copy.deepcopy(row['sources']) for row in php.values(doc['medical_uses'])]}
     for key in SECTIONS:
         doc[key] = php.values(doc[key])

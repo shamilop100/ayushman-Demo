@@ -357,3 +357,20 @@ def test_note_whose_own_sources_are_all_rejected_is_blanked(env):
     assert r_cn['clinical_pharmacology[0].notes[0]']['outcome'] == 'blanked', 'report: the contradicted note is blanked'
     assert [v_cn['natural_content'][0]['phyto_chemical'], strip_tags(v_cn['natural_content'][0]['notes'][0]['html'])] \
         == [cn['natural_content'][0]['phyto_chemical'], ''], 'a row with its own fields keeps them, but the contradicted note text goes'
+
+
+# ---- a name's halves may come from two sources; every one of them must hold (ticket 22) ---------------
+
+def test_name_with_a_rejected_source_is_blanked(env):
+    """ticket 22: "<Latin> - <native script>" may cite one name source per half (the API for "Musta", Wikidata for
+    "मुस्ता"); a rejected source leaves a half unchecked, so the name goes (not just that source)."""
+    doc = well_sourced(manjista_as('Testname', 'Testia nameii'))
+    latin = {'url': '', 'label': 'Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 120', 'page': 120, 'library': 'api-1-3'}
+    script = {'url': 'https://www.wikidata.org/wiki/Q7', 'label': 'Wikidata'}
+    doc['names']['2'] = [{'value': 'Musta - मुस्ता', 'sources': [latin, script]}]
+    v, r, _ = env.apply_doc('testia-nameii', doc, verdicts_for(doc))
+    assert len(v['names']['2'][0]['sources']) == 2, 'both halves supported: the name keeps both sources'
+    v, r, _ = env.apply_doc('testia-nameii', doc, verdicts_for(doc, {'names.2[0]': {script['url']: 'unsupported'}}))
+    assert v['names']['2'] == [], 'one half unsupported: the name is blanked\n' + json.dumps(v['names']['2'], ensure_ascii=False)
+    assert r['names.2[0]']['outcome'] == 'blanked' and 'not every source' in r['names.2[0]']['reason'], \
+        'the report says why\n' + json.dumps(r['names.2[0]'], ensure_ascii=False)

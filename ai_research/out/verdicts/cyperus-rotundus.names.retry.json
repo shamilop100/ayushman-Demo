@@ -1,0 +1,6 @@
+{"file": "cyperus-rotundus.json", "verdicts": [
+  {"path": "names.0[2]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6037646/",
+   "verdict": "unreachable", "reason": "PMC page shows only a reCAPTCHA browser check, Europe PMC fullTextXML returned HTTP 500 three times, NCBI efetch gives only the abstract (publisher bars full-text XML), which calls the plant 'the nutgrass' without saying it is the English name; full text not readable"},
+  {"path": "names.0[3]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6037646/",
+   "verdict": "unreachable", "reason": "PMC page shows only a reCAPTCHA browser check, Europe PMC fullTextXML returned HTTP 500 three times, NCBI efetch gives only the abstract and keywords, which do not mention 'purple nutsedge'; full text not readable"}
+]}

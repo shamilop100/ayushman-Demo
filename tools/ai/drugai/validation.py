@@ -144,7 +144,7 @@ def apply(doc, verdicts, allowlist):
         for i, n in enumerate(php.values(names)):
             path = 'names.%s[%d]' % (lang, i)
             kept = keep(n['sources'], path)
-            if len(kept) < len(php.values(n['sources'])):
+            if kept and len(kept) < len(php.values(n['sources'])):
                 # ticket 22: each source may vouch for one half ("<Latin> - <native script>"); a rejected one leaves
                 # a half unchecked, so the name goes
                 kept = []

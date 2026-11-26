@@ -15,6 +15,8 @@ from .paths import DEMO_DIR
 
 # Sections that are lists of standalone notes rather than table rows.
 NOTE_SECTIONS = ('description', 'medical_uses_notes')
+# Sections whose rows a product page may support (ticket 22 round 2).
+PRODUCT_SECTIONS = ('dosage_forms', 'food_forms')
 
 
 class AllowlistError(RuntimeError):
@@ -26,7 +28,7 @@ def allowlist_path():
 
 
 def allowlist_load(path=None, library=None):
-    """{'domains': domain => tier, 'names_only', 'vernacular_only', 'name_sources', 'library_volumes'}."""
+    """{'domains': domain => tier, 'names_only', 'vernacular_only', 'name_sources', 'product_only', 'library_volumes'}."""
     path = path or allowlist_path()
     try:
         with open(path, encoding='utf-8') as f:
@@ -44,6 +46,7 @@ def allowlist_load(path=None, library=None):
         'names_only': lst('names_only'),
         'vernacular_only': lst('vernacular_only'),
         'name_sources': lst('name_sources'),
+        'product_only': lst('product_only'),
         'library_volumes': list((library or lib.load())['volumes'].keys()),
     }
 
@@ -54,13 +57,14 @@ def host_in(host, domain):
     return host == domain or host.endswith('.' + domain)
 
 
-def source_counts(source, evidence, allowlist, for_names):
+def source_counts(source, evidence, allowlist, role):
     """Does this source count? A url must be https on an allowlisted domain (or a subdomain of one);
-    names-only domains (Wikidata) count only for a name or the Drug's taxonomy (for_names 'names' or
-    'taxonomy'), vernacular-only domains only for a name ('names'). A source without a url (a book)
-    counts only for a traditional-use claim, unless it names a volume of the pharmacopoeia library
-    (`library`): that book counts for any claim. for_names: 'names' (names.*), 'taxonomy' (drug.sources)
-    or False (any other claim)."""
+    names-only domains (Wikidata) count only for a name or the Drug's taxonomy (role 'names' or
+    'taxonomy'), vernacular-only domains only for a name ('names'), product-only domains (an approved
+    manufacturer's product page) only for a dosage or food form row ('product'). A source without a url
+    (a book) counts only for a traditional-use claim, unless it names a volume of the pharmacopoeia
+    library (`library`): that book counts for any claim. role: 'names' (names.*), 'taxonomy'
+    (drug.sources), 'product' (a dosage_forms or food_forms row) or False (any other claim)."""
     url = php.trim(source['url'])
     if url == '' and source.get('library') is not None:
         return php.strval(source['library']) in allowlist.get('library_volumes', [])
@@ -72,14 +76,22 @@ def source_counts(source, evidence, allowlist, for_names):
     host = php.strtolower(parts['host'])
     for domain in allowlist.get('vernacular_only', []):
         if host_in(host, domain):
-            return for_names == 'names'
+            return role == 'names'
     for domain in allowlist['names_only']:
         if host_in(host, domain):
-            return for_names in ('names', 'taxonomy')
+            return role in ('names', 'taxonomy')
+    for domain in allowlist.get('product_only', []):
+        if host_in(host, domain):
+            return role == 'product'
     for domain in allowlist['domains']:
         if host_in(host, domain):
             return True
     return False
+
+
+def on_product_page(source, allowlist):
+    """Is the source on a product-only (manufacturer) site?"""
+    return any(url_on(source['url'], domain) for domain in allowlist.get('product_only', []))
 
 
 def url_on(url, domain):
@@ -88,11 +100,11 @@ def url_on(url, domain):
     return host != '' and host_in(host, domain)
 
 
-def clean_sources(sources, evidence, allowlist, for_names, path, log):
+def clean_sources(sources, evidence, allowlist, role, path, log):
     """Keep only the sources that count; each dropped one is logged."""
     kept = []
     for src in php.values(sources):
-        if source_counts(src, evidence, allowlist, for_names):
+        if source_counts(src, evidence, allowlist, role):
             kept.append(src)
         else:
             what = src['url'] if src['url'] != '' else '"%s" (no url; only counts for traditional-use, or as a volume of the library index)' % src['label']
@@ -206,7 +218,15 @@ def clean_document(doc, allowlist):
                 else:
                     blank(path)
                 continue
-            row['sources'] = clean_sources(row['sources'], row['evidence'], allowlist, False, path, log)
+            row['sources'] = clean_sources(row['sources'], row['evidence'], allowlist,
+                                           'product' if key in PRODUCT_SECTIONS else False, path, log)
+            product_only = bool(row['sources']) and all(on_product_page(s, allowlist) for s in row['sources'])
+            if product_only:
+                # a product page shows only that the form exists: its dose, uses and uncited notes need another source
+                if php.trim(row.get('dosage') or '') != '' or php.trim(row.get('uses_html') or '') != '':
+                    row['dosage'] = ''
+                    row['uses_html'] = ''
+                    log.append('%s: dosage and uses blanked (a product page supports only that the form exists)' % path)
             row_cited = bool(row['sources'])
             notes_cited = False
             for notes_key in ('notes', 'additional_notes'):
@@ -221,7 +241,7 @@ def clean_document(doc, allowlist):
             if not row_cited and not notes_cited:
                 blank(path)
                 continue
-            if not row_cited:
+            if not row_cited or product_only:
                 for notes_key in ('notes', 'additional_notes'):
                     if row.get(notes_key) is None:
                         continue

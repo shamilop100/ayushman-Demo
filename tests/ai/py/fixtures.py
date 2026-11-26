@@ -139,10 +139,12 @@ def searched_for_empty(doc):
     doc['searched'] = []
     for key in DRUG_RESEARCH_TARGETS:
         if not doc[key]:
-            doc['searched'].append({'section': key, 'note': 'Searched PMC and the library; nothing qualified.'})
+            note = ('Searched ClinicalTrials.gov, CTRI and PubMed (trial filter); nothing qualified.' if key == 'clinical_pharmacology'
+                    else 'Searched PMC and the library; nothing qualified.')
+            doc['searched'].append({'section': key, 'note': note})
     for target, (section, index) in HEADING_TARGETS.items():
         if not has_heading(doc, section, index):
-            doc['searched'].append({'section': target, 'note': 'Searched LactMed and PubMed; nothing qualified.'})
+            doc['searched'].append({'section': target, 'note': 'Searched LactMed, WHO monographs and PubMed; nothing qualified.'})
     return doc
 
 

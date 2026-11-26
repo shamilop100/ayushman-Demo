@@ -259,14 +259,14 @@
     },
 
     "searched": {
-      "description": "Optional; research only, never imported. One line per research target left empty (parts_used, basic_pharmacology, lab_values, important_formulations, dosage_forms, pharmacovigilance, pharmacodynamics, food_forms): what was searched and why nothing qualified. check_research.py fails an empty target without one; apply_validation.py adds one for a target the validation emptied.",
+      "description": "Optional; research only, never imported. One line per research target left empty (parts_used, basic_pharmacology, lab_values, important_formulations, dosage_forms, pharmacovigilance, pharmacodynamics, food_forms, clinical_pharmacology, and the pregnancy_category and breast_feeding_category headings): what was searched and why nothing qualified. check_research.py fails an empty target without one; apply_validation.py adds one for a target the validation emptied.",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["section", "note"],
         "properties": {
-          "section": {"enum": ["parts_used", "basic_pharmacology", "lab_values", "important_formulations", "dosage_forms", "pharmacovigilance", "pharmacodynamics", "food_forms", "pregnancy_category", "breast_feeding_category"]},
+          "section": {"enum": ["parts_used", "basic_pharmacology", "lab_values", "important_formulations", "dosage_forms", "pharmacovigilance", "pharmacodynamics", "food_forms", "clinical_pharmacology", "pregnancy_category", "breast_feeding_category"]},
           "note": {"type": "string"}
         }
       }

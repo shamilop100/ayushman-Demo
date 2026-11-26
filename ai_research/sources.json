@@ -1,8 +1,8 @@
 {
-  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources); one in vernacular_only only for names. name_sources: the only sites a name (any language) may come from (check_research.py). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred.",
+  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources); one in vernacular_only only for names. product_only: manufacturer sites the admin approved (the researcher proposes them in a searched note); a product page counts only for a dosage_forms or food_forms row, and only for \"a product in this form exists\": the row's dose and uses need another source (ticket 22 round 2). name_sources: the only sites a name (any language) may come from (check_research.py). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred.",
   "tiers": {
     "1": "Evidence-based: PubMed/PMC/LiverTox (NCBI), Pharmacopoeia Commission for Indian Medicine (API/UPI/SPI), WHO monographs, Cochrane, EMA/HMPC monographs, IMPPAT, NCCIH",
-    "2": "Taxonomy and names: Plants of the World Online (Kew), Wikidata (names and taxonomy only), ENVIS/FRLHT (regional names), India Biodiversity Portal and National Medicinal Plants Board (names only)",
+    "2": "Taxonomy and names: Plants of the World Online (Kew), Wikidata (names and taxonomy only), ENVIS/FRLHT (regional names), India Biodiversity Portal and National Medicinal Plants Board (names only), the Sanskrit, Hindi, Urdu, Tamil and Malayalam Wikipedias (names only)",
     "3": "Legal status: IUCN Red List, CITES, FSSAI, Ministry of AYUSH, CDSCO (Drugs and Cosmetics Rules)",
     "4": "Classical sources outside the library: only when the library and every tier above give nothing; always evidence traditional-use; cited without a url"
   },
@@ -23,14 +23,24 @@
     "ayush.gov.in": 3,
     "cdsco.gov.in": 3,
     "indiabiodiversity.org": 2,
-    "nmpb.nic.in": 2
+    "nmpb.nic.in": 2,
+    "sa.wikipedia.org": 2,
+    "hi.wikipedia.org": 2,
+    "ur.wikipedia.org": 2,
+    "ta.wikipedia.org": 2,
+    "ml.wikipedia.org": 2
   },
   "names_only": [
     "wikidata.org"
   ],
   "vernacular_only": [
     "indiabiodiversity.org",
-    "nmpb.nic.in"
+    "nmpb.nic.in",
+    "sa.wikipedia.org",
+    "hi.wikipedia.org",
+    "ur.wikipedia.org",
+    "ta.wikipedia.org",
+    "ml.wikipedia.org"
   ],
   "name_sources": [
     "pcimh.gov.in",
@@ -38,6 +48,12 @@
     "wikidata.org",
     "ncbi.nlm.nih.gov",
     "indiabiodiversity.org",
-    "nmpb.nic.in"
-  ]
+    "nmpb.nic.in",
+    "sa.wikipedia.org",
+    "hi.wikipedia.org",
+    "ur.wikipedia.org",
+    "ta.wikipedia.org",
+    "ml.wikipedia.org"
+  ],
+  "product_only": []
 }

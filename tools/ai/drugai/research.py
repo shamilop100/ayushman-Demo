@@ -10,7 +10,7 @@ from .export import has_heading
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 TARGETS = ('parts_used', 'basic_pharmacology', 'lab_values', 'important_formulations',
-           'dosage_forms', 'pharmacovigilance', 'pharmacodynamics', 'food_forms')
+           'dosage_forms', 'pharmacovigilance', 'pharmacodynamics', 'food_forms', 'clinical_pharmacology')
 
 # Each name language's native script (ticket 21): a name is "<Latin> - <native script>", e.g. Hindi
 # "Nagarmotha - नागरमोथा". Common names (language 0) are plain Latin.
@@ -27,6 +27,41 @@ HEADING_TARGETS = {
 }
 
 
+# Ticket 22 round 2: what an empty target's searched note must name (searched in full, every time).
+REQUIRED_SEARCHES = {
+    'clinical_pharmacology': ('ClinicalTrials.gov', 'CTRI', 'PubMed'),
+    'pregnancy_category': ('WHO',),
+    'breast_feeding_category': ('LactMed', 'WHO'),
+}
+# matched case-sensitively: "who" in prose is not WHO; the other names match in any case
+CASE_SENSITIVE_SEARCHES = ('WHO',)
+# the searched note apply_validation writes for a researched target whose rows validation removed
+VALIDATION_EMPTIED_NOTE = 'Researched, but all rows were blanked by validation (no supported source); see the report.'
+
+
+def target_empty(doc, target):
+    """Is a research target (a section, or a heading target) empty in the document?"""
+    if target in HEADING_TARGETS:
+        return not has_heading(doc, *HEADING_TARGETS[target])
+    return not php.truthy(doc[target])
+
+
+def missing_searches(doc):
+    """Empty targets whose searched notes do not name every required search: [(target, [missing names])],
+    each name matched as a whole word. A target the validation emptied is not asked: its rows were researched."""
+    out = []
+    for target, required in REQUIRED_SEARCHES.items():
+        notes = ' '.join(php.strval(s['note']) for s in php.values(doc.get('searched') or []) if s['section'] == target)
+        if not target_empty(doc, target) or php.trim(notes) == '' or VALIDATION_EMPTIED_NOTE in notes:
+            continue  # filled, not searched at all (unexplained_targets reports that), or emptied by validation
+        missing = [name for name in required
+                   if not regex.search(r'(?<!\w)%s(?!\w)' % regex.escape(name), notes,
+                                       0 if name in CASE_SENSITIVE_SEARCHES else regex.IGNORECASE)]
+        if missing:
+            out.append((target, missing))
+    return out
+
+
 def unexplained_targets(doc, only_these=None, filled_headings=None):
     """Empty research targets with no (non-blank) `searched` line.
     only_these: for an existing Drug, the sections empty in the demo (others are not researched);
@@ -36,10 +71,10 @@ def unexplained_targets(doc, only_these=None, filled_headings=None):
         if php.trim(s['note']) != '':
             explained.add(s['section'])
     missing = [key for key in TARGETS
-               if not php.truthy(doc[key]) and key not in explained and (only_these is None or key in only_these)]
+               if target_empty(doc, key) and key not in explained and (only_these is None or key in only_these)]
     for target, (section, index) in HEADING_TARGETS.items():
         in_demo = only_these is not None and index in [php.intval(i) for i in (filled_headings or {}).get(section, [])]
-        if not has_heading(doc, section, index) and target not in explained and not in_demo:
+        if target_empty(doc, target) and target not in explained and not in_demo:
             missing.append(target)
     return missing
 

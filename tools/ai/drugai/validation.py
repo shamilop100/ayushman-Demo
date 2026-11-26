@@ -9,10 +9,10 @@ import copy
 import re
 
 from . import php
-from .clean import NOTE_SECTIONS, clean_document, source_counts
+from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
 from .export import PHARMACOVIGILANCE_HEADINGS, SECTIONS
 from .export import has_heading
-from .research import HEADING_TARGETS, TARGETS, evidence_level
+from .research import HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE, evidence_level
 
 VERDICTS = ('supported', 'unsupported', 'unreachable')
 
@@ -52,6 +52,18 @@ def _genus(name):
         if tok != '':
             return tok
     return ''
+
+
+def claim_role(path):
+    """The role a claim's sources are counted for (clean.source_counts): taxonomy, names, product (a dosage or
+    food form row itself, not its notes) or False."""
+    if path in ('drug', 'drug.family'):
+        return 'taxonomy'
+    if path.startswith('names.'):
+        return 'names'
+    if re.fullmatch(r'(%s)\[\d+\]' % '|'.join(PRODUCT_SECTIONS), path):
+        return 'product'
+    return False
 
 
 def claims(doc):
@@ -117,12 +129,12 @@ def apply(doc, verdicts, allowlist):
     counts = {}
     for c in all_claims:
         entry = {'path': c['path'], 'text': c['text'], 'outcome': 'kept', 'reason': '', 'sources': []}
-        for_names = 'taxonomy' if c['path'] in ('drug', 'drug.family') else ('names' if c['path'].startswith('names.') else False)
+        role = claim_role(c['path'])
         for s in c['sources']:
             k = source_key(s)
             j = judged.get(c['path'], {}).get(k, {'verdict': 'unsupported', 'reason': 'no verdict'})
             entry['sources'].append({'source': k, 'verdict': j['verdict'], 'reason': j['reason']})
-            counts.setdefault(c['path'], {})[k] = j['verdict'] == 'supported' and source_counts(s, c['evidence'], allowlist, for_names)
+            counts.setdefault(c['path'], {})[k] = j['verdict'] == 'supported' and source_counts(s, c['evidence'], allowlist, role)
         report[c['path']] = entry
 
     def keep(sources, path):
@@ -207,8 +219,7 @@ def apply(doc, verdicts, allowlist):
     emptied += [t for t in researched_headings if not has_heading(validated, *HEADING_TARGETS[t])]
     for target in emptied:
         validated['searched'] = php.values(validated.get('searched') or [])
-        validated['searched'].append({'section': target,
-                                      'note': 'Researched, but all rows were blanked by validation (no supported source); see the report.'})
+        validated['searched'].append({'section': target, 'note': VALIDATION_EMPTIED_NOTE})
 
     summary = {'claims': len(report), 'kept': 0, 'blanked': 0, 'supported': 0, 'unsupported': 0, 'unreachable': 0}
     for entry in report.values():

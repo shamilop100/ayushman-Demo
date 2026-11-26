@@ -9,6 +9,8 @@ import os
 
 import pytest
 
+from drugai.research import VALIDATION_EMPTIED_NOTE
+
 from fixtures import (DRUG_SECTIONS, api_library_fixture, api_source, manjista_as, run_script,
                       searched_for_empty, well_sourced, write_json)
 
@@ -226,7 +228,7 @@ def test_pregnancy_and_breast_feeding_category_are_research_targets(env):
     assert code == 1 and 'pregnancy_category' in out and 'breast_feeding_category' in out, \
         'missing pregnancy and breast-feeding categories without searched lines fail\n' + out
 
-    doc['searched'].append({'section': 'pregnancy_category', 'note': 'LactMed and PubMed: no pregnancy data for this herb.'})
+    doc['searched'].append({'section': 'pregnancy_category', 'note': 'LactMed, WHO monographs and PubMed: no pregnancy data for this herb.'})
     preg = copy.deepcopy(doc['pharmacovigilance'][0])
     preg.update(index=8, sub_heading='Breast feeding')
     doc['pharmacovigilance'].append(preg)
@@ -291,9 +293,10 @@ def test_empty_research_target_needs_a_searched_line(env):
     code, out = env.check_cli(env.write('testia-targetii.json', t), env.state)
     assert code == 1, 'an empty research target without a searched line fails\n' + out
     assert 'lab_values' in out and 'important_formulations' in out, 'names every empty target\n' + out
-    assert 'clinical_pharmacology' not in out, 'does not ask about a section that is no target\n' + out
+    assert 'legal_status' not in out, 'does not ask about a section that is no target\n' + out
     t['searched'] = [{'section': 'lab_values', 'note': 'No API monograph in the library; no PMC paper gives limits.'},
-                     {'section': 'important_formulations', 'note': ''}]
+                     {'section': 'important_formulations', 'note': ''},
+                     {'section': 'clinical_pharmacology', 'note': 'ClinicalTrials.gov, CTRI and PubMed (trial filter): no trial.'}]
     code, out = env.check_cli(env.write('testia-targetii.json', t), env.state)
     assert code == 1, 'a blank searched note does not count\n' + out
     assert 'important_formulations' in out and 'lab_values' not in out, 'only the target with the blank note is named\n' + out
@@ -310,6 +313,7 @@ def test_existing_drug_targets_the_demo_has_need_no_searched_line(env):
     assert code == 1, 'an existing Drug: an empty target the demo lacks needs a searched line\n' + out
     sections2 = dict(env.sections)
     sections2['important_formulations'] = 'filled'
+    sections2['clinical_pharmacology'] = 'filled'
     state2 = env.state_file('state2.json', sections2)
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_t), state2)
     assert code == 0, 'an existing Drug: a target the demo already has needs none\n' + out
@@ -319,12 +323,13 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
     """an existing Drug with a fixed-heading section partly filled: only its empty headings are researched."""
     sections3 = dict(env.sections)
     sections3['important_formulations'] = 'filled'
+    sections3['clinical_pharmacology'] = 'filled'
     sections3['pharmacodynamics'] = 'filled'
     sections3['pharmacovigilance'] = 'filled'
     state3 = env.state_file('state3.json', sections3, {'filled_headings': {'pharmacodynamics': [0], 'pharmacovigilance': [2]}})
     ash_h = ashwagandha()
     # the pregnancy / breast-feeding targets (ticket 20) are empty in state3: they say what was searched
-    ash_h['searched'] = [{'section': t, 'note': 'LactMed and PubMed: nothing for this herb.'}
+    ash_h['searched'] = [{'section': t, 'note': 'LactMed, WHO monographs and PubMed: nothing for this herb.'}
                          for t in ('pregnancy_category', 'breast_feeding_category')]
     ash_h['pharmacovigilance'] = []   # pharmacovigilance is partly filled in state3 too: tested below
     pd_row = dict(ash_h['pharmacodynamics'][0], sub_heading='Warfarin')   # an interaction row names its drug (ticket 20)
@@ -524,3 +529,57 @@ def test_count_and_order_limits(env):
     assert code == 1, 'wrong order or an unknown system fails\n' + out
     assert 'important_formulations[1]: out of order' in out, 'a row out of system order fails\n' + out
     assert 'important_formulations[2].system_of_medicine' in out, 'an unknown system fails\n' + out
+
+
+# ---- ticket 22 round 2: mandatory searches, regional Wikipedias -----------------------------
+
+def test_trial_and_safety_searches_are_mandatory(env):
+    """an empty clinical pharmacology must have searched ClinicalTrials.gov, CTRI and PubMed; an empty pregnancy
+    category WHO, an empty breast-feeding category LactMed and WHO (each named in its searched note)."""
+    doc = well_sourced(manjista_as('Testsearch', 'Testia searchii'))
+    doc['clinical_pharmacology'] = []
+    doc['pharmacovigilance'] = [r for r in doc['pharmacovigilance'] if r['index'] not in (7, 8)]
+    doc = searched_for_empty(doc)
+    code, out = env.check_cli(env.write('testia-searchii.json', doc), env.state)
+    assert code == 0, 'searched notes naming the required sources pass\n' + out
+
+    for s in doc['searched']:
+        if s['section'] == 'clinical_pharmacology':
+            s['note'] = 'Searched PubMed; no trial.'
+        elif s['section'] == 'pregnancy_category':
+            s['note'] = 'Searched PubMed; nothing on who should avoid it.'
+        elif s['section'] == 'breast_feeding_category':
+            s['note'] = 'Searched WHO monographs; nothing.'
+    code, out = env.check_cli(env.write('testia-searchii.json', doc), env.state)
+    assert code == 1, 'a searched note missing a required source fails\n' + out
+    assert 'clinical_pharmacology: the searched note must name ClinicalTrials.gov, CTRI' in out, 'names the missing ones\n' + out
+    assert 'pregnancy_category: the searched note must name WHO' in out, '"who" in prose is not WHO\n' + out
+    assert 'breast_feeding_category: the searched note must name LactMed' in out, out
+
+    for s in doc['searched']:
+        if s['section'] == 'clinical_pharmacology':
+            s['note'] = 'Searched clinicaltrials.gov, ctri and pubmed.'
+    code, out = env.check_cli(env.write('testia-searchii.json', doc), env.state)
+    assert 'clinical_pharmacology: the searched note' not in out, 'the names match in any case (but WHO)\n' + out
+
+    # a validated file whose rows validation removed: apply_validation's own note stands for the search
+    for s in doc['searched']:
+        s['note'] = VALIDATION_EMPTIED_NOTE
+    code, out = env.check_cli(env.write('testia-searchii.json', doc), env.state)
+    assert code == 0, 'a target the validation emptied passes the gate\n' + out
+
+
+def test_regional_wikipedias_count_for_names_only(env):
+    """sa, hi, ur, ta and ml.wikipedia.org may give a name (its native-script half); not en.wikipedia.org, and not a
+    section claim."""
+    nm = well_sourced(manjista_as('Testwiki', 'Testia wikii'))
+    nm['names']['2'].append({'value': 'Musta - मुस्ता', 'sources': [{'url': 'https://sa.wikipedia.org/wiki/x', 'label': 'Sanskrit Wikipedia'}]})
+    nm['names']['4'].append({'value': 'Saad Kufi - سعد کوفی', 'sources': [{'url': 'https://ur.wikipedia.org/wiki/x', 'label': 'Urdu Wikipedia'}]})
+    nm['names']['3'].append({'value': 'Motha - मोथा', 'sources': [{'url': 'https://en.wikipedia.org/wiki/x', 'label': 'English Wikipedia'}]})
+    nm['natural_content'][0]['sources'] = [{'url': 'https://hi.wikipedia.org/wiki/x', 'label': 'Hindi Wikipedia'}]
+    nm['natural_content'][0]['notes'][0]['sources'] = []
+    code, out = env.check_cli(env.write('testia-wikii.json', nm), env.state)
+    assert code == 1, out
+    assert 'names.2[' not in out and 'names.4[' not in out, 'a name from a regional Wikipedia counts\n' + out
+    assert 'https://en.wikipedia.org/wiki/x does not count' in out, 'English Wikipedia is no name source\n' + out
+    assert 'natural_content[0]' in out, 'a regional Wikipedia is no source for a section claim\n' + out

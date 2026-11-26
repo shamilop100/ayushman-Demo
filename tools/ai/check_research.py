@@ -8,7 +8,9 @@ does not count or a claim with none (one counting source is enough, ticket 19); 
 "not listed" / "not yet assessed" that does not cite the own site of the authority it names; for a Drug the demo already has, a filled section, heading or name language; an
 empty research target without a `searched` line; a name not written "<Latin> - <native script>" or
 from a site that is not a name source; ticket 21's wording rules (banned words from
-ai_research/wording.json, one name per cell, natural content and formulation limits and order). Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
+ai_research/wording.json, one name per cell, natural content and formulation limits and order); an empty
+clinical pharmacology, pregnancy or breast-feeding category whose searched note does not name the required
+searches (ticket 22 round 2). Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
 
   .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject]
@@ -156,6 +158,11 @@ def check(file, state_path, library_path):
         elif not any(url_on(s['url'], site) for s in legal_status_sources(row)):
             errors.append('legal_status[%d]: "%s" must cite the %s page that shows it (%s), e.g. its search for this species'
                           % (i, row['legal_status'], row['authority'], site))
+
+    # ticket 22 round 2: an empty trial or safety target must have searched the required sources
+    for target, missing in research.missing_searches(doc):
+        errors.append('%s: the searched note must name %s (search each of them; brief: Research targets)'
+                      % (target, ', '.join(missing)))
 
     # a Drug the demo already has: only its empty sections and name languages may be researched
     state = cli.read_json(state_path)

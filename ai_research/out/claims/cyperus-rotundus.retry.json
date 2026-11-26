@@ -1,4 +1,27 @@
 {
     "file": "cyperus-rotundus.json",
-    "claims": []
+    "claims": [
+        {
+            "path": "legal_status[0]",
+            "text": "legal_status: legal_status: Least Concern; authority: IUCN; parts_used: Whole plant",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://www.iucnredlist.org/species/158183/84284983",
+                    "label": "IUCN Red List: Cyperus rotundus (2017 assessment)"
+                }
+            ]
+        },
+        {
+            "path": "legal_status[1]",
+            "text": "legal_status: legal_status: Not listed; authority: CITES; parts_used: Whole plant",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Cyperus%20rotundus",
+                    "label": "CITES Checklist search: Cyperus rotundus"
+                }
+            ]
+        }
+    ]
 }

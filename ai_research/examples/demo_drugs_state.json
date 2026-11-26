@@ -1340,7 +1340,7 @@
             "schema_errors": []
         },
         {
-            "id": 914,
+            "id": 939,
             "drug_name": "Musta (Cyperus rotundus)",
             "scientific_name": "Cyperus rotundus",
             "names": {
@@ -1357,10 +1357,10 @@
                 "parts_used": "filled",
                 "natural_content": "filled",
                 "medical_uses": "filled",
-                "medical_uses_notes": "filled",
+                "medical_uses_notes": "empty",
                 "experimental_pharmacology": "filled",
                 "basic_pharmacology": "filled",
-                "clinical_pharmacology": "empty",
+                "clinical_pharmacology": "filled",
                 "pharmacokinetics": "empty",
                 "pharmacodynamics": "filled",
                 "pharmacovigilance": "filled",
@@ -1371,7 +1371,7 @@
                 "legal_status": "empty"
             },
             "empty_sections": [
-                "clinical_pharmacology",
+                "medical_uses_notes",
                 "pharmacokinetics",
                 "food_forms",
                 "legal_status"
@@ -1379,10 +1379,16 @@
             "filled_headings": {
                 "basic_pharmacology": [
                     0,
-                    2
+                    1,
+                    2,
+                    3
                 ],
                 "pharmacodynamics": [
-                    0
+                    0,
+                    4,
+                    6,
+                    10,
+                    12
                 ],
                 "pharmacovigilance": [
                     2

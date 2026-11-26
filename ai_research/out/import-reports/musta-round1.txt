@@ -1,0 +1,23 @@
+Batch 1011
+
+imported (1)
+  Musta (Cyperus rotundus) [Drug 914]  cyperus-rotundus.json
+
+filled (0)
+
+skipped-complete (0)
+
+skipped-existing (0)
+
+maybe-duplicate (0)
+
+not-enough-evidence (0)
+
+invalid (0)
+
+failed (0)
+
+Using the placeholder image No_Image.png (1): upload a real image in the admin
+  Musta (Cyperus rotundus) [Drug 914]
+
+Undo this batch: .venv\Scripts\python tools\ai\import_drugs.py --undo 1011

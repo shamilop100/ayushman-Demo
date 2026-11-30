@@ -33,7 +33,7 @@ $query_drug___medical_uses= $con->prepare("SELECT *,(SELECT drug_Name FROM drug_
 FROM(
 SELECT DMU.single_drug_id DMU_SINGLE_DRUG_ID,DMU.id DMU_ID,DMU.medical_use_Type DMU_USE_TYPE,DMU.`type` DMU_TYPE,DMU.diseases DMU_DISEASE,DMU.disease_condition DMU_CONDITION,
 DMU.part_used_id DMU_PART_USED_ID,DMU.ROA DMU_ROA,DMU.dosage_form DMU_DOSAGE_FORM,DMU.dosage DMU_DOSAGE,DMU.referene DMU_REFRENCE
-FROM drug___medical_uses DMU
+FROM drug___medical_uses DMU WHERE DMU.single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)
  ) AS MEDICAL_USES
  
 INNER JOIN drug___part DRUG_PART ON DMU_PART_USED_ID = DRUG_PART.id

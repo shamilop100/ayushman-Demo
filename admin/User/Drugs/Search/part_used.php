@@ -34,7 +34,7 @@ $query_drug___parts= $con->prepare("SELECT *, (
     FROM drug___single_drug
     WHERE id=drug___part_used.single_drug_id) AS DRUG_NAME
     FROM drug___part_used
-    INNER JOIN drug___part ON drug___part.id=drug___part_used.part_used_id");
+    INNER JOIN drug___part ON drug___part.id=drug___part_used.part_used_id WHERE drug___part_used.single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug___parts->execute();
 $result_drug___parts = $query_drug___parts->get_result();

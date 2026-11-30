@@ -3,6 +3,15 @@ include '../../../header.php';
 
 
 $singleDrug_id=$_GET['id'];
+
+// DEMO: a Drug hidden from the public site (drug___single_drug.demo_hidden = 1) or a missing id shows nothing
+$query_visible_drug = $con->prepare("SELECT id FROM drug___single_drug WHERE id=? AND demo_hidden = 0");
+$query_visible_drug->bind_param("i", $singleDrug_id);
+$query_visible_drug->execute();
+if ($query_visible_drug->get_result()->num_rows === 0) {
+    echo '<div class="container" style="margin-top:80px"><h4>Drug not found.</h4><p><a href="index.php">Back to the drug list</a></p></div>';
+    exit;
+}
 // INCLUDE '../constant-values.PHP';
 
 // modal for view image

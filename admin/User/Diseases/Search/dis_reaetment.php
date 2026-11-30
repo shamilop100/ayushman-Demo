@@ -33,7 +33,7 @@ $modality= $con->prepare(" SELECT single_drug_id AS _id,diseases,disease_conditi
     SELECT drug_Name
     FROM drug___single_drug
     WHERE id=drug___medical_uses.single_drug_id) AS MAIN
-    FROM `drug___medical_uses` UNION
+    FROM `drug___medical_uses` WHERE single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0) UNION
     SELECT for_id,diseases,disease_condition,'1' AS TempField,(
     SELECT name
     FROM for___general

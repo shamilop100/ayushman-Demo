@@ -32,7 +32,7 @@ thead input {
 $query_drug___= $con->prepare("SELECT *,(
     SELECT `drug_Name`
     FROM `drug___single_drug`
-    WHERE id=drug___lab_values.single_drug_id) NAME_DRUG FROM `drug___lab_values`");
+    WHERE id=drug___lab_values.single_drug_id) NAME_DRUG FROM `drug___lab_values` WHERE single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug___->execute();
 $result_drug__ = $query_drug___->get_result();

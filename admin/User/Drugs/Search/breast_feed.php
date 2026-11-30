@@ -32,7 +32,7 @@ thead input {
 $query_drug___teraputic= $con->prepare("SELECT sub_heading,single_drug_id,(
     SELECT drug_Name
     FROM drug___single_drug
-    WHERE id=single_drug_id) DRUG_NAME FROM `drug___pharmacovigilance` WHERE `index_sort`=8  ");
+    WHERE id=single_drug_id) DRUG_NAME FROM `drug___pharmacovigilance` WHERE single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0) AND `index_sort`=8  ");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug___teraputic->execute();
 $result_drug___teraputic = $query_drug___teraputic->get_result();

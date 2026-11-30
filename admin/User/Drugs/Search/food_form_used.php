@@ -33,7 +33,7 @@ $query_drug___food= $con->prepare("SELECT *,(
     SELECT `drug_Name`
     FROM `drug___single_drug`
     WHERE id=drug___food_form_used.single_drug_id) NAME_DRUG
-    FROM `drug___food_form_used` ");
+    FROM `drug___food_form_used` WHERE single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0) ");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug___food->execute();
 $result_drug__ = $query_drug___food->get_result();

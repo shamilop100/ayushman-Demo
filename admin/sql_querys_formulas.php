@@ -50,7 +50,7 @@ $result_reference = $query_select_for___reference->get_result();
 
 $query_select_for___contents = $con->prepare("SELECT *,if(heading = '' AND notes ='' AND photo ='../images/No_Image.png',0,1) AS NOTE_EXIST,(SELECT drug_Name FROM drug___single_drug WHERE drug___single_drug.id=for___contents.content_id) AS DRUG_NAME,(SELECT legal_status FROM drug___legal_status WHERE drug___legal_status.id=for___contents.legal_status_id) AS LEGAL_STATUS
 FROM for___contents
-INNER JOIN for___notes ON for___contents.id= for___notes.ref_id AND for___notes.ref_tableName=? AND for___notes.context=? AND for___contents.for_id=? AND for___contents.type_of_contetnts=0");
+INNER JOIN for___notes ON for___contents.id= for___notes.ref_id AND for___notes.ref_tableName=? AND for___notes.context=? AND for___contents.for_id=? AND for___contents.type_of_contetnts=0 AND for___contents.content_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)");
 $query_select_for___contents->bind_param("ssi",$for___contents,$SOURCES, $formula_id);
 
 $for___contents="for___contents";

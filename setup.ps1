@@ -48,8 +48,9 @@ $seedFile   = Join-Path $here 'seed.sql'
 $ncCatFile  = Join-Path $here 'natural_content_categories.sql'
 $muNotesFile = Join-Path $here 'medical_uses_notes.sql'
 $aiImportFile = Join-Path $here 'ai_import.sql'
+$hiddenFile = Join-Path $here 'demo_hidden_drugs.sql'
 $envFile    = Join-Path $here '.env'
-foreach ($f in @($schemaFile, $seedFile, $ncCatFile, $muNotesFile, $aiImportFile)) {
+foreach ($f in @($schemaFile, $seedFile, $ncCatFile, $muNotesFile, $aiImportFile, $hiddenFile)) {
     if (-not (Test-Path $f)) { Fail "Missing $f" }
 }
 
@@ -164,6 +165,7 @@ try {
     $ncCatText  = [IO.File]::ReadAllText($ncCatFile,  [Text.Encoding]::UTF8)
     $muNotesText = [IO.File]::ReadAllText($muNotesFile, [Text.Encoding]::UTF8)
     $aiImportText = [IO.File]::ReadAllText($aiImportFile, [Text.Encoding]::UTF8)
+    $hiddenText = [IO.File]::ReadAllText($hiddenFile, [Text.Encoding]::UTF8)
     Invoke-Mysql @"
 USE ``$DbName``;
 SET @admin_hash      = '$(Get-Sha256Hex $adminPlain)';
@@ -173,6 +175,7 @@ $seedText
 $ncCatText
 $muNotesText
 $aiImportText
+$hiddenText
 "@ | Out-Null
 
     # 4) .env (UTF-8 without BOM)

@@ -57,7 +57,7 @@ $query_select_for___single_drug = $con->prepare("SELECT *,(
     FROM drug___single_drug
     WHERE drug___single_drug.id=disease___modalities_medicin_used.type_id) AS drug_NAME
     FROM disease___modalities_medicin_used
-    INNER JOIN disease___notes ON disease___modalities_medicin_used.id= disease___notes.ref_id AND disease___notes.ref_tableName='disease___modalities_medicin_used' AND disease___notes.context='MODALITY MEDICINE USED' AND disease___modalities_medicin_used.mod_id=? AND  disease___modalities_medicin_used.type=0");
+    INNER JOIN disease___notes ON disease___modalities_medicin_used.id= disease___notes.ref_id AND disease___notes.ref_tableName='disease___modalities_medicin_used' AND disease___notes.context='MODALITY MEDICINE USED' AND disease___modalities_medicin_used.mod_id=? AND  disease___modalities_medicin_used.type=0 AND disease___modalities_medicin_used.type_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)");
 $query_select_for___single_drug->bind_param("i",$id);
  
 $query_select_for___single_drug->execute();

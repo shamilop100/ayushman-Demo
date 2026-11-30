@@ -33,7 +33,7 @@ $query_drug___dosage= $con->prepare("SELECT *,(
     SELECT `drug_Name`
     FROM `drug___single_drug`
     WHERE id=drug___dosage_form.single_drug_id) NAME_DRUG
-    FROM `drug___dosage_form` ");
+    FROM `drug___dosage_form` WHERE single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0) ");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug___dosage->execute();
 $result_drug__ = $query_drug___dosage->get_result();

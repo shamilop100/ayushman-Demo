@@ -33,7 +33,7 @@ $query_drug___languag= $con->prepare("SELECT drug_id, GROUP_CONCAT(NAME SEPARATO
     SELECT drug_Name
     FROM drug___single_drug
     WHERE id=drug_id) DRUG_NAME
-    FROM drug___single_drug_names
+    FROM drug___single_drug_names WHERE drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)
     GROUP BY drug_id, LANGUAGE
     
 ");

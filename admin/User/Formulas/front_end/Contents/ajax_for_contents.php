@@ -40,7 +40,7 @@ if($type_of_content==0){
       
  
     
-$query_select_name_drug= $con->prepare("SELECT name,language FROM drug___single_drug_names WHERE drug_id=? ORDER BY `drug___single_drug_names`.`language` ASC");
+$query_select_name_drug= $con->prepare("SELECT name,language FROM drug___single_drug_names WHERE drug_id=? AND drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0) ORDER BY `drug___single_drug_names`.`language` ASC");
 $query_select_name_drug->bind_param("i", $content_id);
 $query_select_name_drug->execute();
 		$result_names_drug = $query_select_name_drug->get_result();

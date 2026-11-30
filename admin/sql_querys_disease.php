@@ -136,7 +136,7 @@ FROM(
 SELECT DMU.dis_id DMU_DIS_ID,DMU.id DMU_ID,DMU.conditions DMU_USE_CONDT,DMU.`drug_id` DMU_DRUG_ID,DMU.parts_used DMU_PARTS,DMU.dosage_form DMU_DOSAGE_F,
 DMU.roa DMU_ROA,DMU.dosage DMU_DOSAGE,DMU.usages DMU_USAGE,DMU.reference DMU_REF
 FROM disease___single_drug DMU
-WHERE DMU.dis_id=?) AS SINGLE_DRUG
+WHERE DMU.dis_id=? AND DMU.drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)) AS SINGLE_DRUG
 LEFT OUTER
 JOIN
 (

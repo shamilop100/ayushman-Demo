@@ -40,7 +40,7 @@ SELECT name
 FROM for___general
 WHERE id=content_id) END AS COMMON_NAME
 FROM for___contents
-INNER JOIN for___general ON for___general.id=for___contents.for_id
+INNER JOIN for___general ON for___general.id=for___contents.for_id WHERE (NOT (type_of_contetnts <=> 0) OR content_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0))
     
      ");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);

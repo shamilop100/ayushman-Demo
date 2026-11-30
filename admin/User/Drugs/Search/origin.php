@@ -29,7 +29,7 @@ thead input {
 
 
 
-$query_drug___languag= $con->prepare("SELECT drug_Name,id,origin FROM `drug___single_drug`");
+$query_drug___languag= $con->prepare("SELECT drug_Name,id,origin FROM `drug___single_drug` WHERE demo_hidden = 0");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug___languag->execute();
 $result_drug___languag = $query_drug___languag->get_result();

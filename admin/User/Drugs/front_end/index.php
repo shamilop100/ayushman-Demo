@@ -52,7 +52,7 @@ include '../../../header.php';
                                         <?php
 						
 						//	using prepare statement when selecting password
-		$query_select = $con->prepare("SELECT * FROM drug___single_drug ");
+		$query_select = $con->prepare("SELECT * FROM drug___single_drug WHERE demo_hidden = 0 ");
 		
 		// binding parameter s-> string  , type of feild
 //		$query_select_userData->bind_param("s", $_POST['login_id']);

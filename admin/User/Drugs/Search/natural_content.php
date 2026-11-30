@@ -36,7 +36,7 @@ $query_drug__natural= $con->prepare("SELECT *, (
     SELECT family_Name
     FROM drug___single_drug
     WHERE id=drug___natural_content.single_drug_id) AS FAMILY
-    FROM `drug___natural_content`");
+    FROM `drug___natural_content` WHERE single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0)");
 // $query_drug___medical_uses->bind_param("i", $singleDrug_id);
 $query_drug__natural->execute();
 $result_drug_natural= $query_drug__natural->get_result();

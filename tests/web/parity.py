@@ -36,7 +36,7 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def php_session_file(folder, roles=(2,), client_ip='127.0.0.1', user_agent=USER_AGENT, session_id=SESSION_ID):
+def php_session_file(folder, roles=(1, 2), client_ip='127.0.0.1', user_agent=USER_AGENT, session_id=SESSION_ID):
     """A PHP session as backend_login.php + create_session() leave it."""
     def s(text):
         return 's:%d:"%s";' % (len(text.encode('utf-8')), text)
@@ -90,6 +90,7 @@ class Servers:
         self.php = 'http://127.0.0.1:%d' % self.php_port
         self.django = 'http://127.0.0.1:%d' % self.django_port
         self.procs = []
+        self.django_log = Path(tempfile.gettempdir()) / ('ayushman-parity-django-%d.log' % self.django_port)
 
     def __enter__(self):
         php_session_file(self.sessions)
@@ -100,11 +101,11 @@ class Servers:
              '-d', 'session.save_path=%s' % self.sessions,
              '-S', '127.0.0.1:%d' % self.php_port, '-t', str(admin), str(admin / 'router.php')],
             cwd=str(admin), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
-        env = dict(os.environ, AYUSHMAN_PHP_UPSTREAM='127.0.0.1:%d' % self.php_port,
+        env = dict(os.environ, AYUSHMAN_DEBUG_LOG='1', AYUSHMAN_PHP_UPSTREAM='127.0.0.1:%d' % self.php_port,
                    AYUSHMAN_PHP_SESSION_DIR=str(self.sessions), PYTHONUNBUFFERED='1')
         self.procs.append(subprocess.Popen(
             [str(PYTHON), 'manage.py', 'runserver', '--noreload', '--nothreading', '127.0.0.1:%d' % self.django_port],
-            cwd=str(DEMO / 'web'), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+            cwd=str(DEMO / 'web'), env=env, stdout=subprocess.DEVNULL, stderr=open(self.django_log, 'wb')))
         for base in (self.php, self.django):
             self._wait(base)
         return self

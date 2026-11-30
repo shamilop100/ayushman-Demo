@@ -1,0 +1,88 @@
+{#- Converted from admin/Admin/Drugs/front_end/Pharmacodynamics/section_pharmacodynamics.php by tools/port/php2jinja.py. Do not edit: convert again. #}
+{% macro pharmacodynamics_table(data, index_sort_value) %}{% set php = Php() %}{% do php.assign('data', data) %}{% do php.assign('index_sort_value', index_sort_value) %}{% do php.assign('render_started', false) %}{% do php.assign('n', 1) %}{% for _k, _v in items(php.data) %}{% do php.assign('row_select_exp', _v) %}{% if truthy(eq(php.row_select_exp['index_sort'], php.index_sort_value)) %}{% if truthy((not truthy(php.render_started))) %}                    <hr style="  border: 1px solid gray;">
+                    <h4><b>
+	                    <font color="green">{{ php.row_select_exp['main_heading'] }}</font>
+	                </b></h4> 
+              
+                <table class="table table-bordered ">
+                <thead class="text-success" bgcolor="#e0ffe0">
+	                    <td width="10%" align="center"><b>SLNO</b></td>
+	                    <th width="70%"><b>{{ php.row_select_exp['main_heading'] }}</b></th>
+	                    <th width="10%"><b> Notes</b></th>
+	                    <th width="10%">Action</th>
+	                </thead>
+                    <tbody>
+                    {% do php.assign('render_started', true) %}{% endif %}					   
+                    <tr>
+	                    <td width="10%" align="center">{{ post_inc(php, 'n') }}</td>
+	                    <td width="70%"><b>
+	                            <font color="black">{{ php.row_select_exp['sub_heading'] }}</font>
+	                        </b></td>
+	                    <td width="10%"><a onclick="open_notes_modal({{ php.row_select_exp['id'] }},'notes');"><i
+	                                class="fa fa-sticky-note-o" aria-hidden="true"
+	                                style='color:blue; cursor: pointer; font-size:15px;'></i>
+	                        </a>
+	                    </td>
+                        <td>
+						<a
+	                                onclick="edit_experimentl_pharmacology({{ php.row_select_exp['ref_id'] }},'modalEdit_Pharmacodynamics');">
+	                                <i class='fa fa-edit' style='color:green; cursor: pointer;'></i>
+
+	                            </a>
+	                            <a onclick="return confirm('Are you sure?');"
+	                                href="../back_end/backend_Pharmacodynamics.php?del_id_exp={{ php.row_select_exp['ref_id'] }}">
+	                                <i class='fa fa-trash' style='color:green; color:red '></i>
+
+	                            </a>
+						</td>
+                    </tr>
+				
+				
+          
+                {% elif truthy(eq(php.render_started, true)) %}{% break %}{% endif %}{% endfor %}        </tbody>
+
+        </table>
+        {% endmacro %}{% macro pharmacodynamics_discription(data, index_sort_value) %}{% set php = Php() %}{% do php.assign('data', data) %}{% do php.assign('index_sort_value', index_sort_value) %}{% do php.assign('render_started', false) %}{% do php.assign('n', 1) %}{% for _k, _v in items(php.data) %}{% do php.assign('row_select_exp', _v) %}{% if truthy(eq(php.row_select_exp['index_sort'], php.index_sort_value)) %}{% if truthy((not truthy(php.render_started))) %}                    <hr style="  border: 1px solid gray;">
+                    <h4><b>
+	                    <font color="green">{{ php.row_select_exp['main_heading'] }}</font>
+	                </b></h4> 
+              
+                    {% do php.assign('render_started', true) %}{% endif %}                <font color="black"><b>{{ php.row_select_exp['sub_heading'] }}</b></font> 
+                {% if truthy(ne(php.row_select_exp['heading'], '')) %}{{ '-' }}{% endif %} 
+                <font color="green">{{ php.row_select_exp['heading'] }}</font>
+	            <table class="table"  width="100%" cellspacing="0">
+	                <tbody>
+	                    <tr>
+	                        <td width="80%">
+	                            <p align="justify">{{ php.row_select_exp['notes'] }}</p>
+	                        </td>
+
+	                        <td width="10%">
+	                            <img src="{{ php.row_select_exp['photo'] }}" style="width:100px;" />
+
+	                        </td>
+	                        <td width="10%">
+
+
+	                            <a
+	                                onclick="edit_experimentl_pharmacology({{ php.row_select_exp['ref_id'] }},'modalEdit_Pharmacodynamics');">
+	                                <i class='fa fa-edit' style='color:green; cursor: pointer;'></i>
+
+	                            </a>
+	                            <a onclick="return confirm('Are you sure?');"
+	                                href="../back_end/backend_Pharmacodynamics.php?del_id_exp={{ php.row_select_exp['ref_id'] }}">
+	                                <i class='fa fa-trash' style='color:green; color:red '></i>
+
+	                            </a>
+
+
+
+	                        </td>
+
+	                    </tr>
+
+	                </tbody>
+	            </table>
+
+	                
+                {% endif %}{% endfor %}{% endmacro %}

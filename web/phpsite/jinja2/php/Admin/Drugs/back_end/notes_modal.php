@@ -1,0 +1,1 @@
+{#- Hand-written: admin/Admin/Drugs/back_end/notes_modal.php is a save handler; a page includes it only for its functions (notes_modal.php.macros). Its POST handling is in web/drugs/admin_save.py. #}{% include 'php/Admin/Drugs/back_end/php_functions_drugs.php' %}

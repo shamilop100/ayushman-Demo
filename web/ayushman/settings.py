@@ -51,6 +51,7 @@ PHP_DOCROOT = DEMO_DIR / 'admin'
 INSTALLED_APPS = [
     'legacy',
     'drugs',
+    'phpsite',
 ]
 
 MIDDLEWARE = [

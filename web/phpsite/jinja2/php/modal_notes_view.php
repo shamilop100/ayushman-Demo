@@ -1,0 +1,1 @@
+{#- Hand-written: admin/modal_notes_view.php (web/legacy/notes.py). #}{% with notes_admin=notes_for('note_id'), notes_user=notes_for('note_id_user') %}{% include 'legacy/modal_notes_view.html' %}{% endwith %}

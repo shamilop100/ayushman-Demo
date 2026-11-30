@@ -56,7 +56,10 @@ def environment(**options):
     options['undefined'] = PhpUndefined
     options['finalize'] = _finalize
     options.setdefault('keep_trailing_newline', True)
+    options['extensions'] = list(options.get('extensions', [])) + ['jinja2.ext.do', 'jinja2.ext.loopcontrols']
     env = Environment(**options)
+    from .runtime import PURE_GLOBALS
+    env.globals.update(PURE_GLOBALS)
     env.globals.update(eq=_eq, ne=_ne, truthy=_truthy, in_array=php_in_array, str=php_str,
                        ROOT_URI=settings.ROOT_URI)
     env.globals['ROOT_URI_IMG'] = settings.ROOT_URI + '/Admin/Drugs/'

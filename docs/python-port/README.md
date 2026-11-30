@@ -15,9 +15,25 @@ reads PHP's session files in `.php-sessions/` (`web/legacy/session.py`) until th
 - Same addresses as PHP, in any letter case (`web/legacy/urls.py`).
 - Same SQL, copied unchanged (`web/<area>/sql.py`); same HTML (Jinja templates mirroring the PHP files).
 - Values print and compare as in PHP 7 (`web/legacy/php.py`, `web/legacy/jinja.py`); no autoescaping yet, like PHP.
-- Intended changes, each tested: a failed login check stops the page (PHP built it anyway); `tableName` of the
+- Intended changes, each tested: a failed login check stops the page (PHP built it anyway); every Admin page and
+  pop-up needs an admin login (some PHP ones checked nothing); `tableName` of the
   notes pop-up must be a notes table (PHP put it into the SQL); queries PHP built by pasting request values use
   placeholders.
+
+## The converter (from the Drug Admin pages on)
+
+The Admin and the remaining areas are about 90,000 lines, so they are converted mechanically:
+`tools/port/php2jinja.py <files or folders>` turns each PHP file into a Jinja template under
+`web/phpsite/jinja2/php/<same path>`, and `web/phpsite/views.py` serves it at the PHP address (folders listed in
+`PORTED`). The templates run with `web/legacy/runtime.py`: PHP's variables, operators, queries (`query()`, every
+pasted value a placeholder), `include`, `exit`, redirects and `$_SESSION` (written back to PHP's session file, which
+the PHP save handlers still read). Converted templates are not edited by hand: fix the converter or the runtime and
+convert again. A few files are hand-written instead (first line says so): the database connection, constants,
+session manager, the notes pop-up, and save handlers that a page includes only for their functions
+(`--functions-only` converts just those functions).
+
+Kept from PHP because the pages must match: a failing query empties the result (prepared: ends the page), and a file
+that declares functions ends the page when included twice (PHP's "Cannot redeclare" fatal error).
 
 ## Proof: comparison tests
 
@@ -31,7 +47,7 @@ session, and require the same page from both (ignoring whitespace, comments, att
 
 | Area | Public pages | Admin pages |
 |---|---|---|
-| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | to do |
+| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | display done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); save handlers (back_end/) to do |
 | Diseases, Formulas, Supplements, Modalities, Dictionary | to do (their tables are not in the demo database) | to do |
 | Settings and logins | to do | to do |
 

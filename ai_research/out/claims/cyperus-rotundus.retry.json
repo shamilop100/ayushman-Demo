@@ -8,7 +8,7 @@
             "sources": [
                 {
                     "url": "https://www.iucnredlist.org/species/158183/84284983",
-                    "label": "IUCN Red List: Cyperus rotundus (2017 assessment)"
+                    "label": "IUCN Red List 2017, e.T158183A84284983"
                 }
             ]
         },
@@ -18,8 +18,8 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Cyperus%20rotundus",
-                    "label": "CITES Checklist search: Cyperus rotundus"
+                    "url": "https://checklist.cites.org/#/en/search/scientific_name=Cyperus%20rotundus",
+                    "label": "CITES Checklist, Cyperus rotundus"
                 }
             ]
         }

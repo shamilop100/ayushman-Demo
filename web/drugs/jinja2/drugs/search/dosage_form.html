@@ -1,0 +1,33 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/dosage_form.php (query: drugs.search). #}
+{% block title %}DOSAGE FORM SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b> Dosage Form</b></th>
+                                                    <th><b>Part Used</b></th>
+                                                    <th><b>Brand Name</b></th>
+                                                    <th><b>Content Specification</b></th>
+                                                    <th><b>Company</b></th>
+                                                    <th><b>Form Used Inside</b></th>
+                                                    <th><b>ROA</b></th>
+                                                    <th><b>Dosage</b></th>
+                                                    <th><b>Usage</b></th>
+                                                    <th><b>Drug name</b></th>
+                                                  
+                                                {% endblock %}
+{% block cells %}
+                                               
+                                                    <td>{{ row.dosage_form }}</td>
+                                                    <td>{{ row.part_used }}</td>
+                                                  
+
+                                                    <td>{{ row.brand_name }}</td>
+                                                    <td>{{ row.content_specification }}</td>
+                                                    <td>{{ row.company }}</td>
+                                                    <td>{{ row.form_used_inside }}</td>
+                                                    <td>{{ row.roa }}</td>
+                                                    <td>{{ row.dosage }}</td>
+                                                    <td>{{ row.uses }}</td>
+                                                    <td><a
+                                                            href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}"><b>{{ row.NAME_DRUG }}</b></a>
+                                                    </td>
+                                                {% endblock %}

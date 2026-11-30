@@ -1,0 +1,96 @@
+"""Django settings for the AYUSHMAN demo site (the Python port of ``admin/``).
+
+Reads ``demo/.env`` like the PHP site (``admin/env.php``) and the pipeline (``tools/ai/drugai/db.py``), and refuses to
+run unless ``DB_NAME`` is exactly ``ayushman_demo``.
+
+Django never creates or changes tables: there are no migrations of our own, and the apps' contrib tables are not used
+(sessions are PHP's until the login pages are ported).
+"""
+import os
+from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
+
+WEB_DIR = Path(__file__).resolve().parent.parent
+DEMO_DIR = WEB_DIR.parent
+DEMO_DB = 'ayushman_demo'
+
+
+def _env():
+    path = DEMO_DIR / '.env'
+    if not path.is_file():
+        raise ImproperlyConfigured('DEMO: .env not found. Run setup.ps1 first.')
+    values = {}
+    for i, line in enumerate(path.read_text(encoding='utf-8').splitlines()):
+        if i == 0:
+            line = line.lstrip('﻿')
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        values[key.strip()] = value.strip(' \t"\'')
+    if values.get('DB_NAME') != DEMO_DB:
+        raise ImproperlyConfigured('DEMO: refusing to run - DB_NAME must be exactly ayushman_demo.')
+    return values
+
+
+ENV = _env()
+
+SECRET_KEY = ENV.get('DJANGO_SECRET_KEY') or 'demo-only-not-a-secret-' + ENV.get('DB_NAME', '')
+DEBUG = os.environ.get('AYUSHMAN_DEBUG') == '1'
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] + [h for h in ENV.get('ALLOWED_HOSTS', '').split(',') if h]
+
+# What PHP's constant-values.php calls $ROOT_URI (it ends with "/" and pages add "/assets/...", as in PHP).
+ROOT_URI = ENV.get('APP_URL', 'http://localhost:8081/')
+# The PHP site behind Django (start.ps1) and where it keeps its session files.
+PHP_UPSTREAM = os.environ.get('AYUSHMAN_PHP_UPSTREAM', '127.0.0.1:8082')
+PHP_SESSION_DIR = os.environ.get('AYUSHMAN_PHP_SESSION_DIR', str(DEMO_DIR / '.php-sessions'))
+# The PHP docroot: uploaded images are looked up here (modal_notes_view.php).
+PHP_DOCROOT = DEMO_DIR / 'admin'
+
+INSTALLED_APPS = [
+    'legacy',
+    'drugs',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'legacy.demo_guard.DemoGuardMiddleware',
+]
+APPEND_SLASH = False
+
+ROOT_URLCONF = 'ayushman.urls'
+WSGI_APPLICATION = 'ayushman.wsgi.application'
+
+TEMPLATES = [{
+    'BACKEND': 'django.template.backends.jinja2.Jinja2',
+    'DIRS': [],
+    'APP_DIRS': True,
+    'OPTIONS': {'environment': 'legacy.jinja.environment'},
+}]
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': ENV['DB_NAME'],
+        'USER': ENV.get('DB_USER', ''),
+        'PASSWORD': ENV.get('DB_PASS', ''),
+        'HOST': ENV.get('DB_HOST', '127.0.0.1') or '127.0.0.1',
+        'PORT': ENV.get('DB_PORT', ''),
+        'OPTIONS': {'charset': 'utf8mb4'},
+    }
+}
+
+USE_TZ = False
+TIME_ZONE = 'Asia/Kolkata'
+USE_I18N = False
+DEFAULT_CHARSET = 'utf-8'
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'root': {'handlers': ['console'], 'level': 'WARNING'},
+}

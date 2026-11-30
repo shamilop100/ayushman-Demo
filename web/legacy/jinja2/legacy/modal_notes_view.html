@@ -1,0 +1,79 @@
+{#- Port of admin/modal_notes_view.php: the empty NOTES modal, then the note asked for with note_id (Admin pages)
+    and/or note_id_user (User pages). The rows come from legacy.notes.notes_popup. #}
+<!-- modal for notes -->
+<div class="modal fade modal-drug" id="modal_view_notesMain">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header" data-background-color="green">
+                                <button type="button" class="close" data-dismiss="modal"
+                                    aria-hidden="true">&times;</button>
+                                <h4 class="title"> <b> NOTES </b></h4>
+                            </div>
+                            <div class="card-content">
+
+                                <div id="note_view_description">
+
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if notes_admin is not none %}{% for note in notes_admin.rows %}
+<div class="well" style="background-color: #f9fcf9;">
+    <div class="row">
+
+        <div class="col-md-12">
+            <div class="col-md-6 mt-5" style="margin-top: 30px;">
+                <img src="{{ note.img_src|e }}" width="100%"
+                    style="border:solid" onerror="this.onerror=null;this.src='{{ notes_admin.placeholder|e }}';">
+                <br>
+                <p style="text-align:center; font-weight: bold;">{{ note.photo_tag }}</p>
+            </div>
+
+          <h3>
+                {{ note.heading }}
+            </h3>
+            <p align="justify">{{ note.notes }}</p>
+        </div>
+
+    </div>
+</div>
+{% endfor %}{% endif %}
+
+{% if notes_user is not none %}{% for note in notes_user.rows %}
+<div class="well" style="background-color: #f9fcf9;">
+    <div class="row">
+
+        <div class="col-md-12">
+        {% if ne(note.photo, "") and ne(note.photo, "../images/No_Image.png") %}
+            <div class="col-md-6 mt-5" style="margin-top: 30px;">
+
+                <img src="{{ note.img_src|e }}" width="100%"
+                    style="border:solid" onerror="this.onerror=null;this.src='{{ notes_user.placeholder|e }}';">
+
+                <br>
+                <p style="text-align:center; font-weight: bold;">{{ note.photo_tag }}</p>
+            </div>
+            {% else %} {% endif %}
+            <h3>
+                {{ note.heading }}
+            </h3>
+            <p align="justify">{{ note.notes }}</p>
+        </div>
+
+    </div>
+</div>
+{% endfor %}{% endif %}

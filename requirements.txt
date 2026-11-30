@@ -1,5 +1,10 @@
+asgiref==3.13.0
 colorama==0.4.6
+Django==5.2.19
 iniconfig==2.3.1
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+mysqlclient==2.3.2
 packaging==26.4
 pluggy==1.7.0
 pyflakes==3.2.0
@@ -8,3 +13,5 @@ PyMySQL==1.2.4
 pypdf==7.1.1
 pytest==9.2.0
 regex==2026.9.29
+sqlparse==0.6.1
+tzdata==2026.6

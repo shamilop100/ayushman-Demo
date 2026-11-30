@@ -1,0 +1,41 @@
+{#- Port of User/Drugs/front_end/Food_Form_Used/section_food_form_used.php. #}
+ <div class="card" style="margin-top:-10px">
+     <div class="row" style="padding-left:15px; padding-right:15px" id="food">
+         <div class="card-content col-md-12">
+             <h3 class="title"><b>
+                     <font color="green">Food Form Used</font>
+                 </b></h3>
+
+             <table class="table table-bordered data_table_" style="width:100%">
+                 <thead class="text-success" bgcolor="#e0ffe0">
+                     <td width="10%" align="center"><b>SLNO</b></td>
+                     <th><b>Common Name</b></th>
+                     <th><b>Food Form Used</b></th>
+                     <th><b>Name of Product</b></th>
+                     <th><b>Part Used</b></th>
+                     <th><b>Company Name</b></th>
+
+                     <th width="5%" align="center"><b>Notes</b></th>
+
+                 </thead>
+                 <tbody>
+{% for row in food_form %}
+                     <tr>
+                         <td>{{ loop.index }}</td>
+                         <td>{{ row.NAME_DRUG }} </td>
+                         <td><b>{{ row.food_form_used }}</b></td>
+                         <td>{{ row.name_of_product }}</td>
+                         <td>{{ row.parts_used }}</td>
+                         <td>{{ row.company_name }}</td>
+                         <td>
+
+                          {% with note_row=row %}{% include 'drugs/sections/_note_icon.html' %}{% endwith %}
+                         </td>
+
+                     </tr>
+{% endfor %}
+             </table>
+         </div>
+
+     </div>
+ </div>

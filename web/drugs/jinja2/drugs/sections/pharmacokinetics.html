@@ -1,0 +1,13 @@
+{#- Port of User/Drugs/front_end/Pharmacokinetics/section_pharmacokinetics.php. #}
+	<div class="card" style="margin-top:-10px">
+	    <div class="row" style="padding-left:15px; padding-right:15px" id="kinetics">
+	        <div class="card-content col-md-12">
+			<hr style="  border: 1px solid gray;">
+	            <h3 class="title"><b>
+	                    <font color="green">Pharmacokinetics</font>
+	                </b></h3>
+{% with rows=kinetics, heading_key='main_heading', heading_rule=true, experimental=false %}{% include 'drugs/sections/_heading_notes.html' %}{% endwith %}
+	        </div>
+
+	    </div>
+	</div>

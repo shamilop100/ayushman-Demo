@@ -1,0 +1,26 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/legal_status.php (query: drugs.search). #}
+{% block title %}LEGAL STATUS SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Legal Status</b></th>
+                                                    <th><b>Reference</b></th>
+                                                    <th><b>Part Used</b></th>
+                                             
+
+
+                                                    <th><b>Drug name</b></th>
+
+                                                {% endblock %}
+{% block cells %}
+
+                                                    <td>{{ row.legal_status }}</td>
+                                                    <td>{{ row.refrence }}</td>
+                                                    <td>{{ row.parts_used }}</td>
+                                                   
+
+
+
+                                                    <td><a
+                                                            href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}"><b>{{ row.NAME_DRUG }}</b></a>
+                                                    </td>
+                                                {% endblock %}

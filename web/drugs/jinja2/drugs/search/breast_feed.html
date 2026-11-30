@@ -1,0 +1,14 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/breast_feed.php (query: drugs.search). #}
+{% block title %}BREAST FEEDING  SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>	Breast Feeding Category</b></th>
+                                                    <th><b>Drug name</b></th>
+                                                   
+                                                {% endblock %}
+{% block cells %}
+                                                    
+                                                    <td>{{ row.sub_heading }}</td>
+                                                    <td ><a href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}">{{ row.DRUG_NAME }}</a></td>
+                                                    
+                                                {% endblock %}

@@ -1,0 +1,188 @@
+"""Run the PHP site and the Django site side by side and compare their pages (decision Q10).
+
+``Servers`` starts both on free ports with a shared, temporary PHP session folder that already holds a logged-in
+subscriber session (no password needed), so both see the same login. ``canonical`` turns a page into a list of
+tokens that ignores what a browser ignores: whitespace, comments, attribute order and quoting, and entity spelling.
+PHP's own notices and warnings (``display_errors = On`` prints them into the page) are removed first and counted:
+they are PHP bugs, not content.
+"""
+import contextlib
+import html.parser
+import os
+import re
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+DEMO = Path(__file__).resolve().parents[2]
+PHP = DEMO / 'tools' / 'php' / 'php.exe'
+PYTHON = Path(sys.executable)
+USER_AGENT = 'ayushman-parity-test'
+SESSION_ID = 'parityrun0001'
+
+PHP_MESSAGE = re.compile(r'<br />\s*<b>(Notice|Warning|Deprecated|Fatal error|Parse error)</b>:.*?'
+                         r'on line <b>\d+</b><br />\s*', re.S)
+
+
+def free_port():
+    with contextlib.closing(socket.socket()) as sock:
+        sock.bind(('127.0.0.1', 0))
+        return sock.getsockname()[1]
+
+
+def php_session_file(folder, roles=(2,), client_ip='127.0.0.1', user_agent=USER_AGENT, session_id=SESSION_ID):
+    """A PHP session as backend_login.php + create_session() leave it."""
+    def s(text):
+        return 's:%d:"%s";' % (len(text.encode('utf-8')), text)
+    role_items = ''.join('i:%d;i:%d;' % (i, role) for i, role in enumerate(roles))
+    data = ('login_id|%suer_id|i:1;CLIENT_IP|%sUSER_AGENT|%sUSER_ROLES|a:%d:{%s}'
+            % (s('parity'), s(client_ip), s(user_agent), len(roles), role_items))
+    path = Path(folder) / ('sess_' + session_id)
+    path.write_bytes(data.encode('utf-8'))
+    return path
+
+
+class Response:
+    def __init__(self, status, headers, body):
+        self.status, self.headers, self.body = status, headers, body
+
+    @property
+    def text(self):
+        return self.body.decode('utf-8', 'replace')
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def fetch(base, path, data=None, cookie=True, user_agent=USER_AGENT):
+    headers = {'User-Agent': user_agent}
+    if cookie:
+        headers['Cookie'] = 'PHPSESSID=' + SESSION_ID
+    body = urllib.parse.urlencode(data).encode() if data is not None else None
+    if body is not None:
+        headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    request = urllib.request.Request(base + path, data=body, headers=headers)
+    try:
+        with OPENER.open(request, timeout=60) as response:
+            return Response(response.status, response.headers, response.read())
+    except urllib.error.HTTPError as error:
+        return Response(error.code, error.headers, error.read())
+
+
+class Servers:
+    """The PHP site (as start.ps1 runs it) and Django in front of another PHP instance, sharing one session folder."""
+
+    def __init__(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='ayushman-parity-')
+        self.sessions = Path(self.tmp.name)
+        self.php_port, self.django_port = free_port(), free_port()
+        self.php = 'http://127.0.0.1:%d' % self.php_port
+        self.django = 'http://127.0.0.1:%d' % self.django_port
+        self.procs = []
+
+    def __enter__(self):
+        php_session_file(self.sessions)
+        admin = DEMO / 'admin'
+        self.procs.append(subprocess.Popen(
+            [str(PHP), '-c', str(DEMO / 'tools' / 'php' / 'php.ini'),
+             '-d', 'auto_prepend_file=%s' % (admin / 'demo_guard.php'),
+             '-d', 'session.save_path=%s' % self.sessions,
+             '-S', '127.0.0.1:%d' % self.php_port, '-t', str(admin), str(admin / 'router.php')],
+            cwd=str(admin), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        env = dict(os.environ, AYUSHMAN_PHP_UPSTREAM='127.0.0.1:%d' % self.php_port,
+                   AYUSHMAN_PHP_SESSION_DIR=str(self.sessions), PYTHONUNBUFFERED='1')
+        self.procs.append(subprocess.Popen(
+            [str(PYTHON), 'manage.py', 'runserver', '--noreload', '--nothreading', '127.0.0.1:%d' % self.django_port],
+            cwd=str(DEMO / 'web'), env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        for base in (self.php, self.django):
+            self._wait(base)
+        return self
+
+    def _wait(self, base):
+        deadline = time.time() + 30
+        while time.time() < deadline:
+            try:
+                fetch(base, '/robots.txt', cookie=False)
+                return
+            except OSError:
+                time.sleep(0.2)
+        raise RuntimeError('server did not start: ' + base)
+
+    def __exit__(self, *exc):
+        for proc in self.procs:
+            proc.terminate()
+        for proc in self.procs:
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        self.tmp.cleanup()
+
+
+class _Tokens(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tokens = []
+        self.text = []
+
+    def _flush(self):
+        text = ' '.join(''.join(self.text).split())
+        if text:
+            self.tokens.append('TEXT ' + text)
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        self._flush()
+        attrs = sorted((name, ' '.join((value or '').split())) for name, value in attrs)
+        self.tokens.append('<%s %s>' % (tag, ' '.join('%s=%r' % pair for pair in attrs)))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        self._flush()
+        self.tokens.append('</%s>' % tag)
+
+    def handle_data(self, data):
+        self.text.append(data)
+
+    def handle_decl(self, decl):
+        self._flush()
+        self.tokens.append('<!%s>' % decl.lower())
+
+    def close(self):
+        super().close()
+        self._flush()
+
+
+def strip_php_messages(page):
+    """The page without PHP's notices/warnings, and how many there were."""
+    return PHP_MESSAGE.subn('', page)
+
+
+def canonical(page):
+    parser = _Tokens()
+    parser.feed(page)
+    parser.close()
+    return parser.tokens
+
+
+def difference(php_page, django_page, context=6, limit=60):
+    """'' when the pages are the same; otherwise a readable diff of their tokens."""
+    import difflib
+    a, b = canonical(php_page), canonical(django_page)
+    if a == b:
+        return ''
+    lines = list(difflib.unified_diff(a, b, 'php', 'django', n=context, lineterm=''))
+    return '\n'.join(lines[:limit])

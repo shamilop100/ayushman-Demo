@@ -1,0 +1,27 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/food_form_used.php (query: drugs.search). #}
+{% block title %}FOOD FORM USED SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Food Form Used</b></th>
+                                                    <th><b>Name of Product</b></th>
+                                                    <th><b>Part Used</b></th>
+                                                    <th><b> Company Name</b></th>
+
+                                                    <th><b>Drug name</b></th>
+
+                                                {% endblock %}
+{% block cells %}
+
+                                                    <td>{{ row.food_form_used }}</td>
+                                                    <td>{{ row.name_of_product }}</td>
+
+
+                                                    <td>{{ row.parts_used }}</td>
+                                                    <td>{{ row.company_name }}</td>
+                                                  
+                                                   
+                                                    
+                                                    <td><a
+                                                            href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}"><b>{{ row.NAME_DRUG }}</b></a>
+                                                    </td>
+                                                {% endblock %}

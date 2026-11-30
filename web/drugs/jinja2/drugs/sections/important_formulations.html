@@ -1,0 +1,57 @@
+{#- Port of User/Drugs/front_end/Important_Formulations/section_Important_formulations.php. PHP also printed each
+    formulation name before its table row (echo $formul_name = ...); kept, so the page stays the same. #}
+{% set systems = [(0, '<font color="green">Ayurveda</font>'), (1, '<font color="#6e613c">Homeopathy</font>'),
+                  (2, '<font color="black">Siddha</font>'), (3, '<font color="#39364d">Unani</font>'),
+                  (4, '<font color="#919cbf">Allopathic</font>'), (5, '<font color="#7dd49b">Traditional Chinese Medicine</font>'),
+                  (6, '<font color="#0af25a">Western Herbal Medicine</font>')] %}
+<div class="card" style="margin-top:-10px">
+    <div class="row" style="padding-left:15px; padding-right:15px" id="important">
+        <div class="card-content col-md-12">
+            <h3 class="title"><b>
+                    <font color="green">Important Formulations</font>
+                </b></h3>
+
+            <table class="table table-bordered data_table_" style="width:100%">
+                <thead class="text-success" bgcolor="#e0ffe0">
+                    <td width="5%" align="center"><b>SLNO</b></td>
+                    <th><b>Formulation Name</b></th>
+                    <th><b>Common Name</b></th>
+                    <th><b>Part Used</b></th>
+                    <th><b>System of Medicine</b></th>
+                    <th><b>Dosage Form Under</b></th>
+                    <th><b> Dosage Form SOM</b></th>
+                    <th><b>Reference</b></th>
+
+
+                    <th width="5%" align="center"><b>Notes</b></th>
+
+                </thead>
+                <tbody>
+{% for row in formulations %}{{ row.formulation }}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                        <a href="../../Formulas/front_end/formulas.php?id={{ row.FORMULA_ID }}">
+                        <font color="green">{{ row.formulation }}</font></a>
+
+
+                        <b>
+
+                            </b> </td>
+                        <td>{{ row.NAME_DRUG }}</td>
+                        <td>{{ row.parts_used }}</td>
+                        <td>{% set ns = namespace(done=false) %}{% for value, html in systems %}{% if not ns.done and eq(row.system_of_medicine, value) %}{{ html }}{% set ns.done = true %}{% endif %}{% endfor %}{% if not ns.done %}<font color="#e08dce">Other</font>{% endif %}</td>
+                        <td>{{ row.dosage_form_under }}</td>
+                        <td>{{ row.dosage_form_som }}</td>
+                        <td>{{ row.refrence }}</td>
+                        <td>
+                         {% with note_row=row %}{% include 'drugs/sections/_note_icon.html' %}{% endwith %}
+                        </td>
+
+                    </tr>
+{% endfor %}
+            </table>
+        </div>
+
+    </div>
+</div>

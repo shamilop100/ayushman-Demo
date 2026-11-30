@@ -1,0 +1,35 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/medical_uses.php (query: drugs.search). #}
+{% block title %}MEDICAL USES SEARCH{% endblock %}
+{% block head %}
+                                                <th><b>Classical / Phrmacological</b></th>
+                                                    <th><b>Type</b></th>
+                                                    <th><b>Diseases/Action</b></th>
+                                                    <th><b>Diseases Condition</b></th>
+                                                    <th><b>Drug Name</b></th>
+                                                    <th><b>Parts Used</b></th>
+                                                    <th><b>ROA</b></th>
+                                                    <th><b>Dosage Form</b></th>
+                                                    <th><b>Dosage</b></th>
+                                                    <th><b>Reference</b></th>
+                                                    <th><b>Reliability</b></th>
+                                                {% endblock %}
+{% block cells %}
+                                                <td>{% if eq(row.DMU_USE_TYPE, 0) %}Classical Indications{% else %}Pharmacological Action{% endif %}</td>
+                                                    <td>{% if eq(row.DMU_TYPE, 0) %}Theraputic Action{% elif eq(row.DMU_TYPE, 1) %}In Disease{% else %}In Signs &
+                            Sypmtoms{% endif %}
+
+                                                    </td>
+                                                    <td>{{ row.DMU_DISEASE }}</td>
+                                                    <td>{{ row.DMU_CONDITION }}</td>
+                                                    <td><a
+                                                            href="../../drugs/front_end/drugs.php?id={{ row.DMU_SINGLE_DRUG_ID }}"><b>{{ row.DRUG_NAME }}</b></a>
+                                                    </td>
+
+                                                    <td>{{ row.part }}</td>
+                                                    <td>{{ row.DMU_ROA }}</td>
+                                                    <td>{{ row.DMU_DOSAGE_FORM }}</td>
+                                                    <td>{{ row.DMU_DOSAGE }}</td>
+                                                    <td>{{ row.DMU_REFRENCE }}</td>
+                                                    <td>{{ row.EFF_EFFICENCY }}</td>
+                                                {% endblock %}

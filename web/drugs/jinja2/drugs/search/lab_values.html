@@ -1,0 +1,28 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/lab_values.php (query: drugs.search). #}
+{% block title %}LAB VALUES SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Type</b></th>
+                                                    <th><b>Part Used</b></th>
+                                                    <th><b>Test For</b></th>
+                                                    <th><b>Test Name</b></th>
+                                                    <th><b>Reference value / Range</b></th>
+
+
+                                                    <th><b>Drug name</b></th>
+
+                                                {% endblock %}
+{% block cells %}
+
+                                                    <td>{{ row.type }}</td>
+                                                    <td>{{ row.part_used }}</td>
+                                                    <td>{{ row.test_for }}</td>
+                                                    <td>{{ row.test_name }}</td>
+                                                    <td>{{ row.refrence_value }}</td>
+
+
+
+                                                    <td><a
+                                                            href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}"><b>{{ row.NAME_DRUG }}</b></a>
+                                                    </td>
+                                                {% endblock %}

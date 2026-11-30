@@ -1,0 +1,179 @@
+"""The public Drug pages (port of ``admin/User/Drugs/``).
+
+Each view runs the PHP page's queries (``drugs.sql``, copied unchanged) and renders a template that mirrors the PHP
+page's HTML. The comparison tests (``tests/web``) check that every page gives the same HTML as the PHP page.
+"""
+from django.http import HttpResponseRedirect
+from django.shortcuts import render
+
+from legacy import db
+from legacy.notes import notes_context
+from legacy.php import php_eq, php_intval, php_str
+from legacy.session import user_page
+
+from . import sql
+
+NAME_LANGUAGES = range(7)  # 0 common, 1 scientific, 2 Sanskrit, 3 Hindi, 4 Urdu, 5 Tamil, 6 Malayalam
+
+
+def drugs_index(request):
+    """``User/Drugs/index.php``: a redirect, with no login check."""
+    return HttpResponseRedirect('./front_end/index.php')
+
+
+@user_page
+def drug_list(request):
+    """``User/Drugs/front_end/index.php``: every visible Drug."""
+    return render(request, 'drugs/index.html', {'drugs': db.rows(sql.INDEX__QUERY_SELECT)})
+
+
+def _lab_value_groups(found):
+    """``section_lab_values.php``: rows grouped by ``type`` as PHP's while loop groups them; each group is shown with
+    the ``index_sort`` of its last row, and only its rows with that ``index_sort`` until the first other one."""
+    groups = []
+    data, main_type, index_sort = [], '', 0
+    for row in found:
+        if php_eq(main_type, ''):
+            main_type = row['type']
+            data.append(row)
+            index_sort = row['index_sort']
+        elif php_eq(main_type, row['type']):
+            data.append(row)
+            index_sort = row['index_sort']
+        else:
+            groups.append((data, index_sort))
+            main_type = row['type']
+            index_sort = row['index_sort']
+            data = [row]
+    groups.append((data, index_sort))
+    tables = []
+    for data, index_sort in groups:
+        shown, started = [], False
+        for row in data:
+            if php_eq(row['index_sort'], index_sort):
+                shown.append(row)
+                started = True
+            elif started:
+                break
+        tables.append(shown)
+    return tables
+
+
+def _index_sort_rows(found, index_sort):
+    """``pharmacodynamics_table`` / ``pharmacovigilance_table``: the rows with this ``index_sort``, up to the first row
+    with another one after them."""
+    shown, started = [], False
+    for row in found:
+        if php_eq(row['index_sort'], index_sort):
+            shown.append(row)
+            started = True
+        elif started:
+            break
+    return shown
+
+
+def _index_sort_all(found, index_sort):
+    """``pharmacodynamics_discription`` / ``pharmacovigilance_discription``: every row with this ``index_sort``."""
+    return [row for row in found if php_eq(row['index_sort'], index_sort)]
+
+
+@user_page
+def drug_page(request):
+    """``User/Drugs/front_end/drugs.php?id=``: one Drug and all its sections."""
+    raw_id = request.GET.get('id')
+    drug_id = php_intval(raw_id)
+    context = notes_context(request)
+    if db.one(sql.DRUGS__QUERY_VISIBLE_DRUG, [drug_id]) is None:
+        return render(request, 'drugs/not_found.html', context)
+    text_id = '' if raw_id is None else raw_id
+
+    def count(found):
+        return len(found)
+
+    parts_used = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_PARTS_USED, [drug_id])
+    natural_content = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_DRUG___NATURAL_CONTENT, [drug_id])
+    medical_uses = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_DRUG___MEDICAL_USES, [drug_id])
+    experimental = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_EXP, [text_id])
+    clinical = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___CLINICAL_PHARMACOLOGY, [drug_id])
+    basic = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___BASIC_PHARMACOLOGY, [drug_id])
+    kinetics = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___PHARMACOKINETICS, [drug_id])
+    dynamics = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___PHARMACODYNAMICS, [drug_id])
+    vigilance_count = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___PHARMACOVIGILANCE, [drug_id])
+    dosage_form = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___DOSAGE_FORM, [drug_id])
+    food_form = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___FOOD_FORM_USED, [drug_id])
+    formulations = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_IMPORTANT_FORMULATIONS, [drug_id])
+    lab_values_count = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_DRUG___LAB_VALUES, [drug_id])
+    legal_status = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_LEGAL_STATUS, [drug_id])
+
+    context.update(
+        row_single_drug=db.one(sql.DRUGS__ROW_SINGLE_DRUG, [text_id]) or {},
+        parts_used=parts_used, experimental=experimental, clinical=clinical, basic=basic, kinetics=kinetics,
+        dosage_form=dosage_form, food_form=food_form, legal_status=legal_status,
+        n_parts_used=count(parts_used), n_natural_content=count(natural_content),
+        n_medical_uses=count(medical_uses), n_experimental=count(experimental), n_clinical=count(clinical),
+        n_basic=count(basic), n_kinetics=count(kinetics), n_dynamics=count(dynamics),
+        n_vigilance=count(vigilance_count), n_dosage_form=count(dosage_form), n_food_form=count(food_form),
+        n_formulations=count(formulations), n_lab_values=count(lab_values_count), n_legal_status=count(legal_status),
+    )
+
+    # General Details
+    context['names'] = [db.rows(sql.SECTION_GENERAL_DRUGS__QRY_NAMES, [str(language), text_id])
+                        for language in NAME_LANGUAGES]
+    context['general_notes'] = db.rows(sql.SECTION_GENERAL_DRUGS__STMT_SELCT_GENERAL_NOTES,
+                                       ['drug___single_drug', drug_id, 'SINGLE DRUG NOTES'])
+
+    # Natural Contents
+    if context['n_natural_content'] != 0:
+        context['natural_strength'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CNSTRENGTH, [drug_id])
+        context['natural_nutrients'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CN, [drug_id])
+        context['natural_phyto'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_, [drug_id])
+
+    # Medical Uses
+    if context['n_medical_uses'] != 0:
+        three = [drug_id, drug_id, drug_id]
+        context['medical_classical'] = db.rows(sql.SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS, three)
+        context['medical_pharmacological'] = db.rows(sql.SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS_OTHER,
+                                                     three)
+        context['medical_notes'] = db.rows(sql.SECTION_MEDICAL_USERS__STMT_SELCT_GENERAL_NOTES,
+                                           ['drug___medical_uses', drug_id, 'MEDICAL USES NOTES'])
+
+    # Pharmacodynamics: 1, 6 and 7 are tables, the others descriptions
+    if context['n_dynamics'] != 0:
+        available = [row['index_sort'] for row in dynamics]
+        blocks = []
+        for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+            if not any(php_eq(value, index_sort) for value in available):
+                continue
+            if index_sort in (1, 6, 7):
+                blocks.append(('table', _index_sort_rows(dynamics, index_sort)))
+            else:
+                blocks.append(('description', _index_sort_all(dynamics, index_sort)))
+        context['dynamics_blocks'] = blocks
+
+    # Pharmacovigilance: the section runs its own query (ordered by index_sort only)
+    if context['n_vigilance'] != 0:
+        vigilance = db.rows(sql.SECTION_PHARMACOVIGILANCE__QUERY_SELECT_EXP, [drug_id])
+        available = [row['index_sort'] for row in vigilance]
+        blocks = []
+        for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
+            if not any(php_eq(value, index_sort) for value in available):
+                continue
+            if index_sort in (0, 3, 4, 5, 6):
+                blocks.append(('table', _index_sort_rows(vigilance, index_sort)))
+            else:
+                blocks.append(('description', _index_sort_all(vigilance, index_sort)))
+        context['vigilance_blocks'] = blocks
+
+    # Important Formulations: each links to the formula with that exact name
+    if context['n_formulations'] != 0:
+        for row in formulations:
+            found = db.one(sql.SECTION_IMPORTANT_FORMULATIONS__FORMULA_ID, [php_str(row['formulation'])])
+            row['FORMULA_ID'] = found['id'] if found else None
+        context['formulations'] = formulations
+
+    # Lab Values
+    if context['n_lab_values'] != 0:
+        context['lab_tables'] = _lab_value_groups(db.rows(sql.SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES,
+                                                          [drug_id]))
+
+    return render(request, 'drugs/drug.html', context)

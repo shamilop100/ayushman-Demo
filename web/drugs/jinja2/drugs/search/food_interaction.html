@@ -1,0 +1,14 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/food_interaction.php (query: drugs.search). #}
+{% block title %}FOOD INTERACTION  SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Food Interactions</b></th>
+                                                    <th><b>Drug name</b></th>
+                                                   
+                                                {% endblock %}
+{% block cells %}
+                                                    
+                                                    <td>{{ row.sub_heading }}</td>
+                                                    <td ><a href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}">{{ row.DRUG_NAME }}</a></td>
+                                                    
+                                                {% endblock %}

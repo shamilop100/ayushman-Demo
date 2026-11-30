@@ -1,0 +1,104 @@
+{#- Port of User/Drugs/front_end/General_drugs/section_general_drugs.php. names[0..6]: common, scientific, Sanskrit,
+    Hindi, Urdu, Tamil, Malayalam. #}
+{% macro name_cells(rows) %}{% for row in rows %}{% if ne(row.name, "") %}{{ row.name }}
+                                &nbsp;&nbsp;&nbsp;
+                                <br />
+                                {% endif %}{% endfor %}{% endmacro %}
+{% set labels = ['Common Names', 'Scientific Names', 'Sanskrit Names', 'Hindi Names', 'Urdu Names', 'Tamil Names', 'Malayalam Names'] %}
+<div class="row" id="general">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header" data-background-color="green">
+
+                <h2 class="title"><b>{{ row_single_drug.drug_Name }}</b></h2>
+            </div>
+
+
+            <div class="card-content col-md-4">
+                <div class="row" style="padding-left:15px; padding-right:15px">
+                    <div class="col-md-12">
+
+                        <img src="{{ ROOT_URI_IMG }}/{{ row_single_drug.icon_Image }}"
+                            width=100% onclick="image_view(this,'{{ row_single_drug.image_tag }}');"/>
+
+                    </div>
+
+                </div>
+                <br>
+                <div class="row" style="padding-left:15px; padding-right:15px">
+                    <p>
+                        <font color="green"><b>Origin </b></font>: {{ row_single_drug.origin }}
+                    </p>
+                    {% if ne(row_single_drug.family_Name, "") %}<p>
+                        <font color="green"><b>Family </b></font>: {{ row_single_drug.family_Name }}
+                    </p>{% endif %}
+                </div>
+
+
+                <hr>
+            </div>
+
+
+            <div class="card-content col-md-8">
+                <table class="table" width="100%" cellspacing="0">
+                    <tbody>
+{% for rows in names %}{% if rows|length != 0 %}
+                        <tr>
+                            <td><b>
+                                    <font color="green">{{ labels[loop.index0] }}</font>
+                                </b></td>
+                            <td>:</td>
+                            <td align="left">{{ name_cells(rows) }}
+
+                            </td>
+
+                        </tr>
+{% endif %}{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row" style="padding-left:15px; padding-right:15px">
+                <div class="card-content col-md-12">
+                    {% set state = namespace(main_heading="") %}{% for row_gen_notes in general_notes %}{% if ne(state.main_heading, row_gen_notes.heading) %}
+
+<h4><b>
+<font color="green">{{ row_gen_notes.heading }}</font>
+</b></h4>
+
+{% set state.main_heading = row_gen_notes.heading %}{% endif %}
+                    <table class="table" id="dataTable" width="100%" cellspacing="0">
+                        <tbody>
+                            <tr>
+                                <td width="80%">
+                                    <p align="justify">{% if ne(row_gen_notes.notes, "") %}{{ row_gen_notes.notes }}{% endif %}</p>
+                                </td>
+                                {% if ne(row_gen_notes.photo, "") %}{% if ne(row_gen_notes.photo, "") and ne(row_gen_notes.photo, "../images/No_Image.png") %}
+                                    <td width="10%">
+                                    <img src="{{ ROOT_URI_IMG }}/{{ row_gen_notes.photo }}"
+                                        style="width:100px;" onclick="image_view(this,'{{ row_gen_notes.photo_tag }}');"/>
+                                        </td>
+                                    {% endif %}{% endif %}
+
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>{% endfor %}</p>
+
+
+                </div>
+            </div>
+
+        </div>
+
+
+
+
+        <div>
+
+        </div>
+    </div>
+
+
+
+</div>

@@ -1,0 +1,52 @@
+{#- Port of User/Drugs/front_end/Dosage_Forms/section_dosage_form.php (its "Part Used" column shows the Drug name and
+    "Common Name" the part used, as in PHP). #}
+<div class="card" style="margin-top:-10px">
+    <div class="row" style="padding-left:15px; padding-right:15px" id="dosage">
+        <div class="card-content col-md-12">
+            <h3 class="title"><b>
+                    <font color="green">Dosage Forms</font>
+                </b> </h3>
+
+            <table class="table table-bordered data_table_" style="width:100%">
+                <thead class="text-success" bgcolor="#e0ffe0">
+                    <th><strong>SLNO</strong></th>
+                    <th><strong>Part Used</strong></th>
+                    <th><strong>Common Name</strong></th>
+                    <th><strong>Brand Name</strong></th>
+                    <th><strong>Content Specification</strong></th>
+                    <th><strong>Company</strong></th>
+                    <th><strong>Dosage Form</strong></th>
+                    <th><strong>Form Used Inside</strong></th>
+                    <th><strong>ROA</strong></th>
+                    <th><strong>Dosage</strong></th>
+                    <th><strong>Uses</strong></th>
+                    <th><strong>Notes</strong></th>
+
+                </thead>
+                <tbody>
+{% for row in dosage_form %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ row.NAME_DRUG }} </td>
+                        <td>{{ row.part_used }}</td>
+                        <td>{{ row.brand_name }}</td>
+                        <td>{{ row.content_specification }}</td>
+                        <td>{{ row.company }}</td>
+                        <td><b>{{ row.dosage_form }}</b> </td>
+                        <td>{{ row.form_used_inside }}</td>
+                        <td>{{ row.roa }}</td>
+                        <td>{{ row.dosage }}</td>
+                        <td>{{ row.uses }}</td>
+
+
+                        <td>
+                          {% with note_row=row %}{% include 'drugs/sections/_note_icon.html' %}{% endwith %}
+                        </td>
+
+                    </tr>
+{% endfor %}
+            </table>
+        </div>
+
+    </div>
+</div>

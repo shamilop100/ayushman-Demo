@@ -1,0 +1,17 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/langauge.php: one row per Drug with its names by language (rows built in
+    drugs.search.language_rows, as PHP's loop builds them). #}
+{% block title %}LANGAUGE SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Common Name</b></th>
+                                                    <th><b>Scientific Name</b></th>
+                                                    <th><b>Sanskrit Name</b></th>
+                                                    <th><b>Hindi Name</b></th>
+                                                    <th><b>Urudu Name</b></th>
+                                                    <th><b>Tamil Name</b></th>
+                                                    <th><b>Malayalam Name</b></th>
+                                                    <th><b>Drug Name</b></th>
+
+
+                                                {% endblock %}
+{% block cells %}{% for name in row.names %}<td>{{ name }}</td>{% endfor %}<td><b><a href='../../drugs/front_end/drugs.php?id={{ row.drug_id }}'>{{ row.DRUG_NAME }}</b></a></td>{% endblock %}

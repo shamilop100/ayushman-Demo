@@ -1,0 +1,14 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/site_of_theraputi_action.php (query: drugs.search). #}
+{% block title %}SITE OF THERAPEUTIC ACTION  SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Site of therapeutic action</b></th>
+                                                    <th><b>Drug name</b></th>
+                                                   
+                                                {% endblock %}
+{% block cells %}
+                                                    
+                                                    <td>{{ row.sub_heading }}</td>
+                                                    <td ><a href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}">{{ row.DRUG_NAME }}</a></td>
+                                                    
+                                                {% endblock %}

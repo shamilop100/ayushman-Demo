@@ -1,0 +1,12 @@
+{#- Port of User/Drugs/front_end/Pharmacodynamics/section_pharmacodynamics.php. #}
+ <div class="card" style="margin-top:-10px">
+     <div class="row" style="padding-left:15px; padding-right:15px" id="dynamics">
+         <div class="card-content col-md-12">
+             <h3 class="title"><b>
+                     <font color="green">Pharmacodynamics</font>
+                 </b></h3>
+{% with blocks=dynamics_blocks %}{% include 'drugs/sections/_index_sort_blocks.html' %}{% endwith %}
+         </div>
+
+     </div>
+ </div>

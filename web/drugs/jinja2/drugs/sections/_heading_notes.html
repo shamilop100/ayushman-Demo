@@ -1,0 +1,30 @@
+{#- The shared body of the Experimental / Clinical / Basic Pharmacology and Pharmacokinetics sections: a green
+    heading when ``heading_key`` changes, then each row's heading, note and photo.
+    Variables: rows, heading_key, heading_rule (print an <hr> before each heading), experimental (PHP's experimental
+    section compares with "" instead of the previous heading, so it never prints a heading). #}
+{% set state = namespace(main_heading="") %}{% for row in rows %}{% if (experimental and ne(state.main_heading, "")) or (not experimental and ne(state.main_heading, row.get(heading_key))) %}{% if heading_rule %}
+                                       <hr style="  border: 1px solid gray;">{% endif %}
+	                <h4><b>
+	                        <font color="green">{{ row.get(heading_key) }}</font>
+	                    </b></h4>
+{% set state.main_heading = row.get(heading_key) %}{% endif %}
+	            <font color="black"><b>{{ row.heading }}</b></font>
+	            <table class="table" id="dataTable" width="100%" cellspacing="0">
+	                <tbody>
+	                    <tr>
+	                        <td width="80%">
+	                            <p align="justify">{{ row.notes }}</p>
+	                        </td>
+							{% if ne(row.photo, "") and ne(row.photo, "../images/No_Image.png") %}
+
+	                        <td width="10%">
+	                            <img src="{{ ROOT_URI_IMG }}/{{ row.photo }}" style="width:100px;" onclick="image_view(this,'{{ row.photo_tag }}');"/>
+	                        </td>
+							{% else %}{{ else_text }}{% endif %}
+
+
+	                    </tr>
+
+	                </tbody>
+	            </table>
+{% endfor %}

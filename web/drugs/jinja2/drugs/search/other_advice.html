@@ -1,0 +1,14 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/other_advice.php (query: drugs.search). #}
+{% block title %}OTHER ADVERSE DRUG REACTION  SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Other Adverse Drug Reaction</b></th>
+                                                    <th><b>Drug name</b></th>
+                                                   
+                                                {% endblock %}
+{% block cells %}
+                                                    
+                                                    <td>{{ row.sub_heading }}</td>
+                                                    <td ><a href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}">{{ row.DRUG_NAME }}</a></td>
+                                                    
+                                                {% endblock %}

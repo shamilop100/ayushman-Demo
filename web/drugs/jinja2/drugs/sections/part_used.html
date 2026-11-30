@@ -1,0 +1,59 @@
+{#- Port of User/Drugs/front_end/Part_used/section_part_used.php. #}
+ <div class="card" style="margin-top:-10px">
+     <div class="row" style="padding-left:15px; padding-right:15px" id="parts">
+         <div class="card-content col-md-12">
+             <h3 class="title"><b>
+                     <font color="green">Parts Used</font>
+                 </b></h3>
+
+             {% set state = namespace(ref_ref_id=0) %}{% for row_part_used in parts_used %}
+             <div id="part_used_detailes">
+
+                 {% if ne(row_part_used.ref_id, state.ref_ref_id) %}{% set state.ref_ref_id = row_part_used.ref_id %}
+                 <h4><b>
+                         <font color="green">{{ row_part_used.part }}</font>
+                     </b>
+
+
+                     {% if ne(row_part_used.part, " ") and ne(row_part_used.name_of_partUsed, " ") %}
+                     -
+                     {% endif %}
+
+                     {{ row_part_used.name_of_partUsed }}</h4>
+
+
+                 <b>
+                     <font color="green">{{ row_part_used.property_partUsed }}</font>
+                 </b>
+
+                 {% endif %}
+                 <font color="black"><b>{{ row_part_used.heading }}</b></font>
+                 <table class="table" id="dataTable" width="100%" cellspacing="0">
+                     <tbody>
+                         <tr>
+                             <td width="80%">
+                                 <p align="justify">{{ row_part_used.notes }}</p>
+                             </td>
+                             {% if ne(row_part_used.photo, "") and ne(row_part_used.photo, "../images/No_Image.png") %}
+
+                             <td width="10%">
+                                 <img src="{{ ROOT_URI_IMG }}/{{ row_part_used.photo }}"
+                                     style="width:100px;"
+                                     onclick="image_view(this,'{{ row_part_used.photo_tag }}');" />
+                             </td>
+
+                             {% endif %}
+
+                         </tr>
+
+                     </tbody>
+                 </table>
+
+
+
+             </div>
+             {% endfor %}
+         </div>
+
+     </div>
+ </div>

@@ -1,0 +1,28 @@
+{% extends 'drugs/search_base.html' %}
+{#- Port of admin/User/Drugs/Search/natural_content.php (query: drugs.search). #}
+{% block title %}NATURAL CONTENT SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Type</b></th>
+                                                    <th><b>Category  </b></th>
+
+                                                    <th><b>Nutrient / Phytochemical</b></th>
+                                                    <th><b>Parts Used</b></th>
+                                                    <th><b>Range/Value</b></th>
+                                                    <th><b>Family</b></th>
+                                                    <th><b>Drug name</b></th>
+
+                                                {% endblock %}
+{% block cells %}
+                                                    <td>{% if eq(row.type, 0) %}Major Nutrients{% else %}Major Phyto Chemical{% endif %}</td>
+                                                    <td>{{ row.category }}{% if truthy(row.category) and ne(row.sub_category, '') %}-{% endif %}{% if ne(row.sub_category, '') %}{{ row.sub_category }}{% endif %}
+
+                                                    </td>
+                                                    <td>{{ row.phyto_chemical }}</td>
+                                                    <td>{{ row.parts_used }}</td>
+                                                    <td>{{ row.range_of_value }}</td>
+                                                    <td>{{ row.FAMILY }}</td>
+                                                    <td><a
+                                                            href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}">{{ row.DRUG }}</a>
+                                                    </td>
+
+                                                {% endblock %}

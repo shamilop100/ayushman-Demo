@@ -1,0 +1,7 @@
+{#- The note icon of a table row: shown when the row's note has a heading, text or photo (NOTE_EXIST = 1). #}
+{% if eq(note_row.NOTE_EXIST, 1) %}
+                        <a onclick="open_notes_modal({{ note_row.id }},'notes');"><i
+                                    class="fa fa-sticky-note-o" aria-hidden="true"
+                                    style='color:blue; cursor: pointer; font-size:15px;'></i>
+                            </a>
+{% endif %}

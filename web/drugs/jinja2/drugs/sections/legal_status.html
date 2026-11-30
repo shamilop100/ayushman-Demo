@@ -1,0 +1,40 @@
+{#- Port of User/Drugs/front_end/Legal_Status/section_legal_status.php. #}
+<div class="card" style="margin-top:-10px">
+    <div class="row" style="padding-left:15px; padding-right:15px" id="schedule">
+        <div class="card-content col-md-12">
+            <h3 class="title"><b>
+                    <font color="green">Legal Status</font>
+                </b></h3>
+
+            <table class="table table-bordered data_table_" style="width:100%">
+                <thead class="text-success" bgcolor="#e0ffe0">
+                    <td width="10%" align="center"><b>SLNO</b></td>
+                    <th><b>Legal Status</b></th>
+                    <th><b>Reference</b></th>
+                    <th><b>Common Name</b></th>
+                    <th><b>Part Used</b></th>
+
+
+                    <th width="5%" align="center"><b>Notes</b></th>
+
+                </thead>
+                <tbody>
+{% for row in legal_status %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><b>{{ row.legal_status }} </b></td>
+                        <td>{{ row.refrence }}</td>
+                        <td>{{ row.NAME_DRUG }}</td>
+                        <td>{{ row.parts_used }}</td>
+
+                        <td>
+                          {% with note_row=row %}{% include 'drugs/sections/_note_icon.html' %}{% endwith %}
+                        </td>
+
+                    </tr>
+{% endfor %}
+            </table>
+        </div>
+
+    </div>
+</div>

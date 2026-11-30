@@ -1,0 +1,348 @@
+{#- Port of admin/User/Drugs/front_end/drugs.php (queries: drugs.views.drug_page). #}
+{% include 'legacy/header.html' %}{% include 'legacy/modal_for_image_view.html' %}{% include 'legacy/modal_notes_view.html' %}
+<!--	link for boostrap modal-->
+
+<!------------------------------------------------------------------------------------------------------- 
+	link for boostrap modal-->
+
+<link href="css/index.css" rel="stylesheet" />
+
+
+<!-- link for tiny description -->
+
+<!-- link for multiselect dropdown -->
+<!-- <script src="../../../chosen/chosen.jquery.min.js"></script> -->
+<link href="../../../chosen/chosen.min.css" rel="stylesheet" />
+
+<link href="css/main.css" rel="stylesheet" />
+
+
+
+<script src="js/general_drugs.js"></script>
+
+
+
+
+
+
+
+
+
+<script src="../../../js/jquery-latest.js" type="text/javascript"></script>
+
+
+
+
+<style>
+h6 {
+    width: 100%;
+    text-align: center;
+    border-bottom: 1px solid #43a047;
+    line-height: 0.1em;
+    margin: 15px 0 15px;
+}
+
+h6 span {
+    background: #fff;
+    padding: 0 3px;
+}
+
+
+.lds-facebook {
+    display: inline-block;
+    position: relative;
+    width: 80px;
+    height: 80px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    position: fixed;
+    z-index: 10;
+}
+
+.lds-facebook div {
+    display: inline-block;
+    position: absolute;
+    left: 8px;
+    width: 16px;
+    background: #66bb6a;
+    animation: lds-facebook 1.2s cubic-bezier(0, 0.5, 0.5, 1) infinite;
+}
+
+.lds-facebook div:nth-child(1) {
+    left: 8px;
+    animation-delay: -0.24s;
+}
+
+.lds-facebook div:nth-child(2) {
+    left: 32px;
+    animation-delay: -0.12s;
+}
+
+.lds-facebook div:nth-child(3) {
+    left: 56px;
+    animation-delay: 0;
+}
+
+@keyframes lds-facebook {
+    0% {
+        top: 8px;
+        height: 64px;
+    }
+
+    50%,
+    100% {
+        top: 24px;
+        height: 32px;
+    }
+}
+body  {
+  background-image: url("../../../assets/img/back.jpg");
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+@media print {
+	nav * {display: none !important;}
+    
+    .main-menu{border-right: none !important;}
+     a[href]:after {
+    content: none !important;
+  }
+    }
+    
+</style>
+
+
+
+
+
+
+<body  >
+    <div class="" id="spin_image">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    <div class="centered    "> <img src="" style="margin-top: 25px;"></div>
+
+    <nav class="main-menu navbar-fixed-left navbar-absolute" style="width:250px; position:fixed">
+        <ul>
+            <li><a href="index.php"><i class="fa fa-home"></i><span class="nav-text">Home</span></a></li>
+            <li>
+                <hr>
+            </li>
+           
+            <li>
+
+            <a><i class="fa fa"></i><span class="nav-text" style="color:black";><b>{{ row_single_drug.drug_Name }}</b></span></a>
+                <hr>
+            </li>
+       
+            <li>
+
+                <a href="#general"><i class="fa fa-folder-open"></i><span class="nav-text">General Details</span></a>
+            </li>
+            {% if n_parts_used != 0 %}
+            <li>
+
+                <a href="#parts"><i class="fa fa-puzzle-piece"></i><span class="nav-text">Parts Used</span></a>
+            </li>     {% endif %}
+{% if n_natural_content != 0 %}
+            
+            <li>
+
+                <a href="#natural"><i class="fa fa-ellipsis-h"></i><span class="nav-text">Natural Contents</span></a>
+            </li>{% endif %}
+            {% if n_medical_uses != 0 %}
+          
+            <li>
+
+                <a href="#medical"><i class="fa fa-tasks"></i><span class="nav-text">Medical Uses </span></a>
+            </li>{% endif %}
+            {% if n_experimental != 0 %}
+            
+            <li>
+
+                <a href="#exp"><i class="fa fa-plus-square"></i><span class="nav-text">Exp.Pharmacology</span></a>
+            </li>{% endif %}
+            {% if n_clinical != 0 %}
+            <li>
+
+                <a href="#clinical"><i class="fa fa-plus-square-o"></i><span class="nav-text">Clinical
+                        Pharmacology</span></a>
+            </li>{% endif %}
+            {% if n_basic != 0 %}
+            
+            <li>
+
+                <a href="#basic"><i class="fa fa-check-square"></i><span class="nav-text">Basic Pharmacology</span></a>
+            </li>{% endif %}
+            {% if n_kinetics != 0 %}
+            <li>
+
+                <a href="#kinetics"><i class="fa fa-share-alt-square"></i><span
+                        class="nav-text">Pharmacokinetics</span></a>
+            </li>{% endif %}
+            {% if n_dynamics != 0 %}
+            
+            <li>
+
+                <a href="#dynamics"><i class="fa fa-share-alt"></i><span class="nav-text">Pharmacodynamics</span></a>
+            </li>{% endif %}
+            {% if n_vigilance != 0 %}
+            
+            <li>
+
+                <a href="#vigilance"><i class="fa fa-search-plus"></i><span
+                        class="nav-text">Pharmacovigilance</span></a>
+            </li>{% endif %}
+            {% if n_dosage_form != 0 %}
+            
+            <li>
+
+                <a href="#dosage"><i class="fa fa-braille"></i><span class="nav-text">Dosage Forms</span></a>
+            </li>{% endif %}
+            {% if n_food_form != 0 %}
+            
+            <li>
+
+                <a href="#food"><i class="fa fa-lemon-o"></i><span class="nav-text">Food Forms Used</span></a>
+            </li>{% endif %}
+            {% if n_formulations != 0 %}
+            
+            <li>
+
+                <a href="#important"><i class="fa fa-object-group"></i><span class="nav-text">Important
+                        Formulations</span></a>
+            </li>{% endif %}
+            {% if n_lab_values != 0 %}
+            
+            <li>
+
+                <a href="#heavy"><i class="fa fa-tag"></i><span class="nav-text">Lab Values</span></a>
+            </li>{% endif %}
+            {% if n_legal_status != 0 %}
+           
+            <li>
+
+                <a href="#schedule"><i class="fa fa-calendar-check-o"></i><span class="nav-text">Legal Status</span></a>
+            </li>{% endif %}
+        </ul>
+    </nav>
+    <div>
+        <div class="main-panel">
+            <div class="content" style="margin-top:-5px" id="print_id">
+
+
+                <!-- -------------------	section 	General Drugs ---------------------------->
+                {% include 'drugs/sections/general_drugs.html' %}
+
+                <!---------------------	section 	General Drugs  end---------------------------->
+                <!---------------------	section 	General Drugs ---------------------------->
+                {% if n_parts_used != 0 %}{% include 'drugs/sections/part_used.html' %}{% endif %}
+
+                <!---------------------	section 	General Drugs  end---------------------------->
+                <!---------------------	section 	Natural Content ---------------------------->
+                {% if n_natural_content != 0 %}{% include 'drugs/sections/natural_content.html' %}{% endif %}
+
+                <!---------------------	section 	Natural Content  end---------------------------->
+
+                <!---------------------	section 	medical users ---------------------------->
+                {% if n_medical_uses != 0 %}{% include 'drugs/sections/medical_uses.html' %}{% endif %}
+             
+                <!---------------------	section 	medical users end---------------------------->
+
+                <!---------------------	section 	Experimental Pharmacology ---------------------------->
+                {% if n_experimental != 0 %}{% include 'drugs/sections/experimental_pharmacology.html' %}{% endif %}
+                
+                <!---------------------	section 	Experimental Pharmacology end---------------------------->
+                <!---------------------	section 	Clinical Pharmacology ---------------------------->
+                {% if n_clinical != 0 %}{% include 'drugs/sections/clinical_pharmacology.html' %}{% endif %}
+
+                <!---------------------	section 	Clinical Pharmacology end---------------------------->
+                <!---------------------	section 	Basic Pharmacology ---------------------------->
+                {% if n_basic != 0 %}{% include 'drugs/sections/basic_pharmacology.html' %}{% endif %}
+
+                <!---------------------	section 	Basic Pharmacology end---------------------------->
+                <!---------------------	section 	Pharmacokinetics   ---------------------------->
+                {% if n_kinetics != 0 %}{% include 'drugs/sections/pharmacokinetics.html' %}{% endif %}
+
+                <!---------------------	section 	Pharmacokinetics  end---------------------------->
+                <!---------------------	section 	Pharmacodynamics ---------------------------->
+                {% if n_dynamics != 0 %}{% include 'drugs/sections/pharmacodynamics.html' %}{% endif %}
+
+                <!---------------------	section 	Pharmacodynamics  end---------------------------->
+                <!---------------------	section 	pharmaco vigilance Used ---------------------------->
+                {% if n_vigilance != 0 %}{% include 'drugs/sections/pharmacovigilance.html' %}{% endif %}
+
+                <!---------------------	section 	pharmaco vigilance  end-------------------------- -->
+                <!---------------------	section 	Dosage_Forms ---------------------------->
+                {% if n_dosage_form != 0 %}{% include 'drugs/sections/dosage_form.html' %}{% endif %}
+
+                <!---------------------	section 	Dosage_Forms  end-------------------------- -->
+                <!---------------------	section 	Food Form Used ---------------------------->
+                {% if n_food_form != 0 %}{% include 'drugs/sections/food_form.html' %}{% endif %}
+
+                <!---------------------	section 	Food Form Used  end-------------------------- -->
+                <!---------------------	section 	Important Formulations ---------------------------->
+                {% if n_formulations != 0 %}{% include 'drugs/sections/important_formulations.html' %}{% endif %}
+
+                <!---------------------	section 	Important Formulations  end-------------------------- -->
+
+                <!---------------------	section 	Lab Values ---------------------------->
+                {% if n_lab_values != 0 %}{% include 'drugs/sections/lab_values.html' %}{% endif %}
+
+                <!---------------------	section 	Lab Values  end-------------------------- -->
+
+                <!---------------------	section 	Legal Status---------------------------->
+                {% if n_legal_status != 0 %}{% include 'drugs/sections/legal_status.html' %}{% endif %}
+
+                <!---------------------	section Legal Status  end-------------------------- -->
+
+            </div>
+        </div>
+    </div>
+
+    <!-- for datatable -->
+    <script>
+    $(document).ready(function() {
+        $('.data_table_').DataTable();
+    });
+    </script>
+
+<!-- data table -->
+<link href="css/datatable_.css" rel="stylesheet">
+<link href="css/data_table.min.css" rel="stylesheet">
+    <script src="../../../vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="../../../vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+
+
+
+    <script>
+    $(document).on("click", ".open-AddBookDialog", function() {
+
+        var myBookId = $(this).data('id');
+        // alert(myBookId);
+        $("#modalAdd_description_partsUsed #ref_id").val(myBookId);
+
+
+    });
+
+    // section for multiple select 
+
+    $('.tokenize-sample-demo1').chosen({
+
+        width: "95%"
+    })
+    // ('multiple_demo');
+    </script>
+
+
+
+
+
+
+
+</body>
+{% include 'legacy/footer.html' %}

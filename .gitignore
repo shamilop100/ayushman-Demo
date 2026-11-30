@@ -14,3 +14,4 @@ admin/Admin/*/images/**
 .venv/
 __pycache__/
 .pytest_cache/
+.php-sessions/

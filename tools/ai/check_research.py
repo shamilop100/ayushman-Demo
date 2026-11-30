@@ -10,7 +10,8 @@ empty research target without a `searched` line; a name not written "<Latin> - <
 from a site that is not a name source; ticket 21's wording rules (banned words from
 ai_research/wording.json, one name per cell, natural content and formulation limits and order); an empty
 clinical pharmacology, pregnancy or breast-feeding category whose searched note does not name the required
-searches (ticket 22 round 2). Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
+searches (ticket 22 round 2); an animal/lab interaction without D1's label, a dosage form with a company, a brand
+or a second row of the same form (D6) (decision record 0001). Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
 
   .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject]
@@ -135,7 +136,9 @@ def check(file, state_path, library_path):
 
     # ticket 20: evidence level (and system) on medical uses, human evidence only; pharmacology blocks say
     # what they describe, interaction and pharmacovigilance rows name their item
-    for path, message in research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc):
+    # decision record 0001: D1 the animal/lab interaction label, D6 generic dosage forms, one per form
+    for path, message in (research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc)
+                          + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)):
         errors.append('%s: %s' % (path, message))
     # ticket 21: wording, one name per cell, count and order limits, name format
     problems = wording.count_problems(doc)

@@ -178,6 +178,54 @@ def pharmacology_block_problems(doc):
     return problems
 
 
+# Decision record 0001, D1: an interaction found only in animal or lab (in vitro) studies may be shown, with this
+# exact label in its note (the Notes column of the interaction table).
+ANIMAL_LAB_LABEL = 'Possible interaction, based on animal/lab study only'
+# words that say a note rests on animal or lab data; such an interaction note must carry the label
+ANIMAL_LAB_WORDS = regex.compile(r'(?<![\p{L}])(?:animals?|rats?|mice|mouse|rabbits?|dogs?|in[ -]vitro|in[ -]vivo|'
+                                 r'preclinical|laboratory|lab)(?![\p{L}])', regex.IGNORECASE)
+
+
+def interaction_label_problems(doc):
+    """Drug and food interaction notes (pharmacodynamics 6, 7) resting on animal or lab data without D1's exact label,
+    or with an older or misspelt form of it: (path, message)."""
+    problems = []
+    for i, row in enumerate(php.values(doc['pharmacodynamics'])):
+        if php.intval(row['index_sort']) not in INTERACTION_HEADINGS:
+            continue
+        for j, note in enumerate(php.values(row['notes'])):
+            text = php.trim(php.html_entity_decode(php.strip_tags(note['html'])))
+            if text == '' or ANIMAL_LAB_LABEL in text:
+                continue
+            path = 'pharmacodynamics[%d].notes[%d]' % (i, j)
+            if regex.search(r'(?:possible|potential)\s+interaction', text, regex.IGNORECASE) or ANIMAL_LAB_WORDS.search(text):
+                problems.append((path, 'an interaction based on animal or lab data must carry the exact label "%s" '
+                                       '(decision record 0001, D1)' % ANIMAL_LAB_LABEL))
+    return problems
+
+
+def dosage_form_problems(doc):
+    """D6: no company or brand names, every dosage form a generic product, one row per dosage form: (path, message)."""
+    from .clean import GENERIC_PRODUCT
+    problems = []
+    seen = {}
+    for i, row in enumerate(php.values(doc['dosage_forms'])):
+        path = 'dosage_forms[%d]' % i
+        if php.trim(row['company']) != '':
+            problems.append((path + '.company', 'leave company empty: no company names (decision record 0001, D6)'))
+        if php.trim(row['brand_name']) != GENERIC_PRODUCT:
+            problems.append((path + '.brand_name', 'write "%s", never a brand (decision record 0001, D6)' % GENERIC_PRODUCT))
+        form = php.strtolower(php.trim(row['dosage_form']))
+        if form != '' and form in seen:
+            problems.append((path, 'a second "%s" row (first: dosage_forms[%d]): one row per dosage form (decision record 0001, D6)'
+                             % (php.trim(row['dosage_form']), seen[form])))
+        seen.setdefault(form, i)
+    for i, row in enumerate(php.values(doc['food_forms'])):
+        if php.trim(row['company_name']) != '':
+            problems.append(('food_forms[%d].company_name' % i, 'leave company_name empty: no company names (decision record 0001, D6)'))
+    return problems
+
+
 def off_list_name_sources(names, allowlist):
     """Name sources that are not on the allowlist's name_sources: a list of (path, url)."""
     off = []

@@ -157,7 +157,7 @@
     },
 
     "dosage_forms": {
-      "description": "drug___dosage_form, notes: DOSAGE FORM.",
+      "description": "drug___dosage_form, notes: DOSAGE FORM. AI research (decision record 0001, D6): one row per dosage form, brand_name \"Generic product\", company empty; a company or shop page may confirm the form only and is never imported.",
       "type": "array",
       "items": {
         "type": "object",
@@ -165,9 +165,9 @@
         "required": ["part_used", "brand_name", "content_specification", "company", "dosage_form", "form_used_inside", "roa", "dosage", "uses_html", "evidence", "sources", "notes"],
         "properties": {
           "part_used": {"type": "string"},
-          "brand_name": {"type": "string"},
+          "brand_name": {"type": "string", "description": "AI research: always \"Generic product\" (D6); admin-entered rows keep theirs"},
           "content_specification": {"type": "string"},
-          "company": {"type": "string"},
+          "company": {"type": "string", "description": "AI research: always empty (D6)"},
           "dosage_form": {"type": "string"},
           "form_used_inside": {"type": "string"},
           "roa": {"type": "string"},
@@ -181,7 +181,7 @@
     },
 
     "food_forms": {
-      "description": "drug___food_form_used, notes: FOOD FORM USED.",
+      "description": "drug___food_form_used, notes: FOOD FORM USED. AI research: company_name empty, no brand names (D6).",
       "type": "array",
       "items": {
         "type": "object",

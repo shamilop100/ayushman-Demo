@@ -62,7 +62,7 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(worded(labelled(allowlisted(doc))))
+    return searched_for_empty(generic(worded(labelled(allowlisted(doc)))))
 
 
 # Ticket 21's name format, one name per row: "<Latin> - <native script>" (Manjista's admin names are mixed).
@@ -86,6 +86,18 @@ def worded(doc):
     for row in doc['natural_content']:
         if row['phyto_chemical'].startswith('Rubiarbonol'):
             row['phyto_chemical'] = 'Rubiarbonol A'
+    return doc
+
+
+def generic(doc):
+    """Decision record 0001, D6, on an admin-entered record: every dosage form a "Generic product" with no company,
+    and no food form company (Manjista's admin rows name brands and companies)."""
+    doc = copy.deepcopy(doc)
+    for row in doc['dosage_forms']:
+        row['brand_name'] = 'Generic product'
+        row['company'] = ''
+    for row in doc['food_forms']:
+        row['company_name'] = ''
     return doc
 
 

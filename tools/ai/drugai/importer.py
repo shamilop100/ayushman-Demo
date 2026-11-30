@@ -9,7 +9,7 @@ import regex
 
 from . import php
 from . import schema as drug_schema
-from .clean import allowlist_load, clean_document, has_section
+from .clean import PRODUCT_SECTIONS, allowlist_load, clean_document, has_section, on_product_page
 from .db import text_row
 from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
                      PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, RELIABILITY_EVIDENCE,
@@ -465,6 +465,10 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
 
     doc, blanked, core_supported, _ = clean_document(doc, allowlist)
     messages = ['%d claim(s) blanked (no allowlisted source)' % blanked] if blanked else []
+    for key in PRODUCT_SECTIONS:
+        for row in php.values(doc[key]):
+            # D6: a company or shop page only confirmed internally that the form exists; it never reaches the site
+            row['sources'] = [src for src in php.values(row['sources']) if not on_product_page(src, allowlist)]
 
     if php.trim(doc['drug']['scientific_name']) == '':
         result['outcome'] = 'not-enough-evidence'

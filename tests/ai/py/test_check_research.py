@@ -188,7 +188,8 @@ def test_pharmacology_blocks_say_what_they_describe(env):
     """ticket 20: every pharmacokinetics / pharmacodynamics / pharmacovigilance note starts with "Whole drug:" or
     "<phytochemical>:"; interaction rows (pharmacodynamics 6, 7) and pharmacovigilance rows name their item in sub_heading."""
     doc = well_sourced(manjista_as('Testblock', 'Testia blockii'))
-    note = {'heading': '', 'html': '<p>Cyperene: inhibits platelet aggregation in vitro.</p>', 'photo': '', 'photo_tag': '',
+    note = {'heading': '', 'html': '<p>Cyperene: inhibits platelet aggregation in vitro. Possible interaction, based on '
+                                    'animal/lab study only</p>', 'photo': '', 'photo_tag': '',
             'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/70/', 'label': 'PubMed'}]}
     doc['pharmacodynamics'].append({'heading': '', 'sub_heading': 'Warfarin', 'index_sort': 6, 'evidence': 'evidence-based',
                                     'sources': [], 'notes': [note]})
@@ -216,6 +217,81 @@ def test_pharmacology_blocks_say_what_they_describe(env):
     named['pharmacodynamics'][0]['notes'][0]['html'] = '<p>1,8-cineole: binds GABA-A receptors.</p>'
     code, out = env.check_cli(env.write('testia-blockii.json', named), env.state)
     assert code == 0, 'a phytochemical name with digits and a comma is a subject\n' + out
+
+
+
+def test_animal_lab_interactions_carry_the_label(env):
+    """Decision record 0001, D1: a drug or food interaction from animal or lab data may be shown, with the exact label
+    "Possible interaction, based on animal/lab study only" in its note."""
+    doc = well_sourced(manjista_as('Testlabel', 'Testia labelii'))
+    label = 'Possible interaction, based on animal/lab study only'
+
+    def interaction(html, index=6):
+        return {'heading': '', 'sub_heading': 'Anticoagulants', 'index_sort': index, 'evidence': 'evidence-based', 'sources': [],
+                'notes': [{'heading': '', 'html': html, 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/71/', 'label': 'PubMed'}]}]}
+    ok = copy.deepcopy(doc)
+    ok['pharmacodynamics'] += [interaction('<p>Whole drug: Mechanism: inhibited platelet aggregation in rats. %s</p>' % label),
+                               interaction('<p>Whole drug: Mechanism: raises the INR (case report).</p>'),
+                               interaction('<p>Whole drug: Mechanism: AChE inhibition in vitro. %s</p>' % label, 7)]
+    code, out = env.check_cli(env.write('testia-labelii.json', ok), env.state)
+    assert code == 0, 'labelled animal/lab interactions and a human one pass\n' + out
+
+    n = len(doc['pharmacodynamics'])
+    bad = copy.deepcopy(doc)
+    bad['pharmacodynamics'] += [interaction('<p>Whole drug: Mechanism: inhibited platelet aggregation in rats.</p>'),
+                                interaction('<p>Whole drug: Potential interaction (animal data): antiplatelet.</p>'),
+                                interaction('<p>Whole drug: AChE inhibition. Possible interaction based on lab study.</p>', 7)]
+    code, out = env.check_cli(env.write('testia-labelii.json', bad), env.state)
+    assert code == 1, 'animal/lab interactions without the exact label fail\n' + out
+    for i in range(n, n + 3):
+        assert 'pharmacodynamics[%d].notes[0]: an interaction based on animal or lab data' % i in out, (i, out)
+    other = copy.deepcopy(doc)
+    other['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: inhibited platelet aggregation in rats.</p>'
+    code, out = env.check_cli(env.write('testia-labelii.json', other), env.state)
+    assert 'must carry the exact label' not in out, 'only interaction headings (6, 7) need the label\n' + out
+
+
+def test_dosage_forms_are_generic(env):
+    """Decision record 0001, D6: no company or brand names, one row per dosage form."""
+    doc = well_sourced(manjista_as('Testform', 'Testia formii'))
+    code, out = env.check_cli(env.write('testia-formii.json', doc), env.state)
+    assert code == 0, 'generic dosage forms pass\n' + out
+    bad = copy.deepcopy(doc)
+    second = copy.deepcopy(bad['dosage_forms'][0])
+    second['dosage_form'] = ' ' + second['dosage_form'].upper()
+    bad['dosage_forms'][0].update(company='Testco', brand_name='Testbrand Powder')
+    bad['dosage_forms'].append(second)
+    bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Herbal tea', 'parts_used': 'Root', 'company_name': 'Testco',
+                          'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/94/', 'label': 'PubMed'}],
+                          'notes': []}]
+    code, out = env.check_cli(env.write('testia-formii.json', bad), env.state)
+    assert code == 1, 'a company, a brand or a second row of the same form fails\n' + out
+    assert 'dosage_forms[0].company: leave company empty' in out, out
+    assert 'dosage_forms[0].brand_name: write "Generic product"' in out, out
+    assert 'dosage_forms[1]: a second' in out and 'one row per dosage form' in out, out
+    assert 'food_forms[0].company_name: leave company_name empty' in out, out
+
+
+def test_classical_term_label_in_medical_use_notes(env):
+    """Decision record 0001, D8: column 3 keeps modern terms; a medical use's note may name the classical term as
+    the label "Classical term: Jwara", and nowhere else."""
+    doc = well_sourced(manjista_as('Testterm', 'Testia termii'))
+    doc['medical_uses'][0]['diseases'] = 'Fever'
+    doc['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. Used for fever in the classical texts.</p>'
+    code, out = env.check_cli(env.write('testia-termii.json', doc), env.state)
+    assert code == 0, 'the label in a medical use note passes\n' + out
+
+    bad = copy.deepcopy(doc)
+    bad['medical_uses'][0]['diseases'] = 'Jwara'
+    bad['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. It calms Vata.</p>'
+    bad['description'][0]['html'] = '<p>Classical term: Jwara.</p>'
+    code, out = env.check_cli(env.write('testia-termii.json', bad), env.state)
+    assert code == 1, out
+    assert 'medical_uses[0].diseases: "jwara"' in out, 'column 3 keeps modern terms\n' + out
+    assert 'medical_uses[0].notes[0].html: "vata"' in out, 'classical theory after the label still fails\n' + out
+    assert 'medical_uses[0].notes[0].html: "jwara"' not in out, out
+    assert 'description[0].html: "jwara"' in out, 'the label is allowed in medical use notes only\n' + out
 
 
 def test_pregnancy_and_breast_feeding_category_are_research_targets(env):
@@ -456,7 +532,7 @@ def test_banned_words_are_refused(env):
     bad['description'][0]['html'] = '<p>Used as a Blood Purifier.</p>'
     bad['medical_uses'][1]['diseases'] = 'Cancer.'
     bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Pitta Shamak tea', 'parts_used': 'Root',
-                          'company_name': 'Testco', 'evidence': 'evidence-based',
+                          'company_name': '', 'evidence': 'evidence-based',
                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/93/', 'label': 'PubMed'}], 'notes': []}]
     bad['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: balances Vata DOSHA.</p>'
     code, out = env.check_cli(env.write('testia-wordii.json', bad), env.state)

@@ -1,5 +1,6 @@
 """Ticket 21's wording and structure rules, which the gate (check_research.py) applies to a research file:
- - banned words (ai_research/wording.json) anywhere in the content;
+ - banned words (ai_research/wording.json) anywhere in the content, except the classical term in a medical use's
+   "Classical term: <term>" note label (decision record 0001, D8);
  - one name per cell in name-type fields;
  - count and order limits on natural content and formulations.
 Each check returns a list of (path, message). The name format ("<Latin> - <native script>") is in research.py.
@@ -73,12 +74,20 @@ def word_pattern(word):
     return regex.compile(r'(?<![\p{L}\p{N}])' + body + r'(?![\p{L}\p{N}])', regex.IGNORECASE)
 
 
+# Decision record 0001, D8: a medical use's Notes (column 11) may name the classical term as a label only,
+# "Classical term: Jwara"; the term runs to the end of the sentence. Column 3 (diseases) keeps modern terms only.
+CLASSICAL_TERM = regex.compile(r'Classical term:[^.;\n]*')
+CLASSICAL_TERM_CELL = regex.compile(r'medical_uses\[\d+\]\.notes\[\d+\]\.html')
+
+
 def banned_word_problems(doc, lists):
     """Cells using a banned word, or holding only a `banned_alone` word."""
     problems = []
     patterns = [(w, word_pattern(w)) for w in lists['banned'] if php.trim(w) != '']
     alone = {php.strtolower(php.trim(w)) for w in lists['banned_alone']}
     for path, text in content_cells(doc):
+        if CLASSICAL_TERM_CELL.fullmatch(path):
+            text = CLASSICAL_TERM.sub('', text)  # the label may hold the classical term (D8)
         for word, pattern in patterns:
             if pattern.search(text):
                 problems.append((path, '"%s" is a banned word (ai_research/wording.json): name the specific condition, '

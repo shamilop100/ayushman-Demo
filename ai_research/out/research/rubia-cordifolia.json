@@ -1,6 +1,15 @@
 {
   "schema_version": 1,
-  "drug": {"display_name": "", "common_name": "Indian Madder", "scientific_name": "Rubia cordifolia", "synonyms": [], "family": "", "origin": "", "strength": "", "sources": []},
+  "drug": {
+    "display_name": "Manjista",
+    "common_name": "Manjista",
+    "scientific_name": "Rubia cordifolia",
+    "synonyms": [],
+    "family": "",
+    "origin": "",
+    "strength": "",
+    "sources": []
+  },
   "names": {"0": [], "2": [], "3": [], "4": [], "5": [], "6": []},
   "description": [],
   "parts_used": [],
@@ -8,121 +17,382 @@
   "medical_uses": [],
   "medical_uses_notes": [],
   "experimental_pharmacology": [],
-  "basic_pharmacology": [],
-  "clinical_pharmacology": [
-    {
-      "heading": "Abnormal uterine bleeding (clinical studies reported in a review)",
-      "evidence": "evidence-based",
-      "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/", "label": "PMC review: Rubia cordifolia L., traditional uses, phytochemistry, pharmacology, clinical applications"}],
-      "notes": [
-        {
-          "heading": "Summary",
-          "html": "<p>The review describes two clinical studies, both on abnormal uterine bleeding. In one (Hu, 2019), 110 patients aged 25-49 years with abnormal uterine bleeding caused by an intrauterine device received an R. cordifolia decoction (18 g/day) or Yunnanbaiyao (1.5 g/day); the total effective rate was 94.5% in the R. cordifolia group versus 81.8% in the control group. In the other (Zhang, 2011), 184 patients aged 18-51 years with dysfunctional uterine bleeding received an R. cordifolia decoction combined with other herbs (120 patients) or norethisterone (64 patients); the effective rate was 90% versus 78.1%.</p><p>The review states that the detailed data of these clinical studies were not published in scientific literature.</p>",
-          "photo": "",
-          "photo_tag": "",
-          "evidence": "evidence-based",
-          "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/", "label": "PMC review: Rubia cordifolia L., traditional uses, phytochemistry, pharmacology, clinical applications"}]
-        }
-      ]
-    }
-  ],
-  "pharmacokinetics": [
+  "basic_pharmacology": [
     {
       "heading": "",
       "index_sort": 0,
       "evidence": "evidence-based",
-      "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/", "label": "PMC: Purpurin, Munjistin and Mollugin in rat plasma by UHPLC-MS/MS (Rubia cordifolia extract)"}],
+      "sources": [
+        {"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 112", "page": 126, "library": "api-1-3"}
+      ],
       "notes": [
         {
-          "heading": "Rat study",
-          "html": "<p>In 12 male Sprague-Dawley rats given a single oral dose of 0.82 g/kg R. cordifolia extract, plasma Cmax (mean +/- SD) was 70.10 +/- 11.78 ng/mL for purpurin (Tmax 1.61 +/- 0.24 h), 26.09 +/- 6.59 ng/mL for munjistin (Tmax 2.58 +/- 0.19 h) and 52.10 +/- 6.71 ng/mL for mollugin (Tmax 1.99 +/- 0.21 h). AUC0-t was 205.90, 110.31 and 231.56 ng.h/mL respectively. This is an animal study; no human pharmacokinetic data were found.</p>",
+          "heading": "",
+          "html": "<p>Official drug (API): Manjishtha consists of the dried stem of <em>Rubia cordifolia</em> (family Rubiaceae), a perennial herbaceous prickly creeper or climber up to 10 m long, found throughout India and ascending to 3750 m. The constituents listed in the monograph are glycosides.</p>",
           "photo": "",
           "photo_tag": "",
           "evidence": "evidence-based",
-          "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/", "label": "PMC: Purpurin, Munjistin and Mollugin in rat plasma by UHPLC-MS/MS (Rubia cordifolia extract)"}]
+          "sources": [
+            {"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 112", "page": 126, "library": "api-1-3"},
+            {"url": "", "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113", "page": 127, "library": "api-1-3"}
+          ]
         }
       ]
     },
     {
       "heading": "",
-      "index_sort": 9,
+      "index_sort": 3,
       "evidence": "evidence-based",
-      "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/", "label": "PMC: Purpurin, Munjistin and Mollugin in rat plasma by UHPLC-MS/MS (Rubia cordifolia extract)"}],
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/", "label": "Front Pharmacol 2022, PMID 36160419"}
+      ],
       "notes": [
         {
-          "heading": "Rat study",
-          "html": "<p>After a single oral dose of 0.82 g/kg R. cordifolia extract in rats (n = 12), the plasma half-life (t1/2) was 9.52 +/- 2.68 h for purpurin, 9.22 +/- 2.75 h for munjistin and 9.02 +/- 2.14 h for mollugin.</p>",
+          "heading": "",
+          "html": "<p>Oral: a water decoction of the plant is taken orally; in clinical studies of abnormal uterine bleeding a <em>R. cordifolia</em> decoction was given at 18 g/day.</p>",
           "photo": "",
           "photo_tag": "",
           "evidence": "evidence-based",
-          "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/", "label": "PMC: Purpurin, Munjistin and Mollugin in rat plasma by UHPLC-MS/MS (Rubia cordifolia extract)"}]
+          "sources": [
+            {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/", "label": "Front Pharmacol 2022, PMID 36160419"}
+          ]
+        },
+        {
+          "heading": "",
+          "html": "<p>External application: in Ayurveda the root is applied externally to inflamed areas, ulcers and fractures, and a paste made with honey is applied to the skin to remove brown spots and freckles.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "traditional-use",
+          "sources": [
+            {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/", "label": "Front Pharmacol 2022, PMID 36160419"}
+          ]
         }
       ]
     }
   ],
-  "pharmacodynamics": [],
-  "pharmacovigilance": [],
+  "clinical_pharmacology": [],
+  "pharmacokinetics": [
+    {
+      "heading": "",
+      "index_sort": 4,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: in a phase I study in cancer patients given RA-700 (an antineoplastic compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>) intravenously, no metabolites were found in plasma or urine; the authors state that RA-700 seems to be metabolised by the liver.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "index_sort": 6,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: no accumulation was found with intravenous administration on a 5-day schedule (0.4-2.0 mg/m2) in a phase I study in cancer patients.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "index_sort": 7,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: after intravenous administration in a phase I study in cancer patients, RA-700 seems to be excreted in the faeces; no metabolites were found in urine.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    }
+  ],
+  "pharmacodynamics": [
+    {
+      "heading": "",
+      "sub_heading": "Antiplatelet drugs",
+      "index_sort": 6,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/", "label": "Front Pharmacol 2022, PMID 36160419"},
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8406601/", "label": "Indian J Exp Biol 1993, PMID 8406601"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug: Mechanism: a partially purified fraction of <em>R. cordifolia</em> inhibited platelet aggregation induced by platelet activating factor (PAF) in rabbit platelets and reduced PAF binding to platelets in a dose-dependent way. Possible interaction, based on animal/lab study only</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8406601/", "label": "Indian J Exp Biol 1993, PMID 8406601"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "CYP1A2 substrates",
+      "index_sort": 6,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/23000442/", "label": "Food Chem Toxicol 2013, PMID 23000442"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Mollugin: Mechanism: competitive inhibition of CYP1A2-catalysed phenacetin O-deethylation in human liver microsomes (IC50 1.03 µM without and 3.55 µM with pre-incubation). Possible interaction, based on animal/lab study only</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/23000442/", "label": "Food Chem Toxicol 2013, PMID 23000442"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Antidiabetic drugs",
+      "index_sort": 6,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10674165/", "label": "Pharmaceuticals (Basel) 2023, PMID 38004451"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug: Mechanism: a hydroalcoholic root extract decreased blood glucose in streptozotocin-induced diabetic rats. Possible interaction, based on animal/lab study only</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10674165/", "label": "Pharmaceuticals (Basel) 2023, PMID 38004451"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 10,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/32955913/", "label": "J Altern Complement Med 2020, PMID 32955913"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug: in a double-blind, randomised, placebo-controlled pilot trial of gut microbiota modulation, participants took manjistha 2,000 mg daily.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/32955913/", "label": "J Altern Complement Med 2020, PMID 32955913"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 12,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/32955913/", "label": "J Altern Complement Med 2020, PMID 32955913"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug: manjistha 2,000 mg daily was given for 4 weeks in a double-blind, randomised, placebo-controlled pilot trial (RCT); responses of the gut microbiota were highly individual and no taxa were uniformly altered.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/32955913/", "label": "J Altern Complement Med 2020, PMID 32955913"}
+          ]
+        }
+      ]
+    }
+  ],
+  "pharmacovigilance": [
+    {
+      "index": 1,
+      "heading": "",
+      "sub_heading": "Nausea and vomiting",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "heading": "",
+      "sub_heading": "Fever",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "heading": "",
+      "sub_heading": "Stomachache",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "heading": "",
+      "sub_heading": "Hypotension",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: Severity/category: mild; Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "heading": "",
+      "sub_heading": "Electrocardiogram abnormality",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: Severity/category: slight; Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8422188/", "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"}
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "heading": "",
+      "sub_heading": "Changes in cardiac function",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8311490/", "label": "Gan To Kagaku Ryoho 1994, PMID 8311490"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>RA-700: Evidence: early clinical study in cancer patients given RA-700 as a single injection or on 5 consecutive days; blood pressure, sigma QRS, ejection fraction and fractional shortening changed, more markedly in the 5-day group, and the authors advise careful monitoring of cardiac function during long-term or high-dose use.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8311490/", "label": "Gan To Kagaku Ryoho 1994, PMID 8311490"}
+          ]
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "heading": "",
+      "sub_heading": "CYP1A2 substrates",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/23000442/", "label": "Food Chem Toxicol 2013, PMID 23000442"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Mollugin: the authors state that mollugin might cause herb-drug interactions through selective inhibition of CYP1A2 in humans; Evidence: in vitro (human liver microsomes).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/23000442/", "label": "Food Chem Toxicol 2013, PMID 23000442"}
+          ]
+        }
+      ]
+    }
+  ],
   "dosage_forms": [],
   "food_forms": [],
-  "important_formulations": [
-    {
-      "formulation": "Manjisthadi Churna",
-      "parts_used": "Stem",
-      "system_of_medicine": "Ayurveda",
-      "dosage_form_under": "Churna (powder)",
-      "dosage_form_som": "",
-      "evidence": "traditional-use",
-      "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3719138/", "label": "PMC: HPTLC markers of Manjisthadi Churna"}],
-      "notes": [
-        {
-          "heading": "Composition",
-          "html": "<p>A powder of equal parts of the dried stem of Manjistha (Rubia cordifolia), dried leaf of Svarnapatri (Cassia angustifolia), dried fruit pericarp of Haritaki (Terminalia chebula) and dried root of Trivrit (Operculina turpethum), as described in the article.</p>",
-          "photo": "",
-          "photo_tag": "",
-          "evidence": "traditional-use",
-          "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3719138/", "label": "PMC: HPTLC markers of Manjisthadi Churna"}]
-        }
-      ]
-    },
-    {
-      "formulation": "Kalyanaka Ghrita",
-      "parts_used": "Stem",
-      "system_of_medicine": "Ayurveda",
-      "dosage_form_under": "Ghrita (medicated ghee)",
-      "dosage_form_som": "",
-      "evidence": "traditional-use",
-      "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11525137/", "label": "PMC: Kalyanaka Ghrita, lipid-based Ayurvedic polyherbal formulation"}],
-      "notes": [
-        {
-          "heading": "Composition and use",
-          "html": "<p>Manjistha (Rubia cordifolia) stem is an ingredient at a ratio of 1/64 in this medicated ghee, attributed in the article to Ashtanga Hridaya and prepared by the Sneha Kalpana process. The article lists its use in Kasa (cough), Apasmara (epilepsy) and Unmada (insanity), among other conditions.</p>",
-          "photo": "",
-          "photo_tag": "",
-          "evidence": "traditional-use",
-          "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11525137/", "label": "PMC: Kalyanaka Ghrita, lipid-based Ayurvedic polyherbal formulation"}]
-        }
-      ]
-    },
-    {
-      "formulation": "Manjisthadi Kwath (Brihat)",
-      "parts_used": "Root tuber",
-      "system_of_medicine": "Ayurveda",
-      "dosage_form_under": "Kwath (decoction); studied as a tablet",
-      "dosage_form_som": "",
-      "evidence": "traditional-use",
-      "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11167347/", "label": "PMC: Haridra Khanda and Manjisthadi Kwath (brihat) in allergic rhinitis"}],
-      "notes": [
-        {
-          "heading": "Composition",
-          "html": "<p>The article lists Manjistha (Rubia cordifolia), root tuber, at 0.394 g per tablet among about 50 plants in the tablet (MMK) tested in the study. It cites the Ayurvedic Pharmacopoeia of India, Part 1, Vol. 3, 2nd ed., p. 189.</p>",
-          "photo": "",
-          "photo_tag": "",
-          "evidence": "traditional-use",
-          "sources": [{"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11167347/", "label": "PMC: Haridra Khanda and Manjisthadi Kwath (brihat) in allergic rhinitis"}]
-        }
-      ]
-    }
-  ],
+  "important_formulations": [],
   "lab_values": [],
   "legal_status": []
 }

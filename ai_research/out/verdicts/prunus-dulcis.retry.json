@@ -1,0 +1,20 @@
+{"file": "prunus-dulcis.json", "verdicts": [
+  {"path": "drug", "source": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:729673-1",
+   "verdict": "unreachable", "reason": "POWO returned HTTP 403 Forbidden (page and its API both)."},
+  {"path": "drug.family", "source": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:729673-1",
+   "verdict": "unreachable", "reason": "POWO returned HTTP 403 Forbidden (page and its API both)."},
+  {"path": "description[0]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
+   "verdict": "supported", "reason": "Table 3 (Almond): deciduous tree 4-10 m, trunk to 30 cm, leaves gray oblong-lanceolate, flowers white with crimson tinge 3-5 cm before the leaves, drupe 3.5-6 cm pubescent, flesh splits when mature exposing the stone."},
+  {"path": "description[1]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
+   "verdict": "supported", "reason": "Table 2: native of West Asia, grown in Baluchistan, Kashmir, Punjab, Afghanistan, Persia and the Mediterranean; US largest producer, grown in California."},
+  {"path": "parts_used[1]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
+   "verdict": "supported", "reason": "Table 1, Prunus amygdalus row, part used: 'Bark, stem, fruit'."},
+  {"path": "parts_used[2]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
+   "verdict": "supported", "reason": "Table 3: drupe 3.5-6 cm, pubescent, splits when mature; Table 2: 'astringent action of unripe fruit'."},
+  {"path": "medical_uses_notes[0]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
+   "verdict": "supported", "reason": "Table 1 'Almond (Badam)'; Table 2 lists nutrition, demulcent, stimulant, nervine tonic, lithotriptic, diuretic, emollient, laxative, cough, skin eruption, peptic ulcer, intestinal colic, unripe fruit for gum and mouth ulcers, oil laxative; no system of medicine named."},
+  {"path": "dosage_forms[0]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
+   "verdict": "unsupported", "reason": "The review has no almond oil trial: no 10 mL twice daily dose, 4 weeks, hyperlipidaemia or cholesterol values 224.95/208.69; it only lists a commercial oil from ripe kernels (Table 7)."},
+  {"path": "legal_status[0]", "source": "https://checklist.cites.org/#/en/search/scientific_name=Prunus%20dulcis",
+   "verdict": "unreachable", "reason": "The CITES Checklist is a JavaScript app; the fetch shows only the title, with no results or no-result message."}
+]}

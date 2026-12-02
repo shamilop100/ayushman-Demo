@@ -1,0 +1,16 @@
+{
+    "file": "saraca-asoca.json",
+    "claims": [
+        {
+            "path": "legal_status[3]",
+            "text": "legal_status: legal_status: Not listed; authority: CITES; parts_used: Whole plant",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://checklist.cites.org/#/en/search/scientific_name=Saraca%20asoca",
+                    "label": "CITES Checklist, Saraca asoca"
+                }
+            ]
+        }
+    ]
+}

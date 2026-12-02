@@ -1,0 +1,4 @@
+{"file": "saraca-asoca.json", "verdicts": [
+  {"path": "legal_status[3]", "source": "https://checklist.cites.org/#/en/search/scientific_name=Saraca%20asoca",
+   "verdict": "unreachable", "reason": "The CITES Checklist search page loads results with JavaScript; the fetched page held only the title 'Checklist of CITES species' and no search results, so it could not confirm whether Saraca asoca has an entry."}
+]}

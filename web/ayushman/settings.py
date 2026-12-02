@@ -38,7 +38,11 @@ ENV = _env()
 
 SECRET_KEY = ENV.get('DJANGO_SECRET_KEY') or 'demo-only-not-a-secret-' + ENV.get('DB_NAME', '')
 DEBUG = os.environ.get('AYUSHMAN_DEBUG') == '1'
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] + [h for h in ENV.get('ALLOWED_HOSTS', '').split(',') if h]
+# The shared address of the Cloudflare tunnel (hosting Q11), e.g. review.example.com; empty when not sharing.
+# share.ps1 -Quick passes the random trycloudflare.com address in AYUSHMAN_REVIEW_HOST instead.
+REVIEW_HOST = (os.environ.get('AYUSHMAN_REVIEW_HOST') or ENV.get('REVIEW_HOST', '')).strip().lower()
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] + [h for h in ENV.get('ALLOWED_HOSTS', '').split(',') if h] + ([REVIEW_HOST] if REVIEW_HOST else [])
+CSRF_TRUSTED_ORIGINS = ['https://' + REVIEW_HOST] if REVIEW_HOST else []
 
 # What PHP's constant-values.php calls $ROOT_URI (it ends with "/" and pages add "/assets/...", as in PHP).
 ROOT_URI = ENV.get('APP_URL', 'http://localhost:8081/')
@@ -52,11 +56,13 @@ INSTALLED_APPS = [
     'legacy',
     'drugs',
     'phpsite',
+    'review',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'legacy.site_address.SiteAddressMiddleware',   # tunnel visitors: own address, no Admin (hosting Q7)
     'django.middleware.csrf.CsrfViewMiddleware',   # deletes need a token (Q18); PHP-style forms are exempt
     'legacy.demo_guard.DemoGuardMiddleware',
 ]
@@ -69,7 +75,8 @@ TEMPLATES = [{
     'BACKEND': 'django.template.backends.jinja2.Jinja2',
     'DIRS': [],
     'APP_DIRS': True,
-    'OPTIONS': {'environment': 'legacy.jinja.environment'},
+    'OPTIONS': {'environment': 'legacy.jinja.environment',
+                'context_processors': ['legacy.site_address.root_uris']},
 }]
 
 # The comparison tests (tests/web) run a server against one of two test copies; only these names are accepted.

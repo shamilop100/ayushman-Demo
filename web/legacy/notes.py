@@ -26,7 +26,8 @@ LEADING_DOTS = re.compile(r'^(\.\.?/)+')
 
 def notes_popup_img_src(fold, photo):
     """``notes_popup_img_src()``: the image URL, or the "No Image" placeholder when the file is missing."""
-    base = settings.ROOT_URI.rstrip('/') + '/Admin/'
+    from .site_address import current_root_uri
+    base = current_root_uri().rstrip('/') + '/Admin/'
     placeholder = base + 'Drugs/images/No_Image.png'
     rel = LEADING_DOTS.sub('', ('' if photo is None else str(photo)).strip()).lstrip('/')
     if rel == '' or '..' in rel or '\0' in rel or not (settings.PHP_DOCROOT / 'Admin' / fold / rel).is_file():

@@ -21,7 +21,13 @@ define("OTHER",1);
 
 
 $ROOT_PATH = realpath(__DIR__.'//..');
-$ROOT_URI = 'http://localhost:8081/';
+require_once dirname(__DIR__) . '/env.php';
+// DEMO: a visitor through the shared Cloudflare tunnel (Host = REVIEW_HOST in .env) gets the shared address, so
+// styles, scripts and photos load for them; on this PC nothing changes (hosting decision Q11)
+$demo_review_host = strtolower(trim(getenv('AYUSHMAN_REVIEW_HOST') ?: demo_env('REVIEW_HOST')));   // share.ps1 -Quick
+$ROOT_URI = ($demo_review_host !== '' && isset($_SERVER['HTTP_HOST'])
+        && strtolower($_SERVER['HTTP_HOST']) === $demo_review_host)
+    ? 'https://' . $demo_review_host . '/' : 'http://localhost:8081/';
 $ROOT_URI_IMG =  $ROOT_URI.'/Admin/Drugs/';
 
 

@@ -527,7 +527,9 @@ def render_php(request, script, extra=None):
     runtime = Runtime(page)
     template = env.get_template(template_name(script))
     php = Php()
+    from .site_address import root_uris
     context = dict(request_globals(request), php=php, **runtime.globals())
+    context.update(root_uris(request))
     if extra:
         context.update(extra)
     chunks = []

@@ -27,8 +27,10 @@ if (-not (Test-Path (Join-Path $here '.env'))) { Write-Host 'ERROR: .env missing
 New-Item -ItemType Directory -Force $sessions | Out-Null
 
 # Start-Process joins the arguments with spaces, so each one is quoted (the demo path contains a space)
-$phpArgs = @('-c', (Join-Path $here 'tools\php\php.ini'), '-d', "auto_prepend_file=$guard", '-d', "session.save_path=$sessions",
-             '-S', '127.0.0.1:8082', '-t', $docroot, $router) | ForEach-Object { '"' + $_ + '"' }
+$phpArgs = @('-c', (Join-Path $here 'tools\php\php.ini'), '-d', "auto_prepend_file=$guard", '-d', "session.save_path=$sessions")
+# share.ps1 sets AYUSHMAN_SHARING: PHP then keeps its notices (with file paths) out of the pages your partner sees
+if ($env:AYUSHMAN_SHARING -eq '1') { $phpArgs += @('-d', 'display_errors=Off') }
+$phpArgs = ($phpArgs + @('-S', '127.0.0.1:8082', '-t', $docroot, $router)) | ForEach-Object { '"' + $_ + '"' }
 $phpProc = Start-Process -FilePath $php -ArgumentList ($phpArgs -join ' ') -WorkingDirectory $docroot -NoNewWindow -PassThru
 
 Write-Host 'Ayushman DEMO on http://localhost:8081/  (status: http://localhost:8081/demo-status)  Ctrl+C to stop' -ForegroundColor Cyan

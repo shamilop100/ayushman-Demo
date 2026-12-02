@@ -2,6 +2,7 @@
 tools/*
 !tools/ai/
 !tools/port/
+!tools/hosting/
 admin/Admin/Drugs/images/*
 !admin/Admin/Drugs/images/.gitkeep
 *.log

@@ -35,10 +35,36 @@ session manager, the notes pop-up, and save handlers that a page includes only f
 Kept from PHP because the pages must match: a failing query empties the result (prepared: ends the page), and a file
 that declares functions ends the page when included twice (PHP's "Cannot redeclare" fatal error).
 
+## Save handlers (from the Drug Admin on)
+
+The files that save forms (`Admin/<area>/back_end/*.php`) are written by hand in readable Python, not converted:
+`web/drugs/save/` (`common.py` holds the blocks every PHP handler repeats: form values, prepared statements with
+mysqli's type conversion, the audit row of `logs()`, photo upload and delete, the section's note). Each function
+names its PHP file and keeps PHP's order and SQL. Intended changes, each tested:
+- a photo is deleted only inside `images/<section>/` (PHP deleted any file path a form sent);
+- an upload is written only with an image extension (PHP stored any file, a `.php` too, in a folder PHP serves);
+  the row gets the same path as in PHP;
+- `notes_modal.php` needs an admin login (PHP checked none);
+- the note delete of General details reads the photo with a placeholder (PHP pasted the id into the SQL:
+  `?del_id_notes_genDrugs=5 or 1` deleted the photo of another note).
+
+Kept from PHP because the rows must match (each a later fix): some actions write no audit row (PHP checked a
+variable that branch never set; marked in the code); Dosage Forms and Basic Pharmacology log the row id for a note
+edit; a Medical Use delete removes its efficiency sets of every context; a new Drug is saved only with an icon
+image; the pharmacology and Parts Used add forms refuse a non-image photo after the row is already saved.
+
 ## Proof: comparison tests
 
 `tests/web/test_*_parity.py` start PHP and Django side by side on free ports, log both in with a prepared PHP
 session, and require the same page from both (ignoring whitespace, comments, attribute order and PHP's own notices).
+
+The save handlers are compared on two copies of the demo database (`test_drugs_save_parity.py`): PHP writes to
+`ayushman_demo_parity_php`, Django to `ayushman_demo_parity_py`, both refilled from `ayushman_demo` before every case;
+the rows of every written table, the audit log, the session, new photos and deleted photos must match. The copies
+are created once with the MySQL root password (`tools/port/setup_parity_dbs.ps1`, run in your own PowerShell window);
+`admin/env.php` and `web/ayushman/settings.py` accept only those two names in place of `ayushman_demo`. Uploads go to
+the real `admin/Admin/Drugs/images` folders and are removed after each case. Never send PHP a case that deletes an
+existing photo: PHP's delete is real.
 
     .venv\Scripts\python.exe -m pytest tests/web
     $env:AYUSHMAN_PARITY_ALL_DRUGS = '1'; .venv\Scripts\python.exe -m pytest tests/web   # every Drug, not only the 3 shown
@@ -47,7 +73,7 @@ session, and require the same page from both (ignoring whitespace, comments, att
 
 | Area | Public pages | Admin pages |
 |---|---|---|
-| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | display done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); save handlers (back_end/) to do |
+| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); all 16 save handlers (back_end/), 48 comparison cases; next: deletes as POST + CSRF |
 | Diseases, Formulas, Supplements, Modalities, Dictionary | to do (their tables are not in the demo database) | to do |
 | Settings and logins | to do | to do |
 

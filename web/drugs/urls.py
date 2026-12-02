@@ -1,9 +1,9 @@
-"""The public Drug pages, at their PHP addresses (any letter case)."""
+"""The public Drug pages and the Drug save handlers (Admin), at their PHP addresses (any letter case)."""
 from django.urls import re_path
 
 from legacy.urls import php_path
 
-from . import search, views
+from . import save, search, views
 
 urlpatterns = [
     php_path('User/Drugs/index.php', views.drugs_index),
@@ -15,4 +15,4 @@ urlpatterns = [
     php_path('User/Drugs/Search/', search.search_menu),
     re_path(r'(?i)^User/Drugs/Search/(?P<page>%s)\.php$' % '|'.join(sorted(search.QUERIES) + ['langauge']),
             search.search_page),
-]
+] + [php_path(save.BACK_END + name, view) for name, view in save.ADDRESSES.items()]

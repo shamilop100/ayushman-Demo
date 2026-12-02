@@ -47,8 +47,12 @@ if (!function_exists('demo_env')) {
 }
 
 if (!defined('HOST')) {
+    // The comparison tests (tests/web) run a server against one of two test copies of the database. Only these
+    // two names are accepted; anything else is the demo database.
+    $demo_parity_db = getenv('AYUSHMAN_PARITY_DB');
     define('HOST', demo_env('DB_HOST', '127.0.0.1'));
     define('USER', demo_env('DB_USER'));
     define('PASS', demo_env('DB_PASS'));
-    define('DB', demo_env('DB_NAME'));
+    define('DB', in_array($demo_parity_db, array('ayushman_demo_parity_php', 'ayushman_demo_parity_py'), true)
+        ? $demo_parity_db : demo_env('DB_NAME'));
 }

@@ -1,0 +1,218 @@
+"""Save handlers of the six pharmacology sections (``backend_*_pharmacology.php``, ``backend_Pharmaco*.php``).
+
+Each row is a main heading (picked from a fixed list by its number, or typed) with one note. The add form accepts
+only JPG, JPEG, PNG and GIF photos: anything else stops with PHP's message after the row is already saved.
+Where PHP's audit log line checked a variable that is never set in that branch, PHP wrote no audit row; so here.
+"""
+from .common import (NO_IMAGE, back_to_drug, delete_notes, edit_photo, execute, has_image_extension, logs,
+                     new_photo, note_text, php_heading, save_handler, update_note)
+
+# the note insert of these files lists its columns in another order than common.NOTE_INSERT (same row)
+NOTE_INSERT = ('INSERT INTO notes (heading,notes,link,link_word,photo,photo_tag,ref_tableName,ref_id,context) '
+               'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+
+BASIC_HEADINGS = ['General Details', 'Therapeutic Category', 'Dosage']
+DYNAMICS_HEADINGS = ['Mechanism of Action', 'Site Therapeutic Action', 'Onset of Action', 'Dose-Response Relationship',
+                     'Physiological Effects', 'Relative Efficiency and Potency', 'Drug Interactions',
+                     'Food Interaction', 'Duration of Action', 'Time of Peak Action', 'Frequency of Administration',
+                     'Factors Modifying the Drug Action']
+KINETICS_HEADINGS = ['Absorption', 'Bio Availability', 'Distribution', 'Plasma Protien Binding', 'Biotransformation',
+                     'Effect of First Pass Metabolism', 'Localization/Storage', 'Excertion', 'Drug Clearence']
+VIGILANCE_HEADINGS = ['Side Effects', 'Other Adverse Drug Reaction(ADR)', 'Toxicity / Over dose',
+                      'Contraindicated in (Diseases or Symptoms)', 'Contraindicated with (Other Medicine)',
+                      'Precautions /Warning (in Diseases)', 'Precautions /Warning (with Other Medicines)',
+                      'Pregnancy Category', 'Breast Feeding Category']
+
+
+def _add_note(save, row_id, table, context, folder):
+    """The photo and note of an add form. Returns the note id, or None when PHP stopped on a non-image photo."""
+    file = save.upload('note_photo')
+    if file is not None:
+        if not has_image_extension(file):
+            save.echo('Sorry, only JPG, JPEG, PNG & GIF files are allowed.')
+            return None
+        photo = new_photo(file, folder)
+    else:
+        photo = NO_IMAGE
+    p = save.post
+    return execute(NOTE_INSERT, 'sssssssis', p('note_heading'), note_text(save), p('note_link'), p('note_link_word'),
+                   photo, p('note_photo_tag'), table, row_id, context)
+
+
+@save_handler
+def basic(save):
+    """backend_basic_pharmacology.php"""
+    p = save.post
+    save.echo(save.drug_id)
+    table, context, folder = 'drug___basic_pharmacology', 'BASIC PHARMACOLOGY', 'Basic_Pharmacology'
+    if save.posted('btn_add_basic_Pharmacology'):
+        index = p('main_heading')
+        row_id = execute('INSERT INTO drug___basic_pharmacology (main__heading,single_drug_id,index_sort) '
+                         'VALUES (?,?,?)', 'sii',
+                         php_heading(index, BASIC_HEADINGS, 'Routes Of Administration'), save.drug_id, index)
+        logs(save, 'DRUGS', 'BASIC PHARMACOLOGY', 'ADD', table, row_id)
+        note_id = _add_note(save, row_id, table, context, folder)
+        if note_id is None:
+            return None
+        logs(save, 'DRUGS', 'BASIC PHARMACOLOGY NOTES', 'ADD', 'notes', note_id)
+        return back_to_drug(save, '#basic')
+    if save.posted('edit_basic_Pharmacology'):
+        edit_id, index = p('edit_id'), p('main_heading')
+        execute('UPDATE drug___basic_pharmacology SET main__heading = ?,index_sort=? WHERE id = ?', 'sii',
+                php_heading(index, BASIC_HEADINGS, 'Routes Of Administration'), index, edit_id)
+        logs(save, 'DRUGS', 'BASIC PHARMACOLOGY ', 'EDIT', table, edit_id)
+        update_note(save, edit_photo(save, folder))
+        logs(save, 'DRUGS', 'BASIC PHARMACOLOGY NOTES ', 'EDIT', table, edit_id)   # PHP logs the row, not the note
+        return back_to_drug(save, '#basic')
+    if save.has_get('del_id_exp'):
+        row_id = save.get('del_id_exp')
+        execute('DELETE FROM drug___basic_pharmacology WHERE id = ?', 'i', row_id)
+        logs(save, 'DRUGS', 'BASIC PHARMACOLOGY  ', 'DELETE', table, row_id)
+        delete_notes(row_id, table, context)
+        logs(save, 'DRUGS', 'BASIC PHARMACOLOGY  NOTES', 'DELETE', 'notes', '')
+        return back_to_drug(save, '#basic')
+
+
+@save_handler
+def clinical(save):
+    """backend_clinical_pharmacology.php"""
+    p = save.post
+    save.echo(save.drug_id)
+    table, context, folder = 'drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', 'Clinical_Pharmacology'
+    if save.posted('btn_add_clinical_Pharmacology'):
+        row_id = execute('INSERT INTO drug___clinical_pharmacology (main_heading,single_drug_id) VALUES (?,?)', 'si',
+                         p('main_heading'), save.drug_id)
+        logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY', 'ADD', table, row_id)
+        note_id = _add_note(save, row_id, table, context, folder)
+        if note_id is None:
+            return None
+        logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY NOTES', 'ADD', 'notes', note_id)
+        return back_to_drug(save, '#clinical')
+    if save.posted('edit_clinical_Pharmacology'):
+        edit_id = p('edit_id')
+        execute('UPDATE drug___clinical_pharmacology SET main_heading = ? WHERE id = ?', 'si',
+                p('main_heading'), edit_id)
+        logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY ', 'EDIT', table, edit_id)
+        update_note(save, edit_photo(save, folder))
+        logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY NOTES', 'EDIT', 'notes', p('notes_id'))
+        return back_to_drug(save, '#clinical')
+    if save.has_get('del_id_exp'):
+        row_id = save.get('del_id_exp')
+        execute('DELETE FROM drug___clinical_pharmacology WHERE id = ?', 'i', row_id)
+        logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY ', 'DELETE', table, row_id)
+        delete_notes(row_id, table, context)
+        logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY NOTES', 'DELETE', 'notes', '')
+        return back_to_drug(save, '#clinical')
+
+
+@save_handler
+def experimental(save):
+    """backend_experimental_pharmacology.php"""
+    p = save.post
+    table, context, folder = 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', 'Experimental_Pharmacology'
+    if save.posted('btn_add_Experimental_Pharmacology'):
+        row_id = execute('INSERT INTO drug___experimental_pharmacology (main_heading,single_drug_id) VALUES (?,?)',
+                         'ss', p('main_heading'), save.drug_id)
+        logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY', 'ADD', table, row_id)
+        note_id = _add_note(save, row_id, table, context, folder)
+        if note_id is None:
+            return None
+        logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY NOTES', 'ADD', 'notes', note_id)
+        return back_to_drug(save, '#exp')
+    if save.posted('edit_Experimental_Pharmacology'):
+        edit_id = p('edit_id')
+        execute('UPDATE drug___experimental_pharmacology SET main_heading = ? WHERE id = ?', 'si',
+                p('main_heading'), edit_id)
+        # PHP wrote no audit row here (it checked $stmt_main_heading, unset in this branch)
+        update_note(save, edit_photo(save, folder))
+        logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY NOTES', 'EDIT', 'notes', p('notes_id'))
+        return back_to_drug(save, '#exp')
+    if save.has_get('del_id_exp'):
+        row_id = save.get('del_id_exp')
+        execute('DELETE FROM drug___experimental_pharmacology WHERE id = ?', 'i', row_id)
+        logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY ', 'DELETE', table, row_id)
+        delete_notes(row_id, table, context)
+        logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY NOTES', 'DELETE', 'notes', '')
+        return back_to_drug(save, '#exp')
+
+
+def _pharmaco(save, kind):
+    """backend_Pharmacodynamics.php, backend_Pharmacokinetics.php and backend_Pharmacovigilance.php: the same file
+    with other headings, table, a sub-heading field (not in Kinetics) and different missing audit rows."""
+    p = save.post
+    save.echo(save.drug_id)
+    k = PHARMACO[kind]
+    table, context, folder, section, anchor = k['table'], k['context'], k['folder'], k['section'], k['anchor']
+    sub_field = k['sub_heading']
+    if save.posted('btn_add_' + kind):
+        index = p('main_heading')
+        heading = php_heading(index, k['headings'], k['last'])
+        if sub_field:
+            row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading) VALUES (?,?,?,?)'
+                             % table, 'siis', heading, save.drug_id, index, p(sub_field))
+        else:
+            row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort) VALUES (?,?,?)' % table, 'sii',
+                             heading, save.drug_id, index)
+        logs(save, 'DRUGS', section, 'ADD', table, row_id)
+        note_id = _add_note(save, row_id, table, context, folder)
+        if note_id is None:
+            return None
+        logs(save, 'DRUGS', section + ' NOTES', 'ADD', 'notes', note_id)
+        return back_to_drug(save, anchor)
+    if save.posted('edit_' + kind):
+        edit_id, index = p('edit_id'), p('main_heading')
+        heading = php_heading(index, k['headings'], k['last'])
+        if sub_field:
+            execute('UPDATE %s SET main_heading = ?,index_sort=? , sub_heading=? WHERE id = ?' % table, 'sisi',
+                    heading, index, p(sub_field), edit_id)
+        else:
+            execute('UPDATE %s SET main_heading = ?,index_sort=? WHERE id = ?' % table, 'sii', heading, index, edit_id)
+        if k['edit_row_log']:
+            logs(save, 'DRUGS', section, 'EDIT', table, edit_id)
+        update_note(save, edit_photo(save, folder))
+        if k['edit_note_log']:
+            logs(save, 'DRUGS', section + ' NOTES', 'EDIT', 'notes', p('notes_id'))
+        return back_to_drug(save, anchor)
+    if save.has_get('del_id_exp'):
+        row_id = save.get('del_id_exp')
+        save.echo(row_id)
+        execute('DELETE FROM %s WHERE id = ?' % table, 'i', row_id)
+        if k['delete_row_log']:
+            logs(save, 'DRUGS', section, 'DELETE', table, row_id)
+        delete_notes(row_id, table, context)
+        logs(save, 'DRUGS', section + ' NOTES', 'DELETE', 'notes', '')
+        return back_to_drug(save, anchor)
+
+
+# The three files differ only in these. "*_log": False where PHP checked $stmt_EXPE_notes, which is set only by
+# the add branch, so PHP wrote no audit row there.
+PHARMACO = {
+    'Pharmacodynamics': dict(table='drug___pharmacodynamics', context='PHARMACODYNAMICS', folder='Pharmacodynamics',
+                             section='PHARMACO DYNAMICS', anchor='#dynamics', headings=DYNAMICS_HEADINGS,
+                             last='Duration of Use', sub_heading='Sub_heading_experimental_prm',
+                             edit_row_log=False, edit_note_log=False, delete_row_log=False),
+    'Pharmacokinetics': dict(table='drug___pharmacokinetics', context='PHARMACOKINETICS', folder='Pharmacokinetics',
+                             section='PHARMACO KINETICS', anchor='#kinetics', headings=KINETICS_HEADINGS,
+                             last='Plasma Half Life(t 1/2)', sub_heading=None,
+                             edit_row_log=True, edit_note_log=True, delete_row_log=True),
+    'Pharmacovigilance': dict(table='drug___pharmacovigilance', context='PHARMACOVIGILANCE',
+                              folder='Pharmacovigilance', section='PHARMACO VIGILANCE', anchor='#vigilance',
+                              headings=VIGILANCE_HEADINGS, last='Elderly/Pediatric Use',
+                              sub_heading='Sub_heading_pharmacov',
+                              edit_row_log=False, edit_note_log=True, delete_row_log=True),
+}
+
+
+@save_handler
+def pharmacodynamics(save):
+    return _pharmaco(save, 'Pharmacodynamics')
+
+
+@save_handler
+def pharmacokinetics(save):
+    return _pharmaco(save, 'Pharmacokinetics')
+
+
+@save_handler
+def pharmacovigilance(save):
+    return _pharmaco(save, 'Pharmacovigilance')

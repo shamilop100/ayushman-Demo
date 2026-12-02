@@ -36,13 +36,16 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def php_session_file(folder, roles=(1, 2), client_ip='127.0.0.1', user_agent=USER_AGENT, session_id=SESSION_ID):
-    """A PHP session as backend_login.php + create_session() leave it."""
+def php_session_file(folder, roles=(1, 2), client_ip='127.0.0.1', user_agent=USER_AGENT, session_id=SESSION_ID,
+                     drug_id=None):
+    """A PHP session as backend_login.php + create_session() leave it (``drug_id``: as add_drug.php sets it)."""
     def s(text):
         return 's:%d:"%s";' % (len(text.encode('utf-8')), text)
     role_items = ''.join('i:%d;i:%d;' % (i, role) for i, role in enumerate(roles))
     data = ('login_id|%suer_id|i:1;CLIENT_IP|%sUSER_AGENT|%sUSER_ROLES|a:%d:{%s}'
             % (s('parity'), s(client_ip), s(user_agent), len(roles), role_items))
+    if drug_id is not None:
+        data += 'drug_id|%s' % s(str(drug_id))
     path = Path(folder) / ('sess_' + session_id)
     path.write_bytes(data.encode('utf-8'))
     return path
@@ -65,13 +68,36 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(_NoRedirect)
 
 
-def fetch(base, path, data=None, cookie=True, user_agent=USER_AGENT):
+def multipart(fields, files):
+    """A multipart/form-data body like a browser's form with ``enctype="multipart/form-data"``.
+
+    ``fields``: (name, value) pairs; ``files``: {field: (filename, bytes)}. Returns (body, content type)."""
+    boundary = '----ayushmanparity%d' % int(time.time() * 1000)
+    parts = []
+    for name, value in fields:
+        parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n' % (boundary, name)).encode()
+                     + str(value).encode('utf-8') + b'\r\n')
+    for name, (filename, content) in files.items():
+        parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\n'
+                      'Content-Type: application/octet-stream\r\n\r\n' % (boundary, name, filename)).encode()
+                     + content + b'\r\n')
+    return b''.join(parts) + ('--%s--\r\n' % boundary).encode(), 'multipart/form-data; boundary=' + boundary
+
+
+def fetch(base, path, data=None, cookie=True, user_agent=USER_AGENT, files=None):
+    """GET (no ``data``) or POST ``path``. ``data``: a dict or (name, value) pairs; with ``files`` the POST is
+    multipart, as the Admin forms send it."""
     headers = {'User-Agent': user_agent}
     if cookie:
         headers['Cookie'] = 'PHPSESSID=' + SESSION_ID
-    body = urllib.parse.urlencode(data).encode() if data is not None else None
-    if body is not None:
+    pairs = list(data.items()) if isinstance(data, dict) else data
+    if files is not None:
+        body, headers['Content-Type'] = multipart(pairs or [], files)
+    elif pairs is not None:
+        body = urllib.parse.urlencode(pairs).encode()
         headers['Content-Type'] = 'application/x-www-form-urlencoded'
+    else:
+        body = None
     request = urllib.request.Request(base + path, data=body, headers=headers)
     try:
         with OPENER.open(request, timeout=60) as response:
@@ -129,6 +155,51 @@ class Servers:
             except subprocess.TimeoutExpired:
                 proc.kill()
         self.tmp.cleanup()
+
+
+PARITY_PHP_DB, PARITY_PY_DB = 'ayushman_demo_parity_php', 'ayushman_demo_parity_py'
+
+
+class SaveServers(Servers):
+    """For the save handlers: PHP writes to one copy of the demo database, Django (and the PHP behind it) to the
+    other (``tools/port/setup_parity_dbs.ps1`` creates both). Each has its own session folder, so the sessions the
+    handlers change can be compared too."""
+
+    def __init__(self, drug_id):
+        super().__init__()
+        self.drug_id = drug_id
+        self.django_sessions = Path(self.tmp.name) / 'django'
+        self.sessions = Path(self.tmp.name) / 'php'
+        self.upstream_port = free_port()
+
+    def _php(self, port, sessions, database):
+        admin = DEMO / 'admin'
+        return subprocess.Popen(
+            [str(PHP), '-c', str(DEMO / 'tools' / 'php' / 'php.ini'),
+             '-d', 'auto_prepend_file=%s' % (admin / 'demo_guard.php'),
+             '-d', 'session.save_path=%s' % sessions,
+             '-S', '127.0.0.1:%d' % port, '-t', str(admin), str(admin / 'router.php')],
+            cwd=str(admin), env=dict(os.environ, AYUSHMAN_PARITY_DB=database),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def reset_sessions(self):
+        for folder in (self.sessions, self.django_sessions):
+            folder.mkdir(exist_ok=True)
+            php_session_file(folder, roles=(1,), drug_id=self.drug_id)
+
+    def __enter__(self):
+        self.reset_sessions()
+        self.procs.append(self._php(self.php_port, self.sessions, PARITY_PHP_DB))
+        self.procs.append(self._php(self.upstream_port, self.django_sessions, PARITY_PY_DB))
+        env = dict(os.environ, AYUSHMAN_DEBUG_LOG='1', AYUSHMAN_PHP_UPSTREAM='127.0.0.1:%d' % self.upstream_port,
+                   AYUSHMAN_PHP_SESSION_DIR=str(self.django_sessions), AYUSHMAN_PARITY_DB=PARITY_PY_DB,
+                   PYTHONUNBUFFERED='1')
+        self.procs.append(subprocess.Popen(
+            [str(PYTHON), 'manage.py', 'runserver', '--noreload', '--nothreading', '127.0.0.1:%d' % self.django_port],
+            cwd=str(DEMO / 'web'), env=env, stdout=subprocess.DEVNULL, stderr=open(self.django_log, 'wb')))
+        for base in (self.php, self.django, 'http://127.0.0.1:%d' % self.upstream_port):
+            self._wait(base)
+        return self
 
 
 class _Tokens(html.parser.HTMLParser):

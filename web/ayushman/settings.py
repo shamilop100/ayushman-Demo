@@ -71,10 +71,14 @@ TEMPLATES = [{
     'OPTIONS': {'environment': 'legacy.jinja.environment'},
 }]
 
+# The comparison tests (tests/web) run a server against one of two test copies; only these names are accepted.
+PARITY_DBS = ('ayushman_demo_parity_php', 'ayushman_demo_parity_py')
+PARITY_DB = os.environ.get('AYUSHMAN_PARITY_DB') if os.environ.get('AYUSHMAN_PARITY_DB') in PARITY_DBS else None
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': ENV['DB_NAME'],
+        'NAME': PARITY_DB or ENV['DB_NAME'],
         'USER': ENV.get('DB_USER', ''),
         'PASSWORD': ENV.get('DB_PASS', ''),
         'HOST': ENV.get('DB_HOST', '127.0.0.1') or '127.0.0.1',

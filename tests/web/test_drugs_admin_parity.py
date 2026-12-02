@@ -5,7 +5,8 @@ import urllib.parse
 
 import pytest
 
-from parity import difference, fetch, strip_php_messages
+from legacy.post_deletes import DELETE_LINK
+from parity import difference, fetch, strip_php_messages, strip_port_additions
 
 ADMIN = '/Admin/Drugs/front_end/'
 
@@ -18,7 +19,9 @@ def compare(servers, path, data=None, **kwargs):
         raise AssertionError('%s %s: Django error\n%s' % (path, data, log[-3000:]))
     assert php.status == django.status, (path, data, php.status, django.status, django.text[:800])
     php_page, notices = strip_php_messages(php.text)
-    diff = difference(php_page, django.text)
+    django_page, scripts = strip_port_additions(django.text)
+    assert scripts == (1 if DELETE_LINK.search(php_page) else 0), (path, 'the delete script, once, on pages with deletes')
+    diff = difference(php_page, django_page)
     assert not diff, '%s %s differs:\n%s' % (path, data or '', diff)
     return php
 

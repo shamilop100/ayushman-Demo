@@ -22,6 +22,7 @@ from django.db import DatabaseError, connection
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from legacy import post_deletes
 from legacy.php import php_eq, php_float, php_intval, php_ne, php_str
 from legacy.phpfuncs import prepare_notes_with_link
 from legacy.runtime import write_php_session
@@ -95,7 +96,8 @@ def save_handler(handler):
     """A save handler's view: admin login required (decision Q18), then the handler.
 
     The handler returns a response (a redirect) or None; None means PHP reached the end of the file and showed what
-    it had echoed. Forms are posted without a CSRF token as in PHP; deletes become POST + CSRF in a later step.
+    it had echoed. Add and edit forms are posted without a CSRF token as in PHP; a delete must be a POST with one
+    (``legacy.post_deletes``).
     """
     @csrf_exempt
     @wraps(handler)
@@ -103,6 +105,10 @@ def save_handler(handler):
         denied = session_check(request, (ADMIN_ROLE_ID,), '/Admin/login.php')
         if denied is not None:
             return denied
+        if post_deletes.is_delete(request):
+            refused = post_deletes.check(request)   # decision Q18: a delete is a POST with a CSRF token
+            if refused is not None:
+                return refused
         save = Save(request, php_session(request))
         return handler(save) or save.page()
     return view

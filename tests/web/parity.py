@@ -84,12 +84,13 @@ def multipart(fields, files):
     return b''.join(parts) + ('--%s--\r\n' % boundary).encode(), 'multipart/form-data; boundary=' + boundary
 
 
-def fetch(base, path, data=None, cookie=True, user_agent=USER_AGENT, files=None):
+def fetch(base, path, data=None, cookie=True, user_agent=USER_AGENT, files=None, cookies=None):
     """GET (no ``data``) or POST ``path``. ``data``: a dict or (name, value) pairs; with ``files`` the POST is
     multipart, as the Admin forms send it."""
     headers = {'User-Agent': user_agent}
-    if cookie:
-        headers['Cookie'] = 'PHPSESSID=' + SESSION_ID
+    jar = dict({'PHPSESSID': SESSION_ID} if cookie else {}, **(cookies or {}))
+    if jar:
+        headers['Cookie'] = '; '.join('%s=%s' % item for item in jar.items())
     pairs = list(data.items()) if isinstance(data, dict) else data
     if files is not None:
         body, headers['Content-Type'] = multipart(pairs or [], files)
@@ -236,6 +237,15 @@ class _Tokens(html.parser.HTMLParser):
     def close(self):
         super().close()
         self._flush()
+
+
+PORT_SCRIPT = re.compile(r'<script id="post-deletes">.*?</script>', re.S)
+
+
+def strip_port_additions(page):
+    """A Django Admin page without what the port adds on purpose (the delete script, decision Q18), and whether
+    it had it."""
+    return PORT_SCRIPT.subn('', page)
 
 
 def strip_php_messages(page):

@@ -10,6 +10,7 @@ import re
 from django.http import Http404
 from django.views.decorators.csrf import csrf_exempt
 
+from legacy import post_deletes
 from legacy.proxy import to_php
 from legacy.runtime import render_php, template_exists, template_name
 from legacy.session import ADMIN_ROLE_ID, session_check
@@ -81,6 +82,9 @@ def php_page(request, path):
         if denied is not None:
             return denied
     try:
-        return render_php(request, script)
+        response = render_php(request, script)
     except FileNotFoundError:
         raise Http404
+    if script.lower().startswith('admin/') and response.status_code == 200:
+        response.content = post_deletes.add_script(request, response.content.decode('utf-8')).encode('utf-8')
+    return response

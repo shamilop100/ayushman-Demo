@@ -46,7 +46,11 @@ names its PHP file and keeps PHP's order and SQL. Intended changes, each tested:
   the row gets the same path as in PHP;
 - `notes_modal.php` needs an admin login (PHP checked none);
 - the note delete of General details reads the photo with a placeholder (PHP pasted the id into the SQL:
-  `?del_id_notes_genDrugs=5 or 1` deleted the photo of another note).
+  `?del_id_notes_genDrugs=5 or 1` deleted the photo of another note);
+- a delete (`?del_id...`) must be a POST with Django's CSRF token: a plain link followed with GET gets 405, a POST
+  without a valid token 403, so another site cannot make an admin's browser delete. The Admin pages keep PHP's
+  delete links; `web/legacy/post_deletes.py` adds one script to pages that have them, which sends the confirmed
+  click as that POST. The page comparison ignores this script (and requires it on pages with delete links).
 
 Kept from PHP because the rows must match (each a later fix): some actions write no audit row (PHP checked a
 variable that branch never set; marked in the code); Dosage Forms and Basic Pharmacology log the row id for a note
@@ -73,7 +77,7 @@ existing photo: PHP's delete is real.
 
 | Area | Public pages | Admin pages |
 |---|---|---|
-| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); all 16 save handlers (back_end/), 48 comparison cases; next: deletes as POST + CSRF |
+| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); all 16 save handlers (back_end/), 48 comparison cases; deletes as POST + CSRF |
 | Diseases, Formulas, Supplements, Modalities, Dictionary | to do (their tables are not in the demo database) | to do |
 | Settings and logins | to do | to do |
 

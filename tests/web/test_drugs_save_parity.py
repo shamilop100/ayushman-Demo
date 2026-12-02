@@ -111,10 +111,21 @@ def visible(page):
     return ''.join(page.split())
 
 
+CSRF = 'paritycsrfsecret0123456789abcdef'   # a 32-character CSRF secret: cookie and form token
+
+
+def is_delete(path):
+    return re.search(r'[?&]del_id', path) is not None
+
+
 def send(servers, side, path, data, files):
     base = servers.php if side == 'php' else servers.django
     before = images()
-    response = fetch(base, path, data, files=files)
+    if side == 'django' and data is None and is_delete(path):
+        # PHP deletes with a link (GET); Django only with a POST that carries the CSRF token (decision Q18)
+        response = fetch(base, path, [('csrfmiddlewaretoken', CSRF)], cookies={'csrftoken': CSRF})
+    else:
+        response = fetch(base, path, data, files=files)
     if side == 'django' and response.status == 500:
         log = servers.django_log.read_text(encoding='utf-8', errors='replace')
         raise AssertionError('%s: Django error\n%s' % (path, log[-3000:]))
@@ -386,9 +397,43 @@ def test_note_delete_ignores_pasted_sql(copies, save_servers):
             last = cur.fetchone()['id']
         save_servers.reset_sessions()
         response = fetch(save_servers.django, BACK_END + 'backend_addGenereal_drugs.php?del_id_notes_genDrugs=%d+or+1'
-                         % last)
+                         % last, [('csrfmiddlewaretoken', CSRF)], cookies={'csrftoken': CSRF})
         assert response.status == 302
         assert canary.exists()
     finally:
         if canary.exists():
             canary.unlink()
+
+
+def test_delete_needs_a_post_with_a_token(copies, save_servers):
+    """Decision Q18: a delete link followed with GET (as from another site's page) or a POST without the CSRF token
+    deletes nothing; the Admin page's script sends the POST with the token (test_drugs_admin_parity checks it is
+    there)."""
+    with copies.cursor() as cur:
+        _refill(cur, WRITTEN, create=False)
+        before = dump(cur, PARITY_PY_DB)
+    row = a_row_with_note(copies, 'drug___legal_status', 'LEGAL STATUS')
+    path = BACK_END + 'backend_legal_status.php?del_id=%d' % row['id']
+    assert fetch(save_servers.django, path).status == 405
+    assert fetch(save_servers.django, path, []).status == 403
+    assert fetch(save_servers.django, path, [('csrfmiddlewaretoken', CSRF)]).status == 403, 'no cookie'
+    assert fetch(save_servers.django, path, [('csrfmiddlewaretoken', 'x' * 32)],
+                 cookies={'csrftoken': CSRF}).status == 403, 'wrong token'
+    assert fetch(save_servers.django, BACK_END + 'backend_addGenereal_drugs.php?del_id_genDrugs=%d' % DRUG).status == 405
+    with copies.cursor() as cur:
+        assert dump(cur, PARITY_PY_DB) == before
+    assert fetch(save_servers.django, path, [('csrfmiddlewaretoken', CSRF)], cookies={'csrftoken': CSRF}).status == 302
+
+
+def test_admin_page_token_works_for_deletes(copies, save_servers):
+    """The token in the edit page's delete script, with the cookie the page sets, is accepted."""
+    page = fetch(save_servers.django, '/Admin/Drugs/front_end/add_drug.php?id=%d' % DRUG)
+    token = re.search(r'var token = "([^"]+)";', page.text).group(1)
+    cookie = re.search(r'csrftoken=([^;]+)', page.headers['Set-Cookie']).group(1)
+    with copies.cursor() as cur:
+        _refill(cur, WRITTEN, create=False)
+    save_servers.reset_sessions()
+    row = a_row_with_note(copies, 'drug___legal_status', 'LEGAL STATUS')
+    response = fetch(save_servers.django, BACK_END + 'backend_legal_status.php?del_id=%d' % row['id'],
+                     [('csrfmiddlewaretoken', token)], cookies={'csrftoken': cookie})
+    assert response.status == 302

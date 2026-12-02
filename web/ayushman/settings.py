@@ -57,6 +57,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',   # deletes need a token (Q18); PHP-style forms are exempt
     'legacy.demo_guard.DemoGuardMiddleware',
 ]
 APPEND_SLASH = False

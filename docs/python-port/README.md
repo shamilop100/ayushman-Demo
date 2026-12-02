@@ -35,6 +35,21 @@ session manager, the notes pop-up, and save handlers that a page includes only f
 Kept from PHP because the pages must match: a failing query empties the result (prepared: ends the page), and a file
 that declares functions ends the page when included twice (PHP's "Cannot redeclare" fatal error).
 
+## Files, the Admin home page and small Admin addresses
+
+- Styles, scripts, fonts and images are sent by Django from `admin/` (`web/legacy/static_files.py`), answering as
+  PHP's router did (redirect for `//`, 404 for blocked or missing files). A production web server should send them
+  directly.
+- `Admin/index.php` (the Admin home page) is converted like the Drug Admin pages (`PORTED_FILES`).
+- `Admin/set_session_ajax.php` (remembers which item an edit page is open on) is Python
+  (`web/phpsite/admin_views.py`) and needs an admin login (PHP checked none).
+- Files that PHP only includes (the public Drug page's 15 section files, two helper files of the Drug save
+  handlers) answer 404 when opened on their own; PHP printed a broken fragment.
+- `/Admin/Drugs` without its slash is redirected to `/Admin/Drugs/` by Django, as by PHP's router.
+
+What still goes to PHP from the Drug pages: the login and logout pages, the user home page (`User/index.php`) and
+the links to the other areas.
+
 ## Save handlers (from the Drug Admin on)
 
 The files that save forms (`Admin/<area>/back_end/*.php`) are written by hand in readable Python, not converted:
@@ -77,7 +92,7 @@ existing photo: PHP's delete is real.
 
 | Area | Public pages | Admin pages |
 |---|---|---|
-| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); all 16 save handlers (back_end/), 48 comparison cases; deletes as POST + CSRF |
+| Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); all 16 save handlers (back_end/), 48 comparison cases; deletes as POST + CSRF; Admin home page, files and set_session_ajax in Python |
 | Diseases, Formulas, Supplements, Modalities, Dictionary | to do (their tables are not in the demo database) | to do |
 | Settings and logins | to do | to do |
 

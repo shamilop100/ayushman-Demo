@@ -10,13 +10,15 @@ import re
 from django.http import Http404
 from django.views.decorators.csrf import csrf_exempt
 
-from legacy import post_deletes
+from legacy import post_deletes, static_files
 from legacy.proxy import to_php
 from legacy.runtime import render_php, template_exists, template_name
 from legacy.session import ADMIN_ROLE_ID, session_check
 
 # folders (from admin/) whose .php files are served by Django: the real folder name, matched in any letter case
 PORTED = ['Admin/Drugs/front_end']
+# single converted files outside those folders
+PORTED_FILES = ['Admin/index.php']
 # addresses that are only a redirect in PHP: path -> script
 REDIRECTS = {'admin/drugs/index.php': 'Admin/Drugs/index.php', 'admin/drugs/': 'Admin/Drugs/index.php'}
 
@@ -33,6 +35,9 @@ def find_script(path):
     if lower.endswith('/'):
         lower += 'index.php'
         path += 'index.php'
+    for single in PORTED_FILES:
+        if lower == single.lower():
+            return single
     folder, _, name = path.rpartition('/')
     real = _real_folder(folder)
     if real is None or not _FILE.match(name):
@@ -76,6 +81,8 @@ def _real_file(folder, name):
 def php_page(request, path):
     script = find_script(path)
     if script is None:
+        if re.match(static_files.PATTERN, path):
+            return static_files.asset(request, path)   # a photo, style or script in a ported folder
         return to_php(request)
     if script.lower().startswith('admin/'):
         denied = session_check(request, (ADMIN_ROLE_ID,), '/Admin/login.php')
@@ -88,3 +95,13 @@ def php_page(request, path):
     if script.lower().startswith('admin/') and response.status_code == 200:
         response.content = post_deletes.add_script(request, response.content.decode('utf-8')).encode('utf-8')
     return response
+
+
+def add_slash(request, path, *rest):
+    """``/Admin/Drugs`` -> 301 ``/Admin/Drugs/`` (when that folder exists), keeping the query, like Apache."""
+    from django.conf import settings
+    from django.http import HttpResponsePermanentRedirect
+    if not (settings.PHP_DOCROOT / path).is_dir():
+        return to_php(request)
+    query = request.META.get('QUERY_STRING', '')
+    return HttpResponsePermanentRedirect(request.path + '/' + ('?' + query if query else ''))

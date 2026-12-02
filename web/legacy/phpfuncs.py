@@ -139,11 +139,21 @@ def prepare_notes_with_link(notes, link_word, link):
     return prepared
 
 
+def array_intersect(first, *others):
+    """``array_intersect($a, $b, ...)``: the items of ``$a`` (keys kept) whose string value is in every other array."""
+    def items(value):
+        if isinstance(value, dict):
+            return list(value.items())
+        return list(enumerate(value or []))
+    others = [{php_str(v) for _k, v in items(other)} for other in others]
+    return {key: value for key, value in items(first) if all(php_str(value) in other for other in others)}
+
+
 FUNCTIONS = {
     'strip_tags': strip_tags, 'rtrim': rtrim, 'ltrim': ltrim, 'strcasecmp': strcasecmp, 'substr': substr,
     'ucwords': ucwords, 'array_key_exists': array_key_exists, 'is_array': is_array, 'number_format': number_format,
     'round': php_round, 'str_pad': str_pad, 'json_encode': json_encode, 'urlencode': urlencode,
     'rawurlencode': rawurlencode, 'basename': basename, 'natural_content_categories': natural_content_categories,
     'prepare_notes_with_link': prepare_notes_with_link, 'ENT_QUOTES': ENT_QUOTES, 'ENT_COMPAT': ENT_COMPAT,
-    'con': True,
+    'con': True, 'array_intersect': array_intersect,
 }

@@ -32,7 +32,8 @@ KNOWN_FUNCTIONS = {'isset', 'empty', 'count', 'in_array', 'array_push', 'trim', 
                    'is_numeric', 'header', 'http_response_code', 'session_validation', 'sizeof',
                    'notes_popup_img_src', 'strip_tags', 'rtrim', 'ltrim', 'strcasecmp', 'substr', 'ucwords',
                    'natural_content_categories', 'prepare_notes_with_link', 'array_key_exists', 'is_array',
-                   'number_format', 'round', 'str_pad', 'json_encode', 'urlencode', 'rawurlencode', 'basename'}
+                   'number_format', 'round', 'str_pad', 'json_encode', 'urlencode', 'rawurlencode', 'basename',
+                   'array_intersect'}
 
 
 class ConvertError(Exception):

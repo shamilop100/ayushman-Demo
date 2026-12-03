@@ -1,0 +1,5 @@
+# Round 4: decision records 0001 and 0002, with reference pages as leads (ai_research/reference/)
+Musta | Cyperus rotundus
+Almond | Prunus dulcis
+Ashoka | Saraca asoca
+Manjista | Rubia cordifolia

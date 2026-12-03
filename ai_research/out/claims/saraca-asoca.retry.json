@@ -2,14 +2,32 @@
     "file": "saraca-asoca.json",
     "claims": [
         {
-            "path": "legal_status[3]",
-            "text": "legal_status: legal_status: Not listed; authority: CITES; parts_used: Whole plant",
+            "path": "dosage_forms[3]",
+            "text": "dosage_forms: part_used: Bark; brand_name: Generic product; dosage_form: Tablet; form_used_inside: Extract",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://swadesii.com/products/ashoka-extract-tablets-saraca-asoca-500mg",
+                    "label": "Product page (form exists only)"
+                }
+            ],
+            "core": [
+                "dosage_form"
+            ]
+        },
+        {
+            "path": "legal_status[1]",
+            "text": "legal_status: legal_status: Not listed; authority: CITES",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://checklist.cites.org/#/en/search/scientific_name=Saraca%20asoca",
-                    "label": "CITES Checklist, Saraca asoca"
+                    "url": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Saraca%20asoca",
+                    "label": "CITES Checklist, search: Saraca asoca"
                 }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
             ]
         }
     ]

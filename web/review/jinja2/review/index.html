@@ -39,26 +39,26 @@
   <p class="lead">A private preview for review. Please do not share this link.</p>
   <nav class="toc">
     <a href="#start">What to look at</a>
-    <a href="#drugs">The three Drugs</a>
+    <a href="#drugs">The Drugs</a>
     {% for key, title, html in documents %}<a href="#{{ key }}">{{ title }}</a>{% endfor %}
   </nav>
 
   <section id="start">
     <h2>What to look at</h2>
     <div class="note">
-      The site shows three Drugs. Musta was researched by the AI pipeline; Amalaki and Nirgundi were entered by
-      the admins and are there to compare against.
+      The site shows four Drugs, all researched by the AI pipeline. Musta and Almond follow decision records 0001
+      and 0002 (round 4); Amalaki and Nirgundi are from round 1, before those rules, and show how far the rules moved.
       <ol>
         <li>Open a Drug below. The site asks for its own login first: use the reviewer login you were sent.</li>
-        <li>Compare Musta with the other two: content, sources, wording, layout.</li>
-        <li>Read the round 3 comparison and the decisions it applied, further down this page.</li>
+        <li>Compare Musta and Almond with Amalaki and Nirgundi: content, sources, wording, layout.</li>
+        <li>Read the round 4 comparison and the decisions it applied, further down this page.</li>
         <li>Send your remarks by WhatsApp or email; screenshots help.</li>
       </ol>
     </div>
   </section>
 
   <section id="drugs">
-    <h2>The three Drugs</h2>
+    <h2>The Drugs</h2>
     <ul class="drugs">
       {% for id, name, note in drugs %}
       <li><a href="/User/Drugs/front_end/drugs.php?id={{ id }}"><b>{{ name }}</b><span>{{ note }}</span></a></li>

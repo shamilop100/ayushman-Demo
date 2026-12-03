@@ -1,12 +1,14 @@
 {
     "file": "saraca-asoca.json",
     "summary": {
-        "claims": 102,
-        "kept": 84,
-        "blanked": 18,
-        "supported": 91,
-        "unsupported": 22,
-        "unreachable": 1
+        "claims": 133,
+        "kept": 127,
+        "blanked": 6,
+        "trimmed": 6,
+        "supported": 124,
+        "partly_supported": 12,
+        "unsupported": 3,
+        "unreachable": 2
     },
     "claims": [
         {
@@ -25,7 +27,7 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "unsupported",
-                    "reason": "API p. 17 gives English: Asok Tree; 'Ashoka' is listed only under Assamese, Bengali, Gujrati, Hindi and Oriya, not English."
+                    "reason": "API p. 17 (PDF p. 29) gives English: Asok Tree; Ashoka is listed under Assamese, Bengali, Hindi, Gujrati, Oriya, not English"
                 }
             ]
         },
@@ -38,7 +40,7 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "supported",
-                    "reason": "API p. 17 Synonyms: English: Asok Tree."
+                    "reason": "API p. 17 synonyms: English: Asok Tree"
                 }
             ]
         },
@@ -51,33 +53,33 @@
                 {
                     "source": "https://www.wikidata.org/wiki/Q757356",
                     "verdict": "supported",
-                    "reason": "Wikidata Q757356 (Saraca asoca) has the English alias 'Ashoka tree'."
+                    "reason": "Wikidata Saraca asoca item has English (en) alias 'Ashoka tree'"
                 }
             ]
         },
         {
             "path": "names.0[3]",
             "text": "Common (English) name of Saraca asoca: Sita Ashok",
-            "outcome": "kept",
-            "reason": "",
+            "outcome": "blanked",
+            "reason": "no supported source",
             "sources": [
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
-                    "verdict": "supported",
-                    "reason": "Flowers of India page for Saraca asoca: Common name: Sita Ashok, Sorrowless tree."
+                    "verdict": "unsupported",
+                    "reason": "Page gives 'Common name: Sita Ashok, Sorrowless tree' without a language; it does not say English (Sita Ashok is listed under Hindi and other languages)"
                 }
             ]
         },
         {
             "path": "names.0[4]",
             "text": "Common (English) name of Saraca asoca: Sorrowless tree",
-            "outcome": "kept",
-            "reason": "",
+            "outcome": "blanked",
+            "reason": "no supported source",
             "sources": [
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
-                    "verdict": "supported",
-                    "reason": "Flowers of India page for Saraca asoca: Common name: Sita Ashok, Sorrowless tree."
+                    "verdict": "unsupported",
+                    "reason": "'Sorrowless tree' appears only under 'Common name:' with no language; the page does not say English"
                 }
             ]
         },
@@ -90,25 +92,25 @@
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Sanskrit list gives 'अशोक Ashoka'."
+                    "reason": "Sanskrit: अशोक Ashoka"
                 }
             ]
         },
         {
             "path": "names.2[1]",
-            "text": "Sanskrit name of Saraca asoca: Kangkeli - कङ्केलि",
+            "text": "Sanskrit name of Saraca asoca: Kankeli - कङ्केलि",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
-                    "verdict": "supported",
-                    "reason": "Both halves: Sanskrit list gives 'कङ्केलि Kangkeli'."
-                },
-                {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "supported",
-                    "reason": "Latin half: API p. 17 Synonyms: Sanskrit: Kankeli (Kaṅkeli)."
+                    "reason": "Latin half: API p. 17 Sanskrit: Kankeli"
+                },
+                {
+                    "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
+                    "verdict": "supported",
+                    "reason": "Sanskrit: कङ्केलि Kangkeli (same Devanagari)"
                 }
             ]
         },
@@ -121,38 +123,69 @@
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Sanskrit list gives 'हेमपुष्प Hemapuspa'."
+                    "reason": "Sanskrit: हेमपुष्प Hemapuspa"
                 }
             ]
         },
         {
             "path": "names.2[3]",
-            "text": "Sanskrit name of Saraca asoca: Vishoka - विशोक",
+            "text": "Sanskrit name of Saraca asoca: Raktapallava - रक्तपल्लव",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Sanskrit list gives 'विशोक Vishoka'."
+                    "reason": "Sanskrit: रक्तपल्लव Raktapallava"
                 }
             ]
         },
         {
             "path": "names.2[4]",
-            "text": "Sanskrit name of Saraca asoca: Tamrapallava - ताम्रपल्लव",
+            "text": "Sanskrit name of Saraca asoca: Pindipushpa - पिण्डीपुष्प",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Sanskrit list gives 'ताम्रपल्लव Tamrapallava'."
+                    "reason": "Sanskrit: पिण्डीपुष्प Pindipushpa"
+                }
+            ]
+        },
+        {
+            "path": "names.2[5]",
+            "text": "Sanskrit name of Saraca asoca: Nata - नट",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
+                    "verdict": "supported",
+                    "reason": "Sanskrit: नट Nata"
                 }
             ]
         },
         {
             "path": "names.3[0]",
+            "text": "Hindi name of Saraca asoca: Ashoka - अशोक",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
+                    "verdict": "supported",
+                    "reason": "Latin half: API p. 17 Hindi: Ashoka"
+                },
+                {
+                    "source": "https://hi.wikipedia.org/wiki/अशोक_वृक्ष",
+                    "verdict": "supported",
+                    "reason": "Devanagari half: Hindi Wikipedia article on Saraca asoca titled अशोक वृक्ष (Ashoka tree)"
+                }
+            ]
+        },
+        {
+            "path": "names.3[1]",
             "text": "Hindi name of Saraca asoca: Sita Ashok - सीता अशोक",
             "outcome": "kept",
             "reason": "",
@@ -160,7 +193,7 @@
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Hindi: 'सीता अशोक Sita Ashok'."
+                    "reason": "Hindi: सीता अशोक Sita Ashok"
                 }
             ]
         },
@@ -173,12 +206,48 @@
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Urdu: 'اشوک Ashok'."
+                    "reason": "Urdu: اشوک Ashok"
                 }
             ]
         },
         {
             "path": "names.5[0]",
+            "text": "Tamil name of Saraca asoca: Asogam - அசோகம்",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
+                    "verdict": "supported",
+                    "reason": "Latin half: API p. 17 Tamil: Asogam, Asogu, Asokam"
+                },
+                {
+                    "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
+                    "verdict": "supported",
+                    "reason": "Tamil script half: Tamil: அசோகம் Ashokam"
+                }
+            ]
+        },
+        {
+            "path": "names.5[1]",
+            "text": "Tamil name of Saraca asoca: Asokam - அசோகம்",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
+                    "verdict": "supported",
+                    "reason": "Latin half: API p. 17 Tamil: Asokam"
+                },
+                {
+                    "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
+                    "verdict": "supported",
+                    "reason": "Tamil: அசோகம் Ashokam (whole name)"
+                }
+            ]
+        },
+        {
+            "path": "names.5[2]",
             "text": "Tamil name of Saraca asoca: Asogu - அசோகு",
             "outcome": "kept",
             "reason": "",
@@ -186,30 +255,12 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "supported",
-                    "reason": "Latin half: API p. 17 Synonyms: Tamil: Asogam, Asogu, Asokam."
+                    "reason": "Latin half: API p. 17 Tamil: Asogu"
                 },
                 {
-                    "source": "https://ta.wikipedia.org/wiki/அசோகு",
+                    "source": "https://www.wikidata.org/wiki/Q757356",
                     "verdict": "supported",
-                    "reason": "Tamil half: the Tamil Wikipedia article on Saraca asoca is titled அசோகு."
-                }
-            ]
-        },
-        {
-            "path": "names.5[1]",
-            "text": "Tamil name of Saraca asoca: Asokam - அசோகம்",
-            "outcome": "blanked",
-            "reason": "not every source supports it (each may vouch for one half of the name)",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
-                    "verdict": "supported",
-                    "reason": "Latin half: API p. 17 Synonyms: Tamil: Asogam, Asogu, Asokam."
-                },
-                {
-                    "source": "https://ta.wikipedia.org/wiki/அசோகு",
-                    "verdict": "unsupported",
-                    "reason": "அசோகம் appears only as an alternative name in the lead ('அசோகு அல்லது அசோகம்') without a language given; only the title counts as the Tamil name."
+                    "reason": "Tamil script half: the Tamil Wikipedia (tawiki) sitelink of the item is titled அசோகு"
                 }
             ]
         },
@@ -222,7 +273,7 @@
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Malayalam: 'അശോകം Ashokam'."
+                    "reason": "Malayalam: അശോകം Ashokam"
                 }
             ]
         },
@@ -235,261 +286,454 @@
                 {
                     "source": "https://www.flowersofindia.net/catalog/slides/Sita%20Ashok.html",
                     "verdict": "supported",
-                    "reason": "Both halves: Malayalam: 'ഹേമപുഷ്പം Hemapushpam'."
+                    "reason": "Malayalam: ഹേമപുഷ്പം Hemapushpam"
                 }
             ]
         },
         {
             "path": "description[0]",
-            "text": "description: Description: Ashoka (API) consists of the dried stem bark of Saraca asoca (Rose.) De. Willd., syn. Saraca indica Linn. (family Leguminosae), collected in spring from mature, wild or cultivated trees.",
+            "text": "description: Description: Ashoka (drug) consists of the dried stem bark of Saraca asoca (syn. Saraca indica), collected in spring from mature, wild or cultivated trees.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "supported",
-                    "reason": "API p. 17: dried stem bark of Saraca asoca (Rose.) De. Willd, Syn. Saraca indica Linn. (Fam. Leguminosae), collected in spring from mature, wild or cultivated trees."
+                    "reason": "API p. 17: dried stem bark of Saraca asoca, syn. Saraca indica, collected in spring from mature, wild or cultivated trees"
                 }
             ]
         },
         {
             "path": "description[1]",
-            "text": "description: Habitat: Found in the Central and Eastern Himalayas, the Western Ghats and the Deccan.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
-                    "verdict": "supported",
-                    "reason": "API p. 17: found in Central and Eastern Himalayas, Western Ghats and Deccan."
-                }
-            ]
-        },
-        {
-            "path": "description[2]",
-            "text": "description: Distribution: Occurs across India, mainly in the northern areas, and also in Eastern Bengal and South India.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11416659/",
-                    "verdict": "supported",
-                    "reason": "Review states the plant is mainly present in northern areas of India and names Eastern Bengal and South India."
-                }
-            ]
-        },
-        {
-            "path": "description[3]",
-            "text": "description: Flowering and fruiting: A perennial, evergreen tree valued for its ornamental flowers. Fragrant flowers are borne in paniculate corymbose inflorescences from the end of December to May, with a peak in February-March; anthesis occurs early in the morning (3.00-5.30 am). Fruits mature from the last week of May to July.",
+            "text": "description: Habit: A medium-sized evergreen tree growing to 7-10 m. Leaves 15-20 cm long with 4-6 pairs of leaflets; rachis glabrous, corky at the base. Bark rough and uneven, dark brown, grey or almost black, with a warty surface.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: abstract gives perennial evergreen ornamental tree, fragrant flowers in paniculate corymbose inflorescence Dec end-May, peak Feb-Mar, anthesis 3.00-5.30 am, fruits mature last week of May-July."
+                    "reason": "Read via NCBI efetch (PMC captcha): evergreen tree 7-10 m, leaves 15-20 cm with 4-6 leaflet pairs, rachis glabrous corky at base, bark rough, dark brown/grey/black with warty surface"
                 }
             ]
         },
         {
-            "path": "description[4]",
-            "text": "description: Identifying features: The bark is channelled, externally dark green to greenish grey, smooth with circular lenticels and transversely ridged, sometimes cracked; internally reddish-brown with fine longitudinal strands and fibres. The fracture is splintery, exposing a striated surface; a thin whitish continuous layer is seen beneath the cork layer; the taste is astringent.",
+            "path": "description[2]",
+            "text": "description: Flowering and fruiting: Fragrant flowers in paniculate corymbose inflorescences open from the end of December to May, with peak flowering in February-March. Flowers are yellow or light orange when young and turn orange or scarlet, then crimson, with age; there are usually seven stamens. Fruiting runs from the end of March to July (peak May-June); pods hold two to eight flat, shiny, ovoid to ellipsoid seeds.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: flowering December end to May (peak Feb-March), colours yellow/light orange to orange/scarlet then crimson, seven stamens, fruiting March end-July (peak May-June), 2-8 seeds per pod"
+                }
+            ]
+        },
+        {
+            "path": "description[3]",
+            "text": "description: Distribution: Found in the Central and Eastern Himalayas, Western Ghats and Deccan (API). Distributed up to an elevation of about 750 m almost throughout India except the north-western part.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "supported",
-                    "reason": "API p. 17 Macroscopic description matches word for word."
-                }
-            ]
-        },
-        {
-            "path": "description[5]",
-            "text": "description: Conservation: A highly valued, endangered medicinal tree of the Western Ghats of India; its scarcity and high market demand have led to adulteration of the bark with other plants.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
+                    "reason": "API p. 17 gives the first sentence (Central and Eastern Himalayas, Western Ghats and Deccan); the 750 m sentence is supported by the other source"
+                },
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5538165/",
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3330942/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: 'a highly valued endangered medicinal tree species from Western Ghats of India'; rampant substitution/adulteration to match ever-increasing demand."
+                    "reason": "Read via NCBI efetch: 'distributed upto an elevation of about 750m almost throughout India except the north western part' (second sentence; API gives the first)"
                 }
             ]
         },
         {
             "path": "parts_used[0]",
-            "text": "parts_used: part: Bark; name: Ashok sal; property_html: Dried stem bark: channelled, externally dark green to greenish grey with circular lenticels, internally reddish-brown with fine longitudinal strands and fibres; fracture splintery; taste astringent. In transverse section the secondary cortex shows one or two continuous layers of stone cells with patches of sclereids, yellow masses and prismatic crystals; crystal fibres are present.",
+            "text": "parts_used: part: Bark; property_html: Stem bark: channelled, externally dark green to greenish grey, smooth with circular lenticels and transversely ridged, sometimes cracked; internally reddish-brown with fine longitudinal strands and fibres; fracture splintery; a thin whitish continuous layer beneath the cork; taste astringent.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
-                    "verdict": "unsupported",
-                    "reason": "API p. 17 gives the bark description and transverse section, but not the name 'Ashok sal'."
-                },
-                {
-                    "source": "https://envis.frlht.org/tds/1857_3.htm",
-                    "verdict": "unsupported",
-                    "reason": "ENVIS sheet gives trade name 'Ashok sal' but no description of the bark."
-                }
-            ]
-        },
-        {
-            "path": "parts_used[0].notes[0]",
-            "text": "The stem bark is the principal constituent of several Ayurvedic preparations.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3330942/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: 'The stem bark of the tree is the principal constituent of several ayurvedic preparations.'"
+                    "reason": "API p. 17 macroscopic description of the stem bark matches"
                 }
             ]
         },
         {
             "path": "parts_used[0].additional_notes[0]",
-            "text": "Adulterants and substitutes: The commonly used adulterant is the bark of Polyalthia longifolia, which resembles Ashoka bark; anatomical, biochemical and chromatographic methods distinguish the genuine drug. HPLC of the phenolic markers gallic acid, catechin and epicatechin with multivariate analysis separates S. asoca bark from P. longifolia and from commercial samples. Because of scarcity, the morphologically similar bark of Kingiodendron pinnatum is also widely used as a substitute.",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
+            "text": "Adulterants and substitutes: The bark of Polyalthia longifolia (Annonaceae) is the most widely used adulterant; in dried form the two barks are very difficult to tell apart by eye. In transverse section P. longifolia has smaller epidermal cells, chlorophyll-containing outer cortical cells with sparse tannin cells and discontinuous sclerenchymatous patches in the inner cortex. Tannin content was 4.63% in S. asoca against 2.45% in P. longifolia; on TLC (hexane:chloroform:methanol 5:3:2) S. asoca gave a light green spot at Rf 0.31 and P. longifolia a brown spot at Rf 0.56.",
+            "outcome": "kept",
+            "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3330942/",
-                    "verdict": "unsupported",
-                    "reason": "Read via Europe PMC: states only the Polyalthia longifolia adulterant and anatomical/biochemical/chromatographic differentiation; no HPLC markers or Kingiodendron pinnatum."
-                },
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: P. longifolia most widely used adulterant, hard to tell by naked eye, TS differences, tannin 4.63% vs 2.45%, TLC 5:3:2 Rf 0.31 light green vs 0.56 brown"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[0].additional_notes[1]",
+            "text": "Adulterants and substitutes: Four market samples of Ashoka bark from Belgaum, Bengaluru, Mysore and Pune were not derived from Saraca. Reported adulterants are Bauhinia variegata, Brownea ariza, Polyalthia longifolia, Shorea robusta and Trema orientalis. Genuine bark lacks rough, warty protuberances and its inner bark is brick red, whereas P. longifolia inner bark is dark brown.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5538165/",
-                    "verdict": "unsupported",
-                    "reason": "Read via Europe PMC: states the P. longifolia adulterant and HPLC of gallic acid, catechin, epicatechin, but does not mention Kingiodendron pinnatum."
-                },
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3336306/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: four market samples (Belgaum, Bengaluru, Mysore, Pune) from different botanical sources; listed adulterants; genuine bark lacks warty protuberances, inner bark brick red vs dark brown P. longifolia"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[0].additional_notes[2]",
+            "text": "Adulterants and substitutes: Because of over-exploitation of S. asoca, the bark of Kingiodendron pinnatum is used as a substitute; Asokarishta prepared with K. pinnatum bark performed similarly to Asokarishta prepared with S. asoca bark in rat and mouse models of estradiol-induced endometrial thickening and inflammation (Animal).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5756021/",
-                    "verdict": "unsupported",
-                    "reason": "Read via Europe PMC: states K. pinnatum is a widely used substitute due to scarcity, but does not mention P. longifolia or the HPLC markers."
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: K. pinnatum substitute due to over-exploitation; estradiol endometrial model in Wistar rats and paw inflammation in mice; activity of AKP same as Asokarishta"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[1]",
+            "text": "parts_used: part: Flower; property_html: Fragrant, in paniculate corymbose inflorescences; yellow or light orange when young, turning orange or scarlet and then crimson with age; usually seven stamens.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: fragrant flowers in paniculate corymbose inflorescence, colour change with age, seven stamens"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[2]",
+            "text": "parts_used: part: Leaf; property_html: Leaves 15-20 cm long with 4-6 pairs of leaflets; rachis glabrous, corky at the base.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: leaves 15-20 cm, rachis glabrous corky at base, 4-6 pairs of leaflets"
+                }
+            ]
+        },
+        {
+            "path": "parts_used[3]",
+            "text": "parts_used: part: Seed; property_html: Seeds bold, ovoid to ellipsoid, flat, shiny and hairless; two to eight per pod.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: seeds bold, ovoid to ellipsoid, flat, shiny, hairless; two to eight per pod"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0]",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Catechin; phyto_chemical: (-)-Epicatechin; parts_used: Bark; range_of_value: 409.40-3315.19 mg/100 g (seasonal variation)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4395925/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: bark epicatechin [(-)-cis...] by RP-HPLC, 409.40 (summer) to 3315.19 (winter) mg/100 g"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0].notes[0]",
+            "text": "General notes: The API names tannins and a crystalline glycoside as the constituents of the stem bark. LC-MS studies describe the plant as a rich source of catechin, epicatechin, epigallocatechin and their polymers and glucosides, with flavonoid glycosides mainly in the flowers.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
+                    "verdict": "partly_supported",
+                    "reason": "API p. 18: Constituents - Tannins and a crystalline glycoside; the LC-MS sentence is not on the page"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3748722/",
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: rich source of catechin, epicatechin, epigallocatechin and their polymers and glucosides; flavonoid glycosides mainly in flowers; no crystalline glycoside or API statement"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[0].notes[1]",
+            "text": "(-)-Epicatechin: Epicatechin was the more abundant of the two markers measured in the bark across all seasons (highest in winter, 3315.19 mg/100 g; lowest in summer, 409.40 mg/100 g; RP-HPLC). The source states that epicatechin protects endothelial cells against oxidised LDL by scavenging free radicals.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4395925/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: epicatechin more abundant than gallic acid throughout seasons, 3315.19 winter / 409.40 summer; intro states epicatechin protects endothelial cells against oxidized LDL by scavenging free radicals"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[1]",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Catechin; phyto_chemical: Catechin; parts_used: Bark; range_of_value: 0.12-0.28 mg/g",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9328815/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: Table 5 bark (+)-catechin 0.12-0.28 mg/g"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[1].notes[0]",
+            "text": "Catechin: Antimicrobial: catechin levels in bark, regenerated bark, leaf and flower extracts were quantified and correlated with their antibacterial and antifungal activity in vitro; the leaf had the highest catechin content (4.14 µg/mL).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5760998/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: catechins in bark, regenerated bark, leaf, flower extracts correlated with antibacterial/antifungal activity; leaf highest CA 4.14 ug/mL"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[2]",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Catechin; phyto_chemical: (-)-Epigallocatechin; parts_used: Bark",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5760998/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: (-)-epigallocatechin quantified in bark extracts"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[2].notes[0]",
+            "text": "(-)-Epigallocatechin: Antimicrobial: one of the three catechins quantified and correlated with the antimicrobial activity of the extracts in vitro; it was highest in the bark hot-water extract and absent from regenerated bark.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5760998/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: EGC one of three catechins; significantly higher in BHWE; absent in regenerated bark"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[3]",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Proanthocyanidin; phyto_chemical: Procyanidin B2; parts_used: Bark; range_of_value: 0.20-0.84 mg/g",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9328815/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: Table 5 bark procyanidin B2 0.20-0.84 mg/g"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[3].notes[0]",
+            "text": "Procyanidin B2: Quantified by UPLC-PDA in methanol, hydro-methanol and water extracts of the bark (0.20-0.84 mg/g, highest in the methanol extracts). The source reports no activity for the compound.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9328815/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: UPLC-PDA, PB2 0.84 mg/g in methanol and 1:1 extracts, 0.20 in water; no activity reported for it"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[4]",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Galloylated catechin; phyto_chemical: (-)-Epicatechin gallate; parts_used: Bark; range_of_value: 3.45-6.66 mg/g",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9328815/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: Table 5 bark (-)-epicatechin gallate 3.45-6.66 mg/g"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[4].notes[0]",
+            "text": "(-)-Epicatechin gallate: The most abundant of the six polyphenols quantified in bark extracts (3.45-6.66 mg/g, highest in the water extract); (-)-epigallocatechin gallate was not detected in the bark. The source reports no activity for the compound.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9328815/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: EG highest of the six analytes, 6.66 mg/g in water extract; EGCG not detected in bark; no activity reported"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[5]",
+            "text": "natural_content: type: 1; category: Sterols; sub_category: Phytosterol; phyto_chemical: β-Sitosterol; parts_used: Bark; range_of_value: 170 ng/mL (bark water extract)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3777305/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: beta-sitosterol 170 ng/mL in bark water extract"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[5].notes[0]",
+            "text": "β-Sitosterol: Measured by LC-MS in bark (170 ng/mL) and leaf (123.5 ng/mL) water extracts. The source states that β-sitosterol is reported to have antioxidant, anti-inflammatory and anti-atherosclerotic activities (isolated compound, not the crude drug).",
+            "outcome": "kept",
+            "reason": "partly supported: unsupported phrases removed",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3777305/",
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: LC-MS values 170 and 123.5 ng/mL confirmed; the source says 'anti-arthrosclerosis', not anti-atherosclerotic"
+                }
+            ],
+            "trimmed": [
+                "The source states that β-sitosterol is reported to have antioxidant, anti-inflammatory and anti-atherosclerotic activities (isolated compound, not the crude drug)."
+            ]
+        },
+        {
+            "path": "natural_content[6]",
+            "text": "natural_content: type: 1; category: Flavonols; sub_category: Flavonol; phyto_chemical: Quercetin; parts_used: Flower; range_of_value: 1.543 mg/g (flower ethanolic extract)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/27884717/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: ethanolic flower extract quercetin 1.543 mg/g"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[6].notes[0]",
+            "text": "Quercetin: Antidepressant: the authors attribute the antidepressant-like effect of an ethanolic flower extract in mice to the flavonoids rhamnazin, myricetin and quercetin characterised in it by LC-MS and HPLC (Animal).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9360865/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: effect 'may be attributed to' rhamnazin, myricetin and quercetin identified by LC-MS and HPLC in the flower extract, mice"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[7]",
+            "text": "natural_content: type: 1; category: Phenolic acids; sub_category: Hydroxybenzoic acid; phyto_chemical: Gallic acid; parts_used: Bark; range_of_value: 30.96-211.90 mg/100 g (seasonal variation)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4395925/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: bark gallic acid 30.96-211.90 mg/100 g across seasons"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[7].notes[0]",
+            "text": "Gallic acid: Measured as a bark marker by RP-HPLC across six seasons (highest in early winter, 211.90 mg/100 g; lowest in spring, 30.96 mg/100 g). The source reports no activity for the compound.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4395925/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: six seasons, highest Hemanta (early winter) 211.90, lowest Vasanta (spring) 30.96 mg/100 g, RP-HPLC"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[8]",
+            "text": "natural_content: type: 1; category: Lignan glycosides; sub_category: Lyoniresinol xyloside; phyto_chemical: Lyoniside; parts_used: Bark; range_of_value: 9.4 mg/g (microwave-assisted extraction)",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/26428389/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: optimized microwave-assisted extraction of S. asoca bark yielded 9.4 mg/g lyoniside"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[8].notes[0]",
+            "text": "Lyoniside: Lyoniside is the main constituent of the bark. The source states that lyoniside has been reported to possess antifungal and topoisomerase inhibitory activity, and that it has not been reported for any gynaecological activity (isolated compound, not the crude drug).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6130600/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: S. asoca contains lyoniside as major constituent; reported antifungal and topoisomerase inhibitory activity; not reported for any gynaecological activity"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[9]",
+            "text": "natural_content: type: 1; category: Lignan glycosides; phyto_chemical: Nudiposide; parts_used: Stem bark",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/22816303/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: nudiposide (lignan glycoside) isolated from stem bark of Saraca indica (syn. of S. asoca)"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[9].notes[0]",
+            "text": "Nudiposide: Isolated from the stem bark together with saracoside, lyoniside and icariside E3; the lignan glycosides showed potent DNA topoisomerase IB inhibition in vitro (isolated compound, not the crude drug).",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/22816303/",
+                    "verdict": "supported",
+                    "reason": "Abstract: isolated with saracoside, lyoniside, icariside E3; lignan glycosides exhibit potent DNA topoisomerase IB inhibitory activity"
                 }
             ]
         },
         {
             "path": "medical_uses[0]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Menorrhagia; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Oedema; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Therapeutic uses include Asrgdara (menorrhagia); Dose 20-30 g of the drug for decoction; bark monograph."
+                    "reason": "API p. 18: Therapeutic uses Sotha; Dose 20-30 g of the drug for decoction"
                 }
             ]
         },
         {
             "path": "medical_uses[0].notes[0]",
-            "text": "Classical term: Asrgdara",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "supported",
-                    "reason": "API p. 18 Therapeutic uses: Asrgdara."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[0].notes[1]",
-            "text": "Modern research: In an open-label, single-arm study of an Ashoka-based Ayurvedic syrup (15 mL twice daily for 90 days) in 228 women with heavy menstrual bleeding, estimated menstrual blood loss fell by 54% and PBAC scores by 58%; no clinically significant adverse events were reported. The product is a polyherbal formulation and there was no control group.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: open-label single-arm trial, 228 women, polyherbal Ashoka-based syrup 15 mL twice daily 90 days, MBL down ~54%, PBAC ~58%, no clinically significant AEs, no control group."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[1]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Leucorrhoea; part: Bark; efficacy: Traditional use",
-            "outcome": "blanked",
-            "reason": "no supported source",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11416659/",
-                    "verdict": "unsupported",
-                    "reason": "Level does not match: label 'Classical · Ayurveda' but the source is a modern review in Toxicology Reports, not a classical Ayurveda text."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[2]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Dysfunctional uterine bleeding; part: Bark; efficacy: Traditional use",
-            "outcome": "blanked",
-            "reason": "no supported source",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11416659/",
-                    "verdict": "unsupported",
-                    "reason": "Level does not match: label 'Classical · Ayurveda' but the source is a modern review in Toxicology Reports, not a classical Ayurveda text."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[3]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Haemorrhoids; part: Bark; efficacy: Traditional use",
-            "outcome": "blanked",
-            "reason": "no supported source",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11416659/",
-                    "verdict": "unsupported",
-                    "reason": "Level does not match: label 'Classical · Ayurveda' but the source is a modern review in Toxicology Reports, not a classical Ayurveda text."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[4]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Lymphadenopathy; disease_condition: Cervical; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "supported",
-                    "reason": "API p. 18: Therapeutic uses include Apaci (cervical lymphadenitis); Dose 20-30 g for decoction."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[4].notes[0]",
-            "text": "Classical term: Apaci",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "supported",
-                    "reason": "API p. 18 Therapeutic uses: Apaci."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[5]",
-            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Oedema; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "supported",
-                    "reason": "API p. 18: Therapeutic uses include Sotha; Dose 20-30 g for decoction."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[5].notes[0]",
             "text": "Classical term: Sotha",
             "outcome": "kept",
             "reason": "",
@@ -497,12 +741,12 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Therapeutic uses: Sotha."
+                    "reason": "API p. 18 therapeutic uses: Sotha"
                 }
             ]
         },
         {
-            "path": "medical_uses[6]",
+            "path": "medical_uses[1]",
             "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Burning sensation; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
@@ -510,12 +754,12 @@
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Therapeutic uses include Daha; Dose 20-30 g for decoction."
+                    "reason": "API p. 18: Therapeutic uses Daha; Dose 20-30 g for decoction"
                 }
             ]
         },
         {
-            "path": "medical_uses[6].notes[0]",
+            "path": "medical_uses[1].notes[0]",
             "text": "Classical term: Daha",
             "outcome": "kept",
             "reason": "",
@@ -523,56 +767,119 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Therapeutic uses: Daha."
+                    "reason": "API p. 18 therapeutic uses: Daha"
                 }
             ]
         },
         {
-            "path": "medical_uses[7]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Cardiotonic; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
+            "path": "medical_uses[2]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Menorrhagia; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Hrdya (cardiotonic); Dose 20-30 g for decoction."
+                    "reason": "API p. 18: Therapeutic uses Asrgdara; Dose 20-30 g for decoction"
                 }
             ]
         },
         {
-            "path": "medical_uses[7].notes[0]",
-            "text": "Classical term: Hrdya. An alcoholic bark extract protected against cyclophosphamide-induced cardiotoxicity in rats (see Experimental pharmacology).",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
+            "path": "medical_uses[2].notes[0]",
+            "text": "Classical term: Asrgdara",
+            "outcome": "kept",
+            "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "unsupported",
-                    "reason": "API p. 18 gives Hrdya but not the rat cyclophosphamide cardiotoxicity finding."
-                },
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3608294/",
-                    "verdict": "unsupported",
-                    "reason": "Read via Europe PMC: reports the rat finding but does not give the classical term Hrdya (calls it a 'heart tonic')."
+                    "verdict": "supported",
+                    "reason": "API p. 18 therapeutic uses: Asrgdara"
                 }
             ]
         },
         {
-            "path": "medical_uses[8]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidote; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
+            "path": "medical_uses[2].notes[1]",
+            "text": "Modern research: In an open-label single-arm study of 228 women with heavy menstrual bleeding, a polyherbal syrup containing Saraca asoca with six other herbs (15 mL twice daily for 90 days) reduced estimated menstrual blood loss from 123.6 to 56.9 mL per cycle; there was no control group. No study of the single drug in women was found.",
+            "outcome": "kept",
+            "reason": "partly supported: unsupported phrases removed",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: open-label single-arm, 228 women, 15 mL twice daily 90 days, EMBL 123.6 to 56.9 mL, no control; the article says nothing about single-drug studies"
+                }
+            ],
+            "trimmed": [
+                "No study of the single drug in women was found."
+            ]
+        },
+        {
+            "path": "medical_uses[3]",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Cervical lymphadenitis; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Visaghna (antidote); Dose 20-30 g for decoction."
+                    "reason": "API p. 18: Therapeutic uses Apaci; Dose 20-30 g for decoction"
                 }
             ]
         },
         {
-            "path": "medical_uses[8].notes[0]",
+            "path": "medical_uses[3].notes[0]",
+            "text": "Classical term: Apaci",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
+                    "verdict": "supported",
+                    "reason": "API p. 18 therapeutic uses: Apaci"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Cardiotonic; part: Bark; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
+                    "verdict": "supported",
+                    "reason": "API p. 18 Karma: Hrdya"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4].notes[0]",
+            "text": "Classical term: Hrdya",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
+                    "verdict": "supported",
+                    "reason": "API p. 18 Karma: Hrdya"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidote; part: Bark; efficacy: Traditional use",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
+                    "verdict": "supported",
+                    "reason": "API p. 18 Karma: Visaghna"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5].notes[0]",
             "text": "Classical term: Visaghna",
             "outcome": "kept",
             "reason": "",
@@ -580,25 +887,25 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Visaghna."
+                    "reason": "API p. 18 Karma: Visaghna"
                 }
             ]
         },
         {
-            "path": "medical_uses[9]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidiarrhoeal; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
+            "path": "medical_uses[6]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidiarrhoeal; part: Bark; efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Grahi (antidiarrhoeal/absorbent); Dose 20-30 g for decoction."
+                    "reason": "API p. 18 Karma: Grahi"
                 }
             ]
         },
         {
-            "path": "medical_uses[9].notes[0]",
+            "path": "medical_uses[6].notes[0]",
             "text": "Classical term: Grahi",
             "outcome": "kept",
             "reason": "",
@@ -606,25 +913,25 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Grahi."
+                    "reason": "API p. 18 Karma: Grahi"
                 }
             ]
         },
         {
-            "path": "medical_uses[10]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Complexion enhancer; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
+            "path": "medical_uses[7]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Complexion enhancer; part: Bark; efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Varnya (complexion enhancer); Dose 20-30 g for decoction."
+                    "reason": "API p. 18 Karma: Varnya"
                 }
             ]
         },
         {
-            "path": "medical_uses[10].notes[0]",
+            "path": "medical_uses[7].notes[0]",
             "text": "Classical term: Varnya",
             "outcome": "kept",
             "reason": "",
@@ -632,69 +939,103 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Varnya."
+                    "reason": "API p. 18 Karma: Varnya"
                 }
             ]
         },
         {
-            "path": "medical_uses[11]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anti-inflammatory; part: Bark; dosage_form: Decoction; dosage: 20-30 g of the drug for decoction (API); efficacy: Traditional use",
+            "path": "medical_uses[8]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anti-inflammatory; part: Bark; efficacy: Traditional use",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Karma: Sothahara (anti-inflammatory); Dose 20-30 g for decoction."
+                    "reason": "API p. 18 Karma: Sothahara"
                 }
             ]
         },
         {
-            "path": "medical_uses[11].notes[0]",
-            "text": "Classical term: Sothahara. An acetone seed extract reduced paw oedema and inflammatory markers in rats with adjuvant-induced arthritis (see Experimental pharmacology).",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
+            "path": "medical_uses[8].notes[0]",
+            "text": "Classical term: Sothahara",
+            "outcome": "kept",
+            "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "unsupported",
-                    "reason": "API p. 18 gives Sothahara but not the rat adjuvant-arthritis seed-extract finding."
-                },
+                    "verdict": "supported",
+                    "reason": "API p. 18 Karma: Sothahara"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[9]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Heavy menstrual bleeding; disease_condition: Polyherbal syrup (Menohelp) containing Saraca asoca with six other herbs; roa: Oral; dosage_form: Syrup; dosage: 15 mL twice daily after meals for 90 days (trial); efficacy: Clinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3960775/",
-                    "verdict": "unsupported",
-                    "reason": "Reports the rat arthritis finding but does not give the classical term Sothahara."
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: open-label single-arm (non-randomised) study of Menohelp syrup (S. asoca + six herbs) in HMB, 15 mL twice daily after meals for 90 days"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[9].notes[0]",
+            "text": "Open-label single-arm study in 228 women aged 18-45 years (217 completed): estimated menstrual blood loss fell from 123.6 to 56.9 mL per cycle, PBAC score from 152.8 to 64.7 and bleeding duration from 10.2 to 5.2 days at day 90 (p<0.001); haemoglobin rose from 10.64 to 11.38 g/dL. No clinically significant adverse events were reported. No control group; the formulation also contains Cyperus rotundus, Symplocos racemosa, Asparagus racemosus, Mesua ferrea, Berberis aristata and Emblica officinalis.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: 228 enrolled, 217 completed; EMBL 123.6 to 56.9, PBAC 152.8 to 64.7, duration 10.2 to 5.2 days (p<0.001); Hb 10.64 to 11.38; no clinically significant AEs; ingredients as listed"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[10]",
+            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: Dysmenorrhoea; disease_condition: Polyherbal syrup (Menohelp) containing Saraca asoca with six other herbs; roa: Oral; dosage_form: Syrup; dosage: 15 mL twice daily after meals for 90 days (trial); efficacy: Clinical evidence",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: dysmenorrhoea a secondary outcome; abstract reports 68.06% complete resolution of dysmenorrhoea at end of treatment"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[10].notes[0]",
+            "text": "Secondary outcome in the same open-label single-arm study of women with heavy menstrual bleeding: 68.06% reported no dysmenorrhoea at day 90. No control group.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: Table 5 Grade 0 dysmenorrhoea 68.06% at day 90; no comparator group"
                 }
             ]
         },
         {
             "path": "medical_uses_notes[0]",
-            "text": "medical_uses_notes: Ayurveda: The Charaka Samhita describes Ashoka as an analgesic and a tonic for women's health; it is used in Ayurveda for menorrhagia, leucorrhoea, dysfunctional uterine bleeding and haemorrhoids.",
+            "text": "medical_uses_notes: Ayurveda: The bark and leaves are traditionally used for menorrhagia, leucorrhoea, ulcers and fevers, and the flowers for diabetes and haemorrhagic dysentery. The bark is also used for dyspepsia, dysentery, piles, sores and irregular menstruation, and the seeds for bone fracture and vesical calculi.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11416659/",
-                    "verdict": "supported",
-                    "reason": "Review cites Charaka Samhita describing it as an analgesic and tonic for women's health, and lists menorrhagia, leucorrhoea, DUB and haemorrhoids."
-                }
-            ]
-        },
-        {
-            "path": "medical_uses_notes[1]",
-            "text": "medical_uses_notes: Practical use: Human evidence is limited to uncontrolled, open-label studies of polyherbal formulations containing Ashoka (an Ashoka-based syrup in heavy menstrual bleeding; Ashokarishta with Ashwagandha Churna and Praval Pishti in menopausal syndrome). No randomised controlled trial of the bark alone was found; most pharmacological data come from animal and in vitro studies.",
-            "outcome": "blanked",
-            "reason": "no supported source",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
-                    "verdict": "unsupported",
-                    "reason": "Reports only the syrup trial; does not state the Ashokarishta trial or that no RCT of the bark alone exists."
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3777305/",
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: bark and leaves used for menorrhagia, leucorrhea, ulcers and fevers; flowers in diabetes, cancer and hemorrhagic dysentery; no bark dyspepsia or seed uses"
                 },
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3665193/",
-                    "verdict": "unsupported",
-                    "reason": "Reports only the Ashokarishta menopausal trial; does not state the syrup trial or the absence of RCTs of the bark alone."
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: bark used for dyspepsia, dysentery, piles, sores and irregular menstruation; seeds for bone fracture and vesicle calculi; no leaf uses, ulcers or fevers"
                 }
             ]
         },
@@ -707,77 +1048,25 @@
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3960775/",
                     "verdict": "supported",
-                    "reason": "Study of acetone seed extract of S. asoca in adjuvant-induced arthritis in rats."
+                    "reason": "Read via NCBI efetch: seed acetone extract in adjuvant-induced arthritis in rats"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[0].notes[0]",
-            "text": "Animal: Animal: in Wistar rats with Freund's adjuvant-induced arthritis, an acetone extract of the seeds (300 and 500 mg/kg for 21 days) significantly (P < 0.05) inhibited paw oedema, ankle joint inflammation and urinary hydroxyproline and glucosamine, increased RBC and haemoglobin, reduced WBC, ESR and blood prostaglandins and restored body weight, mainly at the higher dose.",
+            "text": "Animal: an acetone extract of the seeds (300 and 500 mg/kg orally, days 0-21) in Freund's complete adjuvant-induced arthritis in Wistar rats inhibited paw oedema by 53.33% and 93.75% (indomethacin 2.5 mg/kg: 99.58%), reduced ESR, WBC count and urinary hydroxyproline and glucosamine, and lowered prostaglandin at 500 mg/kg; no joint erosion was seen at 500 mg/kg.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3960775/",
                     "verdict": "supported",
-                    "reason": "Wistar rats, CFA arthritis, AE 300/500 mg/kg days 0-21, P<0.05; reduced paw/ankle oedema, hydroxyproline, glucosamine, WBC, ESR, PGE2; raised RBC, Hb, body weight; better at 500 mg/kg."
+                    "reason": "Read via NCBI efetch: 300/500 mg/kg days 0-21, CFA Wistar rats, paw oedema inhibition 53.33%/93.75% (indomethacin 99.58%), ESR, WBC, hydroxyproline, glucosamine lowered, PG lower at 500, no erosion changes at 500"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[1]",
-            "text": "experimental_pharmacology: heading: Antipyretic activity",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3609231/",
-                    "verdict": "supported",
-                    "reason": "Title: antipyretic effect of the seeds of Saraca asoca."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[1].notes[0]",
-            "text": "Animal: Animal: in Wistar rats with Brewer's yeast-induced pyrexia, an acetone extract of the seeds (300 and 500 mg/kg orally) showed significant antipyretic activity versus control (P < 0.01), most marked at 500 mg/kg; aspirin 100 mg/kg was the standard.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3609231/",
-                    "verdict": "supported",
-                    "reason": "Wistar rats, Brewer's yeast pyrexia, acetone seed extract 300/500 mg/kg orally, P<0.01, most at 500 mg/kg, aspirin 100 mg/kg standard."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[2]",
-            "text": "experimental_pharmacology: heading: Cardioprotective activity",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3608294/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: 'Cardioprotective effect of Saraca indica against cyclophosphamide induced cardiotoxicity in rats'."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[2].notes[0]",
-            "text": "Animal: Animal: in Wistar rats given cyclophosphamide 200 mg/kg i.p., an alcoholic bark extract (200 and 400 mg/kg orally for 10 days) significantly (p < 0.05) reversed the rise in lipid peroxidation, CK, CK-MB, LDH, AST, ALT, ALP, cholesterol and triglycerides, the fall in GSH, SOD and catalase, and the ECG changes; histopathology showed less myocardial damage.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3608294/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: Wistar rats, CP 200 mg/kg i.p., 90% ethanol bark extract 200/400 mg/kg oral 10 days, p<0.05; LPO, enzymes, lipids, GSH/SOD/catalase, ECG and histology as stated."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[3]",
             "text": "experimental_pharmacology: heading: Activity in polycystic ovary syndrome",
             "outcome": "kept",
             "reason": "",
@@ -785,25 +1074,145 @@
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10652831/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: ethanolic extract of S. asoca in letrozole-induced PCOS in female rats."
+                    "reason": "Read via NCBI efetch: bark extract in letrozole-induced PCOS in rats"
                 }
             ]
         },
         {
-            "path": "experimental_pharmacology[3].notes[0]",
-            "text": "Animal: Animal: in female rats with letrozole-induced polycystic ovary syndrome, an ethanolic extract (200, 400 and 600 mg/kg for 5 weeks) reduced body weight and the number of cystic follicles, lowered serum testosterone, LH, insulin and MDA, and raised FSH, oestradiol, progesterone, SOD, GSH and catalase.",
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "Animal: a 95% ethanol extract of the bark (200, 400 and 600 mg/kg/day orally) in letrozole-induced polycystic ovary syndrome in adult female rats raised FSH, estradiol and progesterone, lowered LH, testosterone and insulin, reduced cystic follicles and restored estrous-phase smears, most strongly at 600 mg/kg (metformin 20 mg/kg as comparator).",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10652831/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: EESA 200/400/600 mg/kg for 5 weeks reduced body weight, cystic follicles, testosterone, LH, insulin, MDA; raised FSH, oestradiol, progesterone, SOD, GSH, catalase."
+                    "reason": "Read via NCBI efetch: 95% ethanol bark extract 200/400/600 mg/kg/day orally; FSH, estradiol, progesterone up; LH, testosterone, insulin down; fewer cysts; estrous phase restored; strongest at 600; metformin 20 mg/kg"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2]",
+            "text": "experimental_pharmacology: heading: Effect on estradiol-induced endometrial thickening",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/25915082/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: S. asoca on estradiol-induced keratinizing metaplasia in rat uterus"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[2].notes[0]",
+            "text": "Animal: a methanolic bark extract (200 mg/kg orally) in immature rats given estradiol reduced the endometrial layers from 7-8 to 2-4, lowered serum estrogen (82.9 vs 111.2 pg/mL with estradiol alone) and reduced uterine COX-2 expression; it also reduced formalin- and carrageenan-induced paw oedema in mice.",
+            "outcome": "kept",
+            "reason": "partly supported: unsupported phrases removed",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/25915082/",
+                    "verdict": "partly_supported",
+                    "reason": "Abstract: methanolic bark extract 200 mg/kg, layers 7-8 to 2-4, estrogen 82.9 vs 111.2 pg/mL, paw oedema reduced in mice; the COX-2 reduction was of LPS-induced COX-2, not in the estradiol model"
+                }
+            ],
+            "trimmed": [
+                "and reduced uterine COX-2 expression"
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3]",
+            "text": "experimental_pharmacology: heading: Estrogenic activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4728870/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: evaluation of estrogenic activity of Saraca indica bark in immature rats"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[0]",
+            "text": "Bark: Animal: a standardised aqueous bark extract (270 mg/kg/day orally for 3 days) showed no estrogenic effect in the immature female rat uterotrophic assay; uterine weight, vaginal opening, histology and uterine glycogen did not differ from vehicle control.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4728870/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: standardized dry extract of Saraca indica bark 270 mg/kg/day by gavage 3 days; uterine weight, vaginal opening, histomorphology, glycogen comparable to vehicle; no estrogenic activity"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[1]",
+            "text": "Flower: Animal: an ethanolic flower extract (100, 200 and 400 mg/kg orally for two weeks) was evaluated as an estrogenic agent in ovariectomised Wistar rats, with estradiol valerate as comparator; 400 mg/kg was the most effective dose.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/27884717/",
+                    "verdict": "supported",
+                    "reason": "Abstract: ethanolic flower extract 100/200/400 mg/kg orally two weeks in ovariectomized rats, estradiol valerate reference, highest dose most effective"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[4]",
+            "text": "experimental_pharmacology: heading: Cardioprotective activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3608294/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: cardioprotective effect of Saraca indica against cyclophosphamide cardiotoxicity"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[4].notes[0]",
+            "text": "Animal: a 90% ethanol extract of the bark (200 and 400 mg/kg orally for 10 days) in cyclophosphamide-induced (200 mg/kg i.p.) cardiotoxicity in Wistar rats reduced CK, CK-MB, LDH, AST, ALT and ALP dose-dependently, decreased lipid peroxidation, restored GSH, SOD and catalase, and reduced ECG and histopathological changes.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3608294/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: 90% ethanol bark extract 200/400 mg/kg p.o. 10 days, CP 200 mg/kg i.p.; CK, CK-MB, LDH, AST, ALT, ALP lowered dose-dependently; LPO down; GSH, SOD, CAT up; ECG and histology improved"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5]",
+            "text": "experimental_pharmacology: heading: Antipyretic activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/23569847/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: antipyretic effect of S. asoca seeds"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5].notes[0]",
+            "text": "Animal: an acetone extract of the seeds (300 and 500 mg/kg orally) significantly reduced brewer's yeast-induced pyrexia in Wistar rats (P<0.01; aspirin 100 mg/kg as standard), with a sustained effect at 500 mg/kg.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/23569847/",
+                    "verdict": "supported",
+                    "reason": "Abstract: acetone seed extract 300/500 mg/kg orally, yeast pyrexia in Wistar rats, P<0.01, aspirin 100 mg/kg, sustained at 500 mg/kg"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[6]",
             "text": "experimental_pharmacology: heading: Antidepressant activity",
             "outcome": "kept",
             "reason": "",
@@ -811,160 +1220,194 @@
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9360865/",
                     "verdict": "supported",
-                    "reason": "PMC and Europe PMC unreadable; NCBI efetch abstract of PMID 35958453: antidepressant activity of S. asoca flower in mice."
+                    "reason": "Read via NCBI efetch: antidepressant activity of S. asoca flower in mice"
                 }
             ]
         },
         {
-            "path": "experimental_pharmacology[4].notes[0]",
-            "text": "Animal: Animal: in mice subjected to restraint stress, an ethanolic flower extract (50, 100 and 250 mg/kg orally for 7 days) significantly reduced immobility time in the forced swim and tail suspension tests (P < 0.05) and increased hippocampal glutathione peroxidase; 250 mg/kg reduced plasma corticosterone, comparable to imipramine.",
+            "path": "experimental_pharmacology[6].notes[0]",
+            "text": "Flower: Animal: an ethanolic flower extract (50, 100 and 250 mg/kg orally for 7 days) reduced immobility in the forced swim and tail suspension tests in mice under acute restraint stress, increased hippocampal glutathione peroxidase and, at 250 mg/kg, lowered plasma corticosterone (imipramine as standard).",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9360865/",
                     "verdict": "supported",
-                    "reason": "NCBI efetch abstract: ethanolic flower extract 50/100/250 mg/kg oral 7 days reduced immobility in FST/TST, raised hippocampal GPx; 250 mg/kg lowered corticosterone comparable to imipramine."
+                    "reason": "Read via NCBI efetch: ethanolic flower extract 50/100/250 mg/kg 7 days, acute restraint stress mice, FST and TST immobility reduced, hippocampal GSH-PX up, corticosterone reduced at 250 mg/kg, imipramine standard"
                 }
             ]
         },
         {
-            "path": "experimental_pharmacology[5]",
-            "text": "experimental_pharmacology: heading: Anticarcinogenic activity (skin papilloma)",
+            "path": "experimental_pharmacology[6].notes[1]",
+            "text": "Bark: Animal: a methanolic bark extract (100 mg/kg orally for 8 weeks) in the chronic unpredictable mild stress model in Sprague-Dawley rats reduced immobility in the forced swim test, increased sucrose consumption and raised brain antioxidant levels.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pubmed.ncbi.nlm.nih.gov/21771821/",
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/29206699/",
                     "verdict": "supported",
-                    "reason": "NCBI efetch abstract: 'Chemoprevention of two-stage skin cancer in vivo by Saraca asoca'."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[5].notes[0]",
-            "text": "Animal: Animal: in Swiss albino mice with DMBA-initiated, croton oil-promoted two-stage skin carcinogenesis, topical pretreatment with a flavonoid fraction of the flowers three times a week for 20 weeks reduced the number of tumours per mouse and the percentage of tumour-bearing mice, delayed tumour latency, raised GSH and catalase, lowered lipid peroxidation and reduced ornithine decarboxylase expression.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pubmed.ncbi.nlm.nih.gov/21771821/",
-                    "verdict": "supported",
-                    "reason": "NCBI efetch abstract: Swiss albino mice, DMBA/croton oil, topical flavonoid fraction of flowers 3x/week 20 weeks; fewer tumours, fewer tumour-bearing mice, delayed latency, GSH/catalase up, LPO and ODC down."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[6]",
-            "text": "experimental_pharmacology: heading: Chemopreventive activity (acute myeloid leukaemia)",
-            "outcome": "blanked",
-            "reason": "no supported source",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5538157/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: chemopreventive potential of catechin from methanolic bark extract in benzene-induced AML mice."
-                }
-            ]
-        },
-        {
-            "path": "experimental_pharmacology[6].notes[0]",
-            "text": "Animal: Animal: in mice with benzene-induced secondary acute myeloid leukaemia, catechin, the major flavonoid of a methanolic bark extract, significantly increased haemoglobin, RBC and WBC (P < 0.05), upregulated p53, p21 and caspase 11, and reduced DNA fragmentation.",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5538157/",
-                    "verdict": "unsupported",
-                    "reason": "Read via Europe PMC: Results report caspase 11 rose with benzene and fell with catechin treatment (caspase 12 rose), not 'upregulated caspase 11'."
+                    "reason": "Abstract via eutils: methanolic bark extract 100 mg/kg oral 8 weeks, CUMS in Sprague-Dawley rats, reduced FST immobility, increased sucrose consumption and endogenous antioxidants"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[7]",
-            "text": "experimental_pharmacology: heading: Antioxidant and anti-breast cancer activity",
+            "text": "experimental_pharmacology: heading: Antioxidant activity",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378602/",
                     "verdict": "supported",
-                    "reason": "Title: Saraca indica bark extract shows in vitro antioxidant, antibreast cancer activity and does not exhibit toxicological effects."
+                    "reason": "Read via NCBI efetch: in vitro antioxidant activity of Saraca indica bark extract"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[7].notes[0]",
-            "text": "In vitro: In vitro: a bark extract showed antioxidant activity and activity against breast cancer cells; toxicological studies of the extract showed no toxic effects.",
+            "text": "In vitro: an 80% alcoholic bark extract (total phenolics 55 mg gallic acid equivalent/g) scavenged DPPH (IC50 38.5 µg/mL) and nitric oxide (IC50 29.1 µg/mL) radicals and inhibited lipid peroxidation in rat liver homogenate (IC50 66 µg/mL).",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378602/",
                     "verdict": "supported",
-                    "reason": "DPPH/NO/LPO antioxidant activity, inhibition of MCF-7 and MDA-MB-231; authors conclude the extract does not induce significant toxicity."
+                    "reason": "Read via NCBI efetch: 80% alcohol bark extract, phenolics 55 mg GA/g, DPPH IC50 38.5, NO IC50 29.1, LPO IC50 66 ug/mL in rat liver homogenate"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[8]",
-            "text": "experimental_pharmacology: heading: Oestrogenic activity",
+            "text": "experimental_pharmacology: heading: Cytotoxic activity against breast carcinoma cells",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4728870/",
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378602/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: evaluation of estrogenic activity of Indian medicinal plants (incl. Saraca indica) in immature rats."
+                    "reason": "Read via NCBI efetch: antibreast cancer activity in vitro"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[8].notes[0]",
-            "text": "Animal: Animal: in immature female rats, a Saraca indica extract (270 mg/kg) and a marketed Ashokarishta (4 mL/kg) showed no oestrogenic activity; a combination with Symplocos racemosa slightly increased uterine luminal epithelium height only, which the authors judged questionable.",
+            "text": "In vitro: the 80% alcoholic bark extract inhibited MCF-7 (IC50 73.6 µg/mL) and MDA-MB-231 (IC50 128 µg/mL) breast carcinoma cells, causing S-phase arrest and apoptosis in MCF-7 cells, without significant cytotoxicity to normal HEK-293 cells up to 200 µg/mL.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4728870/",
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378602/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: Si 270 mg/kg and Asokarishta 4 ml/kg showed no estrogenic activity; Si+Sr slightly increased luminal epithelium height, 'questionable estrogenic activity'."
+                    "reason": "Read via NCBI efetch: MCF-7 IC50 73.6, MDA-MB-231 IC50 128 ug/mL, S-phase arrest and apoptosis in MCF-7, no significant HEK-293 cytotoxicity up to 200 ug/mL"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[9]",
+            "text": "experimental_pharmacology: heading: Chemopreventive activity in skin carcinogenesis",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/21771821/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: chemoprevention of two-stage skin cancer by S. asoca"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[9].notes[0]",
+            "text": "Animal: a flavonoid fraction of the flowers in DMBA-initiated, croton oil-promoted skin carcinogenesis in Swiss albino mice reduced tumour number and tumour-bearing mice, delayed tumour latency, raised glutathione and catalase, lowered lipid peroxidation and reduced ornithine decarboxylase expression.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/21771821/",
+                    "verdict": "supported",
+                    "reason": "Abstract: flower flavonoid fraction, DMBA/croton oil in Swiss albino mice; fewer tumours and tumour-bearing mice, delayed latency, GSH and catalase up, LPO down, ODC reduced"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[10]",
+            "text": "experimental_pharmacology: heading: Antimicrobial activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5760998/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: antimicrobial activity of S. asoca extracts"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[10].notes[0]",
+            "text": "In vitro: hot-water extracts of regenerated bark and leaves were the most active against Pseudomonas aeruginosa, Klebsiella pneumoniae, Staphylococcus aureus and Escherichia coli (MIC 0.266-0.532 mg/mL, microbroth dilution); bark and flower extracts were less active, and two commercial Asokarishta products showed no activity.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5760998/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: LHWE and RBHWE most active, MIC 0.266-0.5325 mg/mL microbroth dilution against the four bacteria; both commercial Ashokarishta products inactive"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[11]",
+            "text": "experimental_pharmacology: heading: Thrombolytic activity",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908845/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: in vitro thrombolysis by Saraca indica leaf extract"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[11].notes[0]",
+            "text": "In vitro: an ethanol extract of the leaves lysed 49.70% of human blood clots (streptokinase 79.32%); brine shrimp LC50 was 478.40 µg/mL.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908845/",
+                    "verdict": "supported",
+                    "reason": "Read via NCBI efetch: ethanol leaf extract 49.70% clot lysis of volunteers' blood, streptokinase 79.32%, brine shrimp LC50 478.40 ug/mL"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[12]",
+            "text": "experimental_pharmacology: heading: Inhibition of prostaglandin H2 synthetase",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/3931371/",
+                    "verdict": "supported",
+                    "reason": "Abstract via eutils: action of S. asoca bark on PGH2 synthetase"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[12].notes[0]",
+            "text": "In vitro: methanol and ethyl acetate extracts of the bark inhibited the conversion of arachidonic acid by the PGH2 synthetase enzyme complex of sheep vesicular gland.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/3931371/",
+                    "verdict": "supported",
+                    "reason": "Abstract: methanol and ethyl acetate bark extracts inhibited arachidonic acid conversion by sheep vesicular gland PGH2 synthetase"
                 }
             ]
         },
         {
             "path": "basic_pharmacology[0]",
-            "text": "basic_pharmacology: index_sort: 0",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
-                    "verdict": "supported",
-                    "reason": "API p. 17-18 monograph of Asoka (stem bark)."
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[0].notes[0]",
-            "text": "Official drug (API): the dried stem bark of Saraca asoca (Leguminosae); its listed constituents are tannins and a crystalline glycoside.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
-                    "verdict": "supported",
-                    "reason": "API p. 17: dried stem bark of Saraca asoca (Fam. Leguminosae); p. 18: Constituents - Tannins and a crystalline glycoside."
-                },
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "supported",
-                    "reason": "API p. 18: Constituents - Tannins and a crystalline glycoside; p. 17: dried stem bark, Fam. Leguminosae."
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[1]",
             "text": "basic_pharmacology: index_sort: 2",
             "outcome": "kept",
             "reason": "",
@@ -972,256 +1415,250 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Dose 20-30 g of the drug for decoction."
+                    "reason": "API p. 18: Dose 20-30 g of the drug for decoction"
                 }
             ]
         },
         {
-            "path": "basic_pharmacology[1].notes[0]",
-            "text": "Decoction: 20-30 g of the drug (API).",
+            "path": "basic_pharmacology[0].notes[0]",
+            "text": "Stem bark: 20-30 g of the drug for decoction (API).",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Dose 20-30 g of the drug for decoction."
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[1].notes[1]",
-            "text": "Ashokarishta: 25 ml twice daily with an equal quantity of water after food (clinical study in menopausal syndrome).",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3665193/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: Ashokarishta 25 ml twice daily with equal quantity of water after food in menopausal syndrome trial."
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[2]",
-            "text": "basic_pharmacology: index_sort: 3",
-            "outcome": "blanked",
-            "reason": "no supported source",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3665193/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: all trial drugs given orally."
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[2].notes[0]",
-            "text": "Oral (Ashokarishta and an Ashoka-based syrup in clinical studies).",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
-            "sources": [
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3665193/",
-                    "verdict": "unsupported",
-                    "reason": "States oral Ashokarishta only; does not mention the Ashoka-based syrup."
-                },
-                {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
-                    "verdict": "unsupported",
-                    "reason": "States the oral syrup only; does not mention Ashokarishta."
+                    "reason": "API p. 18: Dose 20-30 g of the drug for decoction (stem bark monograph)"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[0]",
-            "text": "clinical_pharmacology: heading: Ashoka-based polyherbal syrup: heavy menstrual bleeding (open-label study)",
+            "text": "clinical_pharmacology: heading: Menohelp syrup (polyherbal formulation containing Saraca asoca) in heavy menstrual bleeding",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: prospective open-label single-arm trial of Ashoka-based polyherbal syrup in heavy menstrual bleeding."
+                    "reason": "Read via NCBI efetch: Menohelp syrup (Ashoka main ingredient) in heavy menstrual bleeding"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[0].notes[0]",
-            "text": "In an open-label, single-arm study in 228 non-pregnant women aged 18-45 years with heavy menstrual bleeding, an Ashoka-based Ayurvedic syrup, 15 mL twice daily for 90 days, reduced estimated menstrual blood loss by 54% and PBAC scores by 58%; 68.06% reported complete resolution of dysmenorrhoea, haemoglobin improved modestly and endometrial thickness remained stable. No clinically significant adverse events were reported. There was no control group.",
+            "text": "Non-randomised trial (open-label, single-arm, CTRI-registered) at the All India Institute of Ayurveda, New Delhi: 228 women aged 18-45 years with heavy menstrual bleeding took 15 mL twice daily after meals for 90 days. Estimated menstrual blood loss fell by 54% and PBAC score by 58%, bleeding duration shortened from 10.2 to 5.2 days, haemoglobin rose modestly and endometrial thickness did not change; no clinically significant adverse events were reported. The syrup also contains Cyperus rotundus, Symplocos racemosa, Asparagus racemosus, Mesua ferrea, Berberis aristata and Emblica officinalis, the study had no control group and was industry-funded, so the effect cannot be attributed to Saraca asoca alone.",
             "outcome": "kept",
-            "reason": "",
+            "reason": "partly supported: unsupported phrases removed",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: 228 non-pregnant women 18-45, 15 mL twice daily 90 days, MBL -54%, PBAC -58%, 68.06% no dysmenorrhoea, Hb 10.64-11.38, endometrium unchanged, no significant AEs, no control group."
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: design, site, dose, 54%/58% reductions, Hb, endometrial thickness, AEs, ingredients and Mankind Pharma funding confirmed; the article does not make the attribution statement"
                 }
+            ],
+            "trimmed": [
+                "so the effect cannot be attributed to Saraca asoca alone"
             ]
         },
         {
-            "path": "clinical_pharmacology[1]",
-            "text": "clinical_pharmacology: heading: Ashokarishta with Ashwagandha Churna and Praval Pishti: menopausal syndrome (open trial)",
+            "path": "pharmacodynamics[0]",
+            "text": "pharmacodynamics: sub_heading: Anticoagulants; index_sort: 6",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3665193/",
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908845/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: open trial of Ashokarishta, Ashwagandha Churna and Praval Pishti in menopausal syndrome."
+                    "reason": "Read via NCBI efetch: in vitro clot lysis by the leaf extract, a lab finding that could add to anticoagulants"
                 }
             ]
         },
         {
-            "path": "clinical_pharmacology[1].notes[0]",
-            "text": "In an open trial without a control group (51 of 52 women aged 40-55 years completed), Ashokarishta 25 ml twice daily after food, with Ashwagandha Churna 3 g and Praval Pishti 250 mg twice daily, for 3 months significantly (P < 0.01) reduced Menopause Rating Scale symptoms (e.g. hot flushes by 40.56%) and MENQOL scores; serum calcium rose by 2.62%. No adverse effect was noted.",
+            "path": "pharmacodynamics[0].notes[0]",
+            "text": "Whole drug: Mechanism: an ethanol extract of the leaves lysed 49.70% of blood clots in vitro (streptokinase 79.32%). Possible interaction, based on animal/lab study only",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3665193/",
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908845/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: 51/52 completed, age 40-55, doses as stated, 3 months, hot flushes -40.56% (P<0.01), MENQOL reduced, calcium +2.62%, no adverse effect, no control group."
+                    "reason": "Read via NCBI efetch: ethanol leaf extract 49.70% clot lysis vs streptokinase 79.32%; note carries the animal/lab label"
                 }
             ]
         },
         {
             "path": "pharmacovigilance[0]",
-            "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Acute oral toxicity",
-            "outcome": "blanked",
-            "reason": "no supported source",
+            "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Acute oral toxicity of seed extract",
+            "outcome": "kept",
+            "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3960775/",
                     "verdict": "supported",
-                    "reason": "Article reports acute and subacute toxicity studies of the acetone seed extract."
+                    "reason": "Read via NCBI efetch: acute oral toxicity study of the seed acetone extract"
                 }
             ]
         },
         {
             "path": "pharmacovigilance[0].notes[0]",
-            "text": "Whole drug: an acetone extract of the seeds caused no mortality or morbidity up to 1000 mg/kg in acute and subacute toxicity assessments in rats (animal data); LD50 not reported.",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
+            "text": "Whole drug: seed acetone extract, single oral doses of 100-1000 mg/kg in Swiss albino mice (OECD 423): no toxic signs and no mortality over 14 days; LD50 > 1000 mg/kg, oral, mice. Evidence: animal.",
+            "outcome": "kept",
+            "reason": "partly supported: unsupported phrases removed",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3960775/",
-                    "verdict": "unsupported",
-                    "reason": "Acute toxicity was done in Swiss albino mice, not rats, and the subacute rat data (Table 2) record one death each at 900 and 1000 mg/kg."
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: OECD 423, Swiss albino mice, 100-1000 mg/kg single oral doses, no toxic signs or mortality over 14 days; the paper reports no LD50"
                 }
+            ],
+            "trimmed": [
+                "LD50 > 1000 mg/kg, oral, mice"
             ]
         },
         {
             "path": "pharmacovigilance[1]",
-            "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Repeated-dose toxicity",
+            "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Repeated-dose oral toxicity of bark extract",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378602/",
                     "verdict": "supported",
-                    "reason": "Repeated-dose toxicity study of the bark extract in rats (500-2000 mg/kg)."
+                    "reason": "Read via NCBI efetch: bark extract given by gavage over 15 days in rats"
                 }
             ]
         },
         {
             "path": "pharmacovigilance[1].notes[0]",
-            "text": "Whole drug: a bark extract showed no appreciable toxicity in repeated-dose studies and in cytotoxicity tests on normal cell lines; haematological parameters stayed within the normal range (animal and in vitro data).",
+            "text": "Whole drug: 80% alcoholic bark extract, 500-2000 mg/kg orally by gavage in rats: no signs of toxicity, mortality or body-weight change, and no significant change in ALT, AST, ALP, bilirubin, creatinine, BUN or haematology. Evidence: animal.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4378602/",
                     "verdict": "supported",
-                    "reason": "No significant cytotoxicity in HEK-293 up to 200 ug/mL, no toxicity at 2000 mg/kg in rats, haematological parameters within normal range."
-                },
+                    "reason": "Read via NCBI efetch: 500-2000 mg/kg by gavage in CF rats, no toxicity signs, mortality or body-weight change, no significant change in ALT, AST, ALP, bilirubin, creatinine, BUN; haematology normal"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[2]",
+            "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Oral safety of flower extract",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11416659/",
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/27884717/",
                     "verdict": "supported",
-                    "reason": "Review: bark extract does not cause appreciable toxicity in repeated-dose studies, cytotoxicity tested on normal cell lines, haematological parameters within normal range."
+                    "reason": "Abstract: SAF extract safe at oral 2000 mg/kg in rats"
+                }
+            ]
+        },
+        {
+            "path": "pharmacovigilance[2].notes[0]",
+            "text": "Whole drug: ethanolic flower extract was reported safe at 2000 mg/kg, oral, rats. Evidence: animal.",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://pubmed.ncbi.nlm.nih.gov/27884717/",
+                    "verdict": "supported",
+                    "reason": "Abstract: ethanolic flower extract found safe at an oral dose of 2000 mg/kg in rats"
                 }
             ]
         },
         {
             "path": "dosage_forms[0]",
-            "text": "dosage_forms: part_used: Bark; brand_name: Generic product; content_specification: Decoction of the dried stem bark; dosage_form: Decoction; form_used_inside: Kwatha; dosage: 20-30 g of the drug for decoction (API); uses_html: Oedema, burning sensation, menorrhagia (API therapeutic uses).",
+            "text": "dosage_forms: part_used: Stem bark; brand_name: Generic product; dosage_form: Decoction; form_used_inside: Decoction; dosage: 20-30 g of the drug for decoction (API); uses_html: Oedema, burning sensation, menorrhagia and cervical lymphadenitis (API therapeutic uses).",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Dose 20-30 g for decoction; Therapeutic uses Sotha, Daha, Asrgdara; stem bark (p. 17)."
+                    "reason": "API p. 18: Dose 20-30 g of the drug for decoction; therapeutic uses Sotha, Daha, Asrgdara, Apaci"
                 }
             ]
         },
         {
             "path": "dosage_forms[1]",
-            "text": "dosage_forms: part_used: Bark; brand_name: Generic product; content_specification: Saraca indica (Ashoka) tablets; dosage_form: Tablet",
+            "text": "dosage_forms: part_used: Bark; brand_name: Generic product; dosage_form: Powder; form_used_inside: Powder",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4215483/",
+                    "source": "https://1mg.com/otc/darshini-ashoka-chhal-bark-powder-saraca-indica-powder-otc659439",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: Ashoka (Saraca indica) tablets formulated from standardized aqueous bark extract."
+                    "reason": "Product page: Ashoka (Saraca indica) bark powder, 200 g"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[2]",
+            "text": "dosage_forms: part_used: Bark; brand_name: Generic product; dosage_form: Capsule; form_used_inside: Extract",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "https://www.1mg.com/otc/ayuna-ashoka-veg-capsule-otc1093442",
+                    "verdict": "supported",
+                    "reason": "Product page: capsule with 500 mg Ashoka bark extract (Saraca indica)"
+                }
+            ]
+        },
+        {
+            "path": "dosage_forms[3]",
+            "text": "dosage_forms: part_used: Bark; brand_name: Generic product; dosage_form: Tablet; form_used_inside: Extract",
+            "outcome": "blanked",
+            "reason": "no supported source",
+            "sources": [
+                {
+                    "source": "https://swadesii.com/products/ashoka-extract-tablets-saraca-asoca-500mg",
+                    "verdict": "unreachable",
+                    "reason": "Server returned HTTP 429 Too Many Requests on three attempts; page content could not be read"
                 }
             ]
         },
         {
             "path": "important_formulations[0]",
-            "text": "important_formulations: formulation: Ashokarishta; parts_used: Stem bark; system_of_medicine: Ayurveda; dosage_form_under: Fermented liquid; dosage_form_som: Arishta",
+            "text": "important_formulations: formulation: Asokarishta; parts_used: Stem bark; system_of_medicine: Ayurveda; dosage_form_under: Fermented liquid; dosage_form_som: Arishta",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Important formulations: Asokarista, Asokaghrta (stem bark monograph)."
+                    "reason": "API p. 18 Important formulations: Asokarista"
                 }
             ]
         },
         {
             "path": "important_formulations[0].notes[0]",
-            "text": "Ashoka is the eponymous ingredient; listed first among the important formulations in the API monograph (printed as Asokarista). Because of the scarcity of S. asoca bark, Kingiodendron pinnatum has been studied as an alternative in Asokarishta.",
-            "outcome": "blanked",
-            "reason": "no supported source: its own sources were judged unsupported or unreachable",
+            "text": "Saraca asoca bark is the principal component, combined with 14 other plants as minor ingredients; the decoction is reduced to a quarter, filtered and fermented for 30 days with Woodfordia fruticosa flowers and sugar candy. It is used for gynaecological disorders, especially menorrhagia.",
+            "outcome": "kept",
+            "reason": "partly supported: unsupported phrases removed",
             "sources": [
                 {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "unsupported",
-                    "reason": "API p. 18 lists Asokarista first but says nothing about Kingiodendron pinnatum as an alternative."
-                },
-                {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5756021/",
-                    "verdict": "unsupported",
-                    "reason": "Read via Europe PMC: supports K. pinnatum as an alternative in Asokarishta but not the API monograph listing."
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: principal component bark plus 14 minor plants, reduced to quarter, 30 days with Woodfordia flowers and sugar candy confirmed; 'especially menorrhagia' is said of the Asoka bark, the formulation is said to treat female reproductive disorders"
                 }
+            ],
+            "trimmed": [
+                "It is used for gynaecological disorders, especially menorrhagia."
             ]
         },
         {
             "path": "important_formulations[1]",
-            "text": "important_formulations: formulation: Ashokaghrita; parts_used: Stem bark; system_of_medicine: Ayurveda; dosage_form_under: Medicated ghee; dosage_form_som: Ghrita",
+            "text": "important_formulations: formulation: Asokaghrta; parts_used: Stem bark; system_of_medicine: Ayurveda; dosage_form_under: Medicated ghee; dosage_form_som: Ghrta",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18 Important formulations: Asokaghrta."
-                }
-            ]
-        },
-        {
-            "path": "important_formulations[1].notes[0]",
-            "text": "Ashoka is the eponymous ingredient; listed in the API monograph among the important formulations (printed as Asokaghrta).",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
-                    "verdict": "supported",
-                    "reason": "API p. 18 Important formulations: Asokarista, Asokaghrta."
+                    "reason": "API p. 18 Important formulations: Asokaghrta"
                 }
             ]
         },
@@ -1234,7 +1671,7 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Foreign matter not more than 2 per cent, Appendix 2.2.2."
+                    "reason": "API p. 18: Foreign matter not more than 2 per cent, Appendix 2.2.2"
                 }
             ]
         },
@@ -1247,7 +1684,7 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Total ash not more than 11 per cent, Appendix 2.2.3."
+                    "reason": "API p. 18: Total ash not more than 11 per cent, Appendix 2.2.3"
                 }
             ]
         },
@@ -1260,137 +1697,103 @@
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Acid-insoluble ash not more than 1 per cent, Appendix 2.2.4."
+                    "reason": "API p. 18: Acid-insoluble ash not more than 1 per cent, Appendix 2.2.4"
                 }
             ]
         },
         {
             "path": "lab_values[3]",
-            "text": "lab_values: type: Chemical Test; part_used: Stem bark; test_for: Alcohol (90 per cent) soluble extractive; test_name: Alcohol (90 per cent) soluble extractive; reference_value: Not less than 15 per cent, Appendix 2.2.6; index_sort: 3",
+            "text": "lab_values: type: Physical Test; part_used: Stem bark; test_for: Alcohol (90 per cent) soluble extractive; test_name: Alcohol (90 per cent) soluble extractive; reference_value: Not less than 15 per cent, Appendix 2.2.6; index_sort: 3",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Alcohol (90 per cent) soluble extractive not less than 15 per cent, Appendix 2.2.6."
+                    "reason": "API p. 18: Alcohol (90 per cent) soluble extractive not less than 15 per cent, Appendix 2.2.6"
                 }
             ]
         },
         {
             "path": "lab_values[4]",
-            "text": "lab_values: type: Chemical Test; part_used: Stem bark; test_for: Water-soluble extractive; test_name: Water-soluble extractive; reference_value: Not less than 11 per cent, Appendix 2.2.7; index_sort: 4",
+            "text": "lab_values: type: Physical Test; part_used: Stem bark; test_for: Water-soluble extractive; test_name: Water-soluble extractive; reference_value: Not less than 11 per cent, Appendix 2.2.7; index_sort: 4",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 18",
                     "verdict": "supported",
-                    "reason": "API p. 18: Water-soluble extractive not less than 11 per cent, Appendix 2.2.7."
+                    "reason": "API p. 18: Water-soluble extractive not less than 11 per cent, Appendix 2.2.7"
                 }
             ]
         },
         {
             "path": "lab_values[5]",
-            "text": "lab_values: type: Microscopic Test; part_used: Stem bark; test_for: Transverse section; test_name: Transverse section; reference_value: Periderm with a wide layer of cork and radially flattened narrow cork cambium; secondary cortex wide with one or two continuous layers of stone cells and many patches of sclereids; parenchyma contains yellow masses and prismatic crystals; secondary phloem of phloem parenchyma, sieve tubes with companion cells and phloem fibres in groups; crystal fibres present; index_sort: 5",
+            "text": "lab_values: type: Physical Test; part_used: Stem bark; test_for: Taste; test_name: Taste; reference_value: Astringent; index_sort: 5",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
                     "verdict": "supported",
-                    "reason": "API p. 17 Microscopic: transverse section description matches."
+                    "reason": "API p. 17 macroscopic: taste, astringent"
+                }
+            ]
+        },
+        {
+            "path": "lab_values[6]",
+            "text": "lab_values: type: Microscopic Test; part_used: Stem bark; test_for: Transverse section; test_name: Transverse section; reference_value: Periderm consisting of a wide layer of cork, radially flattened narrow cork cambium, secondary cortex wide with one or two continuous layers of stone cells with many patches of sclereids, parenchymatous tissue contains yellow masses and prismatic crystals; secondary phloem consists of phloem parenchyma, sieve tubes with companion cells and phloem fibres occurring in groups, crystal fibres present; index_sort: 6",
+            "outcome": "kept",
+            "reason": "",
+            "sources": [
+                {
+                    "source": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 17",
+                    "verdict": "supported",
+                    "reason": "API p. 17 microscopic: transverse section text matches"
                 }
             ]
         },
         {
             "path": "legal_status[0]",
-            "text": "legal_status: legal_status: Vulnerable; authority: IUCN; parts_used: Whole plant",
+            "text": "legal_status: legal_status: Vulnerable; authority: IUCN Red List",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
-                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4395925/",
                     "verdict": "supported",
-                    "reason": "Read via Europe PMC: 'classified as vulnerable under IUCN list'."
+                    "reason": "Read via NCBI efetch: 'categorized vulnerable by International Union for Conservation of Nature'"
                 }
             ]
         },
         {
             "path": "legal_status[0].notes[0]",
-            "text": "Classified as vulnerable on the IUCN list because of its dwindling population, attributed to destructive harvesting from natural habitats.",
+            "text": "Classified as vulnerable on the IUCN list because of its dwindling population, mainly due to harvesting of bark from natural habitats; about 850 tonnes are used annually by the Ayurvedic industry.",
             "outcome": "kept",
             "reason": "",
             "sources": [
                 {
                     "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/",
-                    "verdict": "supported",
-                    "reason": "Read via Europe PMC: vulnerable 'due to its dwindling population because of destructive harvesting from natural habitats'."
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: 'vulnerable' category of the IUCN list due to destructive harvesting of ashoka bark; no tonnage given"
+                },
+                {
+                    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5756021/",
+                    "verdict": "partly_supported",
+                    "reason": "Read via NCBI efetch: IUCN Globally Vulnerable, population dwindling due to over exploitation, nearly 850 tonnes/year used by Ayurvedic industry; cause not attributed to bark harvesting"
                 }
             ]
         },
         {
             "path": "legal_status[1]",
-            "text": "legal_status: legal_status: Endangered (Maharashtra); authority: CAMP, ENVIS FRLHT (IUCN criteria); parts_used: Whole plant",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://envis.frlht.org/tds/1857_3.htm",
-                    "verdict": "supported",
-                    "reason": "ENVIS Maharashtra sheet: threat status EN - Endangered (IUCN)."
-                }
-            ]
-        },
-        {
-            "path": "legal_status[1].notes[0]",
-            "text": "Regional assessment for Maharashtra: Endangered under criteria B2(a) and (b)(iii) and C2(a)(i); threats include trade in the bark and fruits and harvest for medicine.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://envis.frlht.org/tds/1857_3.htm",
-                    "verdict": "supported",
-                    "reason": "ENVIS Maharashtra: EN, criteria B 2 (a) & (b) (iii), C 2 (a) (i); threats include harvest for medicine and trade for bark, fruits."
-                }
-            ]
-        },
-        {
-            "path": "legal_status[2]",
-            "text": "legal_status: legal_status: Endangered (Andhra Pradesh); authority: CAMP, ENVIS FRLHT (IUCN criteria); parts_used: Whole plant",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://envis.frlht.org/tds/1857_2.htm",
-                    "verdict": "supported",
-                    "reason": "ENVIS Andhra Pradesh sheet: threat status EN."
-                }
-            ]
-        },
-        {
-            "path": "legal_status[2].notes[0]",
-            "text": "Regional assessment for Andhra Pradesh: Endangered under criterion B2 a, b (iii); the sheet notes that occurrence in the wild is doubtful, so the status is doubtful. The same sheet records Endangered in Karnataka and Maharashtra and Data Deficient in Kerala and Tamil Nadu.",
-            "outcome": "kept",
-            "reason": "",
-            "sources": [
-                {
-                    "source": "https://envis.frlht.org/tds/1857_2.htm",
-                    "verdict": "supported",
-                    "reason": "ENVIS AP: EN B2 a, b (iii); occurrence in wild doubtful, status doubtful; Karnataka and Maharashtra EN, Kerala and Tamil Nadu DD."
-                }
-            ]
-        },
-        {
-            "path": "legal_status[3]",
-            "text": "legal_status: legal_status: Not listed; authority: CITES; parts_used: Whole plant",
+            "text": "legal_status: legal_status: Not listed; authority: CITES",
             "outcome": "blanked",
             "reason": "no supported source",
             "sources": [
                 {
-                    "source": "https://checklist.cites.org/#/en/search/scientific_name=Saraca%20asoca",
+                    "source": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Saraca%20asoca",
                     "verdict": "unreachable",
-                    "reason": "The CITES Checklist search page loads results with JavaScript; the fetched page held only the title 'Checklist of CITES species' and no search results, so it could not confirm whether Saraca asoca has an entry."
+                    "reason": "CITES Checklist search is rendered by JavaScript; fetched page showed only the title 'Checklist of CITES species' with no search results, so absence of a listing could not be confirmed"
                 }
             ]
         }

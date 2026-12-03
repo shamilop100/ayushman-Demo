@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "drug": {
-        "display_name": "Manjista",
+        "display_name": "",
         "common_name": "Manjista",
         "scientific_name": "Rubia cordifolia",
         "synonyms": [],
@@ -12,22 +12,99 @@
     },
     "names": {
         "0": [],
-        "2": [],
-        "3": [],
-        "4": [],
+        "2": [
+            {
+                "value": "Rakta - रक्त",
+                "sources": [
+                    {
+                        "url": "",
+                        "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 112",
+                        "page": 126,
+                        "library": "api-1-3"
+                    },
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            },
+            {
+                "value": "Aruna - अरुणा",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            },
+            {
+                "value": "Raktangi - रक्ताङ्गी",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            },
+            {
+                "value": "Raktayashti - रक्तयष्टि",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            },
+            {
+                "value": "Yojanaparni - योजनपर्णी",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            },
+            {
+                "value": "Bhandiri - भण्डिरी",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            }
+        ],
+        "3": [
+            {
+                "value": "Manjishtha - मञ्जिष्ठा",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            }
+        ],
+        "4": [
+            {
+                "value": "Manjishtha - منجشٿها",
+                "sources": [
+                    {
+                        "url": "https://www.flowersofindia.net/catalog/slides/Indian%20Madder.html",
+                        "label": "Flowers of India, Indian Madder"
+                    }
+                ]
+            }
+        ],
         "5": [],
         "6": []
     },
     "description": [],
-    "parts_used": [],
-    "natural_content": [],
-    "medical_uses": [],
-    "medical_uses_notes": [],
-    "experimental_pharmacology": [],
-    "basic_pharmacology": [
+    "parts_used": [
         {
-            "heading": "",
-            "index_sort": 0,
+            "part": "Stem",
+            "name": "",
+            "property_html": "<p>The API drug Manjistha is the dried stem: slender, more or less cylindrical, slightly flattened, wiry, about 0.5 cm thick, brown to purple, with a scabrous, stiff surface grooved by longitudinal cracks; prickles on the immature stem; distinct nodes with two leaf scars; short fracture.</p>",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -37,20 +114,526 @@
                     "library": "api-1-3"
                 }
             ],
+            "notes": [],
+            "additional_notes": []
+        },
+        {
+            "part": "Root",
+            "name": "Rubiae Radix et Rhizoma",
+            "property_html": "<p>The dried roots and rhizomes, called Rubiae Radix et Rhizoma in Traditional Chinese Medicine; a methanol extract of the dried material was used in the rat pharmacokinetic study of purpurin, munjistin and mollugin.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                    "label": "Molecules 2016, PMID 27258244"
+                }
+            ],
+            "notes": [],
+            "additional_notes": []
+        }
+    ],
+    "natural_content": [
+        {
+            "type": 1,
+            "category": "",
+            "sub_category": "Naphthoquinone",
+            "phyto_chemical": "Mollugin",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                    "label": "Front Pharmacol 2022, PMID 36160419"
+                }
+            ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Official drug (API): Manjishtha consists of the dried stem of <em>Rubia cordifolia</em> (family Rubiaceae), a perennial herbaceous prickly creeper or climber up to 10 m long, found throughout India and ascending to 3750 m. The constituents listed in the monograph are glycosides.</p>",
+                    "heading": "General notes",
+                    "html": "<p>More than 100 compounds have been identified in <em>Rubia cordifolia</em>; quinones and peptides are the most abundant types, and the bicyclic hexapeptides (RA series) are commonly considered the most important bioactive compounds. </p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "",
-                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 112",
-                            "page": 126,
-                            "library": "api-1-3"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
+                        }
+                    ]
+                },
+                {
+                    "heading": "Mollugin",
+                    "html": "<p>Anti-inflammatory: described as a major compound of the plant; it inhibited JAK2/STAT signalling in macrophages and reduced DSS-induced colitis in mice, and showed anti-tumour activity against glioblastoma, HER2-overexpressing and HeLa cells in vitro (isolated compound, not the crude drug). Mollugin was measured in rat plasma after an oral root and rhizome extract (Cmax 52.10 ng/mL).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
                         },
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Anthraquinone",
+            "sub_category": "",
+            "phyto_chemical": "Rubiadin",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8576757/",
+                    "label": "Drug Des Devel Ther 2021, PMID 34764636"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Rubiadin",
+                    "html": "<p>An anthraquinone found mainly in <em>Rubia cordifolia</em>; anticancer, anti-inflammatory, antioxidant, antimicrobial and neuroprotective activities have been reported, with the mechanisms of most unclear. It was hepatoprotective against CCl4-induced liver injury in rats; in male F344 rats fed rubiadin in the diet it showed carcinogenic potential, (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8576757/",
+                            "label": "Drug Des Devel Ther 2021, PMID 34764636"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Anthraquinone",
+            "sub_category": "",
+            "phyto_chemical": "Purpurin",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/33254282/",
+                    "label": "Phytother Res 2021, PMID 33254282"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Purpurin",
+                    "html": "<p>An anthraquinone from the roots of <em>Rubia cordifolia</em>; antioxidant, anti-inflammatory, neuroprotective, antimicrobial and anticancer effects have been reported in in vivo, in vitro and in silico studies (isolated compound, not the crude drug). </p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/33254282/",
+                            "label": "Phytother Res 2021, PMID 33254282"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "",
+            "sub_category": "",
+            "phyto_chemical": "Xanthopurpurin",
+            "parts_used": "",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10876879/",
+                    "label": "Front Immunol 2024, PMID 38380329"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Xanthopurpurin",
+                    "html": "<p>Anti-allergic: isolated from a water extract of <em>Rubia cordifolia</em>; it reduced IgE production by human U266 myeloma cells in vitro and lowered peanut-specific IgE by more than 80% in peanut-allergic mice, with lower histamine and fewer allergic reactions (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10876879/",
+                            "label": "Front Immunol 2024, PMID 38380329"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "",
+            "sub_category": "Bicyclic hexapeptide",
+            "phyto_chemical": "RA-VII",
+            "parts_used": "",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                    "label": "Front Pharmacol 2022, PMID 36160419"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "RA-VII",
+                    "html": "<p>One of the two most abundant RA-series bicyclic hexapeptides of the plant (RA-V and RA-VII, about 100 µg/g); the RA series is described as cytotoxic to tumour cells (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "",
+            "sub_category": "Bicyclic hexapeptide",
+            "phyto_chemical": "RA-V",
+            "parts_used": "",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                    "label": "Front Pharmacol 2022, PMID 36160419"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "RA-V",
+                    "html": "<p>One of the two most abundant RA-series bicyclic hexapeptides of the plant (RA-V and RA-VII, about 100 µg/g); the RA series is described as cytotoxic to tumour cells (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "medical_uses": [
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Oedema",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Slesmaja Sotha</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Bloody diarrhoea",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Raktatisara</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Erysipelas",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Visarpa</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Snake bite",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Sarpavisa</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Bone fracture",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Bhagna</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Haemorrhoids",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Arsa</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 1,
+            "diseases": "Melasma",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Vyanga</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                            "page": 128,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Anthelmintic",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Krmighna</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
                         {
                             "url": "",
                             "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
@@ -60,31 +643,376 @@
                     ]
                 }
             ]
-        }
-    ],
-    "clinical_pharmacology": [],
-    "pharmacokinetics": [
+        },
         {
-            "heading": "",
-            "index_sort": 4,
-            "evidence": "evidence-based",
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Aphrodisiac",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>RA-700: in a phase I study in cancer patients given RA-700 (an antineoplastic compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>) intravenously, no metabolites were found in plasma or urine; the authors state that RA-700 seems to be metabolised by the liver.</p>",
+                    "html": "<p>Classical term: Vrsya</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                            "page": 127,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Anti-inflammatory",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Sothaghna</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                            "page": 127,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Emmenagogue",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Artavajanana</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                            "page": 127,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Rejuvenator",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Rasayana</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                            "page": 127,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 0,
+            "type": 0,
+            "diseases": "Haemostatic",
+            "disease_condition": "",
+            "part": "Stem",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "2-4 g of the drug (API)",
+            "efficacy": [
+                "Traditional use"
+            ],
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Classical term: Sonitasthapana</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                            "page": 127,
+                            "library": "api-1-3"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 1,
+            "diseases": "Abnormal uterine bleeding",
+            "disease_condition": "Intrauterine device-related",
+            "part": "",
+            "roa": "",
+            "dosage_form": "Decoction",
+            "dosage": "18 g/day (trial)",
+            "efficacy": [
+                "Clinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                    "label": "Non-randomised trial · Front Pharmacol 2022, PMID 36160419"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Comparative study (Hu, 2019, as reported in the review) in women aged 25-49 years with abnormal uterine bleeding caused by an intrauterine device: <em>Rubia cordifolia</em> decoction 18 g/day against Yunnan Baiyao 1.5 g/day; total effective rate 94.5% against 81.8%, and platelet levels rose in both groups. Randomisation is not stated and the review authors call the clinical evidence seriously inadequate.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "medical_use_type": 1,
+            "type": 0,
+            "diseases": "Gut microbiota modulation",
+            "disease_condition": "Healthy adults",
+            "part": "",
+            "roa": "",
+            "dosage_form": "",
+            "dosage": "",
+            "efficacy": [
+                "Clinical evidence"
+            ],
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
+                    "label": "RCT · J Altern Complement Med 2020, PMID 32955913"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Randomised, double-blind, placebo-controlled pilot trial in 31 healthy adults (triphala, manjistha or placebo, 2,000 mg daily for 4 weeks; 9 completed on manjistha): no taxon changed uniformly; the herb groups showed a trend towards a lower Firmicutes-to-Bacteroidetes ratio and a reduced relative abundance of Rikenellaceae, mainly <em>Alistipes</em>. </p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
+                            "label": "J Altern Complement Med 2020, PMID 32955913"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "medical_uses_notes": [],
+    "experimental_pharmacology": [],
+    "basic_pharmacology": [],
+    "clinical_pharmacology": [
+        {
+            "heading": "Rubia cordifolia decoction in intrauterine device-related abnormal uterine bleeding",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                    "label": "Front Pharmacol 2022, PMID 36160419"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Non-randomised trial (randomisation not stated; Hu, 2019, reported in a 2022 review): women aged 25-49 years received <em>Rubia cordifolia</em> decoction 18 g/day or Yunnan Baiyao 1.5 g/day; the total effective rate was 94.5% against 81.8%, platelet levels rose in both groups, and blood routine and coagulation were monitored. Adverse events were not reported. The review authors describe the clinical evidence as seriously inadequate and pharmacokinetic data as extremely insufficient.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "Manjistha supplementation and the gut microbiota of healthy adults",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
+                    "label": "J Altern Complement Med 2020, PMID 32955913"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>RCT (double-blind, placebo-controlled pilot, University of California Davis): 31 healthy adults took 2,000 mg of triphala, manjistha or placebo daily for 4 weeks. Faecal microbiota (16S rRNA) responses varied widely between individuals; manjistha was associated with a trend towards a lower Firmicutes-to-Bacteroidetes ratio and less Rikenellaceae (mainly <em>Alistipes</em>). Adverse events are not reported in the abstract.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
+                            "label": "J Altern Complement Med 2020, PMID 32955913"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "pharmacokinetics": [
+        {
+            "heading": "",
+            "index_sort": 0,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                    "label": "Molecules 2016, PMID 27258244"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Purpurin: oral methanol extract of root and rhizome, 0.82 g/kg, rats: Cmax 70.10 ± 11.78 ng/mL at 1.61 ± 0.24 h; AUC0-t 205.90 ng·h/mL. Animal data</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
+                        }
+                    ]
+                },
+                {
+                    "heading": "",
+                    "html": "<p>Munjistin: oral methanol extract of root and rhizome, 0.82 g/kg, rats: Cmax 26.09 ± 6.59 ng/mL at 2.58 ± 0.19 h; AUC0-t 110.31 ng·h/mL. Animal data</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
+                        }
+                    ]
+                },
+                {
+                    "heading": "",
+                    "html": "<p>Mollugin: oral methanol extract of root and rhizome, 0.82 g/kg, rats: Cmax 52.10 ± 6.71 ng/mL at 1.99 ± 0.21 h; AUC0-t 231.56 ng·h/mL. The authors describe slow absorption of the three compounds. Animal data</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
                         }
                     ]
                 }
@@ -92,25 +1020,25 @@
         },
         {
             "heading": "",
-            "index_sort": 6,
+            "index_sort": 4,
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6152264/",
+                    "label": "Molecules 2017, PMID 28800124"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>RA-700: no accumulation was found with intravenous administration on a 5-day schedule (0.4-2.0 mg/m2) in a phase I study in cancer patients.</p>",
+                    "html": "<p>Whole drug: after an oral 70% ethanol extract (10 g/kg, rats), 21 compounds were detected in plasma by UPLC-QTOF-MS, 11 prototype constituents and 10 metabolites; glucuronidation and sulfation were the metabolic reactions reported. Animal data</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6152264/",
+                            "label": "Molecules 2017, PMID 28800124"
                         }
                     ]
                 }
@@ -122,21 +1050,73 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6152264/",
+                    "label": "Molecules 2017, PMID 28800124"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>RA-700: after intravenous administration in a phase I study in cancer patients, RA-700 seems to be excreted in the faeces; no metabolites were found in urine.</p>",
+                    "html": "<p>Whole drug: after an oral 70% ethanol extract (10 g/kg, rats), eight compounds were detected in urine, four prototypes and four metabolites. Animal data</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6152264/",
+                            "label": "Molecules 2017, PMID 28800124"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "heading": "",
+            "index_sort": 9,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                    "label": "Molecules 2016, PMID 27258244"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Purpurin: oral methanol extract of root and rhizome, 0.82 g/kg, rats: t1/2 9.52 ± 2.68 h. Animal data</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
+                        }
+                    ]
+                },
+                {
+                    "heading": "",
+                    "html": "<p>Munjistin: oral methanol extract of root and rhizome, 0.82 g/kg, rats: t1/2 9.22 ± 2.75 h. Animal data</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
+                        }
+                    ]
+                },
+                {
+                    "heading": "",
+                    "html": "<p>Mollugin: oral methanol extract of root and rhizome, 0.82 g/kg, rats: t1/2 9.02 ± 2.14 h. Animal data</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6273328/",
+                            "label": "Molecules 2016, PMID 27258244"
                         }
                     ]
                 }
@@ -151,10 +1131,6 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
-                    "label": "Front Pharmacol 2022, PMID 36160419"
-                },
-                {
                     "url": "https://pubmed.ncbi.nlm.nih.gov/8406601/",
                     "label": "Indian J Exp Biol 1993, PMID 8406601"
                 }
@@ -162,7 +1138,7 @@
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Whole drug: Mechanism: a partially purified fraction of <em>R. cordifolia</em> inhibited platelet aggregation induced by platelet activating factor (PAF) in rabbit platelets and reduced PAF binding to platelets in a dose-dependent way. Possible interaction, based on animal/lab study only</p>",
+                    "html": "<p>Whole drug: Mechanism: a partially purified fraction of the whole plant inhibited platelet-activating factor (PAF)-induced aggregation of rabbit platelets and reduced 3H-PAF binding to platelets in vitro, suggesting PAF-receptor blockade. Possible interaction, based on animal/lab study only</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
@@ -170,33 +1146,10 @@
                         {
                             "url": "https://pubmed.ncbi.nlm.nih.gov/8406601/",
                             "label": "Indian J Exp Biol 1993, PMID 8406601"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "heading": "",
-            "sub_heading": "CYP1A2 substrates",
-            "index_sort": 6,
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/23000442/",
-                    "label": "Food Chem Toxicol 2013, PMID 23000442"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Mollugin: Mechanism: competitive inhibition of CYP1A2-catalysed phenacetin O-deethylation in human liver microsomes (IC50 1.03 µM without and 3.55 µM with pre-incubation). Possible interaction, based on animal/lab study only</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
+                        },
                         {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/23000442/",
-                            "label": "Food Chem Toxicol 2013, PMID 23000442"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                            "label": "Front Pharmacol 2022, PMID 36160419"
                         }
                     ]
                 }
@@ -216,7 +1169,7 @@
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Whole drug: Mechanism: a hydroalcoholic root extract decreased blood glucose in streptozotocin-induced diabetic rats. Possible interaction, based on animal/lab study only</p>",
+                    "html": "<p>Whole drug: Mechanism: a hydroalcoholic root extract (up to 400 mg/kg) lowered blood glucose in streptozotocin-diabetic rats, and an alcoholic root extract lowered alloxan-elevated blood glucose in animals. Possible interaction, based on animal/lab study only</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
@@ -224,6 +1177,10 @@
                         {
                             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10674165/",
                             "label": "Pharmaceuticals (Basel) 2023, PMID 38004451"
+                        },
+                        {
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/17176672/",
+                            "label": "Indian J Exp Biol 2006, PMID 17176672"
                         }
                     ]
                 }
@@ -231,253 +1188,963 @@
         },
         {
             "heading": "",
-            "sub_heading": "",
-            "index_sort": 10,
+            "sub_heading": "Baclofen",
+            "index_sort": 6,
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
-                    "label": "J Altern Complement Med 2020, PMID 32955913"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17176672/",
+                    "label": "Indian J Exp Biol 2006, PMID 17176672"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Whole drug: in a double-blind, randomised, placebo-controlled pilot trial of gut microbiota modulation, participants took manjistha 2,000 mg daily.</p>",
+                    "html": "<p>Whole drug: Mechanism: an alcoholic root extract potentiated baclofen-induced catatonia in animals. Possible interaction, based on animal/lab study only</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
-                            "label": "J Altern Complement Med 2020, PMID 32955913"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "heading": "",
-            "sub_heading": "",
-            "index_sort": 12,
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
-                    "label": "J Altern Complement Med 2020, PMID 32955913"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Whole drug: manjistha 2,000 mg daily was given for 4 weeks in a double-blind, randomised, placebo-controlled pilot trial (RCT); responses of the gut microbiota were highly individual and no taxa were uniformly altered.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/32955913/",
-                            "label": "J Altern Complement Med 2020, PMID 32955913"
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/17176672/",
+                            "label": "Indian J Exp Biol 2006, PMID 17176672"
                         }
                     ]
                 }
             ]
         }
     ],
-    "pharmacovigilance": [
+    "pharmacovigilance": [],
+    "dosage_forms": [
         {
-            "index": 1,
-            "heading": "",
-            "sub_heading": "Nausea and vomiting",
+            "part_used": "",
+            "brand_name": "Generic product",
+            "content_specification": "",
+            "company": "",
+            "dosage_form": "Decoction",
+            "form_used_inside": "Decoction",
+            "roa": "",
+            "dosage": "18 g/day (trial)",
+            "uses_html": "<p>Abnormal uterine bleeding caused by an intrauterine device (one comparative study, randomisation not stated).</p>",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9500525/",
+                    "label": "Front Pharmacol 2022, PMID 36160419"
                 }
             ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>RA-700: Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                        }
-                    ]
-                }
-            ]
+            "notes": []
         },
         {
-            "index": 1,
-            "heading": "",
-            "sub_heading": "Fever",
-            "evidence": "evidence-based",
+            "part_used": "",
+            "brand_name": "Generic product",
+            "content_specification": "",
+            "company": "",
+            "dosage_form": "Capsule",
+            "form_used_inside": "",
+            "roa": "",
+            "dosage": "",
+            "uses_html": "",
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                    "url": "https://1mg.com/otc/yukti-herbs-manjishtha-veg-capsule-otc703102",
+                    "label": "Product page (form exists only)"
                 }
             ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>RA-700: Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                        }
-                    ]
-                }
-            ]
+            "notes": []
         },
         {
-            "index": 1,
-            "heading": "",
-            "sub_heading": "Stomachache",
-            "evidence": "evidence-based",
+            "part_used": "",
+            "brand_name": "Generic product",
+            "content_specification": "",
+            "company": "",
+            "dosage_form": "Tablet",
+            "form_used_inside": "",
+            "roa": "",
+            "dosage": "",
+            "uses_html": "",
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
+                    "url": "https://1mg.com/otc/merlion-naturals-manjistha-500mg-tablet-otc584385",
+                    "label": "Product page (form exists only)"
                 }
             ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>RA-700: Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "index": 1,
-            "heading": "",
-            "sub_heading": "Hypotension",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>RA-700: Severity/category: mild; Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "index": 1,
-            "heading": "",
-            "sub_heading": "Electrocardiogram abnormality",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                    "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>RA-700: Severity/category: slight; Evidence: phase I clinical study in cancer patients, intravenous RA-700 (a compound isolated from <em>Rubia akane</em> or <em>Rubia cordifolia</em>).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8422188/",
-                            "label": "Gan To Kagaku Ryoho 1993, PMID 8422188"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "index": 1,
-            "heading": "",
-            "sub_heading": "Changes in cardiac function",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/8311490/",
-                    "label": "Gan To Kagaku Ryoho 1994, PMID 8311490"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>RA-700: Evidence: early clinical study in cancer patients given RA-700 as a single injection or on 5 consecutive days; blood pressure, sigma QRS, ejection fraction and fractional shortening changed, more markedly in the 5-day group, and the authors advise careful monitoring of cardiac function during long-term or high-dose use.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/8311490/",
-                            "label": "Gan To Kagaku Ryoho 1994, PMID 8311490"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "index": 6,
-            "heading": "",
-            "sub_heading": "CYP1A2 substrates",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/23000442/",
-                    "label": "Food Chem Toxicol 2013, PMID 23000442"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Mollugin: the authors state that mollugin might cause herb-drug interactions through selective inhibition of CYP1A2 in humans; Evidence: in vitro (human liver microsomes).</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/23000442/",
-                            "label": "Food Chem Toxicol 2013, PMID 23000442"
-                        }
-                    ]
-                }
-            ]
+            "notes": []
         }
     ],
-    "dosage_forms": [],
     "food_forms": [],
-    "important_formulations": [],
-    "lab_values": [],
-    "legal_status": []
+    "important_formulations": [
+        {
+            "formulation": "Brhanmanjisthadi Kvatha",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Decoction",
+            "dosage_form_som": "Kvatha",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Manjisthadi Taila",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Medicated oil",
+            "dosage_form_som": "Taila",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Khadiradi Gutika (Mukha)",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Tablet",
+            "dosage_form_som": "Gutika",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Arvindasava",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Fermented liquid",
+            "dosage_form_som": "Asava",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Asvagandharista",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Fermented liquid",
+            "dosage_form_som": "Arista",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Usirasava",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Fermented liquid",
+            "dosage_form_som": "Asava",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "formulation": "Candanasava",
+            "parts_used": "Stem",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Fermented liquid",
+            "dosage_form_som": "Asava",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 114",
+                    "page": 128,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        }
+    ],
+    "lab_values": [
+        {
+            "type": "Physical Test",
+            "part_used": "Stem",
+            "test_for": "Foreign matter",
+            "test_name": "Foreign matter",
+            "reference_value": "Not more than 2 per cent, Appendix 2.2.2",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Stem",
+            "test_for": "Total ash",
+            "test_name": "Total ash",
+            "reference_value": "Not more than 12 per cent, Appendix 2.2.3",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Stem",
+            "test_for": "Acid-insoluble ash",
+            "test_name": "Acid-insoluble ash",
+            "reference_value": "Not more than 0.5 per cent, Appendix 2.2.4",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Stem",
+            "test_for": "Alcohol-soluble extractive",
+            "test_name": "Alcohol-soluble extractive",
+            "reference_value": "Not less than 3 per cent, Appendix 2.2.6",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Physical Test",
+            "part_used": "Stem",
+            "test_for": "Water-soluble extractive",
+            "test_name": "Water-soluble extractive",
+            "reference_value": "Not less than 17 per cent, Appendix 2.2.7",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Chromatographic Fingerprinting Test",
+            "part_used": "Stem",
+            "test_for": "T.L.C.",
+            "test_name": "T.L.C. of the alcoholic extract",
+            "reference_value": "T.L.C. of the alcoholic extract on Silica gel 'G' plate using n-Butanol : Acetic acid : Water (4:1:5) shows in visible light two spots at Rf. 0.92 (grey) and 0.98 (green). Under UV (366 nm) two fluorescent zones are visible at Rf. 0.92 (grey) and 0.98 (pink). On exposure to Iodine vapour six spots appear at Rf. 0.28, 0.37, 0.53, 0.72, 0.92 and 0.98 (all yellow). On spraying with 5% Methanolic-Sulphuric acid reagent and heating the plate for ten minutes at 110°C six spots appear at Rf. 0.28, 0.37 (both grey), 0.53 (bluish grey), 0.72 (grey), 0.92 (grey) and 0.98 (violet)",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "type": "Microscopic Test",
+            "part_used": "Stem",
+            "test_for": "Powder",
+            "test_name": "Powder microscopy",
+            "reference_value": "Pink; shows numerous fragments of cork, lignified xylem vessels, tracheids, and fibres with pitted and reticulate xylem parenchyma having red coloured contents; acicular and sandy crystals as black granular masses",
+            "index_sort": null,
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 113",
+                    "page": 127,
+                    "library": "api-1-3"
+                }
+            ],
+            "notes": []
+        }
+    ],
+    "legal_status": [],
+    "searched": [
+        {
+            "section": "basic_pharmacology.0",
+            "note": "The API definition (dried stem) and constituents are given in natural_content, lab_values and medical_uses; no further general pharmacology statement found in the API, WHO monographs or PubMed."
+        },
+        {
+            "section": "basic_pharmacology.3",
+            "note": "API gives the dose (2-4 g) without a route; the two human studies (PMID 32955913, PMC9500525) do not state the route explicitly."
+        },
+        {
+            "section": "pharmacokinetics.1",
+            "note": "PubMed (Rubia cordifolia pharmacokinetics; PMC6273328, PMC6152264, PMC9500525): no bioavailability value in humans or animals."
+        },
+        {
+            "section": "pharmacokinetics.2",
+            "note": "PubMed: no tissue distribution study of the drug or its extract; the 2022 review calls pharmacokinetic data extremely insufficient."
+        },
+        {
+            "section": "pharmacokinetics.3",
+            "note": "PubMed: no plasma protein binding data for the drug or its extract."
+        },
+        {
+            "section": "pharmacokinetics.5",
+            "note": "PubMed: no first-pass metabolism data for the drug or its extract."
+        },
+        {
+            "section": "pharmacokinetics.6",
+            "note": "PubMed: no localisation or storage data for the drug or its extract."
+        },
+        {
+            "section": "pharmacokinetics.8",
+            "note": "PMC6273328 reports t1/2 and AUC in rats but no clearance value; no human data."
+        },
+        {
+            "section": "pharmacodynamics.0",
+            "note": "PubMed: mechanisms reported only in animals and in vitro (PAF-receptor blockade, iron interaction, anti-apoptotic effects in diabetic rats; PMID 8406601, 10228612, PMC10674165); no human mechanism data."
+        },
+        {
+            "section": "pharmacodynamics.1",
+            "note": "PubMed: no human data on the site of therapeutic action."
+        },
+        {
+            "section": "pharmacodynamics.2",
+            "note": "PubMed: no human data on onset of action."
+        },
+        {
+            "section": "pharmacodynamics.3",
+            "note": "Animal studies give two doses (e.g. up to 400 mg/kg in rats, PMC10674165) but no human dose-response data."
+        },
+        {
+            "section": "pharmacodynamics.4",
+            "note": "The only single-drug human studies (gut microbiota RCT, PMID 32955913; uterine bleeding study in PMC9500525) are written under clinical_pharmacology; no other human physiological-effect data."
+        },
+        {
+            "section": "pharmacodynamics.5",
+            "note": "The uterine bleeding study compared the decoction with Yunnan Baiyao (effective rate only, PMC9500525); no potency or relative efficiency data."
+        },
+        {
+            "section": "pharmacodynamics.7",
+            "note": "PubMed: no food interaction reported for Rubia cordifolia in human, animal or lab data."
+        },
+        {
+            "section": "pharmacodynamics.8",
+            "note": "PubMed: no human data on duration of action."
+        },
+        {
+            "section": "pharmacodynamics.9",
+            "note": "PubMed: no human data on time of peak action (only plasma Tmax in rats, under pharmacokinetics)."
+        },
+        {
+            "section": "pharmacodynamics.10",
+            "note": "API gives the dose without frequency; the RCT used once daily dosing for a microbiota outcome only (PMID 32955913)."
+        },
+        {
+            "section": "pharmacodynamics.11",
+            "note": "PubMed: no data on factors modifying the drug action."
+        },
+        {
+            "section": "pharmacodynamics.12",
+            "note": "PubMed: human studies lasted 4 weeks (PMID 32955913) but no source states a duration of use."
+        },
+        {
+            "section": "pharmacovigilance.1",
+            "note": "PubMed and LiverTox (NCBI Bookshelf search: no Rubia or madder record): no adverse drug reaction case report for Rubia cordifolia."
+        },
+        {
+            "section": "pharmacovigilance.3",
+            "note": "PubMed, WHO monographs (none for Rubia cordifolia) and LiverTox: no source states a contraindicated disease."
+        },
+        {
+            "section": "pharmacovigilance.4",
+            "note": "PubMed, WHO monographs and LiverTox: no source states a contraindicated medicine; only animal/lab findings, written as possible interactions in pharmacodynamics."
+        },
+        {
+            "section": "pharmacovigilance.6",
+            "note": "PubMed: no source states a precaution with other medicines beyond the animal/lab findings in pharmacodynamics (antiplatelet, blood glucose lowering, baclofen)."
+        },
+        {
+            "section": "pharmacovigilance.9",
+            "note": "PubMed: no elderly or paediatric data for Rubia cordifolia."
+        },
+        {
+            "section": "food_forms",
+            "note": "PubMed (Rubia cordifolia edible/food/ethnobotany) and FSSAI: no food or drink product of this species found beyond the admin's row."
+        },
+        {
+            "section": "legal_status",
+            "note": "Researched, but all rows were blanked by validation (no supported source); see the report."
+        }
+    ],
+    "leads": [
+        {
+            "item": "Rubia cordifolia Linn. (scientific name)",
+            "section": "drug",
+            "outcome": "searched",
+            "note": "Existing Drug: drug.scientific_name is set from the task line; the Drug's own fields are not changed (rule 2)."
+        },
+        {
+            "item": "Origin Plant",
+            "section": "drug",
+            "outcome": "searched",
+            "note": "drug.origin is left blank by rule 2 (existing Drug)."
+        },
+        {
+            "item": "Family Rubiaceae",
+            "section": "drug",
+            "outcome": "searched",
+            "note": "API gives Rubiaceae; drug.family is left blank by rule 2 (existing Drug)."
+        },
+        {
+            "item": "Common Madder",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name (names.0); not repeated."
+        },
+        {
+            "item": "Indian Madder",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name (names.0); API 'Indian Maddar' is the same name; not repeated."
+        },
+        {
+            "item": "Munjeet",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name (names.0); not repeated."
+        },
+        {
+            "item": "Yojana valli (Sanskrit)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; API Yojnavalli and Flowers of India Yojanavalli are the same name; not repeated."
+        },
+        {
+            "item": "Thamra valli (Sanskrit)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; Flowers of India Tamravalli is the same name; not repeated."
+        },
+        {
+            "item": "Vastra ranjini (Sanskrit)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; API Vastrarajini and Flowers of India Vastrarajani are the same name; not repeated."
+        },
+        {
+            "item": "Manjishtta (Sanskrit)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; Flowers of India Manjishtha (Sanskrit) is the same name; not repeated."
+        },
+        {
+            "item": "Majith (Hindi)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; not repeated. Flowers of India also gives Manjishtha as Hindi (names.3[0])."
+        },
+        {
+            "item": "Manjith (Hindi)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; API Manjitha and Manjit have no script in any name source (Flowers of India, Wikidata, hi.wikipedia), so left out."
+        },
+        {
+            "item": "Majith (Urdu)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; API Majeeth is the same name; not repeated."
+        },
+        {
+            "item": "Fooh (Urdu)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; not repeated."
+        },
+        {
+            "item": "Mancitti (Tamil)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; API Manjitte has no Tamil script in any name source, so left out."
+        },
+        {
+            "item": "Chovvallikodi (Malayalam)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; Flowers of India Chovvallikkodi is the same name; not repeated."
+        },
+        {
+            "item": "Shivallikodi (Malayalam)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name; Flowers of India Sheevallikkodi is the same name; not repeated."
+        },
+        {
+            "item": "Manjatti (Malayalam)",
+            "section": "names",
+            "outcome": "searched",
+            "note": "Admin's name (Manjatt, മഞ്ചട്ടി); API Manjatti and Flowers of India Manchatti are the same name; not repeated."
+        },
+        {
+            "item": "Perennial climber",
+            "section": "description",
+            "outcome": "searched",
+            "note": "description is an admin-filled section not opened by the task; not researched (rule 2)."
+        },
+        {
+            "item": "Adulterant Rubia tinctorum (Irani Majith)",
+            "section": "parts_used",
+            "outcome": "searched",
+            "note": "No allowlisted source found for the adulterant in this search; only the Stem and Root rows the other rows name were added (E6.2), without an adulterant note."
+        },
+        {
+            "item": "Rubia tinctorum tincture in Homeopathy",
+            "section": "important_formulations",
+            "outcome": "searched",
+            "note": "Concerns another species (E7); no Homoeopathic Pharmacopoeia entry for Rubia cordifolia in the library."
+        },
+        {
+            "item": "Munijistin",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "Admin's compound (munjistin); not repeated. Its rat pharmacokinetics are in pharmacokinetics[0]."
+        },
+        {
+            "item": "Rubiarbonol A-F",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "Admin's row; not repeated."
+        },
+        {
+            "item": "Alizarin",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "Admin's compound; not repeated."
+        },
+        {
+            "item": "Purpurin",
+            "section": "natural_content",
+            "outcome": "row",
+            "path": "natural_content[2]"
+        },
+        {
+            "item": "Rubicordifolin",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "PubMed: no open record linking rubicordifolin to an activity of this Drug; not among the compounds most linked to its effects."
+        },
+        {
+            "item": "Naphthohydroquinone (unnamed)",
+            "section": "natural_content",
+            "outcome": "row",
+            "path": "natural_content[0]"
+        },
+        {
+            "item": "Manjistin",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "No source found under this name; the PK and review papers use munjistin, the admin's compound."
+        },
+        {
+            "item": "Mollugin",
+            "section": "natural_content",
+            "outcome": "row",
+            "path": "natural_content[0]"
+        },
+        {
+            "item": "Rubiadin",
+            "section": "natural_content",
+            "outcome": "row",
+            "path": "natural_content[1]"
+        },
+        {
+            "item": "Ruberythric acid",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "Not named in the 2022 review (PMC9500525) or PubMed records for this species screened; left out."
+        },
+        {
+            "item": "Lucidin",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "Only an in silico docking paper (Pharmaceuticals 2025); not among the compounds most linked to the Drug's effects."
+        },
+        {
+            "item": "6-methoxygeniposidic acid",
+            "section": "natural_content",
+            "outcome": "searched",
+            "note": "Not found in PubMed records or the 2022 review for this species."
+        },
+        {
+            "item": "Improve skin colour (Varnya)",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "Admin's row; not repeated."
+        },
+        {
+            "item": "Stem 2-4 g (API)",
+            "section": "medical_uses",
+            "outcome": "row",
+            "path": "medical_uses[0]"
+        },
+        {
+            "item": "Anti-cancer activity: cervical cancer",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: in vitro only; no human study, so not a medical use (animal and in vitro data go to experimental pharmacology, an admin-filled section)."
+        },
+        {
+            "item": "Anti-cancer activity: laryngeal carcinoma",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: HEp-2 cell line only (PMID 22938454); no human study."
+        },
+        {
+            "item": "Anti-cancer activity: leukaemia",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: in vitro only; RA-700 phase I trials are of an isolated compound (E7)."
+        },
+        {
+            "item": "Anti-cancer activity: melanoma",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: in vitro (silver nanoparticle) data only; no human study."
+        },
+        {
+            "item": "Hepatoprotective activity: hepatitis B",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: no human study of Rubia cordifolia in hepatitis B."
+        },
+        {
+            "item": "Hepatoprotective activity: lower SGOT and SGPT",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: animal data only (rubiadin, CCl4 rats; PMC9500525); no human study."
+        },
+        {
+            "item": "Antioxidant activity: lead toxicity",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: animal data only; no human study."
+        },
+        {
+            "item": "Anti-urolithiasis: kidney stones",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: preclinical data only; ClinicalTrials.gov NCT00381849 is a polyherbal preparation; no published single-drug human study."
+        },
+        {
+            "item": "Anti-HIV activity",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: in vitro screening letter only (PMID 21365365); no human study."
+        },
+        {
+            "item": "Anti-allergic activity: IgE",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "In vitro and mouse data only (PMC3204269); the isolated compound xanthopurpurin is in natural_content[3]."
+        },
+        {
+            "item": "Anti-convulsant activity",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: animal data only; no human study."
+        },
+        {
+            "item": "Anti-bacterial activity",
+            "section": "medical_uses",
+            "outcome": "searched",
+            "note": "PubMed: in vitro data only; no human study."
+        },
+        {
+            "item": "Unani actions (diuretic, emmenagogue, deobstruent and others)",
+            "section": "medical_uses_notes",
+            "outcome": "searched",
+            "note": "medical_uses_notes is admin-filled; no Unani Pharmacopoeia in the library. Emmenagogue is written from the API as medical_uses[10]."
+        },
+        {
+            "item": "CNS depressant and skeletal muscle relaxant activity",
+            "section": "experimental_pharmacology",
+            "outcome": "searched",
+            "note": "experimental_pharmacology is admin-filled; not researched (rule 2)."
+        },
+        {
+            "item": "Anticancer activity of silver nanoparticles (B16F10)",
+            "section": "experimental_pharmacology",
+            "outcome": "searched",
+            "note": "experimental_pharmacology is admin-filled; nanoparticles are not the crude drug."
+        },
+        {
+            "item": "Manjistha powder 1/2-1 teaspoon",
+            "section": "basic_pharmacology",
+            "outcome": "searched",
+            "note": "No pharmacopoeia or human study gives this dose (E10); left out."
+        },
+        {
+            "item": "3-10 g with 20 minutes cooking time",
+            "section": "basic_pharmacology",
+            "outcome": "searched",
+            "note": "No allowed source gives this dose; left out."
+        },
+        {
+            "item": "56-112 ml root decoction",
+            "section": "basic_pharmacology",
+            "outcome": "searched",
+            "note": "No pharmacopoeia or human study in the allowed sources gives this dose; the uterine bleeding study gives 18 g/day decoction (dosage_forms[0])."
+        },
+        {
+            "item": "Drug interactions",
+            "section": "pharmacodynamics",
+            "outcome": "row",
+            "path": "pharmacodynamics[0]"
+        },
+        {
+            "item": "Side effects",
+            "section": "pharmacovigilance",
+            "outcome": "searched",
+            "note": "Heading 0 is admin-filled; ADRs (index 1) searched: none found."
+        },
+        {
+            "item": "Toxicity of fruit ethanolic extract, LD50 > 1000 mg/kg",
+            "section": "pharmacovigilance",
+            "outcome": "searched",
+            "note": "Heading 2 is admin-filled and not opened by the task."
+        },
+        {
+            "item": "Precautions (burning sensation, red urine and milk)",
+            "section": "pharmacovigilance",
+            "outcome": "searched",
+            "note": "Heading 5 is admin-filled; no allowed source states these for Rubia cordifolia."
+        },
+        {
+            "item": "Pregnancy category: caution",
+            "section": "pharmacovigilance",
+            "outcome": "searched",
+            "note": "Heading 7 is admin-filled and not opened by the task."
+        },
+        {
+            "item": "Breast-feeding category: caution, red milk",
+            "section": "pharmacovigilance",
+            "outcome": "searched",
+            "note": "Heading 8 is admin-filled and not opened by the task; LactMed has no Rubia record."
+        },
+        {
+            "item": "Powder",
+            "section": "dosage_forms",
+            "outcome": "searched",
+            "note": "Admin's dosage form; not repeated."
+        },
+        {
+            "item": "Capsule/Tablet",
+            "section": "dosage_forms",
+            "outcome": "row",
+            "path": "dosage_forms[1]"
+        },
+        {
+            "item": "Decoction",
+            "section": "dosage_forms",
+            "outcome": "row",
+            "path": "dosage_forms[0]"
+        },
+        {
+            "item": "Macerate (cold infusion)",
+            "section": "dosage_forms",
+            "outcome": "searched",
+            "note": "No pharmacopoeia, study or product page found for a cold infusion of this Drug."
+        },
+        {
+            "item": "Oil",
+            "section": "dosage_forms",
+            "outcome": "searched",
+            "note": "Oils found are polyherbal (Manjisthadi Taila, important_formulations[1]); no single-drug oil found."
+        },
+        {
+            "item": "Extract",
+            "section": "dosage_forms",
+            "outcome": "searched",
+            "note": "Extracts are sold inside capsules and tablets (dosage_forms[1], [2]); no separate extract form with an allowed source."
+        },
+        {
+            "item": "Glycerite (liquid extract)",
+            "section": "dosage_forms",
+            "outcome": "searched",
+            "note": "No allowed source or product page found for a glycerite of this Drug."
+        },
+        {
+            "item": "Ark (distillate)",
+            "section": "dosage_forms",
+            "outcome": "searched",
+            "note": "The only product found also contains cow urine, so it is not a single-drug form; no pharmacopoeia entry."
+        },
+        {
+            "item": "Stew, desserts",
+            "section": "food_forms",
+            "outcome": "searched",
+            "note": "Admin's food form; not repeated."
+        },
+        {
+            "item": "Drink (seed)",
+            "section": "food_forms",
+            "outcome": "searched",
+            "note": "PubMed and FSSAI: no drink made from the seed of this species found."
+        },
+        {
+            "item": "Taste",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Admin's lab value; not repeated."
+        },
+        {
+            "item": "Solubility in water",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Moisture content",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Water soluble extractives",
+            "section": "lab_values",
+            "outcome": "row",
+            "path": "lab_values[4]"
+        },
+        {
+            "item": "Alcohol soluble extractives",
+            "section": "lab_values",
+            "outcome": "row",
+            "path": "lab_values[3]"
+        },
+        {
+            "item": "Ether soluble extractives",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Acetone soluble extractives",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Chloroform soluble extractives",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Benzene soluble extractives",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Hot water extractable matter",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Not in the API monograph; no pharmacopoeial value found."
+        },
+        {
+            "item": "Palisade ratio",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Admin's lab value; not repeated."
+        },
+        {
+            "item": "Stomatal index",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Leaf values appear only in a non-allowed journal (phytojournal.com); the API monograph is of the stem."
+        },
+        {
+            "item": "Vein-islet number",
+            "section": "lab_values",
+            "outcome": "searched",
+            "note": "Leaf values appear only in a non-allowed journal; the API monograph is of the stem."
+        },
+        {
+            "item": "CAMP Vulnerable",
+            "section": "legal_status",
+            "outcome": "searched",
+            "note": "Admin's row (CAMP); the ENVIS-FRLHT regional assessments (VU, A2c) are the same authority; not repeated."
+        },
+        {
+            "item": "IUCN no mention",
+            "section": "legal_status",
+            "outcome": "searched",
+            "note": "Researched as legal_status[0], but validation removed it (no supported source); see the report."
+        },
+        {
+            "item": "CITES no mention",
+            "section": "legal_status",
+            "outcome": "searched",
+            "note": "Researched as legal_status[1], but validation removed it (no supported source); see the report."
+        }
+    ]
 }

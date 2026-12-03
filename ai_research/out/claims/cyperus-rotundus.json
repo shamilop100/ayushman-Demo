@@ -21,8 +21,8 @@
                     }
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://www.wikidata.org/wiki/Q161224",
+                    "label": "Wikidata Q161224, Cyperus (genus)"
                 }
             ]
         },
@@ -46,8 +46,8 @@
                     }
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://www.wikidata.org/wiki/Q161224",
+                    "label": "Wikidata Q161224, Cyperus (genus)"
                 }
             ]
         },
@@ -106,7 +106,7 @@
         },
         {
             "path": "names.0[3]",
-            "text": "Common (English) name of Cyperus rotundus: Purple nutsedge",
+            "text": "Common (English) name of Cyperus rotundus: Coco grass",
             "evidence": "",
             "sources": [
                 {
@@ -117,7 +117,7 @@
         },
         {
             "path": "names.0[4]",
-            "text": "Common (English) name of Cyperus rotundus: Coco grass",
+            "text": "Common (English) name of Cyperus rotundus: Purple nutsedge",
             "evidence": "",
             "sources": [
                 {
@@ -147,10 +147,6 @@
                     "label": "Flowers of India, Common Nut Sedge"
                 },
                 {
-                    "url": "https://www.wikidata.org/wiki/Q1391422",
-                    "label": "Wikidata Q1391422"
-                },
-                {
                     "url": "",
                     "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
                     "page": 144,
@@ -163,6 +159,10 @@
                             145
                         ]
                     }
+                },
+                {
+                    "url": "https://www.wikidata.org/wiki/Q1391422",
+                    "label": "Wikidata Q1391422, Cyperus rotundus (hi label)"
                 }
             ]
         },
@@ -209,7 +209,7 @@
                 },
                 {
                     "url": "https://www.wikidata.org/wiki/Q1391422",
-                    "label": "Wikidata Q1391422"
+                    "label": "Wikidata Q1391422, Cyperus rotundus (ta label)"
                 }
             ]
         },
@@ -234,7 +234,7 @@
                 },
                 {
                     "url": "https://www.wikidata.org/wiki/Q1391422",
-                    "label": "Wikidata Q1391422"
+                    "label": "Wikidata Q1391422, Cyperus rotundus (ta alias)"
                 }
             ]
         },
@@ -259,13 +259,13 @@
                 },
                 {
                     "url": "https://www.wikidata.org/wiki/Q1391422",
-                    "label": "Wikidata Q1391422"
+                    "label": "Wikidata Q1391422, Cyperus rotundus (ml label)"
                 }
             ]
         },
         {
             "path": "description[0]",
-            "text": "description: Description: Musta consists of the dried rhizome of Cyperus rotundus Linn. (family Cyperaceae).",
+            "text": "description: Description: The pharmacopoeial drug consists of the dried rhizome and stolon with numerous wiry roots. Stolons are 10-20 cm long and bear several crowded rhizomes; the rhizomes are bluntly conical, vary in size and thickness, are crowned with remains of stem and leaves forming a scaly covering, dark brown to black outside and creamish-yellow inside, with a pleasant odour.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -286,7 +286,7 @@
         },
         {
             "path": "description[1]",
-            "text": "description: Habitat: Occurs throughout India; common in waste grounds, gardens and roadsides, up to an elevation of 1800 m.",
+            "text": "description: Habitat: Occurs throughout India, common in waste ground, gardens and roadsides, up to an elevation of 1800 m.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -307,50 +307,29 @@
         },
         {
             "path": "description[2]",
-            "text": "description: Distribution: Widely distributed in subtropical and tropical regions of the world.",
+            "text": "description: General introduction: Cyperus rotundus is an erect, glabrous, grass-like, fibrous-rooted herbaceous plant with slender, scaly, creeping rhizomes.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
             ]
         },
         {
             "path": "description[3]",
-            "text": "description: Identifying features: The crude drug consists of rhizome and stolon with many wiry roots; stolons are 10-20 cm long and bear several rhizomes crowded together. Rhizomes are bluntly conical, vary in size and thickness, and are crowned with remains of stem and leaves forming a scaly covering; dark brown or black externally, creamish-yellow internally; odour pleasant.",
+            "text": "description: Distribution: Widely distributed in temperate, tropical and subtropical regions, including China, India, South Africa, Korea, Japan, Egypt and Iran; it adapts to a broad range of soil textures, altitudes, climates, soil pH and moisture levels.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 130",
-                    "page": 144,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 144,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
-            ]
-        },
-        {
-            "path": "description[4]",
-            "text": "description: Dried rhizome: Dry rhizomes are often fusiform, sometimes slightly curved, 1.5-4.5 cm long and 5-10 mm in diameter, with a brown or dark brown, longitudinally wrinkled surface.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
             ]
         },
         {
             "path": "parts_used[0]",
-            "text": "parts_used: part: Rhizome; property_html: Dried rhizome with stolons and wiry roots; dark brown or black externally, creamish-yellow internally, with a pleasant odour. The powder is creamish-brown and shows reddish-brown cells, reticulate and simple pitted vessels and simple round to oval starch grains 6-28 µ in diameter.",
+            "text": "parts_used: part: Rhizome; name: Musta; property_html: Dried rhizome: bluntly conical, dark brown to black externally and creamish-yellow internally, with a scaly covering and a pleasant odour; the powder is creamish-brown with reddish-brown cells and simple, round to oval starch grains 6-28 µ in diameter.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -381,11 +360,14 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "part"
             ]
         },
         {
             "path": "parts_used[0].additional_notes[0]",
-            "text": "Adulterants and substitutes: Nagaramusta (Cyperus scariosus) is used as a substitute for Musta. Musta itself is used as a substitute for Ativisha (Aconitum heterophyllum). The substitutes differ botanically and chemically from the drugs they replace.",
+            "text": "Adulterants and substitutes: In contemporary practice Nagaramusta (Cyperus scariosus) is used as a substitute for Musta (C. rotundus); C. scariosus is reported to have anti-inflammatory and antibacterial activity. Medieval Ayurvedic literature in turn proposes Musta as a substitute for Ativisha (Aconitum heterophyllum).",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -395,35 +377,28 @@
             ]
         },
         {
-            "path": "natural_content[0]",
-            "text": "natural_content: type: 1; category: Sesqui terpenes; sub_category: Sesquiterpenoid; phyto_chemical: alpha-Cyperone; parts_used: Volatile oil of rhizome",
+            "path": "parts_used[1]",
+            "text": "parts_used: part: Tuber; property_html: The tubers, like the rhizomes and aerial parts, contain essential oil; extracts of the tubers have been studied for antimalarial sesquiterpenes and other activities.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/7546546/",
+                    "label": "Phytochemistry 1995, PMID 7546546"
                 }
+            ],
+            "core": [
+                "part"
             ]
         },
         {
-            "path": "natural_content[0].notes[0]",
-            "text": "General notes: The API lists volatile oil as the constituent of Musta. The volatile oil is the main active fraction of the rhizome; nearly 100 volatile components, mostly sesquiterpenoids, have been identified, and more than 20 flavonoids have been isolated. A 2023 review compiles 552 constituents reported from the plant.",
+            "path": "natural_content[0]",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: α-Cyperone; parts_used: Rhizome volatile oil",
             "evidence": "evidence-based",
             "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                },
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
                     "label": "Front Pharmacol 2022, PMID 36278199"
@@ -431,64 +406,86 @@
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
                     "label": "Phytochem Rev 2023, PMID 37359712"
+                }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
+            ]
+        },
+        {
+            "path": "natural_content[0].notes[0]",
+            "text": "General notes: About 552 constituents have been isolated or identified from C. rotundus, and nearly 100 components of its volatile oil have been identified; α-cyperone is named as a main component of the volatile oil. Other major constituents named are α-rotunol, β-rotunol, cyperotundone, cyperene, nootkatone and isocyperol.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
+                    "label": "Front Pharmacol 2022, PMID 36278199"
                 }
             ]
         },
         {
             "path": "natural_content[0].notes[1]",
-            "text": "A main component of the volatile oil. Anti-inflammatory: suppressed NF-κB signalling in cell models. Promoted gastrointestinal motility (preclinical).",
+            "text": "Anti-inflammatory: α-cyperone reduced the rate and extent of tubulin polymerization and decreased microtubule fibre number in vitro; the authors propose this as an anti-inflammatory mechanism in the brain (in vitro; isolated compound, not the crude drug).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27353867/",
+                    "label": "J Ethnopharmacol 2016, PMID 27353867"
                 }
             ]
         },
         {
             "path": "natural_content[1]",
-            "text": "natural_content: type: 1; category: Sesqui terpenes; sub_category: Sesquiterpene; phyto_chemical: Nootkatone; parts_used: Rhizome",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: Nootkatone; parts_used: Rhizome",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[1].notes[0]",
-            "text": "Antiplatelet: inhibited platelet aggregation induced by collagen, thrombin or arachidonic acid and prolonged tail bleeding time in mice. Anti-inflammatory: linked to suppression of NF-κB signalling (preclinical).",
+            "text": "Antiplatelet: of eight constituents of an ethanol extract of C. rotundus, (+)-nootkatone most potently inhibited collagen-, thrombin- and arachidonic acid-induced rat platelet aggregation and prolonged tail bleeding time in mice (animal and in vitro; isolated compound, not the crude drug).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
                 }
             ]
         },
         {
             "path": "natural_content[2]",
-            "text": "natural_content: type: 1; category: Poly phenol; sub_category: Stilbene; phyto_chemical: Piceatannol; parts_used: Rhizome extract",
+            "text": "natural_content: type: 1; category: Phenolic Compounds; sub_category: Stilbene; phyto_chemical: Piceatannol; parts_used: Rhizome",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[2].notes[0]",
-            "text": "Anti-obesity: one of the stilbenes (with scirpusin A and scirpusin B) to which the rhizome extract was standardised (6-8% stilbenes); this extract reduced body weight in obese adults in a randomised placebo-controlled trial and reduced lipid accumulation in 3T3-L1 adipocytes in vitro.",
+            "text": "Anti-obesity: one of the three stilbenes (with scirpusin A and scirpusin B) to which the rhizome extract used in an obesity RCT was standardised (6-8% total stilbenes by HPLC); the authors suggest the stilbenoids may suppress adipogenesis.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -503,18 +500,23 @@
         },
         {
             "path": "natural_content[3]",
-            "text": "natural_content: type: 1; category: Poly phenol; sub_category: Stilbene; phyto_chemical: Scirpusin B; parts_used: Rhizome extract",
+            "text": "natural_content: type: 1; category: Phenolic Compounds; sub_category: Stilbene; phyto_chemical: Scirpusin A; parts_used: Rhizome",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[3].notes[0]",
-            "text": "Anti-obesity: marker stilbene of the standardised rhizome extract that reduced body weight, BMI, total cholesterol and triglycerides in obese adults (RCT).",
+            "text": "Anti-obesity: one of the stilbenes to which the rhizome extract tested in obese adults was standardised (6-8% total stilbenes).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -525,18 +527,23 @@
         },
         {
             "path": "natural_content[4]",
-            "text": "natural_content: type: 1; category: Poly phenol; sub_category: Stilbene; phyto_chemical: Scirpusin A; parts_used: Rhizome extract",
+            "text": "natural_content: type: 1; category: Phenolic Compounds; sub_category: Stilbene; phyto_chemical: Scirpusin B; parts_used: Rhizome",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[4].notes[0]",
-            "text": "Anti-obesity: marker stilbene of the standardised rhizome extract that reduced body weight in obese adults (RCT).",
+            "text": "Anti-obesity: one of the stilbenes to which the rhizome extract tested in obese adults was standardised (6-8% total stilbenes).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -547,40 +554,50 @@
         },
         {
             "path": "natural_content[5]",
-            "text": "natural_content: type: 1; category: Sesqui terpenes; sub_category: Sesquiterpene; phyto_chemical: Valencene; parts_used: Rhizome",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; sub_category: Sesquiterpene endoperoxide; phyto_chemical: 10,12-Peroxycalamenene; parts_used: Tuber",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/7546546/",
+                    "label": "Phytochemistry 1995, PMID 7546546"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[5].notes[0]",
-            "text": "Anti-inflammatory: linked to suppression of NF-κB signalling in cell models.",
+            "text": "Antimalarial: the most active of four sesquiterpenes isolated from the tubers by activity-guided fractionation, EC50 2.33 × 10-6 M (in vitro; isolated compound, not the crude drug).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/7546546/",
+                    "label": "Phytochemistry 1995, PMID 7546546"
                 }
             ]
         },
         {
             "path": "natural_content[6]",
-            "text": "natural_content: type: 1; category: Sesqui terpenes; sub_category: Sesquiterpene; phyto_chemical: beta-Selinene; parts_used: Volatile oil of rhizome",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: Cyperotundone; parts_used: Rhizome volatile oil",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
                     "label": "Phytochem Rev 2023, PMID 37359712"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[6].notes[0]",
-            "text": "Anti-inflammatory: linked to suppression of NF-κB signalling in cell models.",
+            "text": "Named as one of the major constituents of C. rotundus; the cited review gives no effect specific to this compound.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -591,18 +608,23 @@
         },
         {
             "path": "natural_content[7]",
-            "text": "natural_content: type: 1; category: Triterpenoid; phyto_chemical: Lupeol; parts_used: Rhizome",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: Cyperene; parts_used: Rhizome volatile oil",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
                     "label": "Phytochem Rev 2023, PMID 37359712"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[7].notes[0]",
-            "text": "Anti-inflammatory: inhibited IL-1β in THP-1 monocytic cells (in vitro).",
+            "text": "Named as one of the major constituents of C. rotundus; the cited review gives no effect specific to this compound.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -613,23 +635,55 @@
         },
         {
             "path": "natural_content[8]",
-            "text": "natural_content: type: 1; category: Sesqui terpenes; sub_category: Sesquiterpene; phyto_chemical: Cyperene; parts_used: Volatile oil of rhizome",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: Isocyperol; parts_used: Rhizome volatile oil",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[8].notes[0]",
-            "text": "Antibacterial: named as an antibacterial constituent of the rhizome.",
+            "text": "Named as one of the major constituents of C. rotundus; the cited review gives no effect specific to this compound.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
+                }
+            ]
+        },
+        {
+            "path": "natural_content[9]",
+            "text": "natural_content: type: 1; category: Sesqui terpenes; phyto_chemical: β-Rotunol; parts_used: Rhizome volatile oil",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
+                }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
+            ]
+        },
+        {
+            "path": "natural_content[9].notes[0]",
+            "text": "Named as one of the major constituents of C. rotundus; the cited review gives no effect specific to this compound.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
             ]
         },
@@ -652,11 +706,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[1]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Indigestion; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Indigestion; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -673,6 +732,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -715,11 +779,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[2].notes[0]",
-            "text": "Classical term: Trsna",
+            "text": "Classical term: Trishna",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -740,7 +809,7 @@
         },
         {
             "path": "medical_uses[3]",
-            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Fever; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Fever; part: Rhizome; dosage_form: Decoction; dosage: 20-30 ml (API); efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -757,6 +826,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -782,7 +856,7 @@
         },
         {
             "path": "medical_uses[4]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Irritable bowel syndrome; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Malabsorption syndrome; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -799,6 +873,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -841,11 +920,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[5].notes[0]",
-            "text": "Classical term: Svasa",
+            "text": "Classical term: Shvasa",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -883,6 +967,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -925,11 +1014,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[7].notes[0]",
-            "text": "Classical term: Mutrakrcchra",
+            "text": "Classical term: Mutrakricchra",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -967,6 +1061,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -1009,11 +1108,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[9].notes[0]",
-            "text": "Classical term: Stanyavikara",
+            "text": "Classical term: Stanyavikara. No human study was found; an aqueous rhizome extract increased milk output and serum prolactin in rats (see Experimental pharmacology).",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1029,6 +1133,10 @@
                             145
                         ]
                     }
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25625349/",
+                    "label": "J Ethnopharmacol 2015, PMID 25625349"
                 }
             ]
         },
@@ -1051,6 +1159,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -1076,7 +1189,7 @@
         },
         {
             "path": "medical_uses[11]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Diarrhoea; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 2; diseases: Diarrhoea; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1093,11 +1206,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[11].notes[0]",
-            "text": "Classical term: Atisara",
+            "text": "Classical term: Atisara. No human trial was found; a methanol rhizome extract (250 and 500 mg/kg) was antidiarrhoeal in castor oil-induced diarrhoea in mice (see Experimental pharmacology).",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1113,6 +1231,10 @@
                             145
                         ]
                     }
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/16376024/",
+                    "label": "Fitoterapia 2006, PMID 16376024"
                 }
             ]
         },
@@ -1135,11 +1257,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[13]",
-            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Intestinal worm infestation; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 1; diseases: Helminthiasis; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1156,6 +1283,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -1181,7 +1313,7 @@
         },
         {
             "path": "medical_uses[14]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anti-inflammatory; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anti-inflammatory; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1198,11 +1330,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[14].notes[0]",
-            "text": "Classical term: Sothahara",
+            "text": "Classical term: Shothahara",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1223,7 +1360,7 @@
         },
         {
             "path": "medical_uses[15]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Appetite stimulant; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Appetite stimulant; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1240,6 +1377,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -1265,7 +1407,7 @@
         },
         {
             "path": "medical_uses[16]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Digestive; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidiarrhoeal; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1282,52 +1424,15 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[16].notes[0]",
-            "text": "Classical term: Pacana",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[17]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidiarrhoeal; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[17].notes[0]",
             "text": "Classical term: Grahi",
             "evidence": "traditional-use",
             "sources": [
@@ -1348,8 +1453,8 @@
             ]
         },
         {
-            "path": "medical_uses[18]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anthelmintic; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "path": "medical_uses[17]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anthelmintic; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1366,11 +1471,63 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[17].notes[0]",
+            "text": "Classical term: Krimighna",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3",
+                    "local": {
+                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
+                        "page": 145,
+                        "monograph_pages": [
+                            144,
+                            145
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[18]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Digestant; part: Rhizome; efficacy: Traditional use",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
+                    "page": 145,
+                    "library": "api-1-3",
+                    "local": {
+                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
+                        "page": 145,
+                        "monograph_pages": [
+                            144,
+                            145
+                        ]
+                    }
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[18].notes[0]",
-            "text": "Classical term: Krmighna",
+            "text": "Classical term: Pachana",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1391,7 +1548,7 @@
         },
         {
             "path": "medical_uses[19]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antidote; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antitoxic; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1408,11 +1565,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[19].notes[0]",
-            "text": "Classical term: Visaghna",
+            "text": "Classical term: Vishaghna",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1433,7 +1595,7 @@
         },
         {
             "path": "medical_uses[20]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anti-obesity; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Anti-obesity; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1450,11 +1612,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[20].notes[0]",
-            "text": "Classical term: Sthoulyahara. A stilbene-standardised rhizome extract reduced body weight in obese adults in randomised placebo-controlled trials (see Pharmacological Study: Obesity).",
+            "text": "Classical term: Sthoulyahara. Two RCTs of a standardised rhizome extract in obese adults are listed under Pharmacological Study.",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1479,7 +1646,7 @@
         },
         {
             "path": "medical_uses[21]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Thirst relieving; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Thirst reliever; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1496,11 +1663,16 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[21].notes[0]",
-            "text": "Classical term: Trsnanigrahana",
+            "text": "Classical term: Trishnanigrahana",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1521,7 +1693,7 @@
         },
         {
             "path": "medical_uses[22]",
-            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antipyretic; part: Rhizome; dosage_form: Powder; dosage: 3-6 g (API); efficacy: Traditional use",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Antipyretic; part: Rhizome; efficacy: Traditional use",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -1538,6 +1710,11 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
@@ -1563,33 +1740,27 @@
         },
         {
             "path": "medical_uses[23]",
-            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Obesity; disease_condition: BMI 30-40 kg/m2; part: Rhizome extract standardised to 6-8% stilbenes; roa: Oral; dosage_form: Capsule; dosage: 500 mg extract with 5 mg piperine twice daily after food for 90 days (trial); efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Obesity; disease_condition: BMI 30-40 kg/m²; part: Rhizome; roa: Oral; dosage_form: Generic standardised extract; dosage: 525 mg twice daily before food for 90 days (trial); efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "RCT · Medicine (Baltimore) 2025, PMID 41305713"
-                },
-                {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
                     "label": "RCT · Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "RCT · Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[23].notes[0]",
-            "text": "Randomised, double-blind, placebo-controlled trial in 97 obese adults (BMI 30-40 kg/m2) with diet and exercise advice: after 90 days body weight fell by 5.85 kg with the extract plus piperine versus 2.02 kg with placebo (P < .0001), with greater reductions in BMI, waist and hip circumference, total cholesterol and triglycerides. Mild adverse events in both groups were judged unrelated to the study product. The product combined the extract with piperine.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[23].notes[1]",
-            "text": "Pilot randomised, double-blind, placebo-controlled trial (30 adults, BMI 30-40 kg/m2): the rhizome extract alone, 525 mg twice daily 30 minutes before food for 90 days, significantly reduced body weight (88.3 to 78.8 kg) versus placebo; it was well tolerated with no serious adverse events.",
+            "text": "Pilot double-blind RCT, 30 obese adults, 90 days: a rhizome extract standardised to 5% total stilbenoids (525 mg twice daily) reduced body weight (88.3 to 78.8 kg) and BMI (34.7 to 31.5) versus placebo; well tolerated.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1599,41 +1770,35 @@
             ]
         },
         {
+            "path": "medical_uses[23].notes[1]",
+            "text": "Double-blind RCT, 97 obese adults, 90 days, with diet and exercise: rhizome extract (6-8% total stilbenes) 500 mg with piperine 5 mg twice daily after food reduced body weight by 7.1% versus 2.6% with placebo, with greater reductions in BMI, waist and hip circumference, total cholesterol and triglycerides; no adverse events related to the product.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
+                }
+            ]
+        },
+        {
             "path": "medical_uses[24]",
-            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Axillary hyperpigmentation; part: Essential oil; roa: Topical; dosage_form: Essential oil; efficacy: Clinical evidence",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
-                    "label": "RCT · Clin Exp Dermatol 2022, PMID 34618367"
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[24].notes[0]",
-            "text": "Randomised, double-blind, active- and placebo-controlled trial in 153 participants comparing topical Cyperus rotundus essential oil with hydroquinone and placebo cream; the authors report depigmentation with the oil and a reduction in hair growth, and conclude it is a safe treatment for axillary hyperpigmentation.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
-                    "label": "Clin Exp Dermatol 2022, PMID 34618367"
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[25]",
-            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: Unwanted axillary hair; part: Essential oil; roa: Topical; dosage_form: Essential oil; efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: Unwanted axillary hair; roa: External application; dosage_form: Essential oil; efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
-                    "label": "RCT · Aesthet Surg J 2014, PMID 24408514"
+                    "label": "Non-randomised trial · Aesthet Surg J 2014, PMID 24408514"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
-            "path": "medical_uses[25].notes[0]",
-            "text": "Open-label randomised pilot study (65 randomised, 60 completed) comparing topical Cyperus rotundus oil, saline and Alexandrite laser for unwanted axillary hair: overall results did not differ significantly between the oil and the laser (P > .05); no side effects were detected.",
+            "path": "medical_uses[24].notes[0]",
+            "text": "Open-label pilot study, 65 participants assigned to topical C. rotundus essential oil, saline or Alexandrite laser (60 completed): overall reduction of axillary hair did not differ significantly between oil and laser; the oil was better for white hair; no side effects were detected.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1643,19 +1808,51 @@
             ]
         },
         {
+            "path": "medical_uses[25]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Axillary hyperpigmentation; roa: External application; dosage_form: Essential oil; efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
+                    "label": "RCT · Clin Exp Dermatol 2022, PMID 34618367"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[25].notes[0]",
+            "text": "Randomised, double-blind, active- and placebo-controlled study, 153 participants: topical C. rotundus essential oil was compared with hydroquinone and cold cream; the abstract reports depigmentation comparable to hydroquinone, with greater anti-inflammatory effect and reduced hair growth.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
+                    "label": "Clin Exp Dermatol 2022, PMID 34618367"
+                }
+            ]
+        },
+        {
             "path": "medical_uses[26]",
-            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: Post-laser hair removal pain; part: Essential oil; roa: Topical; dosage_form: Essential oil; efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: Inflammation after laser hair removal; roa: External application; dosage_form: Essential oil; efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pubmed.ncbi.nlm.nih.gov/34132024/",
                     "label": "RCT · J Cosmet Dermatol 2022, PMID 34132024"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[26].notes[0]",
-            "text": "Randomised controlled trial in 153 participants comparing topical Cyperus rotundus essential oil, hydrocortisone and saline after laser hair removal: the analgesic effect favoured the oil, and erythema reduction did not differ significantly between the oil and hydrocortisone.",
+            "text": "Prospective three-arm RCT, 153 participants after laser hair removal: the anti-inflammatory effect of topical C. rotundus essential oil did not differ significantly from hydrocortisone, and the oil showed a greater analgesic effect than the comparators.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1665,28 +1862,44 @@
             ]
         },
         {
-            "path": "medical_uses_notes[0]",
-            "text": "medical_uses_notes: Ayurveda: Charaka includes Musta in the lekhaneeya, trishnanigrahana, kandughna and stanyashodhana groups. It is used for fevers, diarrhoea, thirst, inflammation, tastelessness, helminthiasis, indigestion and obesity, as powder, decoction or hot water infusion, and in formulations such as Mustakadi Churna and Balachaturbhadra Churna.",
-            "evidence": "traditional-use",
+            "path": "medical_uses[27]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Irritable bowel syndrome; disease_condition: Combination capsule with Mentha longifolia and Zingiber officinale; roa: Oral; dosage_form: Capsule; efficacy: Clinical evidence",
+            "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4484047/",
-                    "label": "J Ayurveda Integr Med 2015, PMID 26167002"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23707209/",
+                    "label": "RCT · J Ethnopharmacol 2013, PMID 23707209"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[27].notes[0]",
+            "text": "Prospective randomised study, 40 adults with irritable bowel syndrome, 8 weeks: a capsule of powdered Mentha longifolia, Cyperus rotundus and Zingiber officinale improved all symptoms with results comparable to mebeverine, without reported adverse effects. The effect cannot be attributed to C. rotundus alone.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23707209/",
+                    "label": "J Ethnopharmacol 2013, PMID 23707209"
                 }
             ]
         },
         {
-            "path": "medical_uses_notes[1]",
-            "text": "medical_uses_notes: Practical use: Most pharmacological findings on the rhizome come from animal and in vitro studies; human evidence is limited to trials of a stilbene-standardised rhizome extract in obesity and of the topical essential oil in dermatology.",
-            "evidence": "evidence-based",
+            "path": "medical_uses_notes[0]",
+            "text": "medical_uses_notes: Ayurveda: Medieval Ayurvedic literature proposes Musta (C. rotundus) as a substitute (Abhava Pratinidhi Dravya) for the rare Himalayan Ativisha (Aconitum heterophyllum); a comparative study reported a similar phytochemical profile and similar antidiarrhoeal activity of the two herbs despite their taxonomic distance.",
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3149390/",
+                    "label": "J Ayurveda Integr Med 2010, PMID 21829299"
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4484047/",
+                    "label": "J Ayurveda Integr Med 2015, PMID 26167002"
                 }
             ]
         },
@@ -1699,11 +1912,14 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
                     "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[0].notes[0]",
-            "text": "Animal and in vitro: Animal: in C57BL/6 mice on a high-fat diet, a stilbene-containing rhizome extract (50, 100 and 200 mg/kg orally for 27 days) reduced weight gain by 30.1%, 46.3% and 40.9% versus control and lowered serum triglycerides and total cholesterol. In vitro: the extract reduced lipid accumulation in 3T3-L1 adipocytes (IC50 9.39 µg/mL) and reduced PPARγ and aP2 transcripts.",
+            "text": "In vitro and animal: A rhizome extract standardised to 5% total stilbenoids reduced lipid accumulation in 3T3-L1 adipocytes (IC50 9.39 µg/mL) with lower PPARγ and aP2 transcripts (in vitro). In high-fat-diet mice, 50, 100 and 200 mg/kg orally for 27 days reduced weight gain by 30.1%, 46.3% and 40.9% and lowered serum leptin, corticosterone, triglycerides and total cholesterol (animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1713,134 +1929,174 @@
             ]
         },
         {
-            "path": "experimental_pharmacology[1]",
-            "text": "experimental_pharmacology: heading: Hepatoprotective activity",
+            "path": "experimental_pharmacology[0].notes[1]",
+            "text": "Animal: A hexane extract of the tubers reduced weight gain in obese Zucker rats without changing food intake; it stimulated lipolysis in adipocytes and bound the rat β3-adrenoreceptor in vitro (animal and in vitro).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
-                    "label": "Saudi Pharm J 2019, PMID 31061625"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17444573/",
+                    "label": "Phytother Res 2007, PMID 17444573"
                 }
             ]
         },
         {
-            "path": "experimental_pharmacology[1].notes[0]",
-            "text": "Animal and in vitro: Animal: an 80% ethanol rhizome extract (100 and 200 mg/kg/day orally for three weeks) reduced CCl4-induced elevation of liver enzymes in Wistar rats, less than silymarin. In vitro: n-butanol and aqueous fractions (200 µg/mL) restored viability of injured HepG2 cells.",
+            "path": "experimental_pharmacology[1]",
+            "text": "experimental_pharmacology: heading: Antiplatelet activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
-                    "label": "Saudi Pharm J 2019, PMID 31061625"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "Animal and in vitro: An ethanol extract of C. rotundus inhibited rat platelet aggregation in a concentration-dependent manner in vitro and ex vivo and significantly prolonged tail bleeding time in mice (animal and in vitro).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[2]",
-            "text": "experimental_pharmacology: heading: Anti-hepatitis B virus activity",
+            "text": "experimental_pharmacology: heading: Lactogenic activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
-                    "label": "Saudi Pharm J 2019, PMID 31061625"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25625349/",
+                    "label": "J Ethnopharmacol 2015, PMID 25625349"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[2].notes[0]",
-            "text": "In vitro: In vitro: in HepG2.2.15 cells the ethyl acetate fraction of the rhizome extract inhibited HBsAg (IC50 46.2 µg/mL) and HBeAg secretion; hexane and chloroform fractions were inactive.",
+            "text": "Animal: An aqueous rhizome extract given orally to female rats at 300 and 600 mg increased milk output by about 23% and 40% over controls, increased dam and pup weight gain, raised serum prolactin and mammary protein and carbohydrate content, and showed no signs of toxicity in an acute toxicity test (animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
-                    "label": "Saudi Pharm J 2019, PMID 31061625"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25625349/",
+                    "label": "J Ethnopharmacol 2015, PMID 25625349"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[3]",
-            "text": "experimental_pharmacology: heading: Antiplatelet activity",
+            "text": "experimental_pharmacology: heading: Endometrial receptivity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28676452/",
+                    "label": "J Ethnopharmacol 2017, PMID 28676452"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[3].notes[0]",
-            "text": "Animal and in vitro: The ethanol extract and nootkatone inhibited platelet aggregation induced by collagen, thrombin or arachidonic acid (in vitro) and significantly prolonged tail bleeding time in mice (animal).",
+            "text": "In vitro and animal: A water extract of the tubers increased leukaemia inhibitory factor (LIF) expression in Ishikawa cells and LIF-dependent integrin αVβ3 and αVβ5-mediated JAr cell adhesion (in vitro), and at 31.68 mg/kg/day orally improved the number of implantation sites in mice with mifepristone-induced implantation failure (animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28676452/",
+                    "label": "J Ethnopharmacol 2017, PMID 28676452"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[4]",
-            "text": "experimental_pharmacology: heading: Anti-inflammatory activity",
+            "text": "experimental_pharmacology: heading: Acetylcholinesterase inhibition",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
+                    "label": "Life Sci 2007, PMID 17367818"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[4].notes[0]",
-            "text": "In vitro: In vitro: a rhizome extract induced HO-1 and reduced iNOS and nitric oxide in RAW264.7 macrophages; isocyperol reduced nitric oxide, PGE2 and COX-2 and suppressed NF-κB and STAT3 signalling in LPS-stimulated cells.",
+            "text": "In vitro: A methanolic extract of the tubers strongly inhibited acetylcholinesterase from electric eel, wheat and tomato (in vitro).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
+                    "label": "Life Sci 2007, PMID 17367818"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[5]",
-            "text": "experimental_pharmacology: heading: Antidepressant activity",
+            "text": "experimental_pharmacology: heading: Antidiarrhoeal activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/16376024/",
+                    "label": "Fitoterapia 2006, PMID 16376024"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[5].notes[0]",
-            "text": "Animal: Animal: ethanol and water extracts showed antidepressant-like action in the tail suspension and forced swim tests in mice, and cyprotuosides A and B were active in despair mouse models.",
+            "text": "Animal: A methanol rhizome extract at 250 and 500 mg/kg orally showed significant antidiarrhoeal activity in castor oil-induced diarrhoea in mice; the petroleum ether and residual methanol fractions (250 mg/kg) were active and the ethyl acetate fraction was inactive (animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/16376024/",
+                    "label": "Fitoterapia 2006, PMID 16376024"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[5].notes[1]",
+            "text": "In vitro: A decoction of the tubers showed antigiardial activity, reduced adherence of enteropathogenic E. coli and invasion by enteroinvasive E. coli and Shigella flexneri into HEp-2 cells and affected cholera toxin production, without marked direct antimicrobial activity (in vitro).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3113391/",
+                    "label": "Indian J Pharmacol 2011, PMID 21713044"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[6]",
-            "text": "experimental_pharmacology: heading: Cognitive protective activity",
+            "text": "experimental_pharmacology: heading: Antimalarial activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/7546546/",
+                    "label": "Phytochemistry 1995, PMID 7546546"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[6].notes[0]",
-            "text": "Animal: Animal: an ethanol extract at 200 and 400 mg/kg protected against cognitive impairment in rats with sodium nitrite-induced hypoxic injury.",
+            "text": "In vitro: Activity-guided fractionation of the tubers gave patchoulenone, caryophyllene α-oxide, 10,12-peroxycalamenene and 4,7-dimethyl-1-tetralone, with antimalarial EC50 values from 10-4 to 10-6 M; 10,12-peroxycalamenene was the most active (EC50 2.33 × 10-6 M) (in vitro; isolated compound, not the crude drug).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/7546546/",
+                    "label": "Phytochemistry 1995, PMID 7546546"
                 }
             ]
         },
@@ -1850,89 +2106,133 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25915081/",
+                    "label": "J Basic Clin Physiol Pharmacol 2015, PMID 25915081"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[7].notes[0]",
-            "text": "Animal: Animal: the extract inhibited aspirin-induced gastric ulceration and lipid peroxidation in rats in a dose-dependent manner.",
+            "text": "Animal: A 70% methanolic rhizome extract at 250 and 500 mg/kg orally inhibited aspirin-induced gastric ulcers in rats by 49.32% and 53.15%, comparable to ranitidine, and increased gastric superoxide dismutase, glutathione and glutathione peroxidase while reducing lipid peroxidation (animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25915081/",
+                    "label": "J Basic Clin Physiol Pharmacol 2015, PMID 25915081"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[8]",
-            "text": "experimental_pharmacology: heading: Antidiarrhoeal activity",
+            "text": "experimental_pharmacology: heading: Anti-inflammatory activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27353867/",
+                    "label": "J Ethnopharmacol 2016, PMID 27353867"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[8].notes[0]",
-            "text": "Animal: Animal: methanol extracts reduced the frequency of diarrhoea onset in mice (castor oil-induced diarrhoea model).",
+            "text": "In vitro: α-Cyperone bound β-tubulin near the GTP site, reduced tubulin polymerization and decreased microtubule fibre number and complexity; the authors propose microtubule destabilisation as an anti-inflammatory mechanism (in vitro and docking; isolated compound, not the crude drug).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4484047/",
-                    "label": "J Ayurveda Integr Med 2015, PMID 26167002"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27353867/",
+                    "label": "J Ethnopharmacol 2016, PMID 27353867"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[9]",
-            "text": "experimental_pharmacology: heading: Antihyperglycaemic activity",
+            "text": "experimental_pharmacology: heading: Antidiabetic activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678986/",
+                    "label": "J Pharm Bioallied Sci 2015, PMID 26681885"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[9].notes[0]",
-            "text": "Animal and in vitro: Animal: in alloxan-treated rats a high dose (500 mg/kg) significantly decreased blood glucose; an ethanol extract was antihyperglycaemic in streptozotocin mice. In vitro: an aqueous extract inhibited α-glucosidase.",
+            "text": "Animal: An ethanolic rhizome extract at 250 and 500 mg/kg for 3 weeks showed significant antidiabetic activity in streptozotocin-induced diabetic mice, with improved body weight and lower SGPT, SGOT, cholesterol and triglycerides (animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4678986/",
+                    "label": "J Pharm Bioallied Sci 2015, PMID 26681885"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[9].notes[1]",
+            "text": "Animal and in vitro: A hydro-ethanolic extract at 500 mg/kg orally once daily for 7 days significantly lowered blood glucose in alloxan-diabetic rats, and showed strong DPPH radical scavenging (antioxidant) activity in vitro (animal and in vitro).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17056202/",
+                    "label": "Fitoterapia 2006, PMID 17056202"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[10]",
-            "text": "experimental_pharmacology: heading: Acetylcholinesterase inhibitory activity",
+            "text": "experimental_pharmacology: heading: Hepatoprotective activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
-                    "label": "Life Sci 2007, PMID 17367818"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
+                    "label": "Saudi Pharm J 2019, PMID 31061625"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[10].notes[0]",
-            "text": "In vitro: In vitro: a methanolic tuber extract strongly inhibited acetylcholinesterase from electric eel, wheat and tomato.",
+            "text": "In vitro and animal: n-Butanol and aqueous fractions of an ethanol rhizome extract protected HepG2 cells, and oral doses of 100 and 200 mg/kg/day normalised liver enzymes and lipid markers in carbon tetrachloride-injured rats; several fractions inhibited hepatitis B surface and e antigen secretion in HepG2.2.15 cells (in vitro and animal).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
-                    "label": "Life Sci 2007, PMID 17367818"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
+                    "label": "Saudi Pharm J 2019, PMID 31061625"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[11]",
+            "text": "experimental_pharmacology: heading: Anticonvulsant activity",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[11].notes[0]",
+            "text": "Animal: A hydro-alcoholic extract of C. rotundus prolonged seizure latency and reduced seizure duration in mice (animal; reported in a review).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
             ]
         },
@@ -1955,11 +2255,14 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "basic_pharmacology[0].notes[0]",
-            "text": "Official drug (API): the dried rhizome of Cyperus rotundus (Cyperaceae); its listed constituent is volatile oil, with a pharmacopoeial minimum of 1 per cent volatile oil.",
+            "text": "The pharmacopoeial drug Musta is the dried rhizome of Cyperus rotundus (Cyperaceae). Its listed constituent is volatile oil (not less than 1 per cent).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1994,32 +2297,6 @@
         },
         {
             "path": "basic_pharmacology[1]",
-            "text": "basic_pharmacology: index_sort: 1",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[1].notes[0]",
-            "text": "Weight-management agent: a rhizome extract standardised to stilbenes, studied in obese adults.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
-                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[2]",
             "text": "basic_pharmacology: index_sort: 2",
             "evidence": "evidence-based",
             "sources": [
@@ -2037,11 +2314,14 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
-            "path": "basic_pharmacology[2].notes[0]",
-            "text": "Powder: 3-6 g. Decoction (kwatha): 20-30 ml (API).",
+            "path": "basic_pharmacology[1].notes[0]",
+            "text": "Pharmacopoeial dose: Rhizome powder 3-6 g; decoction (kwatha) 20-30 ml (API).",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -2061,22 +2341,22 @@
             ]
         },
         {
-            "path": "basic_pharmacology[2].notes[1]",
-            "text": "Standardised rhizome extract: 500 mg twice daily after food (with 5 mg piperine) or 525 mg twice daily before food, for 90 days (trials).",
+            "path": "basic_pharmacology[1].notes[1]",
+            "text": "Doses used in human trials: Standardised rhizome extract 525 mg twice daily for 90 days (trial); 500 mg extract with 5 mg piperine twice daily after food for 90 days (trial).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
-                },
-                {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
                     "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
             ]
         },
         {
-            "path": "basic_pharmacology[3]",
+            "path": "basic_pharmacology[2]",
             "text": "basic_pharmacology: index_sort: 3",
             "evidence": "evidence-based",
             "sources": [
@@ -2084,11 +2364,14 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
-            "path": "basic_pharmacology[3].notes[0]",
-            "text": "Oral (capsules of the rhizome extract in trials). Topical (the essential oil, in dermatology trials).",
+            "path": "basic_pharmacology[2].notes[0]",
+            "text": "Oral: standardised rhizome extract capsules in obesity trials. External application: the essential oil applied to the axilla in trials of unwanted hair.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2096,58 +2379,103 @@
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 },
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
-                    "label": "Clin Exp Dermatol 2022, PMID 34618367"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
+                    "label": "Aesthet Surg J 2014, PMID 24408514"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[0]",
-            "text": "clinical_pharmacology: heading: Cyperus rotundus rhizome extract with piperine: obesity (RCT)",
+            "text": "clinical_pharmacology: heading: Standardised Cyperus rotundus rhizome extract in obesity (pilot RCT)",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "clinical_pharmacology[0].notes[0]",
-            "text": "A rhizome extract standardised to 6-8% stilbenes (scirpusin A, scirpusin B, piceatannol), 500 mg with 5 mg piperine twice daily after food for 90 days, reduced body weight by 7.1% versus 2.6% with placebo in obese adults; 89.5% of treated participants lost at least 5% of body weight. Laboratory safety parameters stayed within range, and mild adverse events were judged unrelated to the product. The study was run by the extract's manufacturer.",
+            "text": "Single-centre, randomised, double-blind, placebo-controlled pilot in 30 adults with BMI 30-40 kg/m² (CTRI/2014/05/004633). An ethyl acetate fraction of the rhizome standardised to 5% w/w total stilbenoids, 525 mg twice daily 30 minutes before food for 90 days, reduced body weight from 88.3 to 78.8 kg and BMI from 34.7 to 31.5, with no change on placebo. It was well tolerated; one adverse event was judged unrelated and no serious adverse events occurred.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[1]",
-            "text": "clinical_pharmacology: heading: Cyperus rotundus rhizome extract: obesity (pilot RCT)",
+            "text": "clinical_pharmacology: heading: Cyperus rotundus rhizome extract with piperine in obesity (RCT)",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
-                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "clinical_pharmacology[1].notes[0]",
-            "text": "In a pilot double-blind placebo-controlled trial (30 obese adults), 525 mg of the extract twice daily for 90 days significantly reduced body weight; it was well tolerated, with one adverse event judged unrelated and no serious adverse events.",
+            "text": "Two-centre, randomised, double-blind, placebo-controlled trial in 97 obese adults in southern India (CTRI/2022/09/045790). Rhizome extract standardised to 6-8% total stilbenes, 500 mg with piperine 5 mg twice daily after food for 90 days plus diet and exercise, reduced body weight by 5.85 kg (7.1%) versus 2.02 kg (2.6%) with placebo, and reduced BMI, waist and hip circumference, total cholesterol and triglycerides more than placebo. Mild adverse events occurred in both groups, were judged unrelated and resolved; laboratory values stayed within range.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
-                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[2]",
-            "text": "clinical_pharmacology: heading: Topical Cyperus rotundus essential oil: dermatology trials",
+            "text": "clinical_pharmacology: heading: Topical Cyperus rotundus essential oil for unwanted axillary hair",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
+                    "label": "Aesthet Surg J 2014, PMID 24408514"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2].notes[0]",
+            "text": "Open-label pilot study: 65 participants were randomly assigned to the essential oil, saline or Alexandrite laser; 60 completed. Hair reduction with the oil did not differ significantly from the laser overall and was greater for white hair; no side effects were detected.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
+                    "label": "Aesthet Surg J 2014, PMID 24408514"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[3]",
+            "text": "clinical_pharmacology: heading: Topical Cyperus rotundus essential oil for axillary hyperpigmentation",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
+                    "label": "Clin Exp Dermatol 2022, PMID 34618367"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[3].notes[0]",
+            "text": "Randomised, double-blind, active- and placebo-controlled study in 153 participants comparing the essential oil with hydroquinone and cold cream; the oil was reported as a safe depigmenting agent with greater anti-inflammatory effect and reduced hair growth compared with hydroquinone.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2157,18 +2485,24 @@
             ]
         },
         {
-            "path": "clinical_pharmacology[2].notes[0]",
-            "text": "Randomised trials of the topical essential oil reported depigmentation of axillary hyperpigmentation, reduction of axillary hair comparable to Alexandrite laser, and analgesia after laser hair removal; no side effects were detected in the hair-removal study.",
+            "path": "clinical_pharmacology[4]",
+            "text": "clinical_pharmacology: heading: Topical Cyperus rotundus essential oil after laser hair removal",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
-                    "label": "Clin Exp Dermatol 2022, PMID 34618367"
-                },
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
-                    "label": "Aesthet Surg J 2014, PMID 24408514"
-                },
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34132024/",
+                    "label": "J Cosmet Dermatol 2022, PMID 34132024"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[4].notes[0]",
+            "text": "Prospective three-arm RCT in 153 participants comparing the essential oil with hydrocortisone and saline after laser hair removal: anti-inflammatory effect similar to hydrocortisone, with a greater analgesic effect.",
+            "evidence": "evidence-based",
+            "sources": [
                 {
                     "url": "https://pubmed.ncbi.nlm.nih.gov/34132024/",
                     "label": "J Cosmet Dermatol 2022, PMID 34132024"
@@ -2176,7 +2510,68 @@
             ]
         },
         {
+            "path": "clinical_pharmacology[5]",
+            "text": "clinical_pharmacology: heading: Capsule of Mentha longifolia, Cyperus rotundus and Zingiber officinale in irritable bowel syndrome",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23707209/",
+                    "label": "J Ethnopharmacol 2013, PMID 23707209"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[5].notes[0]",
+            "text": "Prospective randomised study in 40 adults aged 25-60 with irritable bowel syndrome: the combination capsule for 8 weeks improved all symptoms, comparable to mebeverine, with no reported adverse effects.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23707209/",
+                    "label": "J Ethnopharmacol 2013, PMID 23707209"
+                }
+            ]
+        },
+        {
             "path": "pharmacodynamics[0]",
+            "text": "pharmacodynamics: index_sort: 0",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                }
+            ],
+            "core": [
+                "index_sort"
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0].notes[0]",
+            "text": "Whole drug: the stilbene-standardised rhizome extract reduced adipogenesis in 3T3-L1 adipocytes with lower PPARγ and aP2 transcripts (in vitro), and lowered serum leptin and corticosterone in high-fat-diet mice (animal).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[0].notes[1]",
+            "text": "Whole drug: a hexane tuber extract stimulated lipolysis in adipocytes and bound the rat β3-adrenoreceptor; the authors propose that its weight-reducing effect in rats is partly mediated by β3-adrenoreceptor activation (animal and in vitro).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17444573/",
+                    "label": "Phytother Res 2007, PMID 17444573"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[1]",
             "text": "pharmacodynamics: index_sort: 4",
             "evidence": "evidence-based",
             "sources": [
@@ -2184,11 +2579,14 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
-            "path": "pharmacodynamics[0].notes[0]",
-            "text": "Whole drug: in obese adults a stilbene-standardised rhizome extract (with piperine) reduced body weight, BMI, waist and hip circumference, total cholesterol and triglycerides versus placebo over 90 days (RCT).",
+            "path": "pharmacodynamics[1].notes[0]",
+            "text": "Whole drug: in obese adults, 90 days of the standardised rhizome extract (with piperine) reduced body weight, BMI, waist and hip circumference, total cholesterol and triglycerides compared with placebo; LDL-C, HDL-C and waist-hip ratio did not differ significantly (RCT).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2198,51 +2596,59 @@
             ]
         },
         {
-            "path": "pharmacodynamics[1]",
+            "path": "pharmacodynamics[2]",
             "text": "pharmacodynamics: sub_heading: Antiplatelet drugs; index_sort: 6",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
                 }
-            ]
-        },
-        {
-            "path": "pharmacodynamics[1].notes[0]",
-            "text": "Whole drug: Mechanism: the ethanol extract and nootkatone inhibited platelet aggregation in vitro and prolonged tail bleeding time in mice. Possible interaction, based on animal/lab study only",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
-                }
-            ]
-        },
-        {
-            "path": "pharmacodynamics[2]",
-            "text": "pharmacodynamics: sub_heading: Anticoagulants; index_sort: 6",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
-                }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
             ]
         },
         {
             "path": "pharmacodynamics[2].notes[0]",
-            "text": "Whole drug: Mechanism: the ethanol extract and nootkatone inhibited platelet aggregation in vitro and prolonged tail bleeding time in mice. Possible interaction, based on animal/lab study only",
+            "text": "Whole drug: Mechanism: an ethanol extract inhibited rat platelet aggregation in vitro and ex vivo. Possible interaction, based on animal/lab study only",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
                 }
             ]
         },
         {
             "path": "pharmacodynamics[3]",
+            "text": "pharmacodynamics: sub_heading: Anticoagulants; index_sort: 6",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
+                }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
+            ]
+        },
+        {
+            "path": "pharmacodynamics[3].notes[0]",
+            "text": "Whole drug: Mechanism: an ethanol extract significantly prolonged tail bleeding time in mice. Possible interaction, based on animal/lab study only",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/21354294/",
+                    "label": "J Ethnopharmacol 2011, PMID 21354294"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[4]",
             "text": "pharmacodynamics: sub_heading: AChE inhibitors; index_sort: 6",
             "evidence": "evidence-based",
             "sources": [
@@ -2250,28 +2656,10 @@
                     "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
                     "label": "Life Sci 2007, PMID 17367818"
                 }
-            ]
-        },
-        {
-            "path": "pharmacodynamics[3].notes[0]",
-            "text": "Whole drug: Mechanism: a methanolic tuber extract strongly inhibited acetylcholinesterase in vitro. Possible interaction, based on animal/lab study only",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
-                    "label": "Life Sci 2007, PMID 17367818"
-                }
-            ]
-        },
-        {
-            "path": "pharmacodynamics[4]",
-            "text": "pharmacodynamics: sub_heading: Anticholinergic drugs; index_sort: 6",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
-                    "label": "Life Sci 2007, PMID 17367818"
-                }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
             ]
         },
         {
@@ -2287,6 +2675,32 @@
         },
         {
             "path": "pharmacodynamics[5]",
+            "text": "pharmacodynamics: sub_heading: Anticholinergic drugs; index_sort: 6",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
+                    "label": "Life Sci 2007, PMID 17367818"
+                }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
+            ]
+        },
+        {
+            "path": "pharmacodynamics[5].notes[0]",
+            "text": "Whole drug: Mechanism: a methanolic tuber extract strongly inhibited acetylcholinesterase in vitro. Possible interaction, based on animal/lab study only",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17367818/",
+                    "label": "Life Sci 2007, PMID 17367818"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[6]",
             "text": "pharmacodynamics: sub_heading: CYP3A4 substrates; index_sort: 6",
             "evidence": "evidence-based",
             "sources": [
@@ -2294,11 +2708,15 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6488921/",
                     "label": "Saudi Pharm J 2019, PMID 31061625"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
             ]
         },
         {
-            "path": "pharmacodynamics[5].notes[0]",
-            "text": "Whole drug: Mechanism: ethyl acetate, n-butanol and aqueous fractions of the rhizome extract caused mild PXR-mediated CYP3A4 activation in a HepG2 reporter assay. Possible interaction, based on animal/lab study only",
+            "path": "pharmacodynamics[6].notes[0]",
+            "text": "Whole drug: Mechanism: three fractions of the rhizome extract mildly activated the CYP3A4 gene in a reporter gene assay. Possible interaction, based on animal/lab study only",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2308,33 +2726,62 @@
             ]
         },
         {
-            "path": "pharmacodynamics[6]",
+            "path": "pharmacodynamics[7]",
+            "text": "pharmacodynamics: sub_heading: Antidiabetic drugs; index_sort: 6",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17056202/",
+                    "label": "Fitoterapia 2006, PMID 17056202"
+                }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
+            ]
+        },
+        {
+            "path": "pharmacodynamics[7].notes[0]",
+            "text": "Whole drug: Mechanism: a hydro-ethanolic extract significantly lowered blood glucose in alloxan-diabetic rats. Possible interaction, based on animal/lab study only",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/17056202/",
+                    "label": "Fitoterapia 2006, PMID 17056202"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[8]",
             "text": "pharmacodynamics: index_sort: 10",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
-                }
-            ]
-        },
-        {
-            "path": "pharmacodynamics[6].notes[0]",
-            "text": "Whole drug: twice daily in the obesity trials of the standardised rhizome extract (after food in one trial, 30 minutes before food in the other).",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
-                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
-                },
-                {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
                     "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
-            "path": "pharmacodynamics[7]",
+            "path": "pharmacodynamics[8].notes[0]",
+            "text": "Whole drug: the standardised rhizome extract was given twice daily in both obesity trials (525 mg before food; 500 mg with piperine after food).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8843772/",
+                    "label": "Diabetes Metab Syndr Obes 2022, PMID 35177914"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
+                    "label": "Medicine (Baltimore) 2025, PMID 41305713"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[9]",
             "text": "pharmacodynamics: index_sort: 12",
             "evidence": "evidence-based",
             "sources": [
@@ -2342,11 +2789,14 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
-            "path": "pharmacodynamics[7].notes[0]",
-            "text": "Whole drug: 90 days in both obesity trials of the standardised rhizome extract, without serious adverse events.",
+            "path": "pharmacodynamics[9].notes[0]",
+            "text": "Whole drug: the standardised rhizome extract was taken for 90 days in both obesity RCTs without serious or product-related adverse events; longer use has not been studied.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2368,11 +2818,15 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
                     "label": "Front Pharmacol 2022, PMID 36278199"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index"
             ]
         },
         {
             "path": "pharmacovigilance[0].notes[0]",
-            "text": "Whole drug: an ethanol extract at 5000 mg/kg, oral, mice produced no toxic symptoms, gross visceral changes, behavioural changes or deaths; aerial-part extracts showed no acute toxicity at 1 g/kg (animal data).",
+            "text": "Whole drug: an oral ethanol extract at 5000 mg/kg produced no toxic symptoms in mice; no mortality at 2000 mg/kg, oral (animal data).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2387,51 +2841,33 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
-                    "label": "Front Pharmacol 2022, PMID 36278199"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index"
             ]
         },
         {
             "path": "pharmacovigilance[1].notes[0]",
-            "text": "Whole drug: repeated oral administration of an ethanol rhizome extract at 1000 mg/kg daily for more than 14 days caused no changes in behaviour, mortality, weight gain or haematology (animal data).",
+            "text": "Whole drug: an ethanol rhizome extract at 1000 mg/kg daily, oral, for 14 days caused no mortality or behavioural changes (animal data).",
             "evidence": "evidence-based",
             "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
+                    "label": "Phytochem Rev 2023, PMID 37359712"
+                },
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9585201/",
                     "label": "Front Pharmacol 2022, PMID 36278199"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
-                }
-            ]
-        },
-        {
-            "path": "pharmacovigilance[2]",
-            "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Fetal growth inhibition",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
-                }
-            ]
-        },
-        {
-            "path": "pharmacovigilance[2].notes[0]",
-            "text": "Whole drug: a 96% alcohol extract (22.5, 45 and 90 mg/kg) inhibited fetal growth in pregnant Sprague-Dawley rats (animal data).",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10183317/",
-                    "label": "Phytochem Rev 2023, PMID 37359712"
                 }
             ]
         },
         {
             "path": "dosage_forms[0]",
-            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; content_specification: Dried rhizome powder; dosage_form: Powder; form_used_inside: Churna; dosage: 3-6 g (API); uses_html: Indigestion, excessive thirst, fever, diarrhoea, cough, vomiting (API therapeutic uses).",
+            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; dosage_form: Powder; form_used_inside: Churna; dosage: 3-6 g (API)",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -2448,11 +2884,14 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "dosage_form"
             ]
         },
         {
             "path": "dosage_forms[1]",
-            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; content_specification: Decoction of the dried rhizome; dosage_form: Decoction; form_used_inside: Kwatha; dosage: 20-30 ml (API); uses_html: Indigestion, excessive thirst, fever, diarrhoea, cough, vomiting (API therapeutic uses).",
+            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; dosage_form: Decoction; form_used_inside: Kwatha; dosage: 20-30 ml (API)",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -2469,85 +2908,56 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "dosage_form"
             ]
         },
         {
             "path": "dosage_forms[2]",
-            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; content_specification: Rhizome extract standardised to 6-8% stilbenes (scirpusin A, scirpusin B, piceatannol), 500 mg, with 5 mg piperine; dosage_form: Capsule; form_used_inside: Standardised extract; roa: Oral; dosage: 500 mg twice daily after food (trial); uses_html: Weight management in obesity (RCT).",
+            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; content_specification: Rhizome extract standardised to 6-8% total stilbenes, 500 mg, with piperine 5 mg; dosage_form: Capsule; form_used_inside: Standardised extract; roa: Oral; dosage: Twice daily after food for 90 days (trial); uses_html: Weight management in obesity (RCT).",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12643649/",
                     "label": "Medicine (Baltimore) 2025, PMID 41305713"
                 }
+            ],
+            "core": [
+                "dosage_form"
             ]
         },
         {
             "path": "dosage_forms[3]",
-            "text": "dosage_forms: part_used: Rhizome; brand_name: Generic product; content_specification: Cyperus rotundus essential oil; dosage_form: Oil; form_used_inside: Essential oil; roa: Topical; uses_html: Axillary hyperpigmentation; unwanted axillary hair; pain after laser hair removal (RCTs).",
+            "text": "dosage_forms: brand_name: Generic product; dosage_form: Tablet",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/34618367/",
-                    "label": "Clin Exp Dermatol 2022, PMID 34618367"
-                },
+                    "url": "https://m.indiamart.com/impcat/cyperus-rotundus.html",
+                    "label": "Product listing (form exists; not shown)"
+                }
+            ],
+            "core": [
+                "dosage_form"
+            ]
+        },
+        {
+            "path": "dosage_forms[4]",
+            "text": "dosage_forms: brand_name: Generic product; dosage_form: Essential oil; form_used_inside: Essential oil; roa: External application; uses_html: Topical use studied for unwanted axillary hair (trial).",
+            "evidence": "evidence-based",
+            "sources": [
                 {
                     "url": "https://pubmed.ncbi.nlm.nih.gov/24408514/",
                     "label": "Aesthet Surg J 2014, PMID 24408514"
-                },
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/34132024/",
-                    "label": "J Cosmet Dermatol 2022, PMID 34132024"
                 }
-            ]
-        },
-        {
-            "path": "food_forms[0]",
-            "text": "food_forms: food_form_used: Starch; name_of_product: Tuber starch; parts_used: Tuber",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13178274/",
-                    "label": "Food Sci Nutr 2026, PMID 42145821"
-                }
-            ]
-        },
-        {
-            "path": "food_forms[0].notes[0]",
-            "text": "In Nigeria, starch is extracted from the tubers for use in food and confectionery.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13178274/",
-                    "label": "Food Sci Nutr 2026, PMID 42145821"
-                }
-            ]
-        },
-        {
-            "path": "food_forms[1]",
-            "text": "food_forms: food_form_used: Edible tuber; name_of_product: Tuber; parts_used: Tuber",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13178274/",
-                    "label": "Food Sci Nutr 2026, PMID 42145821"
-                }
-            ]
-        },
-        {
-            "path": "food_forms[1].notes[0]",
-            "text": "The tubers are edible despite their bitterness and are valued nutritionally in India.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13178274/",
-                    "label": "Food Sci Nutr 2026, PMID 42145821"
-                }
+            ],
+            "core": [
+                "dosage_form"
             ]
         },
         {
             "path": "important_formulations[0]",
-            "text": "important_formulations: formulation: Mustakarishta; parts_used: Rhizome; system_of_medicine: Ayurveda; dosage_form_under: Fermented liquid; dosage_form_som: Arishta",
+            "text": "important_formulations: formulation: Musakarishta; parts_used: Rhizome; system_of_medicine: Ayurveda; dosage_form_under: Fermented liquid; dosage_form_som: Arishta",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -2564,27 +2974,10 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[0].notes[0]",
-            "text": "Musta is the eponymous ingredient. Printed in the API list as Musakarista.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
@@ -2606,27 +2999,10 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[1].notes[0]",
-            "text": "Musta is the first-named (eponymous) ingredient.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
@@ -2648,36 +3024,15 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[2].notes[0]",
-            "text": "Musta is the first-named (eponymous) ingredient.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4484047/",
-                    "label": "J Ayurveda Integr Med 2015, PMID 26167002"
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
             "path": "important_formulations[3]",
-            "text": "important_formulations: formulation: Mustakadi Lehya; parts_used: Rhizome; system_of_medicine: Ayurveda; dosage_form_under: Confection; dosage_form_som: Lehya",
+            "text": "important_formulations: formulation: Mustakadi Lehya; parts_used: Rhizome; system_of_medicine: Ayurveda; dosage_form_under: Semi-solid confection; dosage_form_som: Lehya",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -2694,27 +3049,10 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[3].notes[0]",
-            "text": "Musta is the first-named (eponymous) ingredient.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
@@ -2736,32 +3074,15 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[4].notes[0]",
-            "text": "Listed in the API monograph of Musta among its important formulations.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
             "path": "important_formulations[5]",
-            "text": "important_formulations: formulation: Dhanya Panchaka Kvatha Churna; parts_used: Rhizome; system_of_medicine: Ayurveda; dosage_form_under: Coarse powder for decoction; dosage_form_som: Kvatha Churna",
+            "text": "important_formulations: formulation: Dhamya Panchaka Kvatha Churna; parts_used: Rhizome; system_of_medicine: Ayurveda; dosage_form_under: Coarse powder for decoction; dosage_form_som: Kvatha Churna",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -2778,27 +3099,10 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[5].notes[0]",
-            "text": "Listed in the API monograph of Musta among its important formulations.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
@@ -2820,27 +3124,10 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[6].notes[0]",
-            "text": "Listed in the API monograph of Musta among its important formulations.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
@@ -2862,32 +3149,15 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "important_formulations[7].notes[0]",
-            "text": "Listed in the API monograph of Musta among its important formulations.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "formulation",
+                "system_of_medicine"
             ]
         },
         {
             "path": "lab_values[0]",
-            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Foreign matter; test_name: Foreign matter; reference_value: Not more than 2 per cent, Appendix 2.2.2; index_sort: 0",
+            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Foreign matter; test_name: Foreign matter; reference_value: Not more than 2 per cent (Appendix 2.2.2); index_sort: 0",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2904,11 +3174,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[1]",
-            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Total ash; test_name: Total ash; reference_value: Not more than 8 per cent, Appendix 2.2.3; index_sort: 1",
+            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Total ash; test_name: Total ash; reference_value: Not more than 8 per cent (Appendix 2.2.3); index_sort: 1",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2925,11 +3201,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[2]",
-            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Acid-insoluble ash; test_name: Acid-insoluble ash; reference_value: Not more than 4 per cent, Appendix 2.2.4; index_sort: 2",
+            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Acid-insoluble ash; test_name: Acid-insoluble ash; reference_value: Not more than 4 per cent (Appendix 2.2.4); index_sort: 2",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2946,11 +3228,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[3]",
-            "text": "lab_values: type: Chemical Test; part_used: Rhizome; test_for: Alcohol-soluble extractive; test_name: Alcohol-soluble extractive; reference_value: Not less than 5 per cent, Appendix 2.2.6; index_sort: 3",
+            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Alcohol-soluble extractive; test_name: Alcohol-soluble extractive; reference_value: Not less than 5 per cent (Appendix 2.2.6); index_sort: 3",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2967,11 +3255,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[4]",
-            "text": "lab_values: type: Chemical Test; part_used: Rhizome; test_for: Water-soluble extractive; test_name: Water-soluble extractive; reference_value: Not less than 11 per cent, Appendix 2.2.7; index_sort: 4",
+            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Water-soluble extractive; test_name: Water-soluble extractive; reference_value: Not less than 11 per cent (Appendix 2.2.7); index_sort: 4",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -2988,11 +3282,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[5]",
-            "text": "lab_values: type: Chemical Test; part_used: Rhizome; test_for: Volatile oil; test_name: Volatile oil; reference_value: Not less than 1 per cent, Appendix 2.2.10; index_sort: 5",
+            "text": "lab_values: type: Chemical Test; part_used: Rhizome; test_for: Volatile oil; test_name: Volatile oil; reference_value: Not less than 1 per cent (Appendix 2.2.10); index_sort: 5",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -3009,11 +3309,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[6]",
-            "text": "lab_values: type: Chromatographic Fingerprinting Test; part_used: Rhizome; test_for: T.L.C.; test_name: T.L.C.; reference_value: Alcoholic extract on Silica gel 'G' plate, Toluene: Ethylacetate (9:1): under UV (366 nm) a fluorescent zone at Rf. 0.88 (blue); on exposure to Iodine vapour three spots at Rf. 0.44, 0.55 and 0.73 (all yellow); on spraying with Vanillin-Sulphuric acid reagent and heating for ten minutes at 105°C three spots at Rf. 0.44, 0.55 and 0.73 (all violet); index_sort: 6",
+            "text": "lab_values: type: Chromatographic Fingerprinting Test; part_used: Rhizome; test_for: T.L.C.; test_name: T.L.C. of alcoholic extract; reference_value: Silica gel 'G' plate, Toluene: Ethylacetate (9:1): under UV (366 nm) a fluorescent zone at Rf 0.88 (blue); with iodine vapour three spots at Rf 0.44, 0.55 and 0.73 (all yellow); with vanillin-sulphuric acid reagent, heated 10 minutes at 105 °C, three spots at Rf 0.44, 0.55 and 0.73 (all violet); index_sort: 6",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -3030,11 +3336,17 @@
                         ]
                     }
                 }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
             "path": "lab_values[7]",
-            "text": "lab_values: type: Microscopic Test; part_used: Rhizome; test_for: Starch grains; test_name: Starch grains; reference_value: Simple, round to oval, measuring 6-28 µ in diameter; index_sort: 7",
+            "text": "lab_values: type: Microscopic Test; part_used: Rhizome; test_for: Starch grains; test_name: Starch grains; reference_value: Simple, round to oval, 6-28 µ in diameter; index_sort: 7",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -3065,27 +3377,12 @@
                         ]
                     }
                 }
-            ]
-        },
-        {
-            "path": "lab_values[8]",
-            "text": "lab_values: type: Physical Test; part_used: Rhizome; test_for: Colour of powder; test_name: Colour of powder; reference_value: Creamish-brown; index_sort: 8",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131",
-                    "page": 145,
-                    "library": "api-1-3",
-                    "local": {
-                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/api/API-Vol-3.pdf",
-                        "page": 145,
-                        "monograph_pages": [
-                            144,
-                            145
-                        ]
-                    }
-                }
+            ],
+            "core": [
+                "type",
+                "test_for",
+                "test_name",
+                "reference_value"
             ]
         },
         {
@@ -3095,8 +3392,12 @@
             "sources": [
                 {
                     "url": "https://www.iucnredlist.org/species/158183/84284983",
-                    "label": "IUCN Red List 2017, e.T158183A84284983"
+                    "label": "IUCN Red List, Cyperus rotundus (taxon 158183)"
                 }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
             ]
         },
         {
@@ -3105,9 +3406,13 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://checklist.cites.org/#/en/search/scientific_name=Cyperus%20rotundus",
-                    "label": "CITES Checklist, Cyperus rotundus"
+                    "url": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Cyperus%20rotundus",
+                    "label": "CITES Checklist search, Cyperus rotundus"
                 }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
             ]
         }
     ]

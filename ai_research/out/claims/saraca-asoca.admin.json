@@ -1,0 +1,63 @@
+{
+    "file": "saraca-asoca.json",
+    "drug_id": 24,
+    "claims": [],
+    "doc": {
+        "schema_version": 1,
+        "drug": {
+            "display_name": "Ashoka",
+            "common_name": "Ashoka",
+            "scientific_name": "Saraca asoca",
+            "synonyms": [],
+            "family": "Fabaceae",
+            "origin": "Plant",
+            "strength": "",
+            "sources": []
+        },
+        "names": {
+            "0": [],
+            "2": [],
+            "3": [],
+            "4": [],
+            "5": [],
+            "6": []
+        },
+        "description": [],
+        "parts_used": [],
+        "natural_content": [
+            {
+                "type": 0,
+                "category": "Lectin",
+                "sub_category": "",
+                "phyto_chemical": "Demo lectin compound",
+                "parts_used": "Root",
+                "range_of_value": "Demo value",
+                "evidence": "",
+                "sources": [],
+                "notes": [
+                    {
+                        "heading": "Note",
+                        "html": "<p>Demo note for natural content: Lectin.</p>",
+                        "photo": "",
+                        "photo_tag": "",
+                        "evidence": "",
+                        "sources": []
+                    }
+                ]
+            }
+        ],
+        "medical_uses": [],
+        "medical_uses_notes": [],
+        "experimental_pharmacology": [],
+        "basic_pharmacology": [],
+        "clinical_pharmacology": [],
+        "pharmacokinetics": [],
+        "pharmacodynamics": [],
+        "pharmacovigilance": [],
+        "dosage_forms": [],
+        "food_forms": [],
+        "important_formulations": [],
+        "lab_values": [],
+        "legal_status": []
+    }
+}

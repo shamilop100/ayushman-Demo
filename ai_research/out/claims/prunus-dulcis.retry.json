@@ -2,102 +2,18 @@
     "file": "prunus-dulcis.json",
     "claims": [
         {
-            "path": "drug",
-            "text": "scientific name: Prunus dulcis; common name: Almond; synonyms: Prunus amygdalus; origin: Plant",
-            "evidence": "",
-            "sources": [
-                {
-                    "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:729673-1",
-                    "label": "POWO, Prunus dulcis (Mill.) D.A.Webb"
-                }
-            ]
-        },
-        {
-            "path": "drug.family",
-            "text": "family of Prunus dulcis (the family of its genus Prunus): Rosaceae",
-            "evidence": "",
-            "sources": [
-                {
-                    "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:729673-1",
-                    "label": "POWO, Prunus dulcis (Mill.) D.A.Webb"
-                }
-            ]
-        },
-        {
-            "path": "description[0]",
-            "text": "description: Description: Almond is a deciduous tree about 4-10 m tall with a trunk up to about 30 cm in diameter. The leaves are grey and oblong-lanceolate. The white, crimson-tinged flowers, about 3-5 cm across, appear before the leaves. The fruit is a pubescent drupe 3.5-6 cm long that splits at maturity to expose the seed (the almond kernel).",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "description[1]",
-            "text": "description: Distribution: Native to West Asia and grown in Baluchistan, Kashmir, Punjab, Afghanistan, Persia and the Mediterranean region; the USA, mainly California, is the largest producer.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "parts_used[1]",
-            "text": "parts_used: part: Bark; property_html: Listed with stem and fruit as a part used of Prunus amygdalus.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "parts_used[2]",
-            "text": "parts_used: part: Fruit; property_html: A pubescent drupe 3.5-6 cm long that splits at maturity; the unripe fruit is described as astringent.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "medical_uses_notes[0]",
-            "text": "medical_uses_notes: Traditional use: Almond (Badam) is reported in traditional use as nutritive, demulcent, stimulant, nervine tonic, lithotriptic, diuretic, emollient and laxative, and for cough, skin eruptions, peptic ulcer and intestinal colic. The astringent unripe fruit is used for gum and mouth ulcers, and the oil as a laxative. The source does not name the system of medicine.",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "dosage_forms[0]",
-            "text": "dosage_forms: part_used: Seed (ripe kernel); brand_name: Generic product; content_specification: Oil from ripe kernels of Prunus amygdalus; dosage_form: Oil; form_used_inside: Oil; roa: Oral; dosage: 10 mL twice daily for 4 weeks (trial, hyperlipidaemia); uses_html: Hyperlipidaemia: total cholesterol fell from 224.95 to 208.69 mg/dL with 10 mL almond oil twice daily for 4 weeks (trial).",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
             "path": "legal_status[0]",
-            "text": "legal_status: legal_status: Not listed; authority: CITES; parts_used: Whole plant",
+            "text": "legal_status: legal_status: Not listed; authority: CITES",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://checklist.cites.org/#/en/search/scientific_name=Prunus%20dulcis",
-                    "label": "CITES Checklist, Prunus dulcis"
+                    "label": "CITES Checklist search: Prunus dulcis"
                 }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
             ]
         }
     ]

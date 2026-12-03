@@ -1,0 +1,220 @@
+{
+    "file": "rubia-cordifolia.json",
+    "drug_id": 1,
+    "actions": [
+        {
+            "table": "notes",
+            "id": 34,
+            "path": "description[0]",
+            "do": "delete",
+            "reason": "The row is only the text 'Link 1' and states no fact; the page is a company site that sells products, not an allowlisted source"
+        },
+        {
+            "table": "notes",
+            "id": 20,
+            "path": "pharmacovigilance[1].notes[0]",
+            "do": "cut",
+            "phrases": [
+                "Non toxic upto 1g/kg po"
+            ],
+            "reason": "Abstract (via eutils): no mortality up to 1000 mg/kg crude fruit extract in Swiss albino mice, LD50 above 1000 mg/kg; but body weight, ALT and liver histology changed in all treated mice and no route is stated (dibutyl phthalate itself was assessed only in silico)"
+        }
+    ],
+    "no_source": [
+        {
+            "path": "names.0[2]",
+            "text": "Common (English) name of Rubia cordifolia: Munjeet",
+            "reason": "Not on Flowers of India, Wikidata (en: Indian madder only) or API p. 112; PubMed has no record of 'munjeet'"
+        },
+        {
+            "path": "names.2[2]",
+            "text": "Sanskrit name of Rubia cordifolia: Vastra ranjini ",
+            "reason": "Flowers of India gives Sanskrit 'वस्त्ररजनी Vastrarajani' and API p. 112 'Vastrarajini'; neither gives 'ranjini', so the exact name is not confirmed"
+        },
+        {
+            "path": "names.3[0]",
+            "text": "Hindi name of Rubia cordifolia: manjith",
+            "reason": "Flowers of India Hindi: Majith, Manjishtha; API p. 112 Hindi: Manjitha, Manjit; 'manjith' itself not stated"
+        },
+        {
+            "path": "names.4[1]",
+            "text": "Urdu name of Rubia cordifolia: Fooh ",
+            "reason": "Not on Flowers of India (Urdu: Majith, Manjishtha) or API p. 112 (Urdu: Majeeth)"
+        },
+        {
+            "path": "description[2]",
+            "text": "description: In indian market  two types are found, one called deshi- indigenous [ Rubia cordifolia L.] and other Irani  [Rubia tinctorium] mostly collected from north- western regions of India.samples collected from market were authenticated as of R. tinctorum L. (Rubiaceae), which is usually sold in the Indian market under the name of Irani Majith.Rubia tinctorium is also known as Common Madder .R. cordifolia roots known as Deshi Majith are not available in sufficient quantity, to meet the commercial demand of the Indian market, R .tinctorum is used under the name of R. cordifolia. The most remarkable morphological characters of R. cordifolia which distinguishes it from R. tinctorum, is its enlarged crown, dark reddish colour and the comparatively smooth surface of the root and stem pieces. Similarly, the bigger size of the xylem vessels and the greater area occupied by the xylem region, forms an important histological characters to distinguish R. cordifolia from R. tinctorum.Phytochemically, the two species differ in the present of flavonoids in R. tinctorum only.  (Ref:IOSR Journal Of Pharmacy (e)-ISSN: 2250-3013, (p)-ISSN: 2319-4219)\r\n      Rubia tinctorium is used to make tincture in Homeopathy medicine.",
+            "reason": "The cited IOSR article is not an allowlisted source; no PubMed or API page found stating the R. tinctorum market substitution"
+        },
+        {
+            "path": "parts_used[0].notes[0]",
+            "text": " Cultivated for a red pigment dye commercialy known as Madder lake.",
+            "reason": "Madder lake is mentioned only on Flowers of India (names-only source); no allowlisted source found"
+        },
+        {
+            "path": "natural_content[0]",
+            "text": "natural_content: type: 0; category: glycoside; sub_category: xanthopurpurin-2-carboxylic acid; phyto_chemical: Munijistin; parts_used: Root",
+            "reason": "PubMed 27258244 measures munjistin in rat plasma after R. cordifolia extract but states no plant part; nothing found stating munjistin in the root"
+        },
+        {
+            "path": "natural_content[0].notes[0]",
+            "text": "",
+            "reason": "The note has no text (photo only); nothing to check"
+        },
+        {
+            "path": "natural_content[1]",
+            "text": "natural_content: type: 0; category: Triterpenoid; phyto_chemical: Rubiarbonol A, B, C, D, E and F; parts_used: Root ,stem",
+            "reason": "PubMed abstracts on rubiarbonols (12350148, 29097252, 36163569) are about R. yunnanensis / R. philippinensis; none found for R. cordifolia"
+        },
+        {
+            "path": "natural_content[2].notes[0]",
+            "text": "Alizarin is associated with antigenotoxic property.",
+            "reason": "PubMed 19852997 reports antigenotoxic (modulatory) activity of alizarin isolated from R. cordifolia, but the note lacks 'isolated compound, not the crude drug' (E7), so it cannot be marked supported"
+        },
+        {
+            "path": "medical_uses[0]",
+            "text": "medical_uses: medical_use_type: 0; type: 0; diseases: Improve skin colour -Varnya; disease_condition: Skin tannig; part: Roots , stem; roa: External Use; dosage_form: Powder; dosage: 30 minute; efficacy: Traditional use",
+            "reason": "Classical text cited by name without a url or library page; cannot be opened (API p. 113 lists Varnya karma but not this use, dose or 30-minute face pack)"
+        },
+        {
+            "path": "medical_uses[0].notes[0]",
+            "text": "Used as a Face pack for 30 minutes with a suitable medium(water, Rose water, coconut milk,Honey etc.) to improve skin glow and luster . It removes scars and blemishes.",
+            "reason": "API pp. 113-114 give Varnya and Vyanga but no face pack, medium or duration; nothing found on PubMed"
+        },
+        {
+            "path": "medical_uses_notes[0]",
+            "text": "medical_uses_notes: Unani: Mudire baul wa haiz (diuretic and emmenogauge)\r\nMufatte Sudah (deobsturent)\r\nMusaffi khoon (blood purifier)\r\nMuskhkhin (calorific)\r\nJali (detergent)\r\nMunqi jigar wa tihal (cleanser of liver and spleen)\r\nDetoxify kidney.\r\nManjith along with vinegar is given for leukoderma.Paste made from plant is applied onaffected areas.",
+            "reason": "No allowlisted Unani source found for these actions or the vinegar use in leukoderma"
+        },
+        {
+            "path": "medical_uses_notes[1]",
+            "text": "medical_uses_notes: Practical use: Manjistha used In Epidermis Illnesses Like Leprosy, Erysipelas, Vitiligo And Hypopigmentation. There is a contradiction in practice when using Majista to remove dark spot and in treating Vitilogo.\r\nThere is no study available to prove that majistha is good for reducing hyperpigmentation on skin.--Himalaya wellness --read report\r\nWhat happens when manjista is directly applied to grey hair-- does it change the colour .\r\nConsuming it can change the colour of urine, perspiration, tears and breast milk.--- ?",
+            "reason": "API p. 114 lists Kustha but not these statements; no allowlisted source found"
+        },
+        {
+            "path": "medical_uses_notes[2]",
+            "text": "medical_uses_notes: Ayurveda: Charaka has included manjishtha in varnya, vishaghna and jwarahara mahakashaya while sushrua has included in priyangwadi, pitta sanshamana varga and ambawashtadi gana.",
+            "reason": "API monograph does not list the Charaka or Sushruta groups; no allowlisted source found"
+        },
+        {
+            "path": "experimental_pharmacology[0]",
+            "text": "experimental_pharmacology: heading: CNS depressant and skeletal muscle relaxant activity",
+            "reason": "PubMed title/abstract search for R. cordifolia with CNS, depressant or relaxant returns nothing"
+        },
+        {
+            "path": "experimental_pharmacology[0].notes[0]",
+            "text": "derivatives of a saturated hydrocarbon: Members of this class of compounds contain three primaryfunctional groups: the phenyl (-C6H5) group, ethyl (-C2H5) group,and amino (-NH2) group. The phenylethylamines belong to the generalclass of arylalklyamines, which contain at least one aryl (derivativesof benzene and related compounds) group and at least onealkyl (derivatives of a saturated hydrocarbon) group.",
+            "reason": "Text describes phenylethylamine chemistry and does not mention this Drug; no source found"
+        },
+        {
+            "path": "experimental_pharmacology[1].notes[0]",
+            "text": "skin lesion:  amass flow rate for CO2 of 1.8 g/min was used in a 0.1 lcell. Whereas the reference work used 30 g/min in a 0.5 l cell. Thedifferences in the CO2",
+            "reason": "Redirects to plants.sc.egov.usda.gov, which shows only the title 'USDA Plants Database' and no content"
+        },
+        {
+            "path": "basic_pharmacology[0]",
+            "text": "basic_pharmacology: heading: Therapeutic Category; index_sort: 1",
+            "reason": "A section heading with no factual content to check"
+        },
+        {
+            "path": "basic_pharmacology[0].notes[0]",
+            "text": "General Details:  Link 2",
+            "reason": "HTTP 403 Forbidden"
+        },
+        {
+            "path": "basic_pharmacology[1]",
+            "text": "basic_pharmacology: heading: Dosage; index_sort: 2",
+            "reason": "A section heading with no factual content to check"
+        },
+        {
+            "path": "basic_pharmacology[1].notes[0]",
+            "text": "Dosage:  Manjistha Powder - ½ - 1 teaspoon or as per your requirement. Stem—2 to 4 gm. (API,Part 1 Vol.III. ) 3–10 g, standard Cooking time  -- 20 minutes 56–112 ml root decoction.",
+            "reason": "Host does not resolve (ENOTFOUND)"
+        },
+        {
+            "path": "pharmacovigilance[0]",
+            "text": "pharmacovigilance: heading: Side Effects; heading: Side Effects",
+            "reason": "No allowlisted source found reporting side effects of R. cordifolia"
+        },
+        {
+            "path": "pharmacovigilance[0].notes[0]",
+            "text": "For some minor side effects reported for Rubia Cordifolia.Some people have burning sensetion or Allergic skin reactions. \r\nMostly it is safe to use as crude or Aqueous extract.\r\n ",
+            "reason": "No allowlisted source found for burning sensation or allergic skin reactions"
+        },
+        {
+            "path": "pharmacovigilance[2]",
+            "text": "pharmacovigilance: heading: Precautions /Warning (in Diseases); heading: Precautions /Warning (in Diseases)",
+            "reason": "No allowlisted source found for precautions"
+        },
+        {
+            "path": "pharmacovigilance[2].notes[0]",
+            "text": "Some experience burning sensetion other than Allergic skin reaction. In long term use the chemicals in madder may cause cancer. Madder can also cause urine and breast milk to turn red in color.",
+            "reason": "PubMed 42208761 names alizarin and lucidin as carcinogens in R. tinctorum, not this species; nothing found for R. cordifolia"
+        },
+        {
+            "path": "pharmacovigilance[3]",
+            "text": "pharmacovigilance: heading: Pregnancy Category; heading: Pregnancy Category; sub_heading: Caution",
+            "reason": "No allowlisted source found stating a pregnancy category for this Drug"
+        },
+        {
+            "path": "pharmacovigilance[3].notes[0]",
+            "text": "Caution-consult your physician. It may start menstrual period and could cause a miscarriage.",
+            "reason": "No allowlisted source found; API p. 113 lists Artavajanana karma but no pregnancy statement"
+        },
+        {
+            "path": "pharmacovigilance[4]",
+            "text": "pharmacovigilance: heading: Breast Feeding Category; heading: Breast Feeding Category; sub_heading: Caution",
+            "reason": "No allowlisted source found stating a breast-feeding category for this Drug"
+        },
+        {
+            "path": "pharmacovigilance[4].notes[0]",
+            "text": "Caution -- Consult your physician.\r\nit imparts red color to mother‟s milk and to urine when used internally.---Do any body have experienced ?",
+            "reason": "No allowlisted source found"
+        },
+        {
+            "path": "dosage_forms[0]",
+            "text": "dosage_forms: part_used: Root , Stem; brand_name: Majishta Powder; company: Consumer product; dosage_form: Powder; form_used_inside: Powder; roa: Internal; dosage: 3gm; uses_html: 1-2 times a day or As ...",
+            "reason": "API p. 114 gives dose 2-4 g of the drug (stem) but does not name a powder dosage form or a 3 g dose"
+        },
+        {
+            "path": "dosage_forms[0].notes[0]",
+            "text": "Note: Internal Dosage - make decoction -- 20 to 50 ml \r\nDried root powder is taken with milk.\r\n ",
+            "reason": "No allowlisted source found for decoction 20-50 ml or root powder with milk"
+        },
+        {
+            "path": "food_forms[0]",
+            "text": "food_forms: food_form_used: Stew , Desserts; name_of_product: Stew , Desserts; parts_used: Leaves & Fruits",
+            "reason": "No allowlisted source found for food use of R. cordifolia leaves or fruits"
+        },
+        {
+            "path": "food_forms[0].notes[0]",
+            "text": "Rubia tinctorium:Rubia leaves are sometimes eaten, always together with other plants (Batsatsashvili et al. 2017; Bussmann et al. 2016,2020; Bussmann 2017 ).\r\nLeaves - cooked. Used as a side dish with rice.\r\nLeaves of Majeet are eaten cooked in addition to other wild or cultivated greens to harness their medicinal value. Ripe fruits are eaten raw or added to desserts. Food Recipes using Majishta.",
+            "reason": "No allowlisted source found"
+        },
+        {
+            "path": "lab_values[0]",
+            "text": "lab_values: type: Physical Test; part_used: Root ,stem; test_for: Taste; test_name: Taste; reference_value: Bitter; index_sort: 0",
+            "reason": "API p. 113 gives Rasa Madhura, Tikta, Kasaya (classical) but no organoleptic taste test"
+        },
+        {
+            "path": "lab_values[1]",
+            "text": "lab_values: type: Quantitative Microscopy; part_used: Leaves fresh; test_for: Palisade ratio; test_name: Palisade ratio; reference_value: Demo reference value; index_sort: 7",
+            "reason": "API stem monograph has no leaf palisade ratio; no source found"
+        },
+        {
+            "path": "lab_values[1].notes[0]",
+            "text": "1.78:  Palisade ratio",
+            "reason": "HTTP 404 Not Found (also not an allowlisted domain)"
+        },
+        {
+            "path": "legal_status[0]",
+            "text": "legal_status: legal_status: Vulnerable; authority: CAMP; parts_used: Whole plant",
+            "reason": "No allowlisted source found stating a CAMP Vulnerable status"
+        },
+        {
+            "path": "legal_status[0].notes[0]",
+            "text": "and gradually ESR comes to normal. In establishedcardiac lesions with CHF not controlled by medical management, patient should bereferred to a higher centre for surgical intervention.",
+            "reason": "Text is about rheumatic heart disease, not this Drug; no source found"
+        }
+    ]
+}

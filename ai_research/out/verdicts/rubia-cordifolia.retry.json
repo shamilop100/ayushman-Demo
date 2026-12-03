@@ -1,0 +1,6 @@
+{"file": "rubia-cordifolia.json", "verdicts": [
+  {"path": "legal_status[0]", "source": "https://www.iucnredlist.org/search?query=Rubia%20cordifolia&searchType=species",
+   "verdict": "unreachable", "reason": "IUCN Red List search page returned HTTP 403 Forbidden; search results could not be read"},
+  {"path": "legal_status[1]", "source": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Rubia%20cordifolia",
+   "verdict": "unreachable", "reason": "CITES Checklist is a JavaScript page; the fetch returned only the title 'Checklist of CITES species' with no search output, so the absence of an entry could not be confirmed"}
+]}

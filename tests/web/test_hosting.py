@@ -38,11 +38,11 @@ def test_tunnel_visitors_cannot_open_the_admin(client):
 
 
 def test_pages_use_the_shared_address_through_the_tunnel(client):
-    shared = get(client, '/User/Drugs/front_end/drugs.php?id=952', REVIEW)
+    shared = get(client, '/User/Drugs/front_end/drugs.php?id=1181', REVIEW)
     assert shared.status_code == 200
     text = shared.content.decode('utf-8')
     assert 'https://%s/' % REVIEW in text and 'localhost:8081' not in text
-    local = get(client, '/User/Drugs/front_end/drugs.php?id=952', 'localhost:8081')
+    local = get(client, '/User/Drugs/front_end/drugs.php?id=1181', 'localhost:8081')
     assert 'http://localhost:8081/' in local.content.decode('utf-8')
     assert REVIEW not in local.content.decode('utf-8')
 
@@ -51,8 +51,8 @@ def test_review_page(client):
     response = get(client, '/review/', REVIEW)
     assert response.status_code == 200
     text = response.content.decode('utf-8')
-    for expected in ['drugs.php?id=952', 'drugs.php?id=362', 'drugs.php?id=363', 'round 3',
-                     'Decision Record 0001', '<table>']:
+    for expected in ['drugs.php?id=1181', 'drugs.php?id=1182', 'drugs.php?id=1167', 'drugs.php?id=1168', 'round 4',
+                     'Decision Record 0002', '<table>']:
         assert expected in text, expected
     assert get(client, '/REVIEW', REVIEW).status_code == 200
 

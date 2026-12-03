@@ -1,0 +1,122 @@
+﻿Batch 1346
+
+imported (2)
+  Musta (Cyperus rotundus) [Drug 1181]  cyperus-rotundus.json
+  Almond (Prunus dulcis) [Drug 1182]  prunus-dulcis.json
+
+filled (2)
+  Manjista [Drug 1]  rubia-cordifolia.json  - filled: names 0, names 2, names 3, names 4, parts_used (added to the admin's rows), natural_content (added to the admin's rows), medical_uses (added to the admin's rows), clinical_pharmacology, pharmacokinetics, pharmacodynamics, dosage_forms (added to the admin's rows), important_formulations, lab_values (added to the admin's rows); 8 demo placeholder(s) replaced; 2 admin row(s) changed by the Admin check; lab_values refrence_value: 576 characters (the column holds 500) moved to a note
+  Ashoka [Drug 24]  saraca-asoca.json  - filled: names 0, names 2, names 3, names 4, names 5, names 6, description, parts_used, natural_content, medical_uses, medical_uses_notes, experimental_pharmacology, basic_pharmacology, clinical_pharmacology, pharmacodynamics, pharmacovigilance, dosage_forms, important_formulations, lab_values, legal_status; 1 demo placeholder(s) replaced
+
+skipped-complete (0)
+
+skipped-existing (0)
+
+maybe-duplicate (0)
+
+not-enough-evidence (0)
+
+invalid (0)
+
+failed (0)
+
+Demo placeholders replaced (undo restores them)
+  Manjista [Drug 1]
+    note "Demo note for natural content row 2."
+    medical_uses row "Demo disease B"
+    medical_uses row "Pharmacological action (demo) C"
+    link "https://example.invalid/demo-link-3"
+    pharmacodynamics row "Placeholder mechanism of action (demo)."
+    pharmacodynamics row "Placeholder dose-response text (demo)."
+    note "Demo lab-value note 1."
+    lab_values: refrence_value "Demo reference value"
+  Ashoka [Drug 24]
+    natural_content row "Demo lectin compound"
+
+Admin check: admin rows removed or trimmed as unsupported (undo restores them)
+  Manjista [Drug 1]
+    removed description[0] (The row is only the text 'Link 1' and states no fact; the page is a company site that sells products, not an allowlisted source)
+    cut 1 phrase(s) from pharmacovigilance[1].notes[0] (Abstract (via eutils): no mortality up to 1000 mg/kg crude fruit extract in Swiss albino mice, LD50 above 1000 mg/kg; but body weight, ALT and liver histology c)
+
+Admin check: admin rows kept with no source found (remove only if you choose)
+  Manjista [Drug 1]
+    names.0[2]: Common (English) name of Rubia cordifolia: Munjeet
+    names.2[2]: Sanskrit name of Rubia cordifolia: Vastra ranjini 
+    names.3[0]: Hindi name of Rubia cordifolia: manjith
+    names.4[1]: Urdu name of Rubia cordifolia: Fooh 
+    description[2]: description: In indian market  two types are found, one called deshi- indigenous [ Rubia cordifolia L.] and other Irani 
+    parts_used[0].notes[0]:  Cultivated for a red pigment dye commercialy known as Madder lake.
+    natural_content[0]: natural_content: type: 0; category: glycoside; sub_category: xanthopurpurin-2-carboxylic acid; phyto_chemical: Munijisti
+    natural_content[0].notes[0]: 
+    natural_content[1]: natural_content: type: 0; category: Triterpenoid; phyto_chemical: Rubiarbonol A, B, C, D, E and F; parts_used: Root ,ste
+    natural_content[2].notes[0]: Alizarin is associated with antigenotoxic property.
+    medical_uses[0]: medical_uses: medical_use_type: 0; type: 0; diseases: Improve skin colour -Varnya; disease_condition: Skin tannig; part:
+    medical_uses[0].notes[0]: Used as a Face pack for 30 minutes with a suitable medium(water, Rose water, coconut milk,Honey etc.) to improve skin gl
+    medical_uses_notes[0]: medical_uses_notes: Unani: Mudire baul wa haiz (diuretic and emmenogauge)
+Mufatte Sudah (deobsturent)
+Musaffi khoon (b
+    medical_uses_notes[1]: medical_uses_notes: Practical use: Manjistha used In Epidermis Illnesses Like Leprosy, Erysipelas, Vitiligo And Hypopigm
+    medical_uses_notes[2]: medical_uses_notes: Ayurveda: Charaka has included manjishtha in varnya, vishaghna and jwarahara mahakashaya while sushr
+    experimental_pharmacology[0]: experimental_pharmacology: heading: CNS depressant and skeletal muscle relaxant activity
+    experimental_pharmacology[0].notes[0]: derivatives of a saturated hydrocarbon: Members of this class of compounds contain three primaryfunctional groups: the p
+    experimental_pharmacology[1].notes[0]: skin lesion:  amass flow rate for CO2 of 1.8 g/min was used in a 0.1 lcell. Whereas the reference work used 30 g/min in 
+    basic_pharmacology[0]: basic_pharmacology: heading: Therapeutic Category; index_sort: 1
+    basic_pharmacology[0].notes[0]: General Details:  Link 2
+    basic_pharmacology[1]: basic_pharmacology: heading: Dosage; index_sort: 2
+    basic_pharmacology[1].notes[0]: Dosage:  Manjistha Powder - ½ - 1 teaspoon or as per your requirement. Stem—2 to 4 gm. (API,Part 1 Vol.III. ) 3–10 g, st
+    pharmacovigilance[0]: pharmacovigilance: heading: Side Effects; heading: Side Effects
+    pharmacovigilance[0].notes[0]: For some minor side effects reported for Rubia Cordifolia.Some people have burning sensetion or Allergic skin reactions.
+    pharmacovigilance[2]: pharmacovigilance: heading: Precautions /Warning (in Diseases); heading: Precautions /Warning (in Diseases)
+    pharmacovigilance[2].notes[0]: Some experience burning sensetion other than Allergic skin reaction. In long term use the chemicals in madder may cause 
+    pharmacovigilance[3]: pharmacovigilance: heading: Pregnancy Category; heading: Pregnancy Category; sub_heading: Caution
+    pharmacovigilance[3].notes[0]: Caution-consult your physician. It may start menstrual period and could cause a miscarriage.
+    pharmacovigilance[4]: pharmacovigilance: heading: Breast Feeding Category; heading: Breast Feeding Category; sub_heading: Caution
+    pharmacovigilance[4].notes[0]: Caution -- Consult your physician.
+it imparts red color to mother‟s milk and to urine when used internally.---Do any bo
+    dosage_forms[0]: dosage_forms: part_used: Root , Stem; brand_name: Majishta Powder; company: Consumer product; dosage_form: Powder; form_
+    dosage_forms[0].notes[0]: Note: Internal Dosage - make decoction -- 20 to 50 ml 
+Dried root powder is taken with milk.
+ 
+    food_forms[0]: food_forms: food_form_used: Stew , Desserts; name_of_product: Stew , Desserts; parts_used: Leaves & Fruits
+    food_forms[0].notes[0]: Rubia tinctorium:Rubia leaves are sometimes eaten, always together with other plants (Batsatsashvili et al. 2017; Bussma
+    lab_values[0]: lab_values: type: Physical Test; part_used: Root ,stem; test_for: Taste; test_name: Taste; reference_value: Bitter; inde
+    lab_values[1]: lab_values: type: Quantitative Microscopy; part_used: Leaves fresh; test_for: Palisade ratio; test_name: Palisade ratio;
+    lab_values[1].notes[0]: 1.78:  Palisade ratio
+    legal_status[0]: legal_status: legal_status: Vulnerable; authority: CAMP; parts_used: Whole plant
+    legal_status[0].notes[0]: and gradually ESR comes to normal. In establishedcardiac lesions with CHF not controlled by medical management, patient 
+
+Admin fixes (admin rows that break a decision rule; the pipeline never changes them)
+  Manjista [Drug 1]
+    natural_content[1].notes[0] [E1]: demo placeholder "Demo note for natural content row 2.": replaced by the importer, or delete it
+    medical_uses[1] [E1]: demo placeholder "Demo disease B": replaced by the importer, or delete it
+    medical_uses[2] [E1]: demo placeholder "Pharmacological action (demo) C": replaced by the importer, or delete it
+    basic_pharmacology[1].notes[0].link [E1]: demo placeholder "https://example.invalid/demo-link-3": replaced by the importer, or delete it
+    pharmacodynamics[0] [E1]: demo placeholder "Placeholder mechanism of action (demo).": replaced by the importer, or delete it
+    pharmacodynamics[1] [E1]: demo placeholder "Placeholder dose-response text (demo).": replaced by the importer, or delete it
+    lab_values[0].notes[0] [E1]: demo placeholder "Demo lab-value note 1.": replaced by the importer, or delete it
+    lab_values[1].reference_value [E1]: demo placeholder "Demo reference value": replaced by the importer, or delete it
+    names.2[0] [D3]: "Yojana valli" is not one name written "<Latin> - <Devanagari>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.2[1] [D3]: "Thamra valli" is not one name written "<Latin> - <Devanagari>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.2[2] [D3]: "Vastra ranjini" is not one name written "<Latin> - <Devanagari>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.2[3] [D3]: "मञ्जिष्ठा Manjishtta" is not one name written "<Latin> - <Devanagari>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.3[0] [D3]: "manjith" is not one name written "<Latin> - <Devanagari>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.3[1] [D3]: "मजीठ majith" is not one name written "<Latin> - <Devanagari>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.4[0] [D3]: "مجيٿهہ majith" is not one name written "<Latin> - <Arabic>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.4[1] [D3]: "Fooh" is not one name written "<Latin> - <Arabic>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.5[0] [D3]: "மஞ்சிட்டி mancitti" is not one name written "<Latin> - <Tamil>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.6[0] [D3]: "ചൊവ്വല്ലിക്കൊടി Chovvallikodi" is not one name written "<Latin> - <Malayalam>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.6[1] [D3]: "ശീവള്ളിക്കൊടി shivallikodi" is not one name written "<Latin> - <Malayalam>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    names.6[2] [D3]: "മഞ്ചട്ടി Manjatt" is not one name written "<Latin> - <Malayalam>", e.g. "Nagarmotha - नागरमोथा" (both halves from the name source; leave the name out if it gives only one)
+    pharmacovigilance[3] [D2]: a pregnancy category with no source: leave it empty unless a source states it
+    pharmacovigilance[4] [D2]: a breast-feeding category with no source: leave it empty unless a source states it
+    dosage_forms[0] [D6]: brand "Majishta Powder", company "Consumer product ": write "Generic product" and no company
+    medical_uses[0] [D8]: "Improve skin colour -Varnya": column 3 takes the modern term only; a classical term goes in the note as "Classical term: ..."
+  Ashoka [Drug 24]
+    natural_content[0] [E1]: demo placeholder "Demo lectin compound": replaced by the importer, or delete it
+
+Using the placeholder image No_Image.png (3): upload a real image in the admin
+  Musta (Cyperus rotundus) [Drug 1181]
+  Almond (Prunus dulcis) [Drug 1182]
+  Ashoka [Drug 24]
+
+Undo this batch: .venv\Scripts\python tools\ai\import_drugs.py --undo 1346

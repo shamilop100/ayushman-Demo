@@ -3,20 +3,16 @@
     "claims": [
         {
             "path": "drug",
-            "text": "scientific name: Prunus dulcis; common name: Almond; synonyms: Prunus amygdalus; origin: Plant",
+            "text": "scientific name: Prunus dulcis; common name: Almond; synonyms: ; origin: Plant",
             "evidence": "",
             "sources": [
                 {
-                    "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:729673-1",
-                    "label": "POWO, Prunus dulcis (Mill.) D.A.Webb"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
+                    "label": "Nutrients 2020, PMID 32121549"
                 },
                 {
                     "url": "https://www.wikidata.org/wiki/Q39918",
-                    "label": "Wikidata Q39918, Prunus dulcis"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "label": "Wikidata Q39918 (Prunus dulcis)"
                 }
             ]
         },
@@ -26,16 +22,12 @@
             "evidence": "",
             "sources": [
                 {
-                    "url": "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:729673-1",
-                    "label": "POWO, Prunus dulcis (Mill.) D.A.Webb"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
+                    "label": "Nutrients 2020, PMID 32121549"
                 },
                 {
                     "url": "https://www.wikidata.org/wiki/Q39918",
-                    "label": "Wikidata Q39918, Prunus dulcis"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "label": "Wikidata Q39918 (Prunus dulcis)"
                 }
             ]
         },
@@ -46,11 +38,7 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
-                },
-                {
-                    "url": "https://www.wikidata.org/wiki/Q39918",
-                    "label": "Wikidata Q39918"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
@@ -61,7 +49,7 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
@@ -72,7 +60,7 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
@@ -83,7 +71,7 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
@@ -94,7 +82,7 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
@@ -105,7 +93,7 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
@@ -116,35 +104,24 @@
             "sources": [
                 {
                     "url": "https://www.flowersofindia.net/catalog/slides/Almond.html",
-                    "label": "Flowers of India, Almond"
+                    "label": "Flowers of India: Almond"
                 }
             ]
         },
         {
             "path": "description[0]",
-            "text": "description: Description: Almond is a deciduous tree about 4-10 m tall with a trunk up to about 30 cm in diameter. The leaves are grey and oblong-lanceolate. The white, crimson-tinged flowers, about 3-5 cm across, appear before the leaves. The fruit is a pubescent drupe 3.5-6 cm long that splits at maturity to expose the seed (the almond kernel).",
+            "text": "description: Description: Almond (Prunus dulcis, Rosaceae) is a tree nut. The edible kernel is a seed with two large cotyledons, covered by a brown skin and protected by a hull and a shell.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
+                    "label": "Nutrients 2020, PMID 32121549"
                 }
             ]
         },
         {
             "path": "description[1]",
-            "text": "description: Distribution: Native to West Asia and grown in Baluchistan, Kashmir, Punjab, Afghanistan, Persia and the Mediterranean region; the USA, mainly California, is the largest producer.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "description[2]",
-            "text": "description: General introduction: Almond belongs to the family Rosaceae. The kernel is a nutrient-dense food (per 100 g about 49.9 g fat, 21.2 g protein, 21.6 g carbohydrate and 12.5 g fibre) and its polyphenols are concentrated in the skin; blanching removes much of them into the blanch water.",
+            "text": "description: Distribution: The almond is native to Central Asia and is now produced worldwide in hot, arid Mediterranean-climate regions; the state of California (USA) is one of the main producing regions.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -155,51 +132,37 @@
         },
         {
             "path": "parts_used[0]",
-            "text": "parts_used: part: Seed; property_html: The edible seed (kernel) of the drupe; rich in fat (about 60% monounsaturated and 30% polyunsaturated), protein, fibre, vitamin E and minerals, with polyphenols concentrated in the seed skin.",
+            "text": "parts_used: part: Seed; name: Kernel; property_html: The edible kernel is the seed, with two large cotyledons and a brown skin, enclosed in a shell and hull. It contains about 50% lipids, about 25% proteins and about 20% carbohydrates.",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
-            ]
-        },
-        {
-            "path": "parts_used[1]",
-            "text": "parts_used: part: Bark; property_html: Listed with stem and fruit as a part used of Prunus amygdalus.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
-            ]
-        },
-        {
-            "path": "parts_used[2]",
-            "text": "parts_used: part: Fruit; property_html: A pubescent drupe 3.5-6 cm long that splits at maturity; the unripe fruit is described as astringent.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
-                }
+            ],
+            "core": [
+                "part"
             ]
         },
         {
             "path": "natural_content[0]",
-            "text": "natural_content: type: 0; category: Fats and oils; phyto_chemical: Total fat; parts_used: Seed (kernel); range_of_value: 49.9 g/100 g",
+            "text": "natural_content: type: 0; category: Fats and oils; sub_category: Total lipids; phyto_chemical: Lipids; parts_used: Seed; range_of_value: around 50%",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[0].notes[0]",
-            "text": "General notes: Per 100 g of almond kernel (USDA data): fat 49.9 g, carbohydrate 21.6 g, protein 21.2 g, fibre 12.5 g, potassium 733 mg, phosphorus 481 mg, magnesium 270 mg, calcium 269 mg, vitamin E 25.63 mg. Total polyphenols are about 312 mg/100 g of whole almonds (proanthocyanidins about 162 mg, hydrolysable tannins 82.1 mg, flavonols 87-135 mg/100 g), concentrated in the skin.",
+            "text": "General notes: Almond kernels are rich in lipids (mainly monounsaturated fatty acids), proteins, dietary fibre, vitamin E and minerals, and contain polyphenols (flavan-3-ols, flavonols, flavanones, phenolic acids) concentrated in the skin. Composition varies with cultivar, harvest time and processing (raw or roasted).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -210,33 +173,34 @@
         },
         {
             "path": "natural_content[0].notes[1]",
-            "text": "About 60% of the fat is monounsaturated and 30% polyunsaturated. Oleic acid and linoleic acid, the most abundant unsaturated fatty acids in almonds, are linked to more favourable serum fatty acid profiles (proposed contributor to LDL-cholesterol lowering, SR/MA discussion).",
+            "text": "Lipids make up around 50% of the kernel; monounsaturated fatty acids are associated with lower LDL cholesterol.",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
                 }
             ]
         },
         {
             "path": "natural_content[1]",
-            "text": "natural_content: type: 0; category: Carbohydrates; phyto_chemical: Carbohydrate; parts_used: Seed (kernel); range_of_value: 21.6 g/100 g",
+            "text": "natural_content: type: 0; category: Proteins; phyto_chemical: Proteins; parts_used: Seed; range_of_value: around 25%",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[1].notes[0]",
-            "text": "Carbohydrate 21.6 g/100 g, of which sugars 4.4 g (USDA data).",
+            "text": "Proteins make up around 25% of the almond kernel.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -247,44 +211,50 @@
         },
         {
             "path": "natural_content[2]",
-            "text": "natural_content: type: 0; category: Proteins; phyto_chemical: Protein; parts_used: Seed (kernel); range_of_value: 21.2 g/100 g",
+            "text": "natural_content: type: 0; category: Carbohydrates; phyto_chemical: Carbohydrates; parts_used: Seed; range_of_value: around 20%",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[2].notes[0]",
-            "text": "Protein 21.2 g/100 g (USDA data). The 11S globulin amandin (Pru du 6) is a major storage protein and a major almond allergen.",
+            "text": "Carbohydrates make up around 20% of the almond kernel.",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8399460/",
-                    "label": "Nutrients 2021, PMID 34444737"
                 }
             ]
         },
         {
             "path": "natural_content[3]",
-            "text": "natural_content: type: 0; category: Carbohydrates; sub_category: Dietary fibre; phyto_chemical: Dietary fibre; parts_used: Seed (kernel); range_of_value: 12.5 g/100 g",
+            "text": "natural_content: type: 0; category: Carbohydrates; sub_category: Dietary fibre; phyto_chemical: Dietary fibre; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[3].notes[0]",
-            "text": "Fibre 12.5 g/100 g (USDA data).",
+            "text": "Almonds contain dietary fibre with insoluble and soluble fibre in a 4:1 ratio; fibre and polyphenols may act as prebiotics.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -295,18 +265,23 @@
         },
         {
             "path": "natural_content[4]",
-            "text": "natural_content: type: 0; category: Micro Nutrients; sub_category: Mineral; phyto_chemical: Potassium; parts_used: Seed (kernel); range_of_value: 733 mg/100 g",
+            "text": "natural_content: type: 0; category: Micro Nutrients; sub_category: Mineral; phyto_chemical: Magnesium; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[4].notes[0]",
-            "text": "Potassium 733 mg/100 g; the kernel also provides magnesium 270 mg and calcium 269 mg/100 g (USDA data).",
+            "text": "Magnesium is among the essential minerals of almond kernels, with manganese, copper and phosphorus.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -317,92 +292,112 @@
         },
         {
             "path": "natural_content[5]",
-            "text": "natural_content: type: 0; category: Vitamins; phyto_chemical: Vitamin E; parts_used: Seed (kernel); range_of_value: 25.63 mg/100 g (21.9-31 mg/100 g across varieties)",
+            "text": "natural_content: type: 0; category: Vitamins; sub_category: Fat-soluble vitamin; phyto_chemical: Vitamin E; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[5].notes[0]",
-            "text": "Antioxidant: vitamin E is proposed to protect lipids from oxidation, one of the contributors discussed for the lipid effects of almond (SR/MA discussion).",
+            "text": "Almonds are a source of vitamin E and riboflavin.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
+                    "label": "Nutrients 2020, PMID 32121549"
                 }
             ]
         },
         {
             "path": "natural_content[6]",
-            "text": "natural_content: type: 1; category: Sterols; sub_category: Phytosterol; phyto_chemical: beta-Sitosterol; parts_used: Seed (kernel); range_of_value: 103-206 mg/100 g",
+            "text": "natural_content: type: 1; category: Flavonols; sub_category: Flavonol; phyto_chemical: Isorhamnetin; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
-                },
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[6].notes[0]",
-            "text": "Hypocholesterolaemic: almond beta-sitosterol inhibits cholesterol absorption by displacing dietary cholesterol from bile-salt micelles (mechanism proposed for the LDL-cholesterol lowering seen in RCTs). Amount 103-206 mg/100 g across seven varieties.",
+            "text": "Isorhamnetin and its derivatives are the most abundant almond flavonols. Antioxidant: almond skin polyphenols are linked to antioxidant effects; isorhamnetin glucuronide and sulfate were detected in human plasma and urine after almond skin polyphenol intake.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
-                },
-                {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
             ]
         },
         {
             "path": "natural_content[7]",
-            "text": "natural_content: type: 1; category: Flavonols; phyto_chemical: Isorhamnetin; parts_used: Seed skin",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Flavan-3-ol; phyto_chemical: (-)-Epicatechin; parts_used: Seed; range_of_value: 2-40 mg/100 g (with (+)-catechin)",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[7].notes[0]",
-            "text": "The most abundant almond flavonol (total flavonols 87-135 mg/100 g). Isorhamnetin conjugates appeared in human plasma 10-24 h after intake of almond skin polyphenols.",
+            "text": "(+)-Catechin and (-)-epicatechin are the most abundant flavan-3-ol monomers, 2-40 mg/100 g of almond. Phase II metabolites of (epi)catechin appeared in human plasma and urine after almond skin polyphenol intake.",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
             ]
         },
         {
             "path": "natural_content[8]",
-            "text": "natural_content: type: 1; category: Flavan-3-ols; phyto_chemical: Catechin; parts_used: Seed skin",
+            "text": "natural_content: type: 1; category: Flavan-3-ols; sub_category: Flavan-3-ol; phyto_chemical: Catechin; parts_used: Seed; range_of_value: 2-40 mg/100 g (with (-)-epicatechin)",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[8].notes[0]",
-            "text": "Flavan-3-ols (catechin, epicatechin and dihydrokaempferol) total about 2-40 mg/100 g; (epi)catechin conjugates peaked in human plasma 2-6 h after intake of almond skin polyphenols.",
+            "text": "(+)-Catechin is, with (-)-epicatechin, the most abundant flavan-3-ol of almond, 2-40 mg/100 g; almond skin polyphenols are linked to antioxidant effects.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -413,40 +408,54 @@
         },
         {
             "path": "natural_content[9]",
-            "text": "natural_content: type: 1; category: Flavan-3-ols; phyto_chemical: Epicatechin; parts_used: Seed skin",
+            "text": "natural_content: type: 1; category: Flavonoids; sub_category: Flavanone; phyto_chemical: Naringenin; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[9].notes[0]",
-            "text": "One of the almond flavan-3-ols (group total about 2-40 mg/100 g); (epi)catechin conjugates peaked in human plasma 2-6 h after intake of almond skin polyphenols.",
+            "text": "Naringenin and its 7-O-glucoside derivatives are the main flavanones of whole almonds; naringenin glucuronides were detected in human plasma and urine after almond skin polyphenol intake.",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
             ]
         },
         {
             "path": "natural_content[10]",
-            "text": "natural_content: type: 1; category: Flavonoids; phyto_chemical: Naringenin; parts_used: Seed skin; range_of_value: about 3 mg/100 g (with its glucosides)",
+            "text": "natural_content: type: 1; category: Sterols; sub_category: Phytosterol; phyto_chemical: beta-Sitosterol; parts_used: Seed; range_of_value: 103-206 mg/100 g",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[10].notes[0]",
-            "text": "Naringenin conjugates peaked in human plasma 2-6 h after intake of almond skin polyphenols.",
+            "text": "beta-Sitosterol is the main phytosterol of almond, 103-206 mg/100 g across seven varieties, with stigmasterol (1.3-9.8 mg/100 g) and campesterol (4.1-11.8 mg/100 g).",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -457,18 +466,23 @@
         },
         {
             "path": "natural_content[11]",
-            "text": "natural_content: type: 1; category: Flavonols; phyto_chemical: Kaempferol; parts_used: Seed skin",
+            "text": "natural_content: type: 1; category: Phenolic acids; sub_category: Hydroxybenzoic acid; phyto_chemical: Protocatechuic acid; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
             "path": "natural_content[11].notes[0]",
-            "text": "Kaempferol derivatives are the second most abundant almond flavonols after isorhamnetin.",
+            "text": "Protocatechuic acid is one of the hydroxybenzoic acids identified among almond polyphenols.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -479,40 +493,23 @@
         },
         {
             "path": "natural_content[12]",
-            "text": "natural_content: type: 1; category: Flavonols; phyto_chemical: Quercetin; parts_used: Seed skin",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
-                }
-            ]
-        },
-        {
-            "path": "natural_content[12].notes[0]",
-            "text": "Quercetin derivatives are among the almond flavonols, after isorhamnetin and kaempferol.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
-                }
-            ]
-        },
-        {
-            "path": "natural_content[13]",
-            "text": "natural_content: type: 1; category: Glycosides; phyto_chemical: Amygdalin; parts_used: Seed (bitter almond)",
+            "text": "natural_content: type: 1; category: Glycosides; sub_category: Cyanogenic glycoside; phyto_chemical: Amygdalin; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10774536/",
                     "label": "Clin Case Rep 2024, PMID 38197062"
                 }
+            ],
+            "core": [
+                "type",
+                "phyto_chemical",
+                "parts_used"
             ]
         },
         {
-            "path": "natural_content[13].notes[0]",
-            "text": "Toxic: cyanogenic compounds in bitter almonds can produce hydrogen cyanide, which inhibits cellular respiration; ingestion of amygdalin-containing bitter almonds caused acute cyanide poisoning (case report).",
+            "path": "natural_content[12].notes[0]",
+            "text": "Toxic: amygdalin-containing bitter almonds release hydrogen cyanide, which inhibits cellular respiration; a case report describes acute cyanide poisoning after ingestion of about 40 bitter almonds.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -523,185 +520,367 @@
         },
         {
             "path": "medical_uses[0]",
-            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Lipid-lowering; disease_condition: LDL-C, total cholesterol, non-HDL-C and ApoB reduced; part: Seed; roa: Oral; dosage_form: Whole kernels; dosage: About 20-113 g/day (trials pooled in SR/MA); efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: LDL cholesterol reduction; disease_condition: Adults without cardiovascular disease; part: Seed; roa: Oral; dosage_form: Whole seed; dosage: 25-100 g/day (trials); efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40944180/",
                     "label": "SR/MA · Nutrients 2025, PMID 40944180"
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31243439/",
+                    "label": "SR/MA · Adv Nutr 2019, PMID 31243439"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27752301/",
                     "label": "SR/MA · J Nutr Sci 2016, PMID 27752301"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[0].notes[0]",
-            "text": "A 2025 meta-analysis of 48 almond-control datasets (2,485 participants) found LDL-C -0.132 mmol/L (95% CI -0.190 to -0.075), total cholesterol -0.160 mmol/L, non-HDL-C -0.204 mmol/L and ApoB -4.552 mg/dL versus control. A 2016 meta-analysis (27 comparisons, about 20-113 g/day for 4 weeks to 18 months) found significant reductions in total cholesterol, LDL-C and triglycerides with no effect on HDL-C; reductions were significant at 45 g/day or more but not below 45 g/day. Both reviews were funded by the Almond Board of California.",
+            "text": "A meta-analysis of 48 datasets (2,485 adults) found that almonds lowered LDL-C, total cholesterol, non-HDL-C and ApoB without changing HDL-C. A meta-analysis of 15 RCTs (534 subjects, 25-100 g/day) also found lower total and LDL cholesterol, body weight and apoB, with substantial heterogeneity between trials.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40944180/",
                     "label": "Nutrients 2025, PMID 40944180"
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
-                }
-            ]
-        },
-        {
-            "path": "medical_uses[0].notes[1]",
-            "text": "A 2019 meta-analysis of 15 RCTs (534 participants, 25-100 g/day) found LDL-C -5.83 mg/dL, total cholesterol -10.69 mg/dL, body weight -1.39 kg and apoB -6.67 mg/dL; triglycerides and blood pressure did not change significantly overall.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6855931/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31243439/",
                     "label": "Adv Nutr 2019, PMID 31243439"
                 }
             ]
         },
         {
             "path": "medical_uses[1]",
-            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Prediabetes; disease_condition: Asian Indian adults aged 18-60 years; part: Seed; roa: Oral; dosage_form: Whole kernels; dosage: 20 g 30 minutes before each major meal for 3 months (trial); efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 0; diseases: Anti-inflammatory; disease_condition: C-reactive protein and IL-6 reduction; part: Seed; roa: Oral; dosage_form: Whole seed; efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "RCT · Clin Nutr ESPEN 2023, PMID 36963852"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34967837/",
+                    "label": "SR/MA · Adv Nutr 2022, PMID 34967837"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[1].notes[0]",
-            "text": "Open-label randomized controlled trial (66 recruited, 30 per arm completed): compared with control, the almond premeal load significantly reduced fasting and post-OGTT glucose, postprandial insulin, HOMA-IR, HbA1c, body weight and waist circumference; 23.3% (7/30) of the almond group reverted to normoglycaemia.",
+            "text": "A meta-analysis of 18 trials (847 participants) found that almonds lowered CRP and IL-6; the CRP benefit was seen only at doses under 60 g/day. TNF-alpha, ICAM-1 and VCAM-1 did not change.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "Clin Nutr ESPEN 2023, PMID 36963852"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34967837/",
+                    "label": "Adv Nutr 2022, PMID 34967837"
                 }
             ]
         },
         {
             "path": "medical_uses[2]",
-            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Acne vulgaris; disease_condition: Mild to moderate; part: Seed; roa: Oral; dosage_form: Whole kernels; dosage: 60 g/day of whole unsalted almonds with skin for 20 weeks (trial); efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Type 2 diabetes mellitus; disease_condition: HbA1c reduction; part: Seed; roa: Oral; dosage_form: Whole seed; efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "RCT · Nutrients 2026, PMID 41754142"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34684378/",
+                    "label": "SR/MA · Nutrients 2021, PMID 34684378"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[2].notes[0]",
-            "text": "Randomized controlled trial in 74 adults aged 18-35 years in Mumbai, India, against isocaloric cereal- and pulse-based snacks: at week 20 total lesion count fell 22.2% with almonds versus 9.8% with control, and skin microbial diversity and acne-specific quality of life improved in the almond group.",
+            "text": "A meta-analysis of randomised studies in adults with type 2 diabetes found that almond-based diets lowered HbA1c and BMI and promoted short-chain fatty acid-producing gut bacteria; fasting glucose, insulin and HOMA-IR did not change significantly.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "Nutrients 2026, PMID 41754142"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34684378/",
+                    "label": "Nutrients 2021, PMID 34684378"
                 }
             ]
         },
         {
             "path": "medical_uses[3]",
-            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Attention deficit hyperactivity disorder; disease_condition: Children aged 6-14 years; part: Seed; roa: Oral; dosage_form: Syrup; efficacy: Clinical evidence",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Prediabetes; disease_condition: Adolescents and young adults, India; part: Seed; roa: Oral; dosage_form: Whole seed; dosage: 56 g daily for 12 weeks (trial); efficacy: Clinical evidence",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/31383435/",
-                    "label": "RCT · Complement Ther Clin Pract 2019, PMID 31383435"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34249987/",
+                    "label": "RCT · Front Nutr 2021, PMID 34249987"
                 }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
             ]
         },
         {
             "path": "medical_uses[3].notes[0]",
-            "text": "Randomized triple-blind trial in 50 children: sweet almond syrup and methylphenidate for 8 weeks gave similar reductions on the Parent and Teacher ADHD Rating Scales, with no significant difference between groups.",
+            "text": "In an RCT in Mumbai (219 completers aged 16-25 years with impaired glucose or elevated insulin), 56 g almonds daily for 90 days lowered HbA1c, total cholesterol, LDL-C, TNF-alpha and IL-6 compared with an iso-caloric snack.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/31383435/",
-                    "label": "Complement Ther Clin Pract 2019, PMID 31383435"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34249987/",
+                    "label": "Front Nutr 2021, PMID 34249987"
                 }
             ]
         },
         {
-            "path": "medical_uses_notes[0]",
-            "text": "medical_uses_notes: Traditional use: Almond (Badam) is reported in traditional use as nutritive, demulcent, stimulant, nervine tonic, lithotriptic, diuretic, emollient and laxative, and for cough, skin eruptions, peptic ulcer and intestinal colic. The astringent unripe fruit is used for gum and mouth ulcers, and the oil as a laxative. The source does not name the system of medicine.",
-            "evidence": "traditional-use",
+            "path": "medical_uses[3].notes[1]",
+            "text": "In a randomised crossover trial in 43 Dutch adults with overweight or obesity and prediabetes, 50 g almonds daily for 5 months decreased insulin sensitivity and increased postprandial glucose, fasting insulin and BMI.",
+            "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/37258943/",
+                    "label": "Eur J Nutr 2023, PMID 37258943"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[4]",
+            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: Postprandial hyperglycemia; disease_condition: Asian Indians with prediabetes; part: Seed; roa: Oral; dosage_form: Whole seed; dosage: 20 g 30 minutes before each major meal (trial); efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36732571/",
+                    "label": "RCT · Eur J Clin Nutr 2023, PMID 36732571"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[4].notes[0]",
+            "text": "In a randomised crossover trial (60 Asian Indians with prediabetes), a 20 g almond pre-meal load lowered the glucose, insulin, C-peptide and glucagon AUC on OGTT; postprandial hyperglycaemia was 18.05% lower (OGTT AUC) and glucose variability improved on 3-day continuous glucose monitoring.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36732571/",
+                    "label": "Eur J Clin Nutr 2023, PMID 36732571"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[5]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Hyperlipidemia; part: Seed; roa: Oral; dosage_form: Oil; dosage: 10 mL twice daily for 30 days (trial); efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30670262/",
+                    "label": "RCT · Complement Ther Med 2019, PMID 30670262"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[5].notes[0]",
+            "text": "In an open-label RCT in 97 patients with hyperlipidaemia, almond oil 10 mL twice daily for 30 days lowered total cholesterol and LDL compared with no intervention; triglycerides and HDL did not change.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30670262/",
+                    "label": "Complement Ther Med 2019, PMID 30670262"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[6]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Constipation; disease_condition: Older adults (ROME IV criteria); part: Seed; roa: Oral; dosage_form: Oil; dosage: 18 mL every other day for 2 weeks (trial); efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "RCT · Biomed Res Int 2022, PMID 35774276"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[6].notes[0]",
+            "text": "In a single-blind randomised trial in 90 older adults with constipation, oral sweet almond oil (126 mL over seven sessions in two weeks) reduced the Constipation Assessment Scale score from 7.81 to 1.15 and improved constipation-related quality of life, more than abdominal massage with the oil or no intervention.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "Biomed Res Int 2022, PMID 35774276"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[7]",
+            "text": "medical_uses: medical_use_type: 1; type: 1; diseases: Striae gravidarum; disease_condition: Nulliparous women; part: Seed; roa: External application; dosage_form: Oil; efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28521546/",
+                    "label": "RCT · J Matern Fetal Neonatal Med 2018, PMID 28521546"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[7].notes[0]",
+            "text": "In a double-blind trial in 160 nulliparous women, topical sweet almond oil and Aloe vera reduced itching and erythema and prevented the spread of striae more than base cream or no treatment; striae diameter and number did not differ between the creams.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28521546/",
+                    "label": "J Matern Fetal Neonatal Med 2018, PMID 28521546"
+                }
+            ]
+        },
+        {
+            "path": "medical_uses[8]",
+            "text": "medical_uses: medical_use_type: 1; type: 2; diseases: UVB-induced erythema; disease_condition: Healthy women, Fitzpatrick skin types II-IV; part: Seed; roa: Oral; dosage_form: Whole seed; dosage: 1.5 oz daily for 12 weeks (trial); efficacy: Clinical evidence",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/33491323/",
+                    "label": "RCT · J Cosmet Dermatol 2021, PMID 33491323"
+                }
+            ],
+            "core": [
+                "medical_use_type",
+                "type",
+                "diseases"
+            ]
+        },
+        {
+            "path": "medical_uses[8].notes[0]",
+            "text": "In a randomised trial in 39 women, daily almonds (1.5 oz) for 12 weeks raised the minimal erythema dose to UVB compared with pretzels; skin roughness, melanin, hydration and sebum did not differ.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/33491323/",
+                    "label": "J Cosmet Dermatol 2021, PMID 33491323"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[0]",
-            "text": "experimental_pharmacology: heading: Antihyperlipidaemic activity",
+            "text": "experimental_pharmacology: heading: Memory-enhancing activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7541921/",
-                    "label": "Prev Nutr Food Sci 2020, PMID 33083374"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2937319/",
+                    "label": "Indian J Pharmacol 2010, PMID 20871769"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[0].notes[0]",
-            "text": "Almond hull extract, mice: Animal study: a phenolic-rich almond hull extract (500 mg/kg by gavage) lowered total cholesterol by 57%, triglycerides by 63% and LDL-C by 61% in Triton WR-1339 hyperlipidaemic mice (10 h), and total cholesterol by 42%, triglycerides by 49% and LDL-C by 77% in high-fat-diet hyperlipidaemic mice (6 weeks), compared with hyperlipidaemic controls; it also protected plasma lipoproteins against copper-induced oxidation in vitro.",
+            "text": "Animal study: a paste of almond nuts (150, 300 and 600 mg/kg orally for 7 or 14 days) reversed scopolamine-induced amnesia in rats (elevated plus maze, passive avoidance), reduced brain cholinesterase activity and lowered total cholesterol and triglycerides. Piracetam 200 mg/kg was the standard.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7541921/",
-                    "label": "Prev Nutr Food Sci 2020, PMID 33083374"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2937319/",
+                    "label": "Indian J Pharmacol 2010, PMID 20871769"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[1]",
-            "text": "experimental_pharmacology: heading: Antidiabetic activity",
+            "text": "experimental_pharmacology: heading: Antihyperglycaemic activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/32602806/",
-                    "label": "J Biomol Struct Dyn 2021, PMID 32602806"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31428332/",
+                    "label": "J Nutr Sci 2019, PMID 31428332"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[1].notes[0]",
-            "text": "Seed extract, rats: Animal and in silico study: a methanolic extract of Prunus amygdalus seed powder inhibited DPP-IV and significantly (p < 0.001) lowered blood glucose in streptozotocin-induced type 2 diabetic rats, dose-dependently, with preserved pancreatic beta-cell mass on histopathology.",
+            "text": "Animal study: in male ICR mice given 4 g/kg of almond samples with dextrin, almond oil blunted postprandial glycaemia without raising insulin, while whole and skinless almonds suppressed plasma glucose at 15 and 30 min and raised insulin about 4-fold.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/32602806/",
-                    "label": "J Biomol Struct Dyn 2021, PMID 32602806"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31428332/",
+                    "label": "J Nutr Sci 2019, PMID 31428332"
                 }
             ]
         },
         {
             "path": "experimental_pharmacology[2]",
-            "text": "experimental_pharmacology: heading: Anti-amnesic activity",
+            "text": "experimental_pharmacology: heading: Wound-healing activity",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/29429075/",
-                    "label": "Plant Foods Hum Nutr 2018, PMID 29429075"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/42871691/",
+                    "label": "ACS Pharmacol Transl Sci 2026, PMID 42871691"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "experimental_pharmacology[2].notes[0]",
-            "text": "Almond suspension, rats: Animal study: oral almond suspension (400 mg/kg daily for 28 days) given before scopolamine (0.5 mg/kg i.p.) ameliorated the impairment of passive avoidance memory and the rise in brain malondialdehyde with fall in antioxidant enzyme activity in male rats.",
+            "text": "Animal study: topical almond oil applied once daily for 7 days to excisional wounds in mice accelerated healing, collagen deposition, re-epithelialisation and angiogenesis, activated the Nrf2/HO-1 pathway, inhibited NF-kB and reduced IL-1beta, TNF-alpha and IL-6.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/29429075/",
-                    "label": "Plant Foods Hum Nutr 2018, PMID 29429075"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/42871691/",
+                    "label": "ACS Pharmacol Transl Sci 2026, PMID 42871691"
+                }
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3]",
+            "text": "experimental_pharmacology: heading: Bone fracture healing",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34098995/",
+                    "label": "J Orthop Surg Res 2021, PMID 34098995"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "experimental_pharmacology[3].notes[0]",
+            "text": "Animal study: an aqueous extract of Prunus dulcis (150 and 300 mg/kg) given after a tibial bone lesion in rabbits raised serum calcium, glutathione peroxidase and catalase, lowered malondialdehyde and gave higher radiographic healing scores than control at day 30; 300 mg/kg was most effective.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34098995/",
+                    "label": "J Orthop Surg Res 2021, PMID 34098995"
                 }
             ]
         },
@@ -714,16 +893,23 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "basic_pharmacology[0].notes[0]",
-            "text": "The almond kernel is a food nut rich in mono- and polyunsaturated fat, protein, fibre, vitamin E, minerals, phytosterols and skin polyphenols; human studies have examined its effects on serum lipids, glucose and uric acid.",
+            "text": "Whole drug: the almond kernel (seed) is eaten as a food and used as almond oil; human trials have tested whole almonds, almond oil and almond-based diets, mainly for blood lipids and glycaemic control.",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
                     "label": "Nutrients 2020, PMID 32121549"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31243439/",
+                    "label": "Adv Nutr 2019, PMID 31243439"
                 }
             ]
         },
@@ -733,19 +919,22 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27752301/",
+                    "label": "J Nutr Sci 2016, PMID 27752301"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "basic_pharmacology[1].notes[0]",
-            "text": "Dietary nut with LDL-cholesterol-lowering effect (SR/MA of RCTs).",
+            "text": "Whole drug: dietary cholesterol-lowering food (tree nut); almond consumption lowers total and LDL cholesterol.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27752301/",
+                    "label": "J Nutr Sci 2016, PMID 27752301"
                 }
             ]
         },
@@ -755,38 +944,26 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31243439/",
+                    "label": "Adv Nutr 2019, PMID 31243439"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "basic_pharmacology[2].notes[0]",
-            "text": "Whole kernels: about 20-113 g/day in lipid RCTs; total and LDL cholesterol reductions were significant at 45 g/day or more (SR/MA). 20 g before each major meal in a prediabetes RCT; 60 g/day in an acne RCT.",
+            "text": "Whole drug: human trials used whole almonds at 25-100 g/day (human trial doses). Almond oil was given at 10 mL twice daily for 30 days in hyperlipidaemia (trial).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31243439/",
+                    "label": "Adv Nutr 2019, PMID 31243439"
                 },
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "Clin Nutr ESPEN 2023, PMID 36963852"
-                },
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "Nutrients 2026, PMID 41754142"
-                }
-            ]
-        },
-        {
-            "path": "basic_pharmacology[2].notes[1]",
-            "text": "Almond oil: 10 mL twice daily for 4 weeks in hyperlipidaemia (trial).",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30670262/",
+                    "label": "Complement Ther Med 2019, PMID 30670262"
                 }
             ]
         },
@@ -796,119 +973,213 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "Clin Nutr ESPEN 2023, PMID 36963852"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "Biomed Res Int 2022, PMID 35774276"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "basic_pharmacology[3].notes[0]",
-            "text": "Oral (whole kernels eaten before meals or as a snack in trials).",
+            "text": "Whole drug: oral (whole almonds, almond oil) and external application (sweet almond oil on the abdominal skin for striae gravidarum).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "Clin Nutr ESPEN 2023, PMID 36963852"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "Biomed Res Int 2022, PMID 35774276"
                 },
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "Nutrients 2026, PMID 41754142"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28521546/",
+                    "label": "J Matern Fetal Neonatal Med 2018, PMID 28521546"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[0]",
-            "text": "clinical_pharmacology: heading: Serum lipids (whole almonds)",
+            "text": "clinical_pharmacology: heading: Blood lipids",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40944180/",
                     "label": "Nutrients 2025, PMID 40944180"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "clinical_pharmacology[0].notes[0]",
-            "text": "Meta-analyses of RCTs show modest reductions in LDL-C (-0.132 mmol/L), total cholesterol, non-HDL-C and ApoB with almond intake; HDL-C is not changed. Effects on total and LDL cholesterol were significant at intakes of 45 g/day or more. Almonds are energy-dense (about 49.9 g fat/100 g), so trials usually replaced other foods isocalorically.",
+            "text": "SR/MA: in adults without cardiovascular disease (48 datasets, 2,485 participants) almonds lowered LDL-C, total cholesterol, non-HDL-C, ApoB and lipid ratios; HDL-C, ApoA and Lp(a) were unchanged. An earlier SR/MA of 15 RCTs (534 subjects, 25-100 g/day) found lower total and LDL cholesterol, body weight and apoB.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40944180/",
                     "label": "Nutrients 2025, PMID 40944180"
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
-                }
-            ]
-        },
-        {
-            "path": "clinical_pharmacology[1]",
-            "text": "clinical_pharmacology: heading: Glycaemia (whole almonds)",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "Clin Nutr ESPEN 2023, PMID 36963852"
-                }
-            ]
-        },
-        {
-            "path": "clinical_pharmacology[1].notes[0]",
-            "text": "In Asian Indians with prediabetes, 20 g of almonds 30 minutes before each major meal for 3 months lowered fasting and post-load glucose, HbA1c and HOMA-IR compared with control (RCT). In a meta-analysis, fasting blood glucose did not change significantly overall but fell in at-risk participants and at intakes above 42.5 g/day.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/36963852/",
-                    "label": "Clin Nutr ESPEN 2023, PMID 36963852"
-                },
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6855931/",
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31243439/",
                     "label": "Adv Nutr 2019, PMID 31243439"
                 }
             ]
         },
         {
-            "path": "clinical_pharmacology[2]",
-            "text": "clinical_pharmacology: heading: Acne vulgaris (whole almonds)",
+            "path": "clinical_pharmacology[1]",
+            "text": "clinical_pharmacology: heading: Glycaemic control",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "Nutrients 2026, PMID 41754142"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34249987/",
+                    "label": "Front Nutr 2021, PMID 34249987"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[1].notes[0]",
+            "text": "RCT (India, CTRI-registered): 56 g almonds daily for 90 days lowered HbA1c, total cholesterol and LDL-C in 219 adolescents and young adults with impaired glucose or elevated insulin. RCT (crossover): a 20 g pre-meal almond load lowered postprandial glucose in Asian Indians with prediabetes. SR/MA: almond-based diets lowered HbA1c and BMI in type 2 diabetes.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34249987/",
+                    "label": "Front Nutr 2021, PMID 34249987"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36732571/",
+                    "label": "Eur J Clin Nutr 2023, PMID 36732571"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34684378/",
+                    "label": "Nutrients 2021, PMID 34684378"
                 }
             ]
         },
         {
-            "path": "clinical_pharmacology[2].notes[0]",
-            "text": "60 g/day of whole almonds for 20 weeks reduced total acne lesion count by 22.2% versus 9.8% with isocaloric control snacks in adults with mild to moderate acne (RCT, India).",
+            "path": "clinical_pharmacology[2]",
+            "text": "clinical_pharmacology: heading: Inflammatory markers",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "Nutrients 2026, PMID 41754142"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34967837/",
+                    "label": "Adv Nutr 2022, PMID 34967837"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[2].notes[0]",
+            "text": "SR/MA of 18 trials (847 participants): almonds lowered CRP and IL-6, with the CRP effect only at doses under 60 g/day.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34967837/",
+                    "label": "Adv Nutr 2022, PMID 34967837"
                 }
             ]
         },
         {
             "path": "clinical_pharmacology[3]",
-            "text": "clinical_pharmacology: heading: Attention deficit hyperactivity disorder (sweet almond syrup)",
+            "text": "clinical_pharmacology: heading: Almond oil in hyperlipidaemia",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/31383435/",
-                    "label": "Complement Ther Clin Pract 2019, PMID 31383435"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30670262/",
+                    "label": "Complement Ther Med 2019, PMID 30670262"
                 }
+            ],
+            "core": [
+                "heading"
             ]
         },
         {
             "path": "clinical_pharmacology[3].notes[0]",
-            "text": "Sweet almond syrup for 8 weeks reduced ADHD rating-scale scores in children aged 6-14 years to a degree similar to methylphenidate (randomized triple-blind trial, 50 children).",
+            "text": "RCT (open-label, 97 patients): almond oil 10 mL twice daily for 30 days lowered total cholesterol and LDL; triglycerides and HDL were not affected.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/31383435/",
-                    "label": "Complement Ther Clin Pract 2019, PMID 31383435"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30670262/",
+                    "label": "Complement Ther Med 2019, PMID 30670262"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[4]",
+            "text": "clinical_pharmacology: heading: Almond oil in constipation",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "Biomed Res Int 2022, PMID 35774276"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[4].notes[0]",
+            "text": "RCT (single-blind, 90 older adults): oral sweet almond oil, 18 mL every other day for two weeks, improved constipation scores, stool consistency and quality of life more than abdominal massage with the oil or no intervention.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "Biomed Res Int 2022, PMID 35774276"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[5]",
+            "text": "clinical_pharmacology: heading: Topical almond oil in striae gravidarum",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28521546/",
+                    "label": "J Matern Fetal Neonatal Med 2018, PMID 28521546"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[5].notes[0]",
+            "text": "RCT (double-blind, 160 nulliparous women): sweet almond oil applied to the abdominal skin reduced itching and erythema and the spread of striae compared with base cream or no treatment.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28521546/",
+                    "label": "J Matern Fetal Neonatal Med 2018, PMID 28521546"
+                }
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[6]",
+            "text": "clinical_pharmacology: heading: Skin response to UVB",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/33491323/",
+                    "label": "J Cosmet Dermatol 2021, PMID 33491323"
+                }
+            ],
+            "core": [
+                "heading"
+            ]
+        },
+        {
+            "path": "clinical_pharmacology[6].notes[0]",
+            "text": "RCT (39 women): 1.5 oz almonds daily for 12 weeks increased the minimal erythema dose to UVB compared with pretzels.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/33491323/",
+                    "label": "J Cosmet Dermatol 2021, PMID 33491323"
                 }
             ]
         },
@@ -918,19 +1189,44 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25527747/",
+                    "label": "Am J Clin Nutr 2015, PMID 25527747"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "pharmacokinetics[0].notes[0]",
-            "text": "Almond skin polyphenols: in 16 volunteers given 884 mg of almond skin polyphenols, naringenin and (epi)catechin conjugates peaked in plasma at 2-6 h, and isorhamnetin and hydroxyphenylvalerolactone conjugates at 10-24 h; polyphenols reach plasma and urine in the nanomolar range.",
+            "text": "Whole drug: after chewing, lipid bioaccessibility was 8.5% for natural and 11.3% for roasted almonds; most lipid stayed inside intact cells of particles larger than 500 micrometres (human mastication study, 15 adults).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/25527747/",
+                    "label": "Am J Clin Nutr 2015, PMID 25527747"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[0].notes[1]",
+            "text": "Whole drug: the measured metabolizable energy of almonds was 4.6 kcal/g, 32% less than predicted by Atwater factors (crossover feeding study, 18 adults, 42 or 84 g/day).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/22760558/",
+                    "label": "Am J Clin Nutr 2012, PMID 22760558"
+                }
+            ]
+        },
+        {
+            "path": "pharmacokinetics[0].notes[2]",
+            "text": "Oxalate: absorption of food oxalate from almonds was 5.9% (oxalate load test, 11 adults).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/15311007/",
+                    "label": "J Urol 2004, PMID 15311007"
                 }
             ]
         },
@@ -940,19 +1236,22 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "pharmacokinetics[1].notes[0]",
-            "text": "Almond skin polyphenols: circulate as conjugated metabolites (glucuronides, sulfates and methyl derivatives); gut microbes convert proanthocyanidins into valerolactones and hydroxybenzoic acids (human data).",
+            "text": "Almond skin polyphenols: after intake of almond skin polyphenols, phase II metabolites of (epi)catechin (glucuronide, O-methyl glucuronide, sulfate, O-methyl sulfate), naringenin glucuronides and isorhamnetin glucuronide and sulfate were found in human plasma and urine.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
             ]
         },
@@ -962,19 +1261,22 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "pharmacokinetics[2].notes[0]",
-            "text": "Almond skin polyphenols: excreted in urine as conjugated metabolites (human data).",
+            "text": "Almond skin polyphenols: microbial metabolites of (epi)catechin (hydroxyphenyl-gamma-valerolactones and their breakdown products) appeared in human urine after almond skin polyphenol intake and accounted for a larger share of the ingested polyphenols than the phase II (epi)catechin metabolites.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/19839583/",
+                    "label": "J Agric Food Chem 2009, PMID 19839583"
                 }
             ]
         },
@@ -984,19 +1286,22 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34684378/",
+                    "label": "Nutrients 2021, PMID 34684378"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "pharmacodynamics[0].notes[0]",
-            "text": "beta-Sitosterol: inhibits intestinal cholesterol absorption by displacing dietary cholesterol from bile-salt micelles; oleic and linoleic acids and the low saturated-fat content are further proposed contributors to LDL-cholesterol lowering (mechanisms discussed in an SR/MA of RCTs).",
+            "text": "Whole drug: in type 2 diabetes, almond-based diets promoted short-chain fatty acid-producing gut bacteria while lowering HbA1c (SR/MA of randomised studies).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12430622/",
-                    "label": "Nutrients 2025, PMID 40944180"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34684378/",
+                    "label": "Nutrients 2021, PMID 34684378"
                 }
             ]
         },
@@ -1006,19 +1311,22 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34967837/",
+                    "label": "Adv Nutr 2022, PMID 34967837"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "pharmacodynamics[1].notes[0]",
-            "text": "Whole drug: at 45 g/day or more, total cholesterol fell by 0.212 mmol/L and LDL-C by 0.132 mmol/L; below 45 g/day the changes were not significant (SR/MA subgroup analysis).",
+            "text": "Whole drug: in subgroup analysis, the CRP-lowering effect of almonds was seen only at doses under 60 g/day (SR/MA of 18 trials).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/34967837/",
+                    "label": "Adv Nutr 2022, PMID 34967837"
                 }
             ]
         },
@@ -1028,112 +1336,116 @@
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6855931/",
-                    "label": "Adv Nutr 2019, PMID 31243439"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40944180/",
+                    "label": "Nutrients 2025, PMID 40944180"
                 }
+            ],
+            "core": [
+                "index_sort"
             ]
         },
         {
             "path": "pharmacodynamics[2].notes[0]",
-            "text": "Whole drug: lowers LDL-C, total cholesterol, apoB and body weight; systolic blood pressure and triglycerides were not significantly changed overall (SR/MA of 15 RCTs).",
+            "text": "Whole drug: almond consumption lowers LDL-C, total cholesterol, non-HDL-C and ApoB in adults without cardiovascular disease (SR/MA).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6855931/",
-                    "label": "Adv Nutr 2019, PMID 31243439"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40944180/",
+                    "label": "Nutrients 2025, PMID 40944180"
+                }
+            ]
+        },
+        {
+            "path": "pharmacodynamics[2].notes[1]",
+            "text": "Whole drug: a 20 g almond pre-meal load lowered post-load glucose, insulin, C-peptide and glucagon in Asian Indians with prediabetes (RCT).",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36732571/",
+                    "label": "Eur J Clin Nutr 2023, PMID 36732571"
                 }
             ]
         },
         {
             "path": "pharmacodynamics[3]",
-            "text": "pharmacodynamics: sub_heading: Antidiabetic drugs; index_sort: 6",
+            "text": "pharmacodynamics: sub_heading: AChE inhibitors; index_sort: 6",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/32602806/",
-                    "label": "J Biomol Struct Dyn 2021, PMID 32602806"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2937319/",
+                    "label": "Indian J Pharmacol 2010, PMID 20871769"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
             ]
         },
         {
             "path": "pharmacodynamics[3].notes[0]",
-            "text": "Whole drug: Mechanism: a seed extract inhibited DPP-IV and lowered blood glucose in streptozotocin-diabetic rats. Possible interaction, based on animal/lab study only",
+            "text": "Whole drug: Mechanism: almond paste reduced brain cholinesterase activity in rats. Possible interaction, based on animal/lab study only",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/32602806/",
-                    "label": "J Biomol Struct Dyn 2021, PMID 32602806"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2937319/",
+                    "label": "Indian J Pharmacol 2010, PMID 20871769"
                 }
             ]
         },
         {
             "path": "pharmacodynamics[4]",
-            "text": "pharmacodynamics: index_sort: 12",
+            "text": "pharmacodynamics: sub_heading: Antidiabetic drugs; index_sort: 6",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31428332/",
+                    "label": "J Nutr Sci 2019, PMID 31428332"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index_sort"
             ]
         },
         {
             "path": "pharmacodynamics[4].notes[0]",
-            "text": "Whole drug: lipid trials lasted from 4 weeks to 18 months.",
+            "text": "Whole drug: Mechanism: almond oil and whole almonds suppressed postprandial glycaemia in mice. Possible interaction, based on animal/lab study only",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5048189/",
-                    "label": "J Nutr Sci 2016, PMID 27752301"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/31428332/",
+                    "label": "J Nutr Sci 2019, PMID 31428332"
                 }
             ]
         },
         {
             "path": "pharmacovigilance[0]",
-            "text": "pharmacovigilance: heading: Other Adverse Drug Reaction(ADR); sub_heading: Allergic reaction",
+            "text": "pharmacovigilance: heading: Other Adverse Drug Reaction(ADR); sub_heading: Anaphylaxis",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8399460/",
-                    "label": "Nutrients 2021, PMID 34444737"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/41830001/",
+                    "label": "Nutrients 2026, PMID 41830001"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index"
             ]
         },
         {
             "path": "pharmacovigilance[0].notes[0]",
-            "text": "Whole drug: Severity/category: almond allergies are persistent and normally severe and life-threatening; Pru du 3 (lipid transfer protein) can cause systemic reactions, and Pru du 6 (amandin) is highly resistant to heat treatment; oral allergy syndrome is mild. No threshold dose is established. Evidence: review of clinical studies.",
+            "text": "Whole drug: Severity: anaphylaxis and severe reactions occurred in 0.5% to 12.2% of patients given an almond oral food challenge; clinically confirmed almond allergy is uncommon despite frequent sensitisation; Evidence: narrative review of human studies.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8399460/",
-                    "label": "Nutrients 2021, PMID 34444737"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/41830001/",
+                    "label": "Nutrients 2026, PMID 41830001"
                 }
             ]
         },
         {
             "path": "pharmacovigilance[1]",
-            "text": "pharmacovigilance: heading: Other Adverse Drug Reaction(ADR); sub_heading: Oxalate nephropathy",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6754657/",
-                    "label": "BMJ Case Rep 2019, PMID 31527218"
-                }
-            ]
-        },
-        {
-            "path": "pharmacovigilance[1].notes[0]",
-            "text": "Whole drug: Severity/category: acute kidney injury (creatinine up to 6.8 mg/dL, biopsy-proven tubular oxalosis) in an 81-year-old man drinking 1 L or more of almond milk daily together with other high-oxalate foods (estimated oxalate intake nearly 1500 mg/day); partial renal recovery on a low-oxalate diet. Evidence: case report.",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6754657/",
-                    "label": "BMJ Case Rep 2019, PMID 31527218"
-                }
-            ]
-        },
-        {
-            "path": "pharmacovigilance[2]",
             "text": "pharmacovigilance: heading: Toxicity / Over dose; sub_heading: Cyanide poisoning",
             "evidence": "evidence-based",
             "sources": [
@@ -1141,11 +1453,15 @@
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10774536/",
                     "label": "Clin Case Rep 2024, PMID 38197062"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index"
             ]
         },
         {
-            "path": "pharmacovigilance[2].notes[0]",
-            "text": "Amygdalin: ingestion of about 40 bitter almonds caused coma, severe metabolic acidosis (pH 6.92) and hypotension in a 36-year-old woman, who recovered with supportive care and sodium nitrite. The authors state that 6-10 bitter almonds can cause severe poisoning and about 50 could be fatal. Evidence: case report (human).",
+            "path": "pharmacovigilance[1].notes[0]",
+            "text": "Whole drug: bitter almonds; a woman who ate about 40 bitter almonds developed vomiting, confusion, severe metabolic acidosis (pH 6.92) and loss of consciousness, and recovered after gastric lavage, activated charcoal, sodium bicarbonate and sodium nitrite; the authors state that ingesting fifty bitter almonds could be fatal; Evidence: case report.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1155,84 +1471,196 @@
             ]
         },
         {
-            "path": "pharmacovigilance[3]",
-            "text": "pharmacovigilance: heading: Precautions /Warning (in Diseases); sub_heading: Peach allergy",
+            "path": "pharmacovigilance[2]",
+            "text": "pharmacovigilance: heading: Precautions /Warning (in Diseases); sub_heading: Tree nut allergy",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8399460/",
-                    "label": "Nutrients 2021, PMID 34444737"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30412996/",
+                    "label": "Nutrients 2018, PMID 30412996"
                 }
+            ],
+            "core": [
+                "sub_heading",
+                "index"
             ]
         },
         {
-            "path": "pharmacovigilance[3].notes[0]",
-            "text": "Whole drug: almond Pru du 3 shares lipid transfer proteins with peach (Pru p 3), so peach sensitization can cause cross-reaction to almonds; pollen sensitization (birch, plane tree, mugwort) can occasionally lead to almond allergy.",
+            "path": "pharmacovigilance[2].notes[0]",
+            "text": "Whole drug: tree nut allergy affects about 1% of the general population, and almond, a frequently eaten tree nut, is a potential allergenic hazard; Evidence: review.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8399460/",
-                    "label": "Nutrients 2021, PMID 34444737"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30412996/",
+                    "label": "Nutrients 2018, PMID 30412996"
                 }
             ]
         },
         {
             "path": "dosage_forms[0]",
-            "text": "dosage_forms: part_used: Seed (ripe kernel); brand_name: Generic product; content_specification: Oil from ripe kernels of Prunus amygdalus; dosage_form: Oil; form_used_inside: Oil; roa: Oral; dosage: 10 mL twice daily for 4 weeks (trial, hyperlipidaemia); uses_html: Hyperlipidaemia: total cholesterol fell from 224.95 to 208.69 mg/dL with 10 mL almond oil twice daily for 4 weeks (trial).",
+            "text": "dosage_forms: part_used: Seed; brand_name: Generic product; content_specification: Sweet almond oil; dosage_form: Oil; roa: Oral; External application; dosage: 10 mL twice daily (trial, hyperlipidaemia); 18 mL every other day (trial, constipation); uses_html: Hyperlipidaemia (RCT); constipation in older adults (RCT); topical use in striae gravidarum (RCT).",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11077151/",
-                    "label": "J Tradit Chin Med 2024, PMID 38767647"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/30670262/",
+                    "label": "Complement Ther Med 2019, PMID 30670262"
                 },
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
-                    "label": "Nutrients 2020, PMID 32121549"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/35774276/",
+                    "label": "Biomed Res Int 2022, PMID 35774276"
+                },
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/28521546/",
+                    "label": "J Matern Fetal Neonatal Med 2018, PMID 28521546"
                 }
+            ],
+            "core": [
+                "dosage_form"
             ]
         },
         {
             "path": "food_forms[0]",
-            "text": "food_forms: food_form_used: Plant-based milk; name_of_product: Almond milk; parts_used: Seed (kernel)",
+            "text": "food_forms: food_form_used: Whole almonds (natural or roasted); name_of_product: Whole almonds; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6754657/",
-                    "label": "BMJ Case Rep 2019, PMID 31527218"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/29373513/",
+                    "label": "Nutrients 2018, PMID 29373513"
                 }
+            ],
+            "core": [
+                "food_form_used",
+                "name_of_product"
             ]
         },
         {
             "path": "food_forms[0].notes[0]",
-            "text": "Almond milk is a high-oxalate drink; daily intake of 1 L or more, with other high-oxalate foods, was linked to oxalate nephropathy (case report).",
+            "text": "Whole natural and whole roasted almonds (42 g/day) were tested in a crossover feeding study; the measured metabolizable energy was 4.42 kcal/g for whole natural and 4.86 kcal/g for whole roasted almonds.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6754657/",
-                    "label": "BMJ Case Rep 2019, PMID 31527218"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27713968/",
+                    "label": "Food Funct 2016, PMID 27713968"
                 }
             ]
         },
         {
             "path": "food_forms[1]",
-            "text": "food_forms: food_form_used: Snack; name_of_product: Whole almonds; parts_used: Seed (kernel with skin)",
+            "text": "food_forms: food_form_used: Chopped almonds; name_of_product: Chopped almonds; parts_used: Seed",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/41754142/",
-                    "label": "Nutrients 2026, PMID 41754142"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/29373513/",
+                    "label": "Nutrients 2018, PMID 29373513"
+                }
+            ],
+            "core": [
+                "food_form_used",
+                "name_of_product"
+            ]
+        },
+        {
+            "path": "food_forms[1].notes[0]",
+            "text": "Roasted chopped almonds (42 g/day) increased gut Lachnospira, Roseburia and Oscillospira compared with control in healthy adults.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/29373513/",
+                    "label": "Nutrients 2018, PMID 29373513"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[2]",
+            "text": "food_forms: food_form_used: Almond butter; name_of_product: Almond butter; parts_used: Seed",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/29373513/",
+                    "label": "Nutrients 2018, PMID 29373513"
+                }
+            ],
+            "core": [
+                "food_form_used",
+                "name_of_product"
+            ]
+        },
+        {
+            "path": "food_forms[2].notes[0]",
+            "text": "Almond butter had a metabolizable energy of 6.53 kcal/g, close to the Atwater prediction and higher than whole or chopped almonds.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/27713968/",
+                    "label": "Food Funct 2016, PMID 27713968"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[3]",
+            "text": "food_forms: food_form_used: Ground almonds (almond flour); name_of_product: Almond flour; parts_used: Seed",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36130222/",
+                    "label": "Am J Clin Nutr 2022, PMID 36130222"
+                }
+            ],
+            "core": [
+                "food_form_used",
+                "name_of_product"
+            ]
+        },
+        {
+            "path": "food_forms[3].notes[0]",
+            "text": "Ground almonds (almond flour, 56 g/day for 4 weeks) gave smaller chewed particles and higher predicted lipid release (10.4%) than whole almonds (9.3%); both forms raised faecal butyrate compared with control.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/36130222/",
+                    "label": "Am J Clin Nutr 2022, PMID 36130222"
+                }
+            ]
+        },
+        {
+            "path": "food_forms[4]",
+            "text": "food_forms: food_form_used: Almond milk; name_of_product: Almond milk; parts_used: Seed",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40647197/",
+                    "label": "Nutrients 2025, PMID 40647197"
+                }
+            ],
+            "core": [
+                "food_form_used",
+                "name_of_product"
+            ]
+        },
+        {
+            "path": "food_forms[4].notes[0]",
+            "text": "In a crossover trial in 22 adults with type 2 diabetes, almond milk with oatmeal gave the same glucose response as 2% cow milk, with lower insulin and glucagon responses than carbohydrate-matched cow milk.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/40647197/",
+                    "label": "Nutrients 2025, PMID 40647197"
                 }
             ]
         },
         {
             "path": "legal_status[0]",
-            "text": "legal_status: legal_status: Not listed; authority: CITES; parts_used: Whole plant",
+            "text": "legal_status: legal_status: Not listed; authority: CITES",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://checklist.cites.org/#/en/search/scientific_name=Prunus%20dulcis",
-                    "label": "CITES Checklist, Prunus dulcis"
+                    "label": "CITES Checklist search: Prunus dulcis"
                 }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
             ]
         }
     ]

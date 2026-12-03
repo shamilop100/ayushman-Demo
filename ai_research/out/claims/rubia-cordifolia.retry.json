@@ -1,4 +1,35 @@
 {
     "file": "rubia-cordifolia.json",
-    "claims": []
+    "claims": [
+        {
+            "path": "legal_status[0]",
+            "text": "legal_status: legal_status: Not yet assessed; authority: IUCN Red List",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://www.iucnredlist.org/search?query=Rubia%20cordifolia&searchType=species",
+                    "label": "IUCN Red List, search: Rubia cordifolia"
+                }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
+            ]
+        },
+        {
+            "path": "legal_status[1]",
+            "text": "legal_status: legal_status: Not listed; authority: CITES",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Rubia%20cordifolia",
+                    "label": "CITES Checklist, search: Rubia cordifolia"
+                }
+            ],
+            "core": [
+                "authority",
+                "legal_status"
+            ]
+        }
+    ]
 }

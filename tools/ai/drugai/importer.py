@@ -340,8 +340,23 @@ def part_id(con, w, part):
     return php.intval(rows[0]['id']) if rows else w.insert('drug___part', {'part': part})
 
 
-def write_structured(con, w, drug_id, doc, reliability):
-    """Write the structured sections of a Drug."""
+_COLUMN_LENGTHS = {}
+SEE_NOTE = 'See note'
+
+
+def column_lengths(con, table):
+    """The longest text each column of a table holds (VARCHAR/CHAR), cached."""
+    if table not in _COLUMN_LENGTHS:
+        _COLUMN_LENGTHS[table] = {r['c']: php.intval(r['m']) for r in query(
+            con, 'SELECT column_name AS c, character_maximum_length AS m FROM information_schema.columns'
+                 " WHERE table_schema = DATABASE() AND table_name = %s AND data_type IN ('varchar', 'char')", [table])}
+    return _COLUMN_LENGTHS[table]
+
+
+def write_structured(con, w, drug_id, doc, reliability, moved=None):
+    """Write the structured sections of a Drug. A text too long for its column (e.g. a chromatography description in
+    lab_values.refrence_value, 500 characters) goes, word for word, into a note on the row; the cell says "See note"
+    (listed in `moved`)."""
     def pid(part):
         return part_id(con, w, part)
     for key, (table, context, columns, ref_column) in structured_sections().items():
@@ -353,8 +368,20 @@ def write_structured(con, w, drug_id, doc, reliability):
             if ref_column is not None:
                 cols[ref_column] = ref_value(extra)
                 extra = extra[1:]
+            long_notes = []
+            for col, limit in column_lengths(con, table).items():
+                value = cols.get(col)
+                if isinstance(value, str) and limit and len(value) > limit and col != ref_column:
+                    long_notes.append({'heading': col.replace('refrence', 'reference').replace('_', ' ').capitalize(),
+                                       'html': '<p>%s</p>' % php.htmlspecialchars(value), 'photo': '', 'photo_tag': '',
+                                       'evidence': r['evidence'], 'sources': []})
+                    cols[col] = SEE_NOTE
+                    if moved is not None:
+                        moved.append('%s %s: %d characters (the column holds %d) moved to a note' % (key, col, len(value), limit))
             row_id = w.insert(table, cols)
             notes = [dict(n) for n in php.values(r['notes'])] if php.truthy(r['notes']) else [blank_note()]
+            if long_notes:
+                notes = [n for n in notes if php.trim(n['html']) != '' or n['sources']] + long_notes
             if ref_column is None and extra and not php.truthy(notes[0]['sources']):
                 # no reference column: the row's first source becomes its first note's link (architecture §3)
                 notes[0]['sources'] = [extra.pop(0)]
@@ -372,7 +399,7 @@ def write_structured(con, w, drug_id, doc, reliability):
         w.insert('notes', note_columns(nt, 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'))
 
 
-def write_new_drug(con, w, doc, reliability):
+def write_new_drug(con, w, doc, reliability, moved=None):
     """Write one new Drug: core row, names, description, structured sections, audit log row. Returns the new id."""
     drug = doc['drug']
     drug_id = w.insert('drug___single_drug', {
@@ -388,7 +415,7 @@ def write_new_drug(con, w, doc, reliability):
         w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
     for nt in php.values(doc['description']):
         w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
-    write_structured(con, w, drug_id, doc, reliability)
+    write_structured(con, w, drug_id, doc, reliability, moved)
     # audit: same shape as admin/Admin/function_logs.php writes, user ai-importer instead of a login
     w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': 'AI import',
                       'table_effected': 'drug___single_drug', 'id_of_table': drug_id})
@@ -616,7 +643,7 @@ def apply_admin_check(con, w, drug_id, actions):
     """Decision record 0002, E11: carry out the Admin check's actions on an existing Drug (each remembered by the
     Recorder, so undo restores it). Returns what was done, as short descriptions; an action whose row is gone or is
     not this Drug's is skipped."""
-    from .validation import tidy_punctuation
+    from .validation import cut_phrase, tidy_punctuation
     done = []
     contexts = section_note_contexts()
     for a in php.values(actions):
@@ -642,7 +669,8 @@ def apply_admin_check(con, w, drug_id, actions):
         elif a.get('do') == 'cut' and table == 'notes':
             html = php.strval(row['notes'])
             for p in php.values(a.get('phrases') or []):
-                html = html.replace(php.strval(p), '', 1)
+                cut = cut_phrase(html, php.strval(p))
+                html = cut if cut is not None else html
             html = tidy_punctuation(html)
             if html != row['notes']:
                 w.update('notes', row, {'notes': html})
@@ -668,13 +696,13 @@ def admin_fixes_for(con, drug_id):
     return ['%s [%s]: %s' % f for f in admin_rows.admin_fixes(export.assemble(raw), banned)]
 
 
-def write_fill(con, w, drug_id, doc, fill_names, reliability):
+def write_fill(con, w, drug_id, doc, fill_names, reliability, moved=None):
     """Write a fill plan onto an existing Drug, with one audit log row."""
     for lang, name in fill_names:
         w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
     for nt in php.values(doc['description']):
         w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
-    write_structured(con, w, drug_id, doc, reliability)
+    write_structured(con, w, drug_id, doc, reliability, moved)
     w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': 'AI fill',
                       'table_effected': 'drug___single_drug', 'id_of_table': drug_id})
 
@@ -789,15 +817,18 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
             return result
 
         if ident == 'new':
-            drug_id = write_new_drug(con, w, doc, reliability)
+            moved = []
+            drug_id = write_new_drug(con, w, doc, reliability, moved)
             result['outcome'] = 'imported'
             result['placeholder'] = True
         else:
             drug_id = match_id
-            write_fill(con, w, drug_id, doc, fill_names, reliability)
+            moved = []
+            write_fill(con, w, drug_id, doc, fill_names, reliability, moved)
             result['outcome'] = 'filled'
             result['placeholder'] = existing['placeholder']
         w.track(batch_id, drug_id)
+        messages += moved
         if dry_run:
             con.rollback()
         else:

@@ -339,3 +339,11 @@ def test_e11_admin_check_actions():
     # unreachable keeps the row (E11: only an opened source removes one)
     acts, no_source = admin_check.actions(claim_list, [dict(v[0], verdict='unreachable')], d)
     assert 'lab_values[0]' not in {a['path'] for a in acts} and 'lab_values[0]' in {n['path'] for n in no_source}
+
+def test_e5_phrase_with_tags_inside_is_found_and_cut():
+    from drugai.validation import cut_phrase
+    html = '<p>Industry-funded, so the effect cannot be attributed to <em>Saraca asoca</em> alone. Blood loss fell by 54%.</p>'
+    cut = cut_phrase(html, 'so the effect cannot be attributed to Saraca asoca alone.')
+    assert cut is not None and 'attributed' not in cut and 'Blood loss fell by 54%.' in cut and '<em></em>' not in cut
+    assert cut_phrase('<p>A &amp; B were found.</p>', 'A & B were found.') is not None
+    assert cut_phrase(html, 'not in the note') is None

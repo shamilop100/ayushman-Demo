@@ -190,6 +190,33 @@ def remap_leads(researched, validated):
     return out
 
 
+_TAGS = r'(?:<[^<>]+>)*'
+
+
+def phrase_pattern(phrase):
+    """A regex that finds a phrase copied from a note's plain text (claim text) in the note's HTML: inline tags may sit
+    around or between its words ("<em>Saraca asoca</em>"), and & < > may be written as entities."""
+    words = [w for w in regex.split(r'\s+', php.trim(php.strval(phrase))) if w != '']
+    if not words:
+        return None
+    parts = []
+    for w in words:
+        plain = regex.escape(w)
+        escaped = regex.escape(w.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'))
+        parts.append(_TAGS + ('(?:%s|%s)' % (plain, escaped) if plain != escaped else plain) + _TAGS)
+    return regex.compile(r'(?:\s|&nbsp;|<[^<>]+>)+'.join(parts))
+
+
+def cut_phrase(html, phrase):
+    """The note's HTML without the phrase (first occurrence), or None when it is not in the note."""
+    pattern = phrase_pattern(phrase)
+    m = pattern.search(html) if pattern else None
+    if m is None:
+        return None
+    html = html[:m.start()] + html[m.end():]
+    return regex.sub(r'<(em|strong|u|sup|sub|i|b)>\s*</\1>', '', html)   # an emptied <em></em>
+
+
 def tidy_punctuation(html):
     """After phrases were cut out of a note (E5): no stray "(, ", ", )", "( )", ";.", ",," or doubled spaces."""
     for _ in range(3):
@@ -241,7 +268,7 @@ def partly(doc, path, v, entry):
     if note is None or fields or not phrases:
         return unsupported('only a section row (unsupported_fields) or a note (unsupported_phrases) can be partly supported')
     for p in phrases:
-        if p not in note['html']:
+        if cut_phrase(note['html'], p) is None:
             return unsupported('the phrase "%s" is not in the note as written' % p)
     return dict(entry, phrases=phrases)
 
@@ -310,7 +337,8 @@ def apply(doc, verdicts, allowlist):
         if not phrases:
             return
         for p in phrases:
-            nt['html'] = nt['html'].replace(p, '', 1)
+            cut = cut_phrase(nt['html'], p)
+            nt['html'] = cut if cut is not None else nt['html']
         nt['html'] = tidy_punctuation(nt['html'])
         if not regex.search(r'\p{L}', php.html_entity_decode(php.strip_tags(nt['html']))):
             nt['html'] = ''

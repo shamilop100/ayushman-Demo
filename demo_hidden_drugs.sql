@@ -7,12 +7,10 @@
 -- Hidden Drugs are NOT deleted: the Admin panel (admin/Admin/) still lists and edits every Drug,
 -- and tools/ai/ (importer duplicate checks, exporter) and tests/ still see them.
 --
--- The owner wants only the three completed Drugs on the public site:
---   362 Amalaki, 363 Nirgundi, 952 Musta (all AI-imported).
--- So every other Drug gets demo_hidden = 1. After a setup.ps1 reset those three do not exist yet
--- (they are imported later by tools/ai/import_drugs.py), so on a fresh database this hides all the
--- seed Drugs from seed.sql; Drugs imported afterwards stay visible (DEFAULT 0) until this file is
--- run again, which re-hides everything except 362, 363 and 952.
+-- The owner wants only the completed Drugs on the public site (3 Dec 2026): every AI-imported Drug
+-- (ai_generated = 1: Musta, Almond, Amalaki, Nirgundi ...) and the two seed Drugs the AI pipeline filled,
+-- 1 Manjista and 24 Ashoka (seed ids, the same after a setup.ps1 reset). Every other Drug gets demo_hidden = 1;
+-- Drugs imported afterwards stay visible (DEFAULT 0, and ai_generated = 1).
 --
 -- Safe to run more than once: adds the column only when it is missing, and the UPDATE only
 -- sets the flag (no rows are deleted). To un-hide a Drug: UPDATE drug___single_drug SET demo_hidden = 0 WHERE id = ...;
@@ -34,4 +32,5 @@ EXECUTE dh_stmt;
 DEALLOCATE PREPARE dh_stmt;
 
 -- Show only the completed Drugs; hide the rest.
-UPDATE drug___single_drug SET demo_hidden = 1 WHERE id NOT IN (362, 363, 952) AND demo_hidden <> 1;
+UPDATE drug___single_drug SET demo_hidden = 1 WHERE ai_generated = 0 AND id NOT IN (1, 24) AND demo_hidden <> 1;
+UPDATE drug___single_drug SET demo_hidden = 0 WHERE (ai_generated = 1 OR id IN (1, 24)) AND demo_hidden <> 0;

@@ -18,6 +18,8 @@ DOCUMENTS = [
 ]
 DRUGS = [(1181, 'Musta (Cyperus rotundus)', 'AI pipeline, round 4'),
          (1182, 'Almond (Prunus dulcis)', 'AI pipeline, round 4'),
+         (24, 'Ashoka (Saraca asoca)', 'the admins'' Drug, filled by the AI pipeline, round 4'),
+         (1, 'Manjista (Rubia cordifolia)', 'the admins'' Drug, filled by the AI pipeline, round 4; admin rows checked (E11)'),
          (1167, 'Amalaki (Phyllanthus emblica)', 'AI pipeline, round 1 (before the decision records)'),
          (1168, 'Nirgundi (Vitex negundo)', 'AI pipeline, round 1 (before the decision records)')]
 

@@ -51,7 +51,7 @@ def test_review_page(client):
     response = get(client, '/review/', REVIEW)
     assert response.status_code == 200
     text = response.content.decode('utf-8')
-    for expected in ['drugs.php?id=1181', 'drugs.php?id=1182', 'drugs.php?id=1167', 'drugs.php?id=1168', 'round 4',
+    for expected in ['drugs.php?id=1181', 'drugs.php?id=1182', 'drugs.php?id=1167', 'drugs.php?id=1168', 'drugs.php?id=24', 'drugs.php?id=1', 'round 4',
                      'Decision Record 0002', '<table>']:
         assert expected in text, expected
     assert get(client, '/REVIEW', REVIEW).status_code == 200

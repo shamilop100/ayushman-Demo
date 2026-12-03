@@ -6,11 +6,11 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
-from .export import has_heading
+from .export import HEADING_SECTIONS, SECTIONS, has_heading
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
-TARGETS = ('parts_used', 'basic_pharmacology', 'lab_values', 'important_formulations',
-           'dosage_forms', 'pharmacovigilance', 'pharmacodynamics', 'food_forms', 'clinical_pharmacology')
+# Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
+TARGETS = SECTIONS
 
 # Each name language's native script (ticket 21): a name is "<Latin> - <native script>", e.g. Hindi
 # "Nagarmotha - नागरमोथा". Common names (language 0) are plain Latin.
@@ -62,21 +62,56 @@ def missing_searches(doc):
     return out
 
 
+def heading_target(section, index):
+    """The `searched` name of one fixed heading (decision record 0002, E6.4): "pharmacokinetics.1"."""
+    for target, (s, i) in HEADING_TARGETS.items():
+        if (s, i) == (section, index):
+            return target  # pregnancy_category, breast_feeding_category keep their names
+    return '%s.%d' % (section, index)
+
+
 def unexplained_targets(doc, only_these=None, filled_headings=None):
-    """Empty research targets with no (non-blank) `searched` line.
+    """Empty research targets with no (non-blank) `searched` line (decision record 0002, E6.4: every empty section,
+    and every empty fixed heading of a section that has rows; a section with no rows at all is one target).
     only_these: for an existing Drug, the sections empty in the demo (others are not researched);
     filled_headings: for an existing Drug, the headings it has rows at (a heading target it has is not researched)."""
     explained = set()
     for s in php.values(doc.get('searched') or []):
         if php.trim(s['note']) != '':
             explained.add(s['section'])
-    missing = [key for key in TARGETS
-               if target_empty(doc, key) and key not in explained and (only_these is None or key in only_these)]
-    for target, (section, index) in HEADING_TARGETS.items():
-        in_demo = only_these is not None and index in [php.intval(i) for i in (filled_headings or {}).get(section, [])]
-        if target_empty(doc, target) and target not in explained and not in_demo:
-            missing.append(target)
+    filled_headings = filled_headings or {}
+    missing = []
+    for key in TARGETS:
+        if key in HEADING_SECTIONS:
+            in_demo = [php.intval(i) for i in filled_headings.get(key, [])]
+            researchable = only_these is None or key in only_these or bool(in_demo)
+            if not researchable:
+                continue
+            if not php.truthy(doc[key]) and not in_demo:
+                # nothing at all in the section: one line for the section (pregnancy and breast feeding still have their own)
+                if key not in explained:
+                    missing.append(key)
+                for target, (section, index) in HEADING_TARGETS.items():
+                    if section == key and target not in explained:
+                        missing.append(target)
+                continue
+            for index in range(HEADING_SECTIONS[key]['count']):
+                target = heading_target(key, index)
+                if index in in_demo or has_heading(doc, key, index) or target in explained:
+                    continue
+                missing.append(target)
+            continue
+        if target_empty(doc, key) and key not in explained and (only_these is None or key in only_these):
+            missing.append(key)
     return missing
+
+
+def all_target_names():
+    """Every name a `searched` line may give: a section, a fixed heading ("pharmacokinetics.1") or a heading target."""
+    names = list(SECTIONS) + list(HEADING_TARGETS)
+    for key, spec in HEADING_SECTIONS.items():
+        names += ['%s.%d' % (key, i) for i in range(spec['count'])]
+    return names
 
 
 def only_script(text, script):
@@ -111,7 +146,8 @@ def name_format_problems(names):
 # and for a classical indication the system of medicine, " · ": "RCT · J Ethnopharmacol 2020, PMID 31883475",
 # "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131".
 LABEL_SEPARATOR = ' · '
-HUMAN_LEVELS = ('SR/MA', 'RCT', 'Cohort', 'Case report')
+# decision record 0002, E10: an open-label or single-arm human study is a "Non-randomised trial"
+HUMAN_LEVELS = ('SR/MA', 'RCT', 'Non-randomised trial', 'Cohort', 'Case report')
 EXPERIMENTAL_LEVELS = ('Animal', 'In vitro')
 CLASSICAL_LEVEL = 'Classical'
 EVIDENCE_LEVELS = HUMAN_LEVELS + EXPERIMENTAL_LEVELS + (CLASSICAL_LEVEL,)
@@ -238,3 +274,146 @@ def off_list_name_sources(names, allowlist):
                 if not listed and source_counts(s, '', allowlist, 'names'):
                     off.append(('names.%s[%d]' % (lang, i), s['url']))
     return off
+
+
+# ---- decision record 0002 ------------------------------------------------------------------------
+
+def _url_key(url):
+    """A source url compared loosely: no scheme, no "www.", no trailing slash, lower case."""
+    u = php.strtolower(php.trim(php.strval(url)))
+    u = regex.sub(r'^https?://(www\.)?', '', u)
+    return u.rstrip('/')
+
+
+def _row_urls(row):
+    urls = {_url_key(s['url']) for s in php.values(row.get('sources') or []) if php.trim(s['url']) != ''}
+    for notes_key in ('notes', 'additional_notes'):
+        for nt in php.values(row.get(notes_key) or []):
+            urls |= {_url_key(s['url']) for s in php.values(nt.get('sources') or []) if php.trim(s['url']) != ''}
+    return urls
+
+
+def human_study_problems(doc):
+    """E6.1: every human study cited in clinical pharmacology also gives a Pharmacological medical use (a
+    medical_uses row of medical_use_type 1 citing the same article): (path, message)."""
+    pharmacological = set()
+    for row in php.values(doc['medical_uses']):
+        if php.intval(row.get('medical_use_type')) == 1:
+            pharmacological |= _row_urls(row)
+    problems = []
+    for i, row in enumerate(php.values(doc['clinical_pharmacology'])):
+        for url in sorted(_row_urls(row)):
+            if url not in pharmacological:
+                problems.append(('clinical_pharmacology[%d]' % i, 'the human study %s has no Pharmacological medical use: add a '
+                                 'medical_uses row (medical_use_type 1) for the condition it treated, citing it (decision record '
+                                 '0002, E6.1)' % url))
+    return problems
+
+
+# Parts of a plant (parts_used.part), singular, and the words that name them.
+PARTS = {'root': 'Root', 'roots': 'Root', 'rhizome': 'Rhizome', 'rhizomes': 'Rhizome', 'stem': 'Stem', 'stems': 'Stem',
+         'leaf': 'Leaf', 'leaves': 'Leaf', 'fruit': 'Fruit', 'fruits': 'Fruit', 'seed': 'Seed', 'seeds': 'Seed',
+         'kernel': 'Seed', 'kernels': 'Seed', 'flower': 'Flower', 'flowers': 'Flower', 'bark': 'Bark', 'stem bark': 'Bark',
+         'whole plant': 'Whole plant'}
+_PART_WORD = regex.compile(r'(?<![\p{L}])(stem bark|whole plant|roots?|rhizomes?|stems?|leaf|leaves|fruits?|seeds?|kernels?|'
+                           r'flowers?|bark)(?![\p{L}])', regex.IGNORECASE)
+# in pharmacology text a part counts only when it names a preparation: "flower extract", "seed oil"
+_PART_PREPARATION = regex.compile(r'(?<![\p{L}])(stem bark|whole plant|roots?|rhizomes?|stems?|leaf|leaves|fruits?|seeds?|'
+                                  r'kernels?|flowers?|bark)(?:\s+\p{L}+)?\s+(?:extracts?|powder|decoction|oil|juice|paste|'
+                                  r'infusion|fractions?)(?![\p{L}])', regex.IGNORECASE)
+PART_FIELDS = {'natural_content': 'parts_used', 'medical_uses': 'part', 'dosage_forms': 'part_used',
+               'food_forms': 'parts_used', 'important_formulations': 'parts_used', 'lab_values': 'part_used'}
+
+
+def part_problems(doc, admin_parts=()):
+    """E6.2: every plant part a row or a study names appears in parts_used (this file's, or the admin's for an
+    existing Drug): (path, message)."""
+    have = {php.strtolower(php.trim(row.get('part') or '')) for row in php.values(doc['parts_used'])}
+    have |= {php.strtolower(php.trim(p)) for p in admin_parts}
+    named = {}
+    for key, field in PART_FIELDS.items():
+        for i, row in enumerate(php.values(doc[key])):
+            for m in _PART_WORD.finditer(php.strval(row.get(field))):
+                named.setdefault(PARTS[m.group(1).lower()], '%s[%d].%s' % (key, i, field))
+    for key in ('experimental_pharmacology', 'clinical_pharmacology'):
+        for i, row in enumerate(php.values(doc[key])):
+            text = ' '.join([php.strval(row.get('heading'))] + [php.html_entity_decode(php.strip_tags(nt['html']))
+                                                                  for nt in php.values(row.get('notes') or [])])
+            for m in _PART_PREPARATION.finditer(text):
+                named.setdefault(PARTS[m.group(1).lower()], '%s[%d]' % (key, i))
+    return [(path, 'names the part "%s", which has no parts_used row: add it with its source (decision record 0002, E6.2)'
+             % part) for part, path in named.items() if part.lower() not in have]
+
+
+def classical_source_problems(doc):
+    """E6.3: a Classical medical use cites a classical source first: a volume of the library (API ...), a classical
+    text cited by name (no url), or the Pharmacopoeia Commission's own site. A modern review is not one: (path, message)."""
+    problems = []
+    for i, row in enumerate(php.values(doc['medical_uses'])):
+        if php.intval(row.get('medical_use_type')) != 0 or not php.values(row['sources']):
+            continue
+        first = php.values(row['sources'])[0]
+        url = php.trim(first['url'])
+        if url == '' or url_on(url, 'pcimh.gov.in'):
+            continue
+        problems.append(('medical_uses[%d]' % i, 'a Classical indication must cite a classical source first (the library\'s '
+                         'pharmacopoeia, or a classical text by name), not %s: a use a modern review only mentions goes in the '
+                         'notes or, with a human study, under Pharmacological (decision record 0002, E6.3)' % url))
+    return problems
+
+
+ISOLATED_LABEL = 'isolated compound, not the crude drug'
+
+
+def isolated_compound_problems(doc):
+    """E7: isolated-compound evidence is allowed only in natural contents and experimental pharmacology."""
+    problems = []
+    for key in ('medical_uses', 'pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance', 'clinical_pharmacology'):
+        for i, row in enumerate(php.values(doc[key])):
+            for j, nt in enumerate(php.values(row.get('notes') or [])):
+                if ISOLATED_LABEL in php.strtolower(php.html_entity_decode(php.strip_tags(nt['html']))):
+                    problems.append(('%s[%d].notes[%d]' % (key, i, j), 'an isolated compound\'s data belong only in natural_content '
+                                     'or experimental_pharmacology, never in %s (decision record 0002, E7)' % key))
+    return problems
+
+
+# E9: food products go in food_forms, not dosage_forms.
+_FOOD_WORDS = regex.compile(r'(?<![\p{L}])(milk|flour|butter|flakes?|roasted|blanched|snacks?|cookies?|bars?)(?![\p{L}])',
+                            regex.IGNORECASE)
+
+
+def food_in_dosage_problems(doc):
+    problems = []
+    for i, row in enumerate(php.values(doc['dosage_forms'])):
+        for field in ('dosage_form', 'form_used_inside', 'content_specification'):
+            m = _FOOD_WORDS.search(php.strval(row.get(field)))
+            if m:
+                problems.append(('dosage_forms[%d].%s' % (i, field), '"%s" is a food product: it goes in food_forms; dosage_forms '
+                                 'holds medicinal preparations (decision record 0002, E9)' % m.group(1)))
+                break
+    return problems
+
+
+LEAD_OUTCOMES = ('row', 'searched')
+
+
+def lead_problems(doc, has_reference):
+    """E8: with a reference page, every lead it gives ends as a row (its path) or a searched note: (path, message)."""
+    leads = php.values(doc.get('leads') or [])
+    if not has_reference:
+        return []
+    if not leads:
+        return [('leads', 'a reference page exists for this Drug (ai_research/reference/): list its items as leads, each '
+                          'ending as a row or a searched note (decision record 0002, E8)')]
+    from .validation import claims
+    paths = {c['path'] for c in claims(doc)}
+    problems = []
+    for i, lead in enumerate(leads):
+        path = 'leads[%d]' % i
+        if lead.get('outcome') == 'row':
+            if php.strval(lead.get('path')) not in paths:
+                problems.append((path, 'lead "%s" says row, but %s is not a row of this file' % (lead.get('item'), lead.get('path'))))
+        elif php.trim(php.strval(lead.get('note'))) == '':
+            problems.append((path, 'lead "%s" was not written as a row: say what was searched and why nothing qualified'
+                             % lead.get('item')))
+    return problems

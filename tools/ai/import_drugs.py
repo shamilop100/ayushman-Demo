@@ -107,6 +107,20 @@ def run(args):
             cli.out('  %s%s  %s%s\n' % (d['display_name'] if d['display_name'] != '' else '?',
                                         ' [Drug %d]' % d['drug_id'] if d['drug_id'] else '',
                                         d['file'], '  - ' + d['message'] if d['message'] != '' else ''))
+    # decision record 0002: what an existing Drug's import replaced (E1), left out (E2) and what the admins should fix (E3)
+    for title, field in (('Demo placeholders replaced (undo restores them)', 'replaced'),
+                         ('Admin check: admin rows removed or trimmed as unsupported (undo restores them)', 'admin_removed'),
+                         ('Admin check: admin rows kept with no source found (remove only if you choose)', 'no_source'),
+                         ('Rows left out as maybe-duplicates of an admin row (check by hand)', 'maybe_rows'),
+                         ('Admin fixes (admin rows that break a decision rule; the pipeline never changes them)', 'admin_fixes')):
+        drugs = [d for d in report['drugs'] if d.get(field)]
+        if not drugs:
+            continue
+        cli.out('\n%s\n' % title)
+        for d in drugs:
+            cli.out('  %s [Drug %s]\n' % (d['display_name'], d['drug_id']))
+            for line in d[field]:
+                cli.out('    %s\n' % line)
     placeholder = [d for d in report['drugs'] if d['placeholder']]
     cli.out('\nUsing the placeholder image No_Image.png (%d): upload a real image in the admin\n' % len(placeholder))
     for d in placeholder:

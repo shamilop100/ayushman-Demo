@@ -62,7 +62,59 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(generic(worded(labelled(allowlisted(doc)))))
+    return searched_for_empty(followed_through(generic(worded(labelled(allowlisted(undemo(doc)))))))
+
+
+def undemo(doc):
+    """The demo Manjista's placeholder wording ("Demo disease B", "Placeholder mechanism of action (demo).") made plain
+    test text: the importer never writes a placeholder (decision record 0002, E1), and a copy must round-trip."""
+    import re as _re
+
+    def fix(v):
+        if isinstance(v, str):
+            v = _re.sub(r'\s*\(demo\)', '', v)
+            v = _re.sub(r'\bPlaceholder\b', 'Test', v)
+            v = _re.sub(r'\bDemo\b', 'Test', v)
+            return v
+        if isinstance(v, list):
+            return [fix(x) for x in v]
+        if isinstance(v, dict):
+            return {k: fix(x) for k, x in v.items()}
+        return v
+    return fix(copy.deepcopy(doc))
+
+
+def followed_through(doc):
+    """Decision record 0002, E6.1 and E6.2, on an admin-entered record: every human study of clinical pharmacology also
+    cited by a Pharmacological medical use, and every part a row names in parts_used."""
+    from drugai.research import _row_urls, _url_key, part_problems
+    doc = copy.deepcopy(doc)
+    for path, message in part_problems(doc):
+        part = message.split('"')[1]
+        # the source on the row's note: the importer stores a parts_used row's first source there anyway
+        doc['parts_used'].append({'part': part, 'name': '', 'property_html': '', 'evidence': '', 'sources': [],
+                                  'notes': [{'heading': '', 'html': '<p>%s is used.</p>' % part, 'photo': '', 'photo_tag': '',
+                                             'evidence': '',
+                                             'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/part-%s/' % part.lower(),
+                                                          'label': 'PubMed'}]}],
+                                  'additional_notes': []})
+    have = set()
+    for row in doc['medical_uses']:
+        if row['medical_use_type'] == 1:
+            have |= _row_urls(row)
+    for row in doc['clinical_pharmacology']:
+        for nt in row['notes']:
+            for s in nt['sources']:
+                if s['url'] == '' or _url_key(s['url']) in have:
+                    continue
+                # one Pharmacological row per human study, its only source (so it survives a round trip through the DB)
+                doc['medical_uses'].append({
+                    'medical_use_type': 1, 'type': 1, 'diseases': 'Studied condition %d' % (len(have) + 1),
+                    'disease_condition': '', 'part': '', 'roa': '', 'dosage_form': '', 'dosage': '',
+                    'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based',
+                    'sources': [{'url': s['url'], 'label': 'RCT · ' + (s['label'] or 'PubMed')}], 'notes': []})
+                have.add(_url_key(s['url']))
+    return doc
 
 
 # Ticket 21's name format, one name per row: "<Latin> - <native script>" (Manjista's admin names are mixed).
@@ -109,7 +161,11 @@ def labelled(doc):
     doc = copy.deepcopy(doc)
     for row in doc['medical_uses']:
         prefix = 'Classical · Ayurveda · ' if row['medical_use_type'] == 0 else 'RCT · '
-        if row['sources']:
+        if row['sources'] and row['medical_use_type'] == 0:
+            # decision record 0002, E6.3: a classical indication cites a classical source first (here a classical text
+            # by name, which survives a round trip through the database; the rows are traditional-use)
+            row['sources'][0] = {'url': '', 'label': prefix + 'Bhavaprakasha Nighantu, Haritakyadi Varga'}
+        elif row['sources']:
             row['sources'][0]['label'] = prefix + row['sources'][0]['label']
     for key in ('pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance'):
         for row in doc[key]:
@@ -146,18 +202,27 @@ def api_library_fixture(directory):
 
 
 def searched_for_empty(doc):
-    """A `searched` line for every research target left empty, as the research brief requires."""
+    """A `searched` line for every research target left empty (sections and fixed headings, decision record 0002,
+    E6.4), as the research brief requires."""
+    from drugai.research import unexplained_targets
     doc = copy.deepcopy(doc)
     doc['searched'] = []
-    for key in DRUG_RESEARCH_TARGETS:
-        if not doc[key]:
-            note = ('Searched ClinicalTrials.gov, CTRI and PubMed (trial filter); nothing qualified.' if key == 'clinical_pharmacology'
-                    else 'Searched PMC and the library; nothing qualified.')
-            doc['searched'].append({'section': key, 'note': note})
-    for target, (section, index) in HEADING_TARGETS.items():
-        if not has_heading(doc, section, index):
-            doc['searched'].append({'section': target, 'note': 'Searched LactMed, WHO monographs and PubMed; nothing qualified.'})
+    for target in unexplained_targets(doc):
+        note = ('Searched ClinicalTrials.gov, CTRI and PubMed (trial filter); nothing qualified.' if target == 'clinical_pharmacology'
+                else 'Searched LactMed, WHO monographs and PubMed; nothing qualified.' if target in HEADING_TARGETS
+                else 'Searched PMC and the library; nothing qualified.')
+        doc['searched'].append({'section': target, 'note': note})
     return doc
+
+
+def heading_lines(doc, only_these=None, filled_headings=None, skip=()):
+    """`searched` lines for every empty research target (decision record 0002, E6.4) except those in skip, whatever
+    the document's own searched lines say."""
+    from drugai.research import unexplained_targets
+    bare = dict(doc, searched=[])
+    return [{'section': t, 'note': 'Searched LactMed, WHO monographs, ClinicalTrials.gov, CTRI, PubMed (trial filter), '
+                                   'PMC and the library; nothing qualified.'}
+            for t in unexplained_targets(bare, only_these, filled_headings) if t not in skip]
 
 
 def well_sourced(doc):

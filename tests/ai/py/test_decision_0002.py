@@ -1,0 +1,341 @@
+"""Decision record 0002 (ai_research/decisions/0002-reference-comparison.md): the rules set from the Almond, Ashoka
+and Manjista reference comparison. Pure tests (no database, no web) on the gate's rules, validation and the admin
+rows module; the importer's side (placeholders replaced and restored, additions) is in test_import_drugs.py.
+
+  .venv\\Scripts\\python -m pytest tests/ai/py/test_decision_0002.py -q
+"""
+import copy
+
+from drugai import admin_rows, research
+from drugai.clean import allowlist_load
+from drugai.validation import apply, claims, source_key
+
+from fixtures import api_library_fixture, manjista_as, run_script, well_sourced, write_json
+
+
+def doc():
+    return well_sourced(manjista_as('Testrule', 'Testia rulei'))
+
+
+def clinical(url):
+    """A clinical pharmacology row on one human study."""
+    return {'heading': 'Open-label study', 'evidence': '', 'sources': [],
+            'notes': [{'heading': 'Trial', 'html': '<p>Whole drug: an open-label study.</p>', 'photo': '', 'photo_tag': '',
+                       'evidence': 'evidence-based', 'sources': [{'url': url, 'label': 'Open-label study'}]}]}
+
+
+def paths(problems):
+    return [p for p, _ in problems]
+
+
+# ---- E1 placeholders -----------------------------------------------------------------------
+
+def test_e1_placeholder_text():
+    for text in ('Demo disease B', '<p>Demo lab-value note 1.</p>', 'Pharmacological action (demo) C',
+                 'Placeholder mechanism of action (demo).', 'Demo reference value', 'https://example.invalid/demo-link-3'):
+        assert admin_rows.is_placeholder(text), text
+    for text in ('Demonstrated anti-inflammatory activity', 'Dementia', 'Indian Madder', '', 'Musta - मुस्ता'):
+        assert not admin_rows.is_placeholder(text), text
+
+
+def test_e1_placeholders_cell_by_cell():
+    d = doc()
+    d['medical_uses'][0]['diseases'] = 'Demo disease B'                       # main cell: the whole row
+    d['lab_values'][0]['reference_value'] = 'Demo reference value'            # one cell
+    d['natural_content'][0]['notes'][0]['html'] = '<p>Demo note for natural content row 2.</p>'   # one note
+    found = {p['path']: p['kind'] for p in admin_rows.placeholders(d)}
+    assert found == {'medical_uses[0]': 'row', 'lab_values[0].reference_value': 'cell',
+                     'natural_content[0].notes[0]': 'note'}
+    clean = admin_rows.without_placeholders(d)
+    assert len(clean['medical_uses']) == len(d['medical_uses']) - 1
+    assert clean['lab_values'][0]['reference_value'] == '' and clean['lab_values'][0]['test_name'] == d['lab_values'][0]['test_name']
+    assert len(clean['natural_content'][0]['notes']) == len(d['natural_content'][0]['notes']) - 1
+
+
+# ---- E2 duplicate keys ---------------------------------------------------------------------
+
+def test_e2_duplicate_keys():
+    assert admin_rows.normalise_key('β-Sitosterol') == admin_rows.normalise_key('beta sitosterol')
+    assert admin_rows.latin_half('Majith - मजीठ') == admin_rows.latin_half('मजीठ majith') == 'majith'
+    assert admin_rows.match(['purpurin'], ['purpurin', 'mollugin']) == 'duplicate'
+    assert admin_rows.match(['rubiadin 1 methyl ether'], ['rubiadin']) == 'maybe'
+    assert admin_rows.match(['alizarin'], ['purpurin']) is None
+    # a medical use matches only at the same level
+    assert admin_rows.match(admin_rows.row_keys('medical_uses', {'medical_use_type': 1, 'diseases': 'Fever'}),
+                            admin_rows.row_keys('medical_uses', {'medical_use_type': 0, 'diseases': 'Fever'})) is None
+
+
+# ---- E3 Admin fixes ------------------------------------------------------------------------
+
+def test_e3_admin_fixes():
+    d = doc()
+    d['dosage_forms'][0]['brand_name'] = 'Majishta Powder'
+    d['dosage_forms'][0]['company'] = 'Consumer product'
+    d['medical_uses'][0]['diseases'] = 'Improve skin colour -Varnya'
+    d['pharmacovigilance'].append({'index': 7, 'heading': '', 'sub_heading': 'Pregnancy', 'evidence': '', 'sources': [],
+                                   'notes': [{'heading': '', 'html': '<p>Caution-consult your physician</p>', 'photo': '',
+                                              'photo_tag': '', 'evidence': '', 'sources': []}]})
+    d['names']['3'] = [{'value': 'मजीठ majith', 'sources': []}]
+    rules = {rule for _, rule, _ in admin_rows.admin_fixes(d, ['jwara'])}
+    assert {'D2', 'D3', 'D6', 'D8'} <= rules
+
+
+# ---- E6 follow-through -----------------------------------------------------------------------
+
+def test_e6_1_human_study_needs_a_pharmacological_row():
+    d = doc()
+    assert research.human_study_problems(d) == []
+    d['clinical_pharmacology'] = [clinical('https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237/')]
+    assert paths(research.human_study_problems(d)) == ['clinical_pharmacology[0]']
+    d['medical_uses'].append({'medical_use_type': 1, 'type': 1, 'diseases': 'Heavy menstrual bleeding',
+                              'disease_condition': '', 'part': '', 'roa': '', 'dosage_form': '', 'dosage': '',
+                              'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based',
+                              'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237',
+                                           'label': 'Non-randomised trial · J Ayurveda 2025'}], 'notes': []})
+    assert research.human_study_problems(d) == [], 'same article, url written slightly differently'
+
+
+def test_e6_2_named_parts_need_a_parts_used_row():
+    d = doc()
+    assert research.part_problems(d) == []
+    d['experimental_pharmacology'][0]['notes'][0]['html'] = '<p>A flower extract reduced inflammation in rats.</p>'
+    d['natural_content'][0]['parts_used'] = 'Seeds'
+    assert sorted(m.split('"')[1] for _, m in research.part_problems(d)) == ['Flower', 'Seed']
+    # "flowering in March" names no preparation of the flower
+    d2 = doc()
+    d2['experimental_pharmacology'][0]['notes'][0]['html'] = '<p>Flowering in March; the bark is used.</p>'
+    assert research.part_problems(d2) == []
+
+
+def test_e6_3_classical_rows_cite_a_classical_source():
+    d = doc()
+    assert research.classical_source_problems(d) == []
+    row = next(r for r in d['medical_uses'] if r['medical_use_type'] == 0)
+    row['sources'][0] = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'Classical · Ayurveda · Toxicol Rep review'}
+    assert len(research.classical_source_problems(d)) == 1
+
+
+def test_e6_4_every_empty_heading_needs_a_searched_line():
+    d = doc()
+    assert research.unexplained_targets(d) == []
+    d['searched'] = [s for s in d['searched'] if s['section'] != 'pharmacodynamics.6']
+    assert research.unexplained_targets(d) == ['pharmacodynamics.6']
+    # a section with no rows at all is one target (plus pregnancy / breast feeding for pharmacovigilance)
+    d['pharmacokinetics'] = []
+    d['searched'] = [s for s in d['searched'] if not s['section'].startswith('pharmacokinetics')]
+    assert 'pharmacokinetics' in research.unexplained_targets(d)
+    assert not any(t.startswith('pharmacokinetics.') for t in research.unexplained_targets(d))
+
+
+# ---- E7, E9, E10 ---------------------------------------------------------------------------
+
+def test_e7_isolated_compound_only_in_natural_content_and_experimental():
+    d = doc()
+    d['pharmacovigilance'][0]['notes'][0]['html'] = '<p>RA-700: fever (isolated compound, not the crude drug).</p>'
+    assert paths(research.isolated_compound_problems(d)) == ['pharmacovigilance[0].notes[0]']
+    d['pharmacovigilance'][0]['notes'][0]['html'] = '<p>Whole drug: mild nausea.</p>'
+    d['experimental_pharmacology'][0]['notes'][0]['html'] = '<p>RA-700 (isolated compound, not the crude drug): cytotoxic in vitro.</p>'
+    assert research.isolated_compound_problems(d) == []
+
+
+def test_e9_food_products_are_not_dosage_forms():
+    d = doc()
+    assert research.food_in_dosage_problems(d) == []
+    d['dosage_forms'][0]['dosage_form'] = 'Almond milk'
+    assert paths(research.food_in_dosage_problems(d)) == ['dosage_forms[0].dosage_form']
+
+
+def test_e10_non_randomised_trial_is_a_human_level():
+    assert research.evidence_level('Non-randomised trial · J Ayurveda 2025') == 'Non-randomised trial'
+    assert 'Non-randomised trial' in research.HUMAN_LEVELS
+
+
+# ---- E8 leads ------------------------------------------------------------------------------
+
+def test_e8_leads():
+    d = doc()
+    assert research.lead_problems(d, False) == []
+    assert paths(research.lead_problems(d, True)) == ['leads']
+    d['leads'] = [{'item': 'Purpurin', 'section': 'natural_content', 'outcome': 'row', 'path': 'natural_content[0]'},
+                  {'item': 'PMOS', 'section': 'medical_uses', 'outcome': 'searched',
+                   'note': 'PubMed: animal and in silico studies only; no human study.'},
+                  {'item': 'Kankeli', 'section': 'names', 'outcome': 'searched', 'note': ''},
+                  {'item': 'Catechin', 'section': 'natural_content', 'outcome': 'row', 'path': 'natural_content[99]'}]
+    assert paths(research.lead_problems(d, True)) == ['leads[2]', 'leads[3]']
+
+
+def test_e8_gate_skips_follow_through_on_validated_files(tmp_path):
+    d = doc()
+    d['clinical_pharmacology'] = [clinical('https://pubmed.ncbi.nlm.nih.gov/424242/')]
+    d['searched'] = [s for s in d['searched'] if s['section'] != 'clinical_pharmacology']
+    path = write_json(tmp_path, 'testia-rulei.json', d)
+    library = api_library_fixture(tmp_path)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 1 and 'E6.1' in out, out
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path), '--validated'])
+    assert code == 0, out
+    write_json(tmp_path, 'testia-rulei.pdf', 'not really a pdf')
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert 'leads' in out and 'E8' in out, out
+
+
+# ---- E5 validation blanks only what is unsupported ---------------------------------------------
+
+def dosage_doc():
+    d = doc()
+    d['dosage_forms'] = [{'part_used': 'Seed', 'brand_name': 'Generic product', 'content_specification': 'Oil from ripe kernels',
+                          'company': '', 'dosage_form': 'Oil', 'form_used_inside': '', 'roa': 'Oral',
+                          'dosage': '10 mL twice daily (trial)', 'uses_html': '', 'evidence': 'evidence-based',
+                          'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/', 'label': 'PMC'}],
+                          'notes': []}]
+    return d
+
+
+def verdicts(d, special):
+    out = []
+    for c in claims(d):
+        for s in c['sources']:
+            v = {'path': c['path'], 'source': source_key(s), 'verdict': 'supported', 'reason': 'ok'}
+            v.update(special.get(c['path'], {}))
+            out.append(v)
+    return out
+
+
+def test_e5_partly_supported_row_keeps_its_core(tmp_path):
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = dosage_doc()
+    row_claim = next(c for c in claims(d) if c['path'] == 'dosage_forms[0]')
+    assert row_claim['core'] == ['dosage_form']
+    validated, report = apply(d, verdicts(d, {'dosage_forms[0]': {
+        'verdict': 'partly_supported', 'unsupported_fields': ['content_specification']}}), allowlist)
+    row = validated['dosage_forms'][0]
+    assert row['dosage_form'] == 'Oil' and row['dosage'] == '10 mL twice daily (trial)' and row['content_specification'] == ''
+    assert report['summary']['trimmed'] >= 1
+    # the core cannot be "partly" supported: the source is then unsupported and the row goes
+    validated, _ = apply(d, verdicts(d, {'dosage_forms[0]': {
+        'verdict': 'partly_supported', 'unsupported_fields': ['dosage_form']}}), allowlist)
+    assert validated['dosage_forms'] == []
+    # a dosage form keeps its dose or its route: both unsupported, the row goes
+    validated, _ = apply(d, verdicts(d, {'dosage_forms[0]': {
+        'verdict': 'partly_supported', 'unsupported_fields': ['dosage', 'roa']}}), allowlist)
+    assert validated['dosage_forms'] == []
+
+
+def test_e5_partly_supported_note_loses_only_its_phrase():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = doc()
+    d['parts_used'][0]['additional_notes'] = [{
+        'heading': 'Adulterants and substitutes',
+        'html': '<p>Polyalthia longifolia bark is a common adulterant. It is told apart by its fibrous fracture.</p>',
+        'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+        'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3330942/', 'label': 'PMC'},
+                    {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5125291/', 'label': 'PMC'}]}]
+    path = 'parts_used[0].additional_notes[0]'
+    validated, report = apply(d, verdicts(d, {path: {
+        'verdict': 'partly_supported', 'unsupported_phrases': ['It is told apart by its fibrous fracture.']}}), allowlist)
+    html = validated['parts_used'][0]['additional_notes'][0]['html']
+    assert 'Polyalthia longifolia' in html and 'fibrous' not in html
+    # a phrase not in the note as written: that source is unsupported (nothing is guessed)
+    v = verdicts(d, {path: {'verdict': 'partly_supported', 'unsupported_phrases': ['not in the note']}})
+    validated, report = apply(d, v, allowlist)
+    entry = next(c for c in report['claims'] if c['path'] == path)
+    assert all(s['verdict'] == 'unsupported' for s in entry['sources'])
+
+
+def test_e5_validation_explains_a_heading_it_emptied():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = doc()
+    index = d['pharmacovigilance'][0]['index']
+    special = {'pharmacovigilance[0]': {'verdict': 'unsupported'},
+               'pharmacovigilance[0].notes[0]': {'verdict': 'unsupported'}}
+    assert len({r['index'] for r in d['pharmacovigilance']}) > 1, 'the section keeps other headings'
+    validated, _ = apply(d, verdicts(d, special), allowlist)
+    target = research.heading_target('pharmacovigilance', index)
+    if not any(r['index'] == index for r in validated['pharmacovigilance']):
+        assert target in [s['section'] for s in validated['searched']]
+    assert target not in research.unexplained_targets(validated)
+
+
+# ---- fixes from the round 4 comparison --------------------------------------------------------
+
+def test_e5_tidy_punctuation_after_a_phrase_is_cut():
+    from drugai.validation import tidy_punctuation
+    assert tidy_punctuation('<p>Taken oral (, almond oil) daily.</p>') == '<p>Taken oral (almond oil) daily.</p>'
+    assert tidy_punctuation('<p>Lowered LDL;. In rats</p>') == '<p>Lowered LDL. In rats</p>'
+    assert tidy_punctuation('<p>Seed ( ) oil, , used.</p>') == '<p>Seed oil, used.</p>'
+    assert tidy_punctuation('<p>1,8-cineole: 2.5 mg, rats.</p>') == '<p>1,8-cineole: 2.5 mg, rats.</p>'
+
+
+def test_medical_use_without_its_first_source_goes():
+    """A medical use whose first source (the evidence level) is not supported goes, even when a note keeps a source."""
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = doc()
+    i = next(i for i, r in enumerate(d['medical_uses']) if r['medical_use_type'] == 1)
+    d['medical_uses'][i]['notes'] = [{'heading': '', 'html': '<p>Lowered LDL.</p>', 'photo': '', 'photo_tag': '',
+                                      'evidence': 'evidence-based',
+                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/777/', 'label': 'PubMed'}]}]
+    disease = d['medical_uses'][i]['diseases']
+    validated, _ = apply(d, verdicts(d, {'medical_uses[%d]' % i: {'verdict': 'unsupported'}}), allowlist)
+    assert disease not in [r['diseases'] for r in validated['medical_uses']]
+
+
+def test_e8_leads_follow_their_rows_through_validation():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = doc()
+    first, second = d['natural_content'][0]['phyto_chemical'], d['natural_content'][1]['phyto_chemical']
+    d['leads'] = [{'item': first, 'section': 'natural_content', 'outcome': 'row', 'path': 'natural_content[0]'},
+                  {'item': second, 'section': 'natural_content', 'outcome': 'row', 'path': 'natural_content[1]'}]
+    special = {'natural_content[0]': {'verdict': 'unsupported'}}
+    special.update({'natural_content[0].notes[%d]' % j: {'verdict': 'unsupported'} for j in range(len(d['natural_content'][0]['notes']))})
+    validated, _ = apply(d, verdicts(d, special), allowlist)
+    leads = validated['leads']
+    assert leads[0]['outcome'] == 'searched' and 'validation removed it' in leads[0]['note']
+    assert leads[1]['outcome'] == 'row' and validated['natural_content'][int(leads[1]['path'][16:-1])]['phyto_chemical'] == second
+
+# ---- 3 Dec additions: second look (E5), parts used in E2, Admin check (E11) ---------------------
+
+def test_e5_second_look_lists_whole_rejected_multi_sentence_notes():
+    from drugai.validation import recheck_claims
+    d = doc()
+    cl = claims(d)
+    note = next(c for c in cl if '.notes[' in c['path'])
+    note = dict(note, text='First sentence. Second sentence.')
+    row = next(c for c in cl if c['path'] == 'natural_content[0]')
+    v = [{'path': note['path'], 'source': source_key(s), 'verdict': 'unsupported'} for s in note['sources']]
+    v += [{'path': row['path'], 'source': source_key(s), 'verdict': 'unsupported'} for s in row['sources']]
+    assert [c['path'] for c in recheck_claims([note, row], v)] == [note['path']], 'notes only, not rows'
+    one = dict(note, text='Only one sentence.')
+    assert recheck_claims([one], v) == []
+    later = v + [{'path': note['path'], 'source': source_key(note['sources'][0]), 'verdict': 'partly_supported'}]
+    assert recheck_claims([note], later) == [], 'a later partly verdict wins'
+
+
+def test_parts_used_is_an_e2_section():
+    assert 'parts_used' in admin_rows.LIST_SECTIONS
+    assert admin_rows.row_keys('parts_used', {'part': 'Root'}) == ['root']
+    d = doc()
+    d['natural_content'][0]['parts_used'] = 'Stem'
+    d['parts_used'] = [r for r in d['parts_used'] if r['part'] != 'Stem']
+    assert research.part_problems(d), 'Stem named, no row'
+    assert research.part_problems(d, ['stem']) == [], "the admin's Stem row counts"
+
+
+def test_e11_admin_check_actions():
+    from drugai import admin_check
+    d = doc()
+    claim_list = [dict(c, db={'table': 'x', 'id': i}) for i, c in enumerate(claims(d))
+                  if c['path'] in ('lab_values[0]', 'natural_content[0]', 'medical_uses[0]', 'dosage_forms[0]')]
+    v = [{'path': 'lab_values[0]', 'source': '', 'verdict': 'unsupported', 'reason': 'API gives another value'},
+         {'path': 'natural_content[0]', 'source': '', 'verdict': 'no_source_found', 'reason': 'nothing found'},
+         {'path': 'medical_uses[0]', 'source': '', 'verdict': 'supported', 'reason': 'API p. 112'},
+         {'path': 'dosage_forms[0]', 'source': '', 'verdict': 'partly_supported', 'unsupported_fields': ['dosage'],
+          'reason': 'form yes, dose no'}]
+    acts, no_source = admin_check.actions(claim_list, v, d)
+    by = {a['path']: a for a in acts}
+    assert by['lab_values[0]']['do'] == 'delete'
+    assert by['dosage_forms[0]']['do'] == 'blank' and by['dosage_forms[0]']['columns'] == ['dosage']
+    assert 'medical_uses[0]' not in by and 'natural_content[0]' not in by
+    assert [n['path'] for n in no_source] == ['natural_content[0]']
+    # unreachable keeps the row (E11: only an opened source removes one)
+    acts, no_source = admin_check.actions(claim_list, [dict(v[0], verdict='unreachable')], d)
+    assert 'lab_values[0]' not in {a['path'] for a in acts} and 'lab_values[0]' in {n['path'] for n in no_source}

@@ -4,6 +4,8 @@ Ported from PHP (ticket 18).
   .venv\\Scripts\\python tools\\ai\\list_claims.py ai_research\\out\\research\\vitex-negundo.json [--out <file>]
       [--retry <earlier verdicts.json>] [--library <index.json>]
 --retry lists only the (claim, source) pairs the earlier verdicts left unreachable or did not judge.
+--recheck <verdicts.json> [...] (decision record 0002, E5 second look): only the notes of more than one sentence that
+no source supported, even in part, so the validator can judge them again sentence by sentence.
 A library volume source gets `local` (file, page, monograph pages): the validator reads the PDF.
 """
 import sys
@@ -20,12 +22,17 @@ def main(argv):
              '[--retry <verdicts.json>] [--library <index.json>]\n')
     args = argv[1:]
     file = out = retry = library_path = None
+    recheck = []
     i = 0
     while i < len(args):
         a = args[i]
         if a == '--out' and i + 1 < len(args):
             i += 1
             out = args[i]
+        elif a == '--recheck' and i + 1 < len(args):
+            while i + 1 < len(args) and args[i + 1][:2] != '--':
+                i += 1
+                recheck.append(args[i])
         elif a == '--retry' and i + 1 < len(args):
             i += 1
             retry = args[i]
@@ -72,6 +79,15 @@ def main(argv):
             if c['sources']:
                 again.append(c)
         claims = again
+    if recheck:
+        verdicts = []
+        for vf in recheck:
+            data = cli.read_json(vf)
+            if not isinstance(data, dict) or not isinstance(data.get('verdicts'), (list, dict)):
+                cli.err('list_claims: %s is not a verdicts file\n' % vf)
+                return 1
+            verdicts += data['verdicts'] if isinstance(data['verdicts'], list) else list(data['verdicts'].values())
+        claims = validation.recheck_claims(claims, verdicts)
     text = cli.pretty({'file': cli.basename(file), 'claims': claims}) + '\n'
     if out is not None:
         folder = cli.dirname(out)

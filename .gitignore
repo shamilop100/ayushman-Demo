@@ -17,3 +17,5 @@ admin/Admin/*/images/**
 __pycache__/
 .pytest_cache/
 .php-sessions/
+# decision record 0002, E8: the client's reference pages (owner-supplied PDFs), never in git
+ai_research/reference/

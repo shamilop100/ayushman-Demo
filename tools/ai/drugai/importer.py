@@ -3,12 +3,17 @@ Every inserted row is recorded in ai_import_row so undo() removes exactly one ba
 The connection must be in autocommit mode (db.connect(autocommit=True)); each Drug is its own transaction.
 """
 import glob
+import json
 import os
 
 import regex
 
+from . import admin_rows
+from . import demo_read
+from . import export
 from . import php
 from . import schema as drug_schema
+from . import wording
 from .clean import PRODUCT_SECTIONS, allowlist_load, clean_document, has_section, on_product_page
 from .db import text_row
 from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
@@ -29,7 +34,7 @@ TABLES = ('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'dr
           'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance')
 
 # Tables whose AUTO_INCREMENT counter a dry run uses up and then restores.
-COUNTED_TABLES = TABLES + ('ai_import_row',)
+COUNTED_TABLES = TABLES + ('ai_import_row', 'ai_import_replaced')
 
 # Section tables that hang off a Drug by single_drug_id (undo checks nobody else added rows to them).
 DRUG_SECTION_TABLES = ('drug___part_used', 'drug___natural_content', 'drug___medical_uses',
@@ -59,11 +64,35 @@ def scalar(con, sql, params=()):
 
 
 class Recorder:
-    """Inserts the rows of one Drug and remembers each one, so they can be tracked for undo."""
+    """Inserts the rows of one Drug and remembers each one, so they can be tracked for undo; also removes demo
+    placeholders (decision record 0002, E1) and remembers what they were, so undo can put them back."""
 
     def __init__(self, con):
         self.con = con
         self.inserted = []  # (table, id) in insert order
+        self.replaced = []  # (table, id, 'deleted' | 'updated', old values) in the order done
+
+    def delete(self, table, row):
+        """DELETE one row (a placeholder), remembering it whole."""
+        if table not in TABLES:
+            raise ImportError_('importer may not change %s' % table)
+        with self.con.cursor() as cur:
+            cur.execute('DELETE FROM `%s` WHERE id = %%s' % table, (row['id'],))
+        self.replaced.append((table, php.intval(row['id']), 'deleted', row))
+
+    def blank(self, table, row, columns):
+        """Set placeholder columns of one row to '', remembering their old values."""
+        self.update(table, row, {c: '' for c in columns})
+
+    def update(self, table, row, values):
+        """Set columns of one row, remembering their old values."""
+        if table not in TABLES:
+            raise ImportError_('importer may not change %s' % table)
+        columns = list(values)
+        with self.con.cursor() as cur:
+            cur.execute('UPDATE `%s` SET %s WHERE id = %%s' % (table, ', '.join('`%s` = %%s' % c for c in columns)),
+                        tuple(values[c] for c in columns) + (row['id'],))
+        self.replaced.append((table, php.intval(row['id']), 'updated', {c: row[c] for c in columns}))
 
     def insert(self, table, cols):
         """INSERT one row (every value bound) and remember it. Returns the new id."""
@@ -83,6 +112,10 @@ class Recorder:
             for table, row_id in self.inserted:
                 cur.execute('INSERT INTO ai_import_row (batch_id, drug_id, table_name, row_id) VALUES (%s, %s, %s, %s)',
                             (batch_id, drug_id, table, row_id))
+            for table, row_id, action, old in self.replaced:
+                cur.execute('INSERT INTO ai_import_replaced (batch_id, drug_id, table_name, row_id, action, old_row)'
+                            ' VALUES (%s, %s, %s, %s, %s, %s)',
+                            (batch_id, drug_id, table, row_id, action, json.dumps(old, default=str, ensure_ascii=False)))
 
 
 # ---- identity ------------------------------------------------------------------------------
@@ -390,17 +423,73 @@ def existing_headings(con, drug_id, key):
         con, 'SELECT DISTINCT index_sort FROM `%s` WHERE single_drug_id = %%s' % table, [drug_id])]
 
 
+# Decision record 0002, E2: an admin row's columns that hold the fields admin_rows.row_keys() matches on.
+KEY_COLUMNS = {
+    'natural_content': {'phyto_chemical': 'phyto_chemical'},
+    'medical_uses': {'diseases': 'diseases', 'medical_use_type': 'medical_use_Type'},
+    'dosage_forms': {'dosage_form': 'dosage_form'},
+    'food_forms': {'name_of_product': 'name_of_product', 'food_form_used': 'food_form_used'},
+    'lab_values': {'test_name': 'test_name', 'test_for': 'test_for'},
+    'legal_status': {'authority': 'refrence'},
+    'important_formulations': {'formulation': 'formulation'},
+}
+PHYTO_CAP = 10  # decision record 0001, D5 / 0002, E4: Major Phyto Chemicals on the page, the admin's included
+
+
+def admin_section_keys(con, drug_id, key):
+    """The keys of an existing Drug's admin rows in one list section (placeholders already removed)."""
+    if key == 'parts_used':   # the part is a name in drug___part
+        return [k for r in query(con, 'SELECT p.part FROM drug___part_used u JOIN drug___part p ON p.id = u.part_used_id'
+                                      ' WHERE u.single_drug_id = %s', [drug_id])
+                for k in admin_rows.row_keys('parts_used', {'part': r['part']})]
+    table = structured_sections()[key][0]
+    keys = []
+    for r in query(con, 'SELECT * FROM `%s` WHERE single_drug_id = %%s' % table, [drug_id]):
+        keys += admin_rows.row_keys(key, {field: r.get(col) for field, col in KEY_COLUMNS[key].items()})
+    return keys
+
+
 def fill_plan(con, drug_id, doc):
-    """What filling an existing Drug would write: (document with every other section emptied, names, what is filled)."""
+    """What filling an existing Drug would write: (document with every other section emptied, names, what is filled,
+    rows left out as maybe-duplicates). Decision record 0002, E2: in a list section or name language the admins
+    filled, the AI rows whose key an admin row has are left out (a close key: listed as a maybe-duplicate); E4: at
+    most 10 Major Phyto Chemicals in all."""
     doc = dict(doc)
     has, languages = existing_content(con, drug_id)
     filled = {}
+    maybe = []
     fill_names = []
+    admin_halves = {}
+    for r in query(con, 'SELECT language, name FROM drug___single_drug_names WHERE drug_id = %s', [drug_id]):
+        admin_halves.setdefault(php.intval(r['language']), []).append(admin_rows.latin_half(r['name']))
     for lang, name in names(doc):
-        if lang != 1 and lang not in languages:
-            fill_names.append((lang, name))
-            filled['names %d' % lang] = True
+        if lang == 1:
+            continue
+        if lang in languages:
+            found = admin_rows.match([admin_rows.latin_half(name)], admin_halves.get(lang, []))
+            if found == 'maybe':
+                maybe.append('names.%d "%s"' % (lang, name))
+            if found:
+                continue
+        fill_names.append((lang, name))
+        filled['names %d' % lang] = True
     for key in SECTIONS:
+        if has[key] and php.truthy(doc[key]) and key in admin_rows.LIST_SECTIONS:
+            keys = admin_section_keys(con, drug_id, key)
+            rows = []
+            for row in php.values(doc[key]):
+                if not admin_rows.row_keys(key, row):
+                    maybe.append('%s row with nothing to compare (no %s)' % (key, key))   # cannot tell it is new
+                    continue
+                found = admin_rows.match(admin_rows.row_keys(key, row), keys)
+                if found == 'maybe':
+                    maybe.append('%s "%s"' % (key, ' / '.join(admin_rows.row_keys(key, row))))
+                if not found:
+                    rows.append(row)
+            doc[key] = rows
+            if rows:
+                filled['%s (added to the admin\'s rows)' % key] = True
+            continue
         if has[key] and php.truthy(doc[key]) and key in HEADING_SECTIONS:
             taken = existing_headings(con, drug_id, key)
             doc[key] = [row for row in php.values(doc[key]) if not heading_taken(key, row, taken)]
@@ -416,7 +505,167 @@ def fill_plan(con, drug_id, doc):
             doc[key] = []
         else:
             filled[key] = True
-    return doc, fill_names, list(filled.keys())
+    admin_phyto = php.intval(scalar(con, 'SELECT COUNT(*) FROM drug___natural_content WHERE single_drug_id = %s AND type = 1',
+                                    [drug_id]))
+    room = max(0, PHYTO_CAP - admin_phyto)
+    kept = []
+    for row in php.values(doc['natural_content']):
+        if php.intval(row['type']) == 1:
+            if room == 0:
+                maybe.append('natural_content "%s" (over the %d Major Phyto Chemicals)' % (row['phyto_chemical'], PHYTO_CAP))
+                continue
+            room -= 1
+        kept.append(row)
+    doc['natural_content'] = kept
+    return doc, fill_names, list(filled.keys()), maybe
+
+
+# ---- decision record 0002, E1: demo placeholders on an existing Drug -----------------------------
+
+# The columns that say what a row is (admin_rows.MAIN_CELL, as the tables name them).
+PLACEHOLDER_MAIN = {
+    'drug___part_used': ('name_of_partUsed',), 'drug___natural_content': ('phyto_chemical',),
+    'drug___medical_uses': ('diseases',), 'drug___dosage_form': ('dosage_form', 'brand_name'),
+    'drug___food_form_used': ('food_form_used', 'name_of_product'), 'drug___important_formulations': ('formulation',),
+    'drug___lab_values': ('test_for', 'test_name'), 'drug___legal_status': ('legal_status', 'refrence'),
+}
+# columns never blanked: keys and fixed values
+KEY_COLUMNS_NEVER_BLANKED = ('id', 'single_drug_id', 'index_sort', 'type', 'medical_use_Type', 'part_used_id',
+                             'ref_tableName', 'ref_id', 'context', 'photo', 'photo_tag')
+
+
+def _notes_of(con, table, row_id, contexts):
+    in_ = ', '.join(['%s'] * len(contexts))
+    return query(con, 'SELECT * FROM notes WHERE ref_tableName = %%s AND ref_id = %%s AND context IN (%s) ORDER BY id' % in_,
+                 [table, row_id] + list(contexts))
+
+
+def _note_placeholder(n):
+    return admin_rows.is_placeholder(n.get('notes')) or admin_rows.is_placeholder(n.get('heading'))
+
+
+def _clean_note(w, n, what):
+    """A placeholder note goes; a real note with a placeholder link keeps its text and loses the link."""
+    if _note_placeholder(n):
+        w.delete('notes', n)
+        what.append('note "%s"' % admin_rows._short(n.get('notes') or n.get('heading')))
+    elif admin_rows.is_placeholder(n.get('link')) or admin_rows.is_placeholder(n.get('link_word')):
+        w.blank('notes', n, ['link', 'link_word'])
+        what.append('link "%s"' % n.get('link'))
+
+
+def remove_placeholders(con, w, drug_id):
+    """Delete an existing Drug's placeholder rows and notes, blank its placeholder cells and links (each remembered by
+    the Recorder, so undo restores it). Returns what was removed, as short descriptions."""
+    what = []
+    for n in query(con, "SELECT * FROM notes WHERE ref_id = %s AND ((ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES')"
+                        " OR (ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES')) ORDER BY id", [drug_id]):
+        _clean_note(w, n, what)
+    contexts = section_note_contexts()
+    for table in demo_read.SECTION_TABLES:
+        for r in query(con, 'SELECT * FROM `%s` WHERE single_drug_id = %%s ORDER BY id' % table, [drug_id]):
+            notes = _notes_of(con, table, r['id'], contexts[table])
+            if table in PLACEHOLDER_MAIN:
+                whole = any(admin_rows.is_placeholder(r.get(c)) for c in PLACEHOLDER_MAIN[table])
+            else:
+                written = [n for n in notes if php.trim(php.strip_tags(php.strval(n.get('notes')))) != '']
+                whole = bool(written) and all(_note_placeholder(n) for n in written)
+            if whole:
+                for n in notes:
+                    w.delete('notes', n)
+                if table == 'drug___medical_uses':
+                    for m in query(con, "SELECT * FROM efficency_set_map WHERE ref_tableName = 'drug___medical_uses' AND ref_id = %s",
+                                   [r['id']]):
+                        w.delete('efficency_set_map', m)
+                w.delete(table, r)
+                what.append('%s row "%s"' % (table.replace('drug___', ''), admin_rows._short(
+                    ' / '.join(php.strval(r.get(c)) for c in PLACEHOLDER_MAIN.get(table, ())) or
+                    ' '.join(php.strval(n.get('notes')) for n in notes))))
+                continue
+            cells = [c for c, v in r.items() if c not in KEY_COLUMNS_NEVER_BLANKED and isinstance(v, str) and admin_rows.is_placeholder(v)]
+            if cells:
+                w.blank(table, r, cells)
+                what.append('%s: %s "%s"' % (table.replace('drug___', ''), ', '.join(cells), admin_rows._short(r[cells[0]])))
+            for n in notes:
+                _clean_note(w, n, what)
+    return what
+
+
+def _owned_row(con, table, row_id, drug_id):
+    """The row, if it exists and belongs to this Drug (a section row, a name, or a note of the Drug or of one of its rows)."""
+    if table not in TABLES or not regex.fullmatch(r'drug___[a-z_]+|notes', table):
+        return None
+    rows = query(con, 'SELECT * FROM `%s` WHERE id = %%s' % table, [row_id])
+    if not rows:
+        return None
+    row = rows[0]
+    if table == 'drug___single_drug_names':
+        return row if php.intval(row['drug_id']) == drug_id else None
+    if table == 'notes':
+        ref = php.strval(row['ref_tableName'])
+        if ref in ('drug___single_drug',) or (ref == 'drug___medical_uses' and row['context'] == 'MEDICAL USES NOTES'):
+            return row if php.intval(row['ref_id']) == drug_id else None
+        if ref in demo_read.SECTION_TABLES:
+            owner = query(con, 'SELECT single_drug_id FROM `%s` WHERE id = %%s' % ref, [row['ref_id']])
+            return row if owner and php.intval(owner[0]['single_drug_id']) == drug_id else None
+        return None
+    return row if php.intval(row.get('single_drug_id')) == drug_id else None
+
+
+def apply_admin_check(con, w, drug_id, actions):
+    """Decision record 0002, E11: carry out the Admin check's actions on an existing Drug (each remembered by the
+    Recorder, so undo restores it). Returns what was done, as short descriptions; an action whose row is gone or is
+    not this Drug's is skipped."""
+    from .validation import tidy_punctuation
+    done = []
+    contexts = section_note_contexts()
+    for a in php.values(actions):
+        row = _owned_row(con, php.strval(a.get('table')), a.get('id'), drug_id)
+        if row is None:
+            continue
+        table, what = a['table'], '%s (%s)' % (a.get('path'), php.strval(a.get('reason'))[:160])
+        if a.get('do') == 'delete':
+            if table in contexts:
+                for n in _notes_of(con, table, row['id'], contexts[table]):
+                    w.delete('notes', n)
+                if table == 'drug___medical_uses':
+                    for m in query(con, "SELECT * FROM efficency_set_map WHERE ref_tableName = 'drug___medical_uses' AND ref_id = %s",
+                                   [row['id']]):
+                        w.delete('efficency_set_map', m)
+            w.delete(table, row)
+            done.append('removed ' + what)
+        elif a.get('do') == 'blank':
+            columns = [c for c in php.values(a.get('columns') or []) if c in row and c not in KEY_COLUMNS_NEVER_BLANKED]
+            if columns:
+                w.blank(table, row, columns)
+                done.append('blanked %s of %s' % (', '.join(columns), what))
+        elif a.get('do') == 'cut' and table == 'notes':
+            html = php.strval(row['notes'])
+            for p in php.values(a.get('phrases') or []):
+                html = html.replace(php.strval(p), '', 1)
+            html = tidy_punctuation(html)
+            if html != row['notes']:
+                w.update('notes', row, {'notes': html})
+                done.append('cut %d phrase(s) from %s' % (len(php.values(a.get('phrases') or [])), what))
+    return done
+
+
+def admin_check_file(path):
+    """The Admin check's actions written next to a Drug's file (<slug>.admin.json), or None."""
+    data = _read_json(path[:-len('.json')] + '.admin.json')
+    return data if isinstance(data, dict) and isinstance(data.get('actions'), list) else None
+
+
+def admin_fixes_for(con, drug_id):
+    """E3: the existing Drug's admin rows that break a rule, as "path [rule]: message" lines (nothing is changed)."""
+    raw = demo_read.load_raw(con, drug_id, demo_read.parts(con))
+    if raw is None:
+        return []
+    try:
+        banned = wording.load()['banned']
+    except RuntimeError:
+        banned = []
+    return ['%s [%s]: %s' % f for f in admin_rows.admin_fixes(export.assemble(raw), banned)]
 
 
 def write_fill(con, w, drug_id, doc, fill_names, reliability):
@@ -451,7 +700,8 @@ def _read_json(path):
 def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run):
     """Import one Drug JSON file in its own transaction (a dry run always rolls back). index is updated."""
     result = {'file': os.path.basename(path), 'scientific_name': '', 'display_name': '',
-              'drug_id': None, 'outcome': 'invalid', 'message': '', 'placeholder': False}
+              'drug_id': None, 'outcome': 'invalid', 'message': '', 'placeholder': False,
+              'replaced': [], 'maybe_rows': [], 'admin_fixes': [], 'admin_removed': [], 'no_source': []}
     doc = _read_json(path)
     if not isinstance(doc, (dict, list)):
         result['message'] = 'not readable JSON'
@@ -464,6 +714,7 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
     result['display_name'] = display_name(doc['drug'])
 
     doc, blanked, core_supported, _ = clean_document(doc, allowlist)
+    doc = admin_rows.without_placeholders(doc)  # decision record 0002, E1: demo text is never written
     messages = ['%d claim(s) blanked (no allowlisted source)' % blanked] if blanked else []
     for key in PRODUCT_SECTIONS:
         for row in php.values(doc[key]):
@@ -501,23 +752,42 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
         existing = existing_drug(con, match_id)
         result['drug_id'] = match_id
         result['display_name'] = existing['name']  # an existing Drug keeps its name
-        doc, fill_names, filled = fill_plan(con, match_id, doc)
-        if not filled:
-            result['outcome'] = 'skipped-complete'
-            result['message'] = '; '.join(['nothing empty to fill'] + messages)
-            index['this_batch'][scientific_key] = result['file']
-            return result
-        messages.insert(0, 'filled: ' + ', '.join(filled))
-
-    # only what will be written is checked: a bad value in a section the Drug already has does not matter
-    problems = reliability_problems(doc, reliability)
-    if problems:
-        result['message'] = '; '.join(problems)
-        return result
+        result['admin_fixes'] = admin_fixes_for(con, match_id)  # decision record 0002, E3: reported, never changed
 
     w = Recorder(con)
     con.begin()
     try:
+        if ident == 'existing':
+            # decision record 0002: placeholders out first (E1), so what they held counts as empty for the plan (E2)
+            result['replaced'] = remove_placeholders(con, w, match_id)
+            # E11: the Admin check's removals next, so what they held counts as empty too (and an AI row on the same
+            # thing is no longer a duplicate)
+            check = admin_check_file(path)
+            if check is not None and php.intval(check.get('drug_id')) == php.intval(match_id):
+                result['admin_removed'] = apply_admin_check(con, w, match_id, check['actions'])
+                result['no_source'] = ['%s: %s' % (n.get('path'), php.strval(n.get('text'))[:120])
+                                       for n in php.values(check.get('no_source') or [])]
+                if result['admin_removed']:
+                    messages.insert(0, '%d admin row(s) changed by the Admin check' % len(result['admin_removed']))
+            doc, fill_names, filled, result['maybe_rows'] = fill_plan(con, match_id, doc)
+            if not filled and not result['replaced'] and not result['admin_removed']:
+                con.rollback()
+                result['outcome'] = 'skipped-complete'
+                result['message'] = '; '.join(['nothing empty to fill'] + messages)
+                index['this_batch'][scientific_key] = result['file']
+                return result
+            if result['replaced']:
+                messages.insert(0, '%d demo placeholder(s) replaced' % len(result['replaced']))
+            messages.insert(0, 'filled: ' + (', '.join(filled) if filled else 'nothing'))
+
+        # only what will be written is checked: a bad value in a section the Drug already has does not matter
+        problems = reliability_problems(doc, reliability)
+        if problems:
+            con.rollback()
+            result['outcome'] = 'invalid'
+            result['message'] = '; '.join(problems)
+            return result
+
         if ident == 'new':
             drug_id = write_new_drug(con, w, doc, reliability)
             result['outcome'] = 'imported'
@@ -550,7 +820,8 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
 
 def files(folder):
     """Drug JSON files in a folder (not the validator's *.report.json), sorted by name."""
-    found = [f for f in glob.glob(folder.rstrip('/\\') + os.sep + '*.json') if not f.endswith('.report.json')]
+    found = [f for f in glob.glob(folder.rstrip('/\\') + os.sep + '*.json')
+             if not f.endswith('.report.json') and not f.endswith('.admin.json')]
     return sorted(found)
 
 
@@ -645,6 +916,28 @@ def foreign_rows(con, batch_id, drug_id=None):
     return found
 
 
+def restore_replaced(con, batch_id, drug_id=None):
+    """Put back the demo placeholders a batch (or one Drug of it) removed, newest first (decision record 0002, E1):
+    a deleted row is inserted again with its own id, a blanked cell gets its old value."""
+    only = php.intval(drug_id)
+    for r in query(con, 'SELECT r.table_name, r.row_id, r.action, r.old_row FROM ai_import_replaced r'
+                        ' WHERE r.batch_id = %s AND (%s = 0 OR r.drug_id = %s)'
+                        ' AND NOT EXISTS (SELECT 1 FROM ai_import_drug d WHERE d.batch_id = r.batch_id AND d.drug_id = r.drug_id'
+                        ' AND d.undone_at IS NOT NULL) ORDER BY r.id DESC', [batch_id, only, only]):
+        table = r['table_name']
+        if table not in TABLES:
+            raise ImportError_('batch %d lists unexpected table %s' % (batch_id, table))
+        old = json.loads(r['old_row'])
+        cols = [c for c in old if regex.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', c)]
+        with con.cursor() as cur:
+            if r['action'] == 'deleted':
+                cur.execute('INSERT INTO `%s` (%s) VALUES (%s)' % (table, ', '.join('`%s`' % c for c in cols),
+                                                                 ', '.join(['%s'] * len(cols))), tuple(old[c] for c in cols))
+            else:
+                cur.execute('UPDATE `%s` SET %s WHERE id = %%s' % (table, ', '.join('`%s` = %%s' % c for c in cols)),
+                            tuple(old[c] for c in cols) + (r['row_id'],))
+
+
 def undo(con, batch_id, drug_id=None):
     """Delete every row a batch (or one Drug of it) inserted, newest first, in one transaction. Returns rows deleted."""
     rows = query(con, 'SELECT undone_at FROM ai_import_batch WHERE id = %s', [batch_id])
@@ -674,6 +967,7 @@ def undo(con, batch_id, drug_id=None):
                 raise ImportError_('batch %d lists unexpected table %s' % (batch_id, r['table_name']))
             with con.cursor() as cur:
                 deleted += cur.execute('DELETE FROM `%s` WHERE id = %%s' % r['table_name'], (r['row_id'],))
+        restore_replaced(con, batch_id, drug_id)
         only = php.intval(drug_id)
         query(con, 'UPDATE ai_import_drug SET undone_at = NOW() WHERE batch_id = %s AND undone_at IS NULL AND (%s = 0 OR drug_id = %s)',
               [batch_id, only, only])

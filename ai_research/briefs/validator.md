@@ -20,7 +20,7 @@ The task message gives a claims file (written by `tools/ai/list_claims.py`) and 
 ]}
 ```
 
-`text` is what the claim says. A note's claim (`...notes[0]`) is the note's text; judge it together with its row (the claim above it), which gives the context.
+`text` is what the claim says. A section row's claim also has `core`: the fields a source must support for the row to stay (decision record 0002, E5; see `partly_supported`). A note's claim (`...notes[0]`) is the note's text; judge it together with its row (the claim above it), which gives the context.
 
 ## Verdicts
 
@@ -29,6 +29,11 @@ For **every source of every claim**, one verdict:
 - `supported`: the page you opened states this claim: the same compound, part, activity, value, name or status. Numbers (amounts, doses, percentages) must match what the page says. A claim more specific or stronger than the page (a dose the page does not give, "proven" where the page says "traditionally used", a species where the page speaks of the genus) is **not** supported.
 - `unsupported`: the page opened but does not state the claim, states something different, or contradicts it. Also unsupported: a claim labelled `"evidence": "evidence-based"` whose source only reports a traditional, folk or classical use (that claim must be `traditional-use`).
 - `unreachable`: you could not read the page's content: error page, 404, timeout, login or paywall without the relevant text, a cookie wall or captcha.
+- `partly_supported` (decision record 0002, E5): the page supports the claim's core but not one detail. Only what you name is removed, so name it exactly:
+  - on a **section row** (a claim with `core`): the page states every field listed in `core`, and you list the other fields it does not support in `"unsupported_fields"` (field names as in the claim text, e.g. `["content_specification"]`). If a `core` field is not supported, the verdict is `unsupported`, never partly. Example: the page gives the oil and its 10 mL twice-daily dose but not "from ripe kernels": `partly_supported`, `"unsupported_fields": ["content_specification"]`.
+  - on a **note**: you list, in `"unsupported_phrases"`, each sentence or phrase the page does not support, **copied exactly** from the claim text as it appears in the note. The rest must be supported. A phrase that is not in the note word for word makes the verdict count as unsupported.
+  - Never on a name or the Drug's own fields: those are supported or not.
+  When several sources are cited, judge each on its own: what no source supports is removed, what one source supports stays.
 
 Reading pages:
 
@@ -50,7 +55,9 @@ One supported source is enough for every claim, doses, pharmacovigilance and leg
 
 Reading articles: the PubMed connector (`mcp__claude_ai_PubMed__get_article_metadata`, `get_full_text_article`, `convert_article_ids`, `lookup_article_by_citation`) reads abstracts and open-access full text without captchas; use it for any PubMed or PMC source before the web pages. Judge the cited article itself, not a different one the connector suggests.
 
-- Evidence level and system (ticket 20): a medical use's first source label starts with its evidence level ("RCT · ...", "SR/MA · ...", "Cohort · ...", "Case report · ...", "Classical · Ayurveda · ..."). That source is supported only if the study is of that kind (a label "RCT" on an animal study or a review is `unsupported`, "level does not match: ...") and, for a classical row, the book is of that system.
+- Evidence level and system (ticket 20): a medical use's first source label starts with its evidence level ("RCT · ...", "SR/MA · ...", "Non-randomised trial · ..." (a human study without randomisation, e.g. single-arm, decision record 0002, E10; a randomised open-label trial is "RCT"), "Cohort · ...", "Case report · ...", "Classical · Ayurveda · ..."). That source is supported only if the study is of that kind (a label "RCT" on an animal study, a review or a study without randomisation is `unsupported`, "level does not match: ...") and, for a classical row, the book is of that system.
+- This herb (decision record 0002, E7): a source whose finding is about an isolated compound given on its own (e.g. RA-700, a peptide isolated from Rubia, injected in cancer patients) or about another species supports a medical use, pharmacokinetics, pharmacodynamics or pharmacovigilance claim only if the claim is about that compound measured after the crude drug or its extract was given; otherwise it is `unsupported` ("isolated compound, not the crude drug"). In natural contents and experimental pharmacology such a finding is supported only if the note says "isolated compound, not the crude drug".
+- Dosage forms vs foods (decision record 0002, E9): a food product (milk, flour, butter, flakes, roasted nuts) is not a dosage form: a `dosage_forms[i]` row describing one is `unsupported` ("a food product: food_forms").
 - Whole drug or phytochemical: a pharmacokinetics, pharmacodynamics or pharmacovigilance note starts with "Whole drug:" or "<phytochemical>:"; it is supported only if the source's finding is about that (an extract's finding written as "Cyperene: ..." is `unsupported`).
 - Drug and food interactions (decision record 0001, D1): a note **without** the label "Possible interaction, based on animal/lab study only" is supported only if the source states the interaction at the claim's level from human data ("may interact with anticoagulants"); if the source's interaction rests on animal or lab data, the note is `unsupported` ("animal/lab data: label missing"). A note **with** that exact label is supported if the source reports, for this Drug (or the named phytochemical), the animal or lab finding the note gives as its mechanism (e.g. antiplatelet effect, AChE inhibition, anticholinergic activity), and that finding is one the named drug class could plausibly add to or oppose (antiplatelet effect and anticoagulants: yes; AChE inhibition and anticholinergic drugs: yes). The source need not state the interaction itself; that is the exception D1 allows. It is `unsupported` if the source does not report that finding for this Drug, if the mechanism is the researcher's own ("mechanism not in the source"), or if the finding is human data (the label would then be wrong).
 - Pharmacovigilance: an animal finding must be worded as animal data. Pregnancy and breast-feeding (headings 7 and 8, decision record 0001, D2): a row there is supported only if the source states a pregnancy or breast-feeding category or safety statement for this Drug, in those words ("Caution", "Possibly safe", "not recommended in pregnancy"). Any other text under 7 or 8 (an animal finding, a general warning, a category the source does not state) is `unsupported` ("no category stated by the source").
@@ -64,6 +71,10 @@ Product pages (decision record 0001, D6): a company or shop page supports a `dos
 
 Dosage forms (`dosage_forms[i]`): a form the Drug is used in (powder, decoction, capsule/tablet, oil, syrup, tincture), stated by the source for this Drug. An extract made for a study ("70% methanol extract") is not a dosage form: a source that only describes such an extract is `unsupported` ("a study extract, not a dosage form").
 
+## Second look (decision record 0002, E5)
+
+When the task says **second look**, the claims file lists only notes you (or a first pass) judged `unsupported` as a whole although they have several sentences. Open each source again and judge **sentence by sentence**: if any sentence is supported, the verdict is `partly_supported` with every unsupported sentence in `unsupported_phrases`, copied exactly; only if no sentence is supported does `unsupported` stand. Example: a clinical note whose trial result the source states, plus one sentence of your own reasoning the source does not state, is `partly_supported` with that sentence listed.
+
 ## Output
 
 Write exactly one file, at the path given in the task: `ai_research/out/verdicts/<name>.json`
@@ -71,7 +82,10 @@ Write exactly one file, at the path given in the task: `ai_research/out/verdicts
 ```json
 {"file": "vitex-negundo.json", "verdicts": [
   {"path": "natural_content[3]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9370779/",
-   "verdict": "supported", "reason": "Table 2 lists negundoside from the leaves"}
+   "verdict": "supported", "reason": "Table 2 lists negundoside from the leaves"},
+  {"path": "dosage_forms[0]", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/",
+   "verdict": "partly_supported", "unsupported_fields": ["content_specification"],
+   "reason": "Section 5.1 gives almond oil 10 mL twice daily; it does not say the oil is from ripe kernels"}
 ]}
 ```
 

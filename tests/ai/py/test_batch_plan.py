@@ -90,7 +90,11 @@ def test_a_good_list(root):
     assert by['rubia-cordifolia']['task'] == 'Manjista | Rubia cordifolia'
     assert by['rubia-cordifolia']['existing'] == {
         'id': 1, 'drug_name': 'Manjista', 'empty_sections': ['description', 'parts_used'], 'empty_languages': ['2'],
-        'empty_headings': {'pharmacodynamics': [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12]}}
+        'empty_headings': {'pharmacodynamics': [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12]},
+        # decision record 0002 (E2, E4): an older state entry has no admin keys
+        'admin_keys': [], 'admin_names': [], 'admin_phyto_count': 0}
+    # decision record 0002, E8: no reference page in ai_research/reference/ for this test list
+    assert by['phyllanthus-emblica']['reference'] is None
     # a state entry without filled_headings (older export) lists no empty headings
     assert by['withania-somnifera']['existing']['empty_headings'] == []
     assert by['phyllanthus-emblica']['existing'] is None
@@ -100,7 +104,16 @@ def test_a_good_list(root):
         'verdicts': root + '/verdicts/phyllanthus-emblica.json',
         'validated': root + '/validated/phyllanthus-emblica.json',
         'claims_retry': root + '/claims/phyllanthus-emblica.retry.json',
-        'verdicts_retry': root + '/verdicts/phyllanthus-emblica.retry.json'}
+        'verdicts_retry': root + '/verdicts/phyllanthus-emblica.retry.json',
+        # decision record 0002: the second look (E5) and the Admin check (E11)
+        'claims_recheck': root + '/claims/phyllanthus-emblica.recheck.json',
+        'verdicts_recheck': root + '/verdicts/phyllanthus-emblica.recheck.json',
+        'admin_claims': root + '/claims/phyllanthus-emblica.admin.json',
+        'admin_verdicts': root + '/verdicts/phyllanthus-emblica.admin.json',
+        'admin_actions': root + '/validated/phyllanthus-emblica.admin.json'}
+    assert by['phyllanthus-emblica']['recheck_done'] is False
+    assert by['phyllanthus-emblica']['admin_done'] is True, 'a new Drug has no Admin check'
+    assert by['rubia-cordifolia']['admin_done'] is False, 'an existing Drug needs its Admin check'
     assert p['summary'] == {'done': 1, 'apply': 1, 'validate': 1, 'research': 2}
     # a validated Drug carries its report summary (for the batch summary)
     assert by['withania-somnifera']['report'] == {'claims': 84, 'kept': 64, 'blanked': 20}

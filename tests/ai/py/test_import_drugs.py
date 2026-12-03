@@ -18,6 +18,7 @@ import tempfile
 
 import pytest
 
+from drugai import admin_rows
 from drugai import db
 from drugai.export import SECTIONS as DRUG_SECTIONS
 from fixtures import DEMO, allowlisted, manjista_as, run_script
@@ -322,7 +323,7 @@ def test_failure_mid_drug(ctx, cleanup, ck):
     d = cleanup.fixture_dir({
         'a-testia-goodii.json': manjista_as('Testgood', 'Testia goodii'),
         'b-testia-brokenii.json': bad,
-        'c-manjista.json': ctx.manjista,                # the demo's own Manjista: nothing left to fill
+        'c-manjista.json': ctx.manjista,                # the demo's own Manjista: only its demo placeholders go (0002, E1)
         'd-not-json.json': '{ broken',                  # not JSON at all
     })
     code, out, batch = cleanup.run([d])
@@ -332,7 +333,7 @@ def test_failure_mid_drug(ctx, cleanup, ck):
     ck.same('outcome per file', [
         {'file': 'a-testia-goodii.json', 'outcome': 'imported'},
         {'file': 'b-testia-brokenii.json', 'outcome': 'failed'},
-        {'file': 'c-manjista.json', 'outcome': 'skipped-complete'},
+        {'file': 'c-manjista.json', 'outcome': 'filled'},
         {'file': 'd-not-json.json', 'outcome': 'invalid'},
     ], ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch]))
     ck.check('report names the failure', 'b-testia-brokenii.json' in out and re.search(r'^failed \(1\)', out, re.M) is not None, out)
@@ -360,7 +361,7 @@ def test_identity(ctx, cleanup, ck):
         'f-alias.json': alias,
     }
     expected_outcomes = {
-        'a-manjista.json': 'skipped-complete',
+        'a-manjista.json': 'filled',   # decision record 0002, E1: its demo placeholders are replaced
         'b-dup-a.json': 'imported',
         'c-dup-b.json': 'skipped-existing',
         'd-synonym.json': 'maybe-duplicate',
@@ -375,7 +376,7 @@ def test_identity(ctx, cleanup, ck):
     outcomes = {r['file']: r['outcome'] for r in ctx.rows('SELECT file, outcome FROM ai_import_drug WHERE batch_id = %s ORDER BY id', [batch])}
     ck.same('outcome per file: exact match skipped, synonym/common-name matches held back', expected_outcomes, outcomes)
     ck.same('only one new Drug written', 1, len(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name LIKE %s', ['%(Testia %'])))
-    for heading in ('skipped-complete (1)', 'skipped-existing (1)', 'maybe-duplicate (3)', 'imported (1)'):
+    for heading in ('filled (1)', 'skipped-existing (1)', 'maybe-duplicate (3)', 'imported (1)'):
         ck.check('dry run and real run agree: %s' % heading,
                  '\n%s\n' % heading in dry_out and '\n%s\n' % heading in out, dry_out + '\n----\n' + out)
     import_cli(['--undo', batch])
@@ -668,19 +669,27 @@ def test_orphan_name(ctx, cleanup, ck):
     ck.done()
 
 
-# ---- fill mode: a full Manjista file onto the demo's (complete) Manjista changes nothing ----
+# ---- fill mode: a full Manjista file onto the demo's Manjista: only its demo placeholders go ----
 
 def test_fill_complete_manjista(ctx, cleanup, ck):
+    """Decision record 0002: the demo Manjista's placeholders ("Demo disease B", "Placeholder mechanism of action
+    (demo).", an example.invalid link ...) are removed (E1); every row of the file is a duplicate of an admin row, so
+    nothing is added (E2); undo puts the placeholders back exactly."""
     fill = allowlisted(load_manjista())
-    fill['medical_uses'][0]['efficacy'] = ['Very strong']   # Manjista has medical uses: never written, so never checked
+    fill['medical_uses'][0]['efficacy'] = ['Very strong']   # a duplicate of an admin row: never written, so never checked
     manjista_before = export_drug(1)
+    assert admin_rows.placeholders(manjista_before), 'the demo Manjista has its placeholders'
     d = cleanup.fixture_dir({'rubia-cordifolia.json': fill})
     code, out, batch = cleanup.run([d])
-    ck.same('Manjista file onto the complete Manjista: nothing to fill', ['skipped-complete'],
+    ck.same('Manjista file onto Manjista: its placeholders are replaced', ['filled'],
             col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch]), 'outcome'))
-    ck.same('Manjista unchanged', manjista_before, export_drug(1))
-    ck.same('nothing written', [], changed_tables(ctx.start, ctx.snapshot()))
-    import_cli(['--undo', batch])   # close the (empty) batch
+    ck.check('the report lists the placeholders and the admin fixes',
+             'Demo placeholders replaced' in out and 'Admin fixes' in out and 'Demo disease B' in out, out)
+    ck.same('Manjista without its placeholders, nothing else changed', admin_rows.without_placeholders(manjista_before),
+            export_drug(1))
+    import_cli(['--undo', batch])
+    ck.same('undo puts every placeholder back', manjista_before, export_drug(1))
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
     ck.done()
 
 
@@ -693,7 +702,7 @@ def test_fill_missing_section(ctx, cleanup, ck):
     for lang in list(fill['names']):
         fill['names'][lang] = []            # names are covered by the stub test below
     for key in DRUG_SECTIONS:
-        if key != 'natural_content':        # Neem already has natural content: never written
+        if key != 'natural_content':        # Neem already has natural content: only rows it lacks are added (0002, E2)
             fill[key] = []
     fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'evidence': '', 'sources': [],   # export carries evidence for medical uses only
                                       'notes': [{'heading': 'Trial', 'html': '<p>Test trial.</p>', 'photo': '', 'photo_tag': '', 'evidence': '',
@@ -704,16 +713,25 @@ def test_fill_missing_section(ctx, cleanup, ck):
     ck.same('file onto an existing Drug: filled', ['filled'], col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch]), 'outcome'))
     neem_after = export_drug(4)
     for key, value in neem_before.items():
-        if key != 'clinical_pharmacology':
+        if key not in ('clinical_pharmacology', 'natural_content'):
             ck.same("fill keeps Neem's %s as it was" % key, value, neem_after[key])
-    ck.same('fill adds only the section Neem lacked', fill['clinical_pharmacology'], neem_after['clinical_pharmacology'])
-    ck.same('fill touches only the new rows, their notes and the log', ['drug___clinical_pharmacology', 'logs', 'notes'],
+    # Neem's natural content is two demo placeholders ("Demo alkaloid compound"): replaced by the file's rows (0002, E1)
+    admin_nc = admin_rows.without_placeholders(neem_before)['natural_content']
+    ck.same("Neem's real natural content rows (none: only placeholders) stay first and unchanged (0002, E2)", admin_nc,
+            neem_after['natural_content'][:len(admin_nc)])
+    ck.same('no placeholder is left', [], admin_rows.placeholders(neem_after))
+    added = [r['phyto_chemical'] for r in neem_after['natural_content'][len(admin_nc):]]
+    ck.same("the file's natural content rows are added", [r['phyto_chemical'] for r in admin_rows.without_placeholders(fill)['natural_content']],
+            added)
+    ck.same('fill adds the section Neem lacked', fill['clinical_pharmacology'], neem_after['clinical_pharmacology'])
+    ck.same('fill touches only the new rows, the replaced placeholders, their notes and the log',
+            ['drug___clinical_pharmacology', 'drug___natural_content', 'logs', 'notes'],
             changed_tables(ctx.start, ctx.snapshot()))
     clinical_id = int(ctx.rows('SELECT id FROM drug___clinical_pharmacology WHERE single_drug_id = %s', [4])[0]['id'])
-    nc_admin_id = int(ctx.rows('SELECT id FROM drug___natural_content WHERE single_drug_id = %s ORDER BY id', [4])[0]['id'])
+    # an admin edit elsewhere on the Drug: a description note
     admin_on_old = cleanup.admin_row('notes', ctx.execute(
         'INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES (%s, %s, %s, %s, %s)',
-        ['admin', '<p>x</p>', 'drug___natural_content', nc_admin_id, 'NATURAL CONTENT']))
+        ['admin', '<p>x</p>', 'drug___single_drug', 4, 'SINGLE DRUG NOTES']))
     admin_on_new = cleanup.admin_row('notes', ctx.execute(
         'INSERT INTO notes (heading, notes, ref_tableName, ref_id, context) VALUES (%s, %s, %s, %s, %s)',
         ['admin', '<p>x</p>', 'drug___clinical_pharmacology', clinical_id, 'CLINICAL PHARMACOLOGY']))
@@ -742,11 +760,12 @@ def test_fill_stub(ctx, cleanup, ck):
             ctx.rows('SELECT outcome, drug_id FROM ai_import_drug WHERE batch_id = %s', [batch]))
     ck.same('stub Drug row (name, family, origin, icon) unchanged', ash_row_before, ctx.rows(stub_sql, [3]))
     ash_after = export_drug(3)
+    real_before = admin_rows.without_placeholders(ash_before)   # Tulsi's demo placeholders count as empty (0002, E1)
     for key in DRUG_SECTIONS:
-        if ash_before[key]:
-            ck.same('stub: filled section %s left as it was' % key, ash_before[key], ash_after[key])
+        if real_before[key]:
+            ck.same('stub: filled section %s left as it was' % key, real_before[key], ash_after[key][:len(real_before[key])])
         else:
-            ck.same('stub: empty section %s filled from the file' % key, ash[key], ash_after[key])
+            ck.same('stub: empty (or placeholder-only) section %s filled from the file' % key, ash[key], ash_after[key])
     ck.same('stub: scientific name unchanged', ['Ocimum tenuiflorum'], [ash_after['drug']['scientific_name']] + list(ash_after['drug']['synonyms']))
     ck.same('stub: empty languages filled (common name first, Sanskrit from the file)',
             [['Tulsi'], col(ash['names']['2'], 'value')],
@@ -820,9 +839,37 @@ def test_safety(ctx, cleanup, ck):
     ck.same('undo after the safety batch restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
     ck.done()
 
+# ---- decision record 0002, E11: the Admin check's actions, applied and undone -------------------
+
+def test_admin_check_actions(ctx, cleanup, ck):
+    fill = allowlisted(load_manjista())
+    fill['lab_values'] = []   # else the AI copy of the removed lab row would take its place (E11: no longer a duplicate)
+    before = export_drug(1)
+    lab = ctx.rows('SELECT id FROM drug___lab_values WHERE single_drug_id = 1 ORDER BY id')[0]['id']
+    dose = ctx.rows('SELECT id FROM drug___dosage_form WHERE single_drug_id = 1 ORDER BY id')[0]['id']
+    other = ctx.rows('SELECT id FROM drug___natural_content WHERE single_drug_id <> 1 ORDER BY id LIMIT 1')[0]['id']
+    actions = {'file': 'rubia-cordifolia.json', 'drug_id': 1, 'actions': [
+        {'path': 'lab_values[0]', 'table': 'drug___lab_values', 'id': lab, 'do': 'delete', 'reason': 'test: unsupported'},
+        {'path': 'dosage_forms[0]', 'table': 'drug___dosage_form', 'id': dose, 'do': 'blank', 'columns': ['dosage'],
+         'reason': 'test: dose unsupported'},
+        {'path': 'natural_content[9]', 'table': 'drug___natural_content', 'id': other, 'do': 'delete', 'reason': 'another Drug'}],
+        'no_source': [{'path': 'medical_uses[0]', 'text': 'Improve skin colour', 'reason': 'nothing found'}]}
+    d = cleanup.fixture_dir({'rubia-cordifolia.json': fill, 'rubia-cordifolia.admin.json': actions})
+    code, out, batch = cleanup.run([d])
+    after = export_drug(1)
+    ck.check('report lists the removed rows and the rows with no source found',
+             'Admin check: admin rows removed' in out and 'no source found' in out and 'Improve skin colour' in out, out)
+    ck.same('the unsupported lab row is removed', len(before['lab_values']) - 1, len(after['lab_values']))
+    ck.same('the unsupported dose is blanked, the row stays', '', after['dosage_forms'][0]['dosage'])
+    ck.same("an action on another Drug's row is ignored", 1, len(ctx.rows('SELECT id FROM drug___natural_content WHERE id = %s', [other])))
+    import_cli(['--undo', batch])
+    ck.same('undo restores the admin rows exactly', before, export_drug(1))
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
 
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column)
-    assert TOTAL['checks'] == 171, 'expected 171 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 181, 'expected 181 checks; this run made %d' % TOTAL['checks']

@@ -321,8 +321,13 @@ def section_status(doc):
 
 
 def state_entry(drug_id, drug_name, doc, schema_errors):
-    """One Drug's entry in demo_drugs_state.json (names stays an object with keys "0".."6")."""
-    status = section_status(doc)
+    """One Drug's entry in demo_drugs_state.json (names stays an object with keys "0".."6").
+    Decision record 0002: demo placeholders count as empty (E1); the admin rows' keys of the list sections the AI
+    may add to (E2) and the admin's Major Phyto Chemical count (E4) go with it."""
+    from . import admin_rows
+    real = admin_rows.without_placeholders(doc)
+    status = section_status(real)
+    sections, names = admin_rows.admin_keys(doc)
     return {
         'id': php.intval(drug_id),
         'drug_name': s(drug_name),
@@ -330,6 +335,10 @@ def state_entry(drug_id, drug_name, doc, schema_errors):
         'names': php.PhpObject(status['names']),
         'sections': status['sections'],
         'empty_sections': [k for k, v in status['sections'].items() if v == 'empty'],
-        'filled_headings': filled_headings(doc),
+        'filled_headings': filled_headings(real),
+        'placeholders': admin_rows.placeholders(doc),
+        'admin_keys': php.PhpObject(sections),
+        'admin_names': php.PhpObject(names),
+        'admin_phyto_count': admin_rows.phyto_count(doc),
         'schema_errors': schema_errors,
     }

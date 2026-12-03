@@ -4,6 +4,7 @@
 --   ai_import_batch                  one row per real import run (undone_at set by --undo)
 --   ai_import_drug                   outcome of each Drug JSON file in a batch (undone_at set by --undo ... --drug)
 --   ai_import_row                    every row a batch inserted; --undo deletes exactly these
+--   ai_import_replaced               every demo placeholder a batch removed (decision record 0002); --undo restores them
 --
 -- Safe to run more than once: adds only what is missing, never drops or changes data.
 -- Run by setup.ps1 after seed.sql. To patch an existing demo database without resetting it:
@@ -64,3 +65,17 @@ DEALLOCATE PREPARE ai_stmt;
 
 -- outcome values grow with the importer; MODIFY to the full list is a no-op when it is already current
 ALTER TABLE ai_import_drug MODIFY outcome ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed') NOT NULL;
+
+-- decision record 0002, E1: a demo placeholder the importer deleted (a row or note) or blanked (a cell or link) on an
+-- existing Drug; --undo puts it back exactly (old_row: the deleted row, or the changed columns' old values, as JSON)
+CREATE TABLE IF NOT EXISTS ai_import_replaced (
+  id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  batch_id   INT UNSIGNED NOT NULL,
+  drug_id    INT UNSIGNED NOT NULL,
+  table_name VARCHAR(64) NOT NULL,
+  row_id     INT UNSIGNED NOT NULL,
+  action     ENUM('deleted','updated') NOT NULL,
+  old_row    LONGTEXT NOT NULL,
+  PRIMARY KEY (id),
+  KEY idx_ai_import_replaced_batch (batch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

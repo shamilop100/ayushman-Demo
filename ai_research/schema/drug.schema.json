@@ -87,7 +87,7 @@
     },
 
     "medical_uses": {
-      "description": "drug___medical_uses. sources[0] maps to the referene column (\"Label (url)\", or whichever of the two it has); its label starts with the evidence level and \" · \" (SR/MA, RCT, Cohort, Case report; a classical indication: \"Classical · <Ayurveda|Siddha|Unani|Homeopathy> · \"; ticket 20); efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
+      "description": "drug___medical_uses. sources[0] maps to the referene column (\"Label (url)\", or whichever of the two it has); its label starts with the evidence level and \" · \" (SR/MA, RCT, Non-randomised trial, Cohort, Case report; decision record 0002, E10; a classical indication: \"Classical · <Ayurveda|Siddha|Unani|Homeopathy> · \"; ticket 20); efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
       "type": "array",
       "items": {
         "type": "object",
@@ -259,14 +259,30 @@
     },
 
     "searched": {
-      "description": "Optional; research only, never imported. One line per research target left empty (parts_used, basic_pharmacology, lab_values, important_formulations, dosage_forms, pharmacovigilance, pharmacodynamics, food_forms, clinical_pharmacology, and the pregnancy_category and breast_feeding_category headings): what was searched and why nothing qualified. check_research.py fails an empty target without one; apply_validation.py adds one for a target the validation emptied.",
+      "description": "Optional; research only, never imported. One line per research target left empty (decision record 0002, E6.4: every section; in a fixed-heading section that has rows, every empty heading, named \"<section>.<index>\", e.g. \"pharmacokinetics.1\"; pregnancy_category and breast_feeding_category for pharmacovigilance 7 and 8): what was searched and why nothing qualified. check_research.py fails an empty target without one; apply_validation.py adds one for a target the validation emptied.",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["section", "note"],
         "properties": {
-          "section": {"enum": ["parts_used", "basic_pharmacology", "lab_values", "important_formulations", "dosage_forms", "pharmacovigilance", "pharmacodynamics", "food_forms", "clinical_pharmacology", "pregnancy_category", "breast_feeding_category"]},
+          "section": {"enum": ["description", "parts_used", "natural_content", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status", "pregnancy_category", "breast_feeding_category", "basic_pharmacology.0", "basic_pharmacology.1", "basic_pharmacology.2", "basic_pharmacology.3", "pharmacokinetics.0", "pharmacokinetics.1", "pharmacokinetics.2", "pharmacokinetics.3", "pharmacokinetics.4", "pharmacokinetics.5", "pharmacokinetics.6", "pharmacokinetics.7", "pharmacokinetics.8", "pharmacokinetics.9", "pharmacodynamics.0", "pharmacodynamics.1", "pharmacodynamics.2", "pharmacodynamics.3", "pharmacodynamics.4", "pharmacodynamics.5", "pharmacodynamics.6", "pharmacodynamics.7", "pharmacodynamics.8", "pharmacodynamics.9", "pharmacodynamics.10", "pharmacodynamics.11", "pharmacodynamics.12", "pharmacovigilance.0", "pharmacovigilance.1", "pharmacovigilance.2", "pharmacovigilance.3", "pharmacovigilance.4", "pharmacovigilance.5", "pharmacovigilance.6", "pharmacovigilance.7", "pharmacovigilance.8", "pharmacovigilance.9"]},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "leads": {
+      "description": "Optional; research only, never imported (decision record 0002, E8). When ai_research/reference/<slug>.pdf exists: one entry per item of the reference page (a compound, use, dosage form, name ...). Each ends as a row of this file (outcome row; path = its claim path, e.g. natural_content[3] or names.3[0]) or as a search that found nothing allowed (outcome searched; note = what was searched). Nothing is copied from the reference.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "section", "outcome"],
+        "properties": {
+          "item": {"type": "string"},
+          "section": {"type": "string"},
+          "outcome": {"enum": ["row", "searched"]},
+          "path": {"type": "string"},
           "note": {"type": "string"}
         }
       }

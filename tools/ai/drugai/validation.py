@@ -8,13 +8,33 @@
 import copy
 import re
 
+import regex
+
 from . import php
 from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
-from .export import PHARMACOVIGILANCE_HEADINGS, SECTIONS
+from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS
 from .export import has_heading
-from .research import HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE, evidence_level
+from .research import HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE, evidence_level, heading_target
 
-VERDICTS = ('supported', 'unsupported', 'unreachable')
+VERDICTS = ('supported', 'partly_supported', 'unsupported', 'unreachable')
+
+# Decision record 0002, E5: the validator blanks only what a source does not support. A row's core must be supported
+# (a source that does not support it is "unsupported"); any other text field it may list as unsupported_fields
+# ("partly_supported"), and in a note the phrases it does not support (unsupported_phrases, copied exactly).
+CORE = {
+    'parts_used': ('part',),
+    'natural_content': ('type', 'phyto_chemical', 'parts_used'),
+    'medical_uses': ('medical_use_type', 'type', 'diseases'),
+    'dosage_forms': ('dosage_form',),
+    'food_forms': ('food_form_used', 'name_of_product'),
+    'important_formulations': ('formulation', 'system_of_medicine'),
+    'lab_values': ('type', 'test_for', 'test_name', 'reference_value'),
+    'legal_status': ('authority', 'legal_status'),
+}
+HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')
+# a dosage form keeps its dose or its route: with both blanked the row goes
+CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
+NOT_JUDGED = ('brand_name', 'company')  # D6: fixed values, never judged
 
 LANGUAGES = {'0': 'Common (English)', '2': 'Sanskrit', '3': 'Hindi', '4': 'Urdu', '5': 'Tamil', '6': 'Malayalam'}
 
@@ -66,12 +86,25 @@ def claim_role(path):
     return False
 
 
+def core_fields(key):
+    return CORE.get(key, HEADING_CORE)
+
+
+def row_core(key, row):
+    """The core fields of a row (E5) that hold something: a source must support all of them."""
+    return [f for f in core_fields(key) if f in row and php.trim(php.strval(row[f])) != '']
+
+
 def claims(doc):
-    """Every claim of a Drug JSON document, in document order: {path, text, evidence, sources}."""
+    """Every claim of a Drug JSON document, in document order: {path, text, evidence, sources}; a section row's
+    claim also lists its core fields (decision record 0002, E5)."""
     out = []
 
-    def add(path, text, evidence, sources):
-        out.append({'path': path, 'text': text, 'evidence': evidence, 'sources': php.values(sources)})
+    def add(path, text, evidence, sources, core=None):
+        c = {'path': path, 'text': text, 'evidence': evidence, 'sources': php.values(sources)}
+        if core is not None:
+            c['core'] = core
+        out.append(c)
     d = doc['drug']
     # the Drug's own fields are two claims on the same sources: a page often states the name but not the family
     add('drug', 'scientific name: %s; common name: %s; synonyms: %s; origin: %s' % (
@@ -88,7 +121,7 @@ def claims(doc):
             if key in NOTE_SECTIONS:
                 add('%s[%d]' % (key, r), '%s: %s' % (key, note_text(row)), row['evidence'], row['sources'])
                 continue
-            add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], row['sources'])
+            add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], row['sources'], row_core(key, row))
             for notes_key in ('notes', 'additional_notes'):
                 for i, nt in enumerate(php.values(row.get(notes_key) or [])):
                     add('%s[%d].%s[%d]' % (key, r, notes_key, i), note_text(nt),
@@ -96,10 +129,128 @@ def claims(doc):
     return out
 
 
+_SENTENCE_END = regex.compile(r'[.!?](?=\s+\p{Lu}|\s*$)')
+
+
+def is_note_path(path):
+    """A note's claim: "<section>[r].notes[i]" / ".additional_notes[i]", or a row of a note section (description ...)."""
+    m = _ROW_PATH.match(path)
+    return bool(_NOTE_PATH.match(path)) or bool(m and m.group(1) in NOTE_SECTIONS)
+
+
+def recheck_claims(all_claims, verdicts):
+    """Decision record 0002, E5 second look: the note claims of more than one sentence that no source supported, even in
+    part (a later verdict for the same claim and source wins, as in apply())."""
+    final = {}
+    for v in php.values(verdicts):
+        if isinstance(v, dict) and v.get('path') is not None:
+            final[(php.strval(v['path']), php.strval(v.get('source')))] = php.strval(v.get('verdict'))
+    out = []
+    for c in all_claims:
+        if not is_note_path(c['path']) or len(_SENTENCE_END.findall(c['text'])) < 2:
+            continue
+        judged = [final.get((c['path'], source_key(s))) for s in c['sources']]
+        if judged and not any(j in ('supported', 'partly_supported') for j in judged):
+            out.append(c)
+    return out
+
+
+_LEAD_ROW = re.compile(r'^(names\.\d|[a-z_]+)\[(\d+)\]$', re.ASCII)
+
+
+def _row_identity(key, row):
+    """What identifies a row across validation: its core fields (E5 keeps them), or a name's value."""
+    if key.startswith('names.'):
+        return php.strval(row.get('value'))
+    return tuple(php.strval(row.get(f)) for f in core_fields(key) if f in row) or php.json_encode(row.get('notes'))
+
+
+def remap_leads(researched, validated):
+    """Decision record 0002, E8: a lead that names a row of the research file names the same row of the validated
+    file; a lead whose row validation removed becomes a searched lead saying so."""
+    out = []
+    for lead in php.values(researched.get('leads') or []):
+        lead = dict(lead)
+        m = _LEAD_ROW.match(php.strval(lead.get('path'))) if lead.get('outcome') == 'row' else None
+        if m:
+            key, i = m.group(1), int(m.group(2))
+            before = php.values(researched['names'][key[6:]]) if key.startswith('names.') else php.values(researched.get(key) or [])
+            after = php.values(validated['names'][key[6:]]) if key.startswith('names.') else php.values(validated.get(key) or [])
+            new = None
+            if i < len(before):
+                wanted = _row_identity(key, before[i])
+                new = next((j for j, row in enumerate(after) if _row_identity(key, row) == wanted), None)
+            if new is None:
+                lead = {k: v for k, v in lead.items() if k != 'path'}
+                lead['outcome'] = 'searched'
+                lead['note'] = 'Researched as %s[%d], but validation removed it (no supported source); see the report.' % (key, i)
+            else:
+                lead['path'] = '%s[%d]' % (key, new)
+        out.append(lead)
+    return out
+
+
+def tidy_punctuation(html):
+    """After phrases were cut out of a note (E5): no stray "(, ", ", )", "( )", ";.", ",," or doubled spaces."""
+    for _ in range(3):
+        html = regex.sub(r'[ \t]{2,}', ' ', html)
+        html = regex.sub(r'\s+([.,;:)\]])', r'\1', html)            # "word ." -> "word."
+        html = regex.sub(r'([(\[])\s*[,;:]\s*', r'\1', html)        # "(, almond" -> "(almond"
+        html = regex.sub(r'\s*[,;:]\s*([)\]])', r'\1', html)        # "oil, )" -> "oil)"
+        html = regex.sub(r'\(\s*\)|\[\s*\]', '', html)              # "( )" -> ""
+        html = regex.sub(r'[,;:]+\s*([.!?])', r'\1', html)          # ";." -> "."
+        html = regex.sub(r'([,;:])\s*[,;:]+', r'\1', html)          # ",," / ", ;" -> ","
+        html = regex.sub(r'(<p>|^)\s*[,;:.]\s*', r'\1', html)       # a paragraph starting with ", "
+        html = regex.sub(r'[,;:]\s*(</p>)', r'.\1', html)           # a paragraph ending with ","
+    return html
+
+
+_ROW_PATH = re.compile(r'^([a-z_]+)\[(\d+)\]$', re.ASCII)
+_NOTE_PATH = re.compile(r'^([a-z_]+)\[(\d+)\]\.(notes|additional_notes)\[(\d+)\]$', re.ASCII)
+
+
+def partly(doc, path, v, entry):
+    """A partly_supported verdict (decision record 0002, E5), checked: on a row it may list only text fields outside the
+    row's core (unsupported_fields); on a note only phrases found in the note (unsupported_phrases). Anything else
+    makes the source unsupported, so nothing is blanked that the rules do not allow."""
+    def unsupported(why):
+        return {'verdict': 'unsupported', 'reason': '%s (partly_supported not applicable: %s)' % (entry['reason'], why)}
+    fields = [php.strval(f) for f in php.values(v.get('unsupported_fields') or []) if isinstance(f, str)]
+    phrases = [php.strval(p) for p in php.values(v.get('unsupported_phrases') or []) if isinstance(p, str) and php.trim(p) != '']
+    m = _ROW_PATH.match(path)
+    if m and m.group(1) in SECTIONS and m.group(1) not in NOTE_SECTIONS:
+        key, r = m.group(1), int(m.group(2))
+        rows = php.values(doc[key])
+        if r >= len(rows) or not fields or phrases:
+            return unsupported('a row lists unsupported_fields only')
+        row = rows[r]
+        for f in fields:
+            if f in core_fields(key) or f in NOT_JUDGED or not isinstance(row.get(f), str):
+                return unsupported('"%s" is part of the row\'s core or not a text field' % f)
+        return dict(entry, fields=fields)
+    note = None
+    if m and m.group(1) in NOTE_SECTIONS:
+        rows = php.values(doc[m.group(1)])
+        note = rows[int(m.group(2))] if int(m.group(2)) < len(rows) else None
+    n = _NOTE_PATH.match(path)
+    if n and n.group(1) in SECTIONS:
+        rows = php.values(doc[n.group(1)])
+        r, i = int(n.group(2)), int(n.group(4))
+        notes = php.values(rows[r].get(n.group(3)) or []) if r < len(rows) else []
+        note = notes[i] if i < len(notes) else None
+    if note is None or fields or not phrases:
+        return unsupported('only a section row (unsupported_fields) or a note (unsupported_phrases) can be partly supported')
+    for p in phrases:
+        if p not in note['html']:
+            return unsupported('the phrase "%s" is not in the note as written' % p)
+    return dict(entry, phrases=phrases)
+
+
 def apply(doc, verdicts, allowlist):
     """Apply verdicts ([{path, source, verdict, reason}]) to a research document.
     Returns (validated document, report)."""
     doc = copy.deepcopy(doc)
+    researched = copy.deepcopy(doc)
     researched_targets = [key for key in TARGETS if php.truthy(doc[key])]
     researched_headings = [t for t, (section, index) in HEADING_TARGETS.items() if has_heading(doc, section, index)]
     all_claims = claims(doc)
@@ -118,11 +269,14 @@ def apply(doc, verdicts, allowlist):
             ignored['%s @ %s' % (path if path != '' else '(no path)', source)] = True
             continue
         valid = v.get('verdict') is not None and php.in_array_strict(v['verdict'], VERDICTS)
-        judged.setdefault(path, {})[source] = {
+        entry = {
             'verdict': v['verdict'] if valid else 'unsupported',
             'reason': (php.strval(v['reason']) if v.get('reason') is not None else '') if valid
             else 'invalid verdict ' + php.json_encode(v.get('verdict'), unescaped_slashes=False, unescaped_unicode=False),
         }
+        if entry['verdict'] == 'partly_supported':
+            entry = partly(doc, path, v, entry)
+        judged.setdefault(path, {})[source] = entry
 
     # per claim: each source's verdict; a source counts only if supported and on the allowlist
     report = {}
@@ -134,8 +288,36 @@ def apply(doc, verdicts, allowlist):
             k = source_key(s)
             j = judged.get(c['path'], {}).get(k, {'verdict': 'unsupported', 'reason': 'no verdict'})
             entry['sources'].append({'source': k, 'verdict': j['verdict'], 'reason': j['reason']})
-            counts.setdefault(c['path'], {})[k] = j['verdict'] == 'supported' and source_counts(s, c['evidence'], allowlist, role)
+            counts.setdefault(c['path'], {})[k] = j['verdict'] in ('supported', 'partly_supported') \
+                and source_counts(s, c['evidence'], allowlist, role)
         report[c['path']] = entry
+
+    def trim(path):
+        """E5: what to blank in a kept claim: (fields, phrases) none of its counting sources supports; nothing when
+        one counting source supports it whole."""
+        verdicts = [judged.get(path, {}).get(k) for k, ok in counts.get(path, {}).items() if ok]
+        if not verdicts or any(j['verdict'] == 'supported' for j in verdicts):
+            return [], []
+        fields = set(verdicts[0].get('fields', []))
+        for j in verdicts[1:]:
+            fields &= set(j.get('fields', []))
+        phrases = [p for p in verdicts[0].get('phrases', [])
+                   if all(any(p in q or q in p for q in j.get('phrases', [])) for j in verdicts[1:])]
+        return sorted(fields), phrases
+
+    def trim_note(nt, path):
+        _, phrases = trim(path)
+        if not phrases:
+            return
+        for p in phrases:
+            nt['html'] = nt['html'].replace(p, '', 1)
+        nt['html'] = tidy_punctuation(nt['html'])
+        if not regex.search(r'\p{L}', php.html_entity_decode(php.strip_tags(nt['html']))):
+            nt['html'] = ''
+            nt['heading'] = ''
+            nt['sources'] = []
+        report[path]['trimmed'] = phrases
+        report[path]['reason'] = 'partly supported: unsupported phrases removed'
 
     def keep(sources, path):
         return [s for s in php.values(sources) if counts.get(path, {}).get(source_key(s))]
@@ -167,7 +349,20 @@ def apply(doc, verdicts, allowlist):
         doc[key] = php.values(doc[key])
         for r, row in enumerate(doc[key]):
             original = copy.deepcopy(row)
-            row['sources'] = keep(original['sources'], '%s[%d]' % (key, r))
+            row_path = '%s[%d]' % (key, r)
+            row['sources'] = keep(original['sources'], row_path)
+            if row['sources'] and key in NOTE_SECTIONS:
+                trim_note(row, row_path)
+            elif row['sources']:
+                fields, _ = trim(row_path)
+                if fields:
+                    for f in fields:
+                        row[f] = ''
+                    report[row_path]['trimmed'] = fields
+                    report[row_path]['reason'] = 'partly supported: %s blanked' % ', '.join(fields)
+                    if key in CORE_ANY and all(php.trim(php.strval(row.get(f))) == '' for f in CORE_ANY[key]):
+                        row['sources'] = []
+                        report[row_path]['reason'] = 'partly supported, but neither %s is supported' % ' nor '.join(CORE_ANY[key])
             notes = 0
             rejected = 0
             for notes_key in ('notes', 'additional_notes'):
@@ -178,6 +373,8 @@ def apply(doc, verdicts, allowlist):
                     path = '%s[%d].%s[%d]' % (key, r, notes_key, i)
                     had_sources = bool(php.values(nt['sources']))
                     nt['sources'] = keep(nt['sources'], path)
+                    if nt['sources']:
+                        trim_note(nt, path)
                     notes += 1
                     if had_sources and not nt['sources']:
                         # the note cited sources and none supports it: its text goes, even if the row's own source would cover it
@@ -193,7 +390,7 @@ def apply(doc, verdicts, allowlist):
     # source, the row goes (a later source is never relabelled)
     for r, row in enumerate(doc['medical_uses']):
         first = php.values(original_sources['medical_uses'][r])[:1]
-        if first and evidence_level(first[0]['label']) != '' and row['sources'] and row['sources'][0] != first[0]:
+        if first and evidence_level(first[0]['label']) != '' and (not row['sources'] or row['sources'][0] != first[0]):
             row['sources'] = []
             for nt in php.values(row['notes']):
                 nt['sources'] = []
@@ -215,15 +412,30 @@ def apply(doc, verdicts, allowlist):
         report['drug']['outcome'] = 'blanked'
         report['drug']['reason'] = 'no supported source: a new Drug will be not-enough-evidence'
     # a research target the validation emptied: say so, so the file still explains every empty target
+    # (decision record 0002, E6.4: also each fixed heading it emptied in a section that keeps other rows)
     emptied = [key for key in researched_targets if not validated[key]]
     emptied += [t for t in researched_headings if not has_heading(validated, *HEADING_TARGETS[t])]
+    for key, spec in HEADING_SECTIONS.items():
+        if not validated[key]:
+            continue
+        for index in range(spec['count']):
+            target = heading_target(key, index)
+            if has_heading(researched, key, index) and not has_heading(validated, key, index) and target not in emptied:
+                emptied.append(target)
     for target in emptied:
         validated['searched'] = php.values(validated.get('searched') or [])
         validated['searched'].append({'section': target, 'note': VALIDATION_EMPTIED_NOTE})
 
-    summary = {'claims': len(report), 'kept': 0, 'blanked': 0, 'supported': 0, 'unsupported': 0, 'unreachable': 0}
+    validated['leads'] = remap_leads(researched, validated)
+    if not validated['leads']:
+        del validated['leads']
+
+    summary = {'claims': len(report), 'kept': 0, 'blanked': 0, 'trimmed': 0, 'supported': 0, 'partly_supported': 0,
+               'unsupported': 0, 'unreachable': 0}
     for entry in report.values():
         summary[entry['outcome']] += 1
+        if entry['outcome'] == 'kept' and entry.get('trimmed'):
+            summary['trimmed'] += 1
         for s in entry['sources']:
             summary[s['verdict']] += 1
     return validated, {'summary': summary, 'claims': list(report.values()), 'ignored_verdicts': list(ignored.keys())}

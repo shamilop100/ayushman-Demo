@@ -411,8 +411,29 @@ def test_state_entry_names_object_empty_sections_listed():
           'empty_sections': ['parts_used', 'natural_content', 'medical_uses_notes', 'experimental_pharmacology',
                              'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics', 'pharmacodynamics'],
           'filled_headings': {'pharmacovigilance': [0]},   # only Side Effects (index 0) has a row
+          # decision record 0002: placeholders (E1), the admin rows' keys and names (E2), the admin's phytochemicals (E4)
+          'placeholders': [],
+          'admin_keys': {'medical_uses': ['1|d'], 'dosage_forms': ['capsule'], 'food_forms': ['t', 'tea'],
+                         'lab_values': ['quantitative microscopy'], 'legal_status': ['iucn'],
+                         'important_formulations': ['manjishthadi kwath']},
+          'admin_names': {'0': ['indian madder', 'madder'], '2': ['manjishtha'], '6': ['manjetti']},
+          'admin_phyto_count': 0,
           'schema_errors': []},
          entry)
+
+
+def test_state_entry_placeholders_count_as_empty():
+    """Decision record 0002, E1: a demo placeholder row is listed and does not make its section filled."""
+    raw = full_raw()
+    doc = export.assemble(raw)
+    doc['natural_content'] = [{'type': 0, 'category': 'Lectin', 'sub_category': '', 'phyto_chemical': 'Demo lectin compound',
+                               'parts_used': 'Root', 'range_of_value': 'Demo value', 'evidence': '', 'sources': [], 'notes': []}]
+    doc['pharmacodynamics'] = [{'heading': '', 'sub_heading': '', 'index_sort': 0, 'evidence': '', 'sources': [],
+                                'notes': [n('', '<p>Placeholder mechanism of action (demo).</p>')]}]
+    entry = export.state_entry(1, 'Manjista', doc, [])
+    assert entry['sections']['natural_content'] == 'empty' and 'natural_content' in entry['empty_sections']
+    assert entry['sections']['pharmacodynamics'] == 'empty' and 'pharmacodynamics' not in entry['filled_headings']
+    assert [p['path'] for p in entry['placeholders']] == ['natural_content[0]', 'pharmacodynamics[0]']
 
 
 def test_state_entry_names_is_a_json_object():

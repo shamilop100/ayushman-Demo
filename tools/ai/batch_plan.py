@@ -111,6 +111,12 @@ def plan(lst, root, state_path):
         # second validator pass over sources the first one could not read (written by the workflow)
         paths['claims_retry'] = '%s/claims/%s.retry.json' % (root, slug)
         paths['verdicts_retry'] = '%s/verdicts/%s.retry.json' % (root, slug)
+        # decision record 0002: the second look at notes rejected whole (E5) and the Admin check (E11)
+        paths['claims_recheck'] = '%s/claims/%s.recheck.json' % (root, slug)
+        paths['verdicts_recheck'] = '%s/verdicts/%s.recheck.json' % (root, slug)
+        paths['admin_claims'] = '%s/claims/%s.admin.json' % (root, slug)
+        paths['admin_verdicts'] = '%s/verdicts/%s.admin.json' % (root, slug)
+        paths['admin_actions'] = '%s/validated/%s.admin.json' % (root, slug)
         if slug in seen:
             raise Fail('%s line %d: %s is already on line %d' % (lst, n + 1, slug, seen[slug]))
         seen[slug] = n + 1
@@ -134,7 +140,13 @@ def plan(lst, root, state_path):
                 # language 1 is the scientific name, never researched
                 'empty_languages': [str(k) for k, v in php.items(e['names']) if php.same(v, 'empty') and str(k) != '1'],
                 'empty_headings': empty_headings(e),
+                # decision record 0002: the admin's rows the AI may add to (E2), their phytochemical count (E4)
+                'admin_keys': e.get('admin_keys') or {},
+                'admin_names': e.get('admin_names') or {},
+                'admin_phyto_count': php.intval(e.get('admin_phyto_count')),
             }
+        # decision record 0002, E8: the client's page for this Drug, if the owner supplied it
+        reference = '%s/ai_research/reference/%s.pdf' % (DEMO_DIR, slug)
         # the retry pass counts only if it was written after the first-pass verdicts it retries
         retry_done = os.path.isfile(paths['verdicts']) and os.path.isfile(paths['verdicts_retry']) \
             and _mtime(paths['verdicts_retry']) >= _mtime(paths['verdicts'])
@@ -145,6 +157,9 @@ def plan(lst, root, state_path):
             report = r.get('summary') if isinstance(r, dict) else None
         drugs.append({'task': '%s | %s' % (common, scientific), 'common': common, 'scientific': scientific,
                       'slug': slug, 'next': nxt, 'retry_done': retry_done, 'report': report, 'existing': existing,
+                      'reference': ('ai_research/reference/%s.pdf' % slug) if os.path.isfile(reference) else None,
+                      'recheck_done': os.path.isfile(paths['claims_recheck']),
+                      'admin_done': existing is None or os.path.isfile(paths['admin_actions']),
                       'paths': paths})
     return {'drugs': drugs, 'summary': summary}
 

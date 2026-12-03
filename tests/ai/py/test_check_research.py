@@ -11,7 +11,7 @@ import pytest
 
 from drugai.research import VALIDATION_EMPTIED_NOTE
 
-from fixtures import (DRUG_SECTIONS, api_library_fixture, api_source, manjista_as, run_script,
+from fixtures import (DRUG_SECTIONS, api_library_fixture, api_source, heading_lines, manjista_as, run_script,
                       searched_for_empty, well_sourced, write_json)
 
 
@@ -61,7 +61,7 @@ def one_source():
                                          {'url': 'https://cites.org/b', 'label': 'CITES'}]
     one['legal_status'][0]['notes'][0]['sources'] = []
     one['medical_uses'][0]['dosage'] = '1-3 g'
-    one['medical_uses'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/3/', 'label': 'Classical · Ayurveda · PubMed'}]
+    one['medical_uses'][0]['sources'] = [dict(api_source(112), label='Classical · Ayurveda · ' + api_source(112)['label'])]
     one['medical_uses'][1]['dosage'] = ''
     one['medical_uses'][2]['dosage'] = ''
     return one
@@ -103,10 +103,15 @@ def test_every_claim_needs_an_allowlisted_source(env):
 # ---- an existing Drug: filled sections and languages are not researched -------------------
 
 def test_existing_drug_filled_sections_and_languages_are_not_researched(env):
+    """Decision record 0002, E2: rows may be added to the admin's list sections (natural content) and name languages;
+    any other filled section is still not researched."""
     ash = well_sourced(manjista_as('Ashwagandha', 'Withania somnifera (L.) Dunal'))
     code, out = env.check_cli(env.write('withania-somnifera.json', ash), env.state)
-    assert code == 1, 'researching a filled section of an existing Drug fails\n' + out
-    assert 'natural_content' in out and 'names.6' in out and 'Drug 2' in out, 'names the filled section and language\n' + out
+    assert code == 0, 'adding to a filled list section and a filled name language passes (E2)\n' + out
+    sections = dict(env.sections, description='filled')
+    code, out = env.check_cli(env.write('withania-somnifera.json', ash), env.state_file('desc.json', sections))
+    assert code == 1, 'researching a filled section that is no list section fails\n' + out
+    assert 'description is already filled' in out and 'Drug 2' in out, 'names the filled section\n' + out
     code, out = env.check_cli(env.write('withania-somnifera.json', ashwagandha()), env.state)
     assert code == 0, 'existing Drug with only empty sections researched passes\n' + out
 
@@ -365,18 +370,20 @@ def test_nothing_found_is_allowed_but_reported(env):
 def test_empty_research_target_needs_a_searched_line(env):
     t = well_sourced(manjista_as('Testtarget', 'Testia targetii'))
     t['lab_values'] = []
+    t['important_formulations'] = []
     t['searched'] = []
     code, out = env.check_cli(env.write('testia-targetii.json', t), env.state)
     assert code == 1, 'an empty research target without a searched line fails\n' + out
     assert 'lab_values' in out and 'important_formulations' in out, 'names every empty target\n' + out
-    assert 'legal_status' not in out, 'does not ask about a section that is no target\n' + out
-    t['searched'] = [{'section': 'lab_values', 'note': 'No API monograph in the library; no PMC paper gives limits.'},
-                     {'section': 'important_formulations', 'note': ''},
-                     {'section': 'clinical_pharmacology', 'note': 'ClinicalTrials.gov, CTRI and PubMed (trial filter): no trial.'}]
+    assert 'legal_status is empty' not in out, 'does not ask about a section that has rows\n' + out
+    assert 'pharmacodynamics.6 is empty' in out, 'names an empty heading of a section that has rows (0002, E6.4)\n' + out
+    t['searched'] = heading_lines(t, skip=('lab_values', 'important_formulations')) + [
+        {'section': 'lab_values', 'note': 'No API monograph in the library; no PMC paper gives limits.'},
+        {'section': 'important_formulations', 'note': ''}]
     code, out = env.check_cli(env.write('testia-targetii.json', t), env.state)
     assert code == 1, 'a blank searched note does not count\n' + out
     assert 'important_formulations' in out and 'lab_values' not in out, 'only the target with the blank note is named\n' + out
-    t['searched'][1]['note'] = 'Searched the Ayurvedic Formulary references on PMC; none names this Drug.'
+    t['searched'][-1]['note'] = 'Searched the Ayurvedic Formulary references on PMC; none names this Drug.'
     code, out = env.check_cli(env.write('testia-targetii.json', t), env.state)
     assert code == 0, 'every empty target with a searched line passes\n' + out
 
@@ -384,7 +391,9 @@ def test_empty_research_target_needs_a_searched_line(env):
 def test_existing_drug_targets_the_demo_has_need_no_searched_line(env):
     """an existing Drug: a target the demo already has is not researched, so needs no searched line."""
     ash_t = ashwagandha()
-    ash_t['searched'] = []
+    ash_t['important_formulations'] = []
+    ash_t['clinical_pharmacology'] = []
+    ash_t['searched'] = heading_lines(ash_t, skip=('important_formulations', 'clinical_pharmacology'))
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_t), env.state)
     assert code == 1, 'an existing Drug: an empty target the demo lacks needs a searched line\n' + out
     sections2 = dict(env.sections)
@@ -414,6 +423,9 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
     assert code == 1, 'a row at a heading the demo already has fails\n' + out
     assert 'pharmacodynamics[1]' in out and 'pharmacodynamics[0]' not in out, 'names only that row\n' + out
     ash_h['pharmacodynamics'] = [dict(copy.deepcopy(pd_row), index_sort=6)]
+    # decision record 0002, E6.4: every other empty heading (of the sections it may research) says what was searched
+    ash_h['searched'] = heading_lines(ash_h, [k for k, v in sections3.items() if v == 'empty'],
+                                      {'pharmacodynamics': [0], 'pharmacovigilance': [2]})
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_h), state3)
     assert code == 0, ('a row at an empty heading of a filled section passes '
                        '(Drug Interactions into a pharmacodynamics with only a mechanism)\n' + out)

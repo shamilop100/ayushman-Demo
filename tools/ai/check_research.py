@@ -11,15 +11,24 @@ from a site that is not a name source; ticket 21's wording rules (banned words f
 ai_research/wording.json, one name per cell, natural content and formulation limits and order); an empty
 clinical pharmacology, pregnancy or breast-feeding category whose searched note does not name the required
 searches (ticket 22 round 2); an animal/lab interaction without D1's label, a dosage form with a company, a brand
-or a second row of the same form (D6) (decision record 0001). Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
+or a second row of the same form (D6) (decision record 0001). Decision record 0002: every empty section and every empty
+fixed heading has a searched line (E6.4); a human study in clinical pharmacology has a Pharmacological medical use (E6.1);
+every part a row or study names is in parts_used (E6.2); a Classical medical use cites a classical source (E6.3);
+isolated-compound data only in natural contents and experimental pharmacology (E7); with a reference page, every lead
+accounted for (E8); no food product among the dosage forms (E9); at most 10 Major Phyto Chemicals counting the admin's (E4).
+For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
+list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
+--validated: the file is the validator's output; the researcher's follow-through checks (E6.1, E6.2, E8) are skipped,
+since validation may have removed the rows they look for.
 
-  .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject]
+  .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject] [--validated]
 """
 import os
 import re
 import sys
 
+from drugai import admin_rows
 from drugai import cli
 from drugai import export
 from drugai import library as lib
@@ -34,16 +43,21 @@ from drugai.paths import DEMO_DIR
 # Legal-status authorities whose own (search) page may state "not listed" (ticket 19): authority => its site.
 LEGAL_AUTHORITIES = {'IUCN': 'iucnredlist.org', 'CITES': 'cites.org'}
 
+# Decision record 0002, E8: the reference pages the owner supplies (ai_research/reference/<slug>.pdf, not in git).
+REFERENCE_DIR = DEMO_DIR + '/ai_research/reference'
+
 ABSENCE = re.compile(r'^\s*(not\s+(yet\s+)?(listed|evaluated|assessed|included)|unlisted)\b', re.IGNORECASE | re.ASCII)
 
 
 def main(argv):
     cli.setup()
     usage = ('Usage: .venv\\Scripts\\python tools\\ai\\check_research.py <file.json> [--state <demo_drugs_state.json>] '
-             '[--library <index.json>] [--reject]\n')
+             '[--library <index.json>] [--reject] [--validated] [--reference-dir <folder>]\n')
     args = argv[1:]
     file = None
     reject = False
+    validated = False
+    reference_dir = REFERENCE_DIR
     state_path = DEMO_DIR + '/ai_research/examples/demo_drugs_state.json'
     library_path = None
     i = 0
@@ -56,8 +70,13 @@ def main(argv):
         elif a == '--library' and nxt is not None and nxt[:2] != '--':
             library_path = nxt
             i += 1
+        elif a == '--reference-dir' and nxt is not None and nxt[:2] != '--':
+            reference_dir = nxt
+            i += 1
         elif a == '--reject':
             reject = True
+        elif a == '--validated':
+            validated = True
         elif file is None and a[:2] != '--':
             file = a
         else:
@@ -67,7 +86,7 @@ def main(argv):
     if file is None:
         cli.err(usage)
         return 1
-    errors, warnings = check(file, state_path, library_path)
+    errors, warnings = check(file, state_path, library_path, validated, reference_dir)
     for e in errors:
         cli.out('ERROR: %s\n' % e)
     for w in warnings:
@@ -102,8 +121,8 @@ def legal_status_sources(row):
     return sources
 
 
-def check(file, state_path, library_path):
-    """(errors, warnings) for one file."""
+def check(file, state_path, library_path, validated=False, reference_dir=REFERENCE_DIR):
+    """(errors, warnings) for one file. validated: the validator's output (skip the researcher's follow-through checks)."""
     errors = []
     warnings = []
     doc = cli.read_json(file)
@@ -139,6 +158,16 @@ def check(file, state_path, library_path):
     # decision record 0001: D1 the animal/lab interaction label, D6 generic dosage forms, one per form
     for path, message in (research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)):
+        errors.append('%s: %s' % (path, message))
+    # decision record 0002: classical sources (E6.3), isolated compounds (E7), food products (E9); the researcher's
+    # follow-through (E6.1 human studies, E8 leads) only before validation, which may remove the rows they look for
+    problems = (research.classical_source_problems(doc) + research.isolated_compound_problems(doc)
+                + research.food_in_dosage_problems(doc))
+    if not validated:
+        problems += research.human_study_problems(doc)
+        slug = key.replace(' ', '-')
+        problems += research.lead_problems(doc, slug != '' and os.path.isfile(os.path.join(reference_dir, slug + '.pdf')))
+    for path, message in problems:
         errors.append('%s: %s' % (path, message))
     # ticket 21: wording, one name per cell, count and order limits, name format
     problems = wording.count_problems(doc)
@@ -185,6 +214,19 @@ def check(file, state_path, library_path):
                       'or add {"section": "%s", "note": "<what you searched and why nothing qualified>"} to searched'
                       % (section, section))
 
+    # E6.2: every part named has a parts_used row (this file's or, for an existing Drug, the admin's; parts_used is an
+    # E2 list section since 3 Dec 2026)
+    if not validated:
+        admin_parts = (existing.get('admin_keys') or {}).get('parts_used', []) if existing is not None else []
+        for path, message in research.part_problems(doc, admin_parts):
+            errors.append('%s: %s' % (path, message))
+    # E4: at most 10 Major Phyto Chemicals on the page, the admin's included
+    admin_phyto = php.intval(existing.get('admin_phyto_count')) if existing is not None else 0
+    ai_phyto = sum(1 for row in php.values(doc['natural_content']) if php.intval(row['type']) == 1)
+    if admin_phyto and ai_phyto + admin_phyto > 10:
+        errors.append('natural_content: %d Major Phyto Chemicals here and %d entered by the admins: at most 10 in all, keep '
+                      'the %d most linked to the main effects (decision record 0002, E4)' % (ai_phyto, admin_phyto, 10 - admin_phyto))
+
     if existing is not None:
         who = 'Drug %s %s' % (php.strval(existing['id']), php.strval(existing['drug_name']))
         filled_headings = existing.get('filled_headings') or {}
@@ -193,6 +235,8 @@ def check(file, state_path, library_path):
         for section, status in existing['sections'].items():
             if status != 'filled' or not php.truthy(doc.get(section)):
                 continue
+            if section in admin_rows.LIST_SECTIONS:
+                continue  # E2: rows may be added to the admin's list sections (the importer skips duplicates)
             if section in export.HEADING_SECTIONS and filled_headings.get(section) is not None:
                 # a fixed-heading section is filled per heading: rows at headings the Drug has no row at are allowed
                 for i, row in enumerate(php.values(doc[section])):
@@ -201,11 +245,7 @@ def check(file, state_path, library_path):
                                       % (section, i, export.row_heading(section, row), who))
                 continue
             errors.append('%s is already filled in the demo (%s): leave it empty, it is not researched' % (section, who))
-        for lang, status in php.items(existing['names']):
-            # language 1 is the scientific name: it lives in drug.scientific_name, not in names
-            if str(lang) != '1' and status == 'filled' and php.truthy(
-                    doc['names'].get(str(lang)) if isinstance(doc['names'], dict) else None):
-                errors.append('names.%s is already filled in the demo (%s): leave it empty, it is not researched' % (lang, who))
+        # E2: names may be added to a language the admins filled (the importer skips a name with the same Latin half)
     else:
         missing = []
         if not core_supported:

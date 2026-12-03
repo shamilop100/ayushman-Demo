@@ -39,8 +39,11 @@ const PATHS_SCHEMA = {
   properties: {
     research: { type: 'string' }, claims: { type: 'string' }, verdicts: { type: 'string' }, validated: { type: 'string' },
     claims_retry: { type: 'string' }, verdicts_retry: { type: 'string' },
+    claims_recheck: { type: 'string' }, verdicts_recheck: { type: 'string' },
+    admin_claims: { type: 'string' }, admin_verdicts: { type: 'string' }, admin_actions: { type: 'string' },
   },
-  required: ['research', 'claims', 'verdicts', 'validated', 'claims_retry', 'verdicts_retry'],
+  required: ['research', 'claims', 'verdicts', 'validated', 'claims_retry', 'verdicts_retry', 'claims_recheck',
+             'verdicts_recheck', 'admin_claims', 'admin_verdicts', 'admin_actions'],
 }
 
 const PLAN_SCHEMA = {
@@ -52,9 +55,11 @@ const PLAN_SCHEMA = {
         type: 'object',
         properties: {
           task: { type: 'string' }, slug: { type: 'string' }, next: { type: 'string', enum: ['done', 'apply', 'validate', 'research'] },
-          retry_done: { type: 'boolean' }, report: { type: ['object', 'null'] }, existing: { type: ['object', 'null'] }, paths: PATHS_SCHEMA,
+          retry_done: { type: 'boolean' }, report: { type: ['object', 'null'] }, existing: { type: ['object', 'null'] },
+          reference: { type: ['string', 'null'] }, recheck_done: { type: 'boolean' }, admin_done: { type: 'boolean' },
+          paths: PATHS_SCHEMA,
         },
-        required: ['task', 'slug', 'next', 'retry_done', 'report', 'existing', 'paths'],
+        required: ['task', 'slug', 'next', 'retry_done', 'report', 'existing', 'reference', 'recheck_done', 'admin_done', 'paths'],
       },
     },
   },
@@ -78,16 +83,28 @@ function run(commands, label, phase) {
 function researchTask(d) {
   const lines = [`Working directory: ${DEMO}`, `Drug: ${d.task}`, `Output path: ${d.paths.research}`]
   if (d.existing) {
+    const keys = d.existing.admin_keys || {}
+    const names = d.existing.admin_names || {}
     lines.push(
-      `This Drug already exists in the demo (Drug ${d.existing.id}, "${d.existing.drug_name}"). Follow rule 2 of the brief:`,
-      `research ONLY these empty sections: ${d.existing.empty_sections.join(', ') || '(none)'};`,
-      `and ONLY these empty name languages: ${d.existing.empty_languages.join(', ') || '(none)'};`,
+      `This Drug already exists in the demo (Drug ${d.existing.id}, "${d.existing.drug_name}"). Follow rule 2 of the brief (decision record 0002, E1-E2):`,
+      `research these empty sections in full: ${d.existing.empty_sections.join(', ') || '(none)'};`,
       `and in these filled fixed-heading sections ONLY rows at these empty headings (index_sort, or index for pharmacovigilance; numbers as in the brief): ` +
         (Object.entries(d.existing.empty_headings || {}).map(([k, v]) => `${k}: ${v.join(', ')}`).join('; ') || '(none)') + '.',
-      `Leave every other section and name language as [], and drug.family, synonyms, origin, strength and drug.sources blank.`,
+      `You MAY also add rows to the admin's list sections and name languages (names, natural_content, medical_uses, dosage_forms, food_forms, important_formulations, lab_values, legal_status), ` +
+        `leaving out what the admins already have. Their rows' keys: ` +
+        (Object.entries(keys).map(([k, v]) => `${k}: ${v.join('; ')}`).join(' | ') || '(none)') +
+        `. Their names (Latin half, by language): ` + (Object.entries(names).map(([k, v]) => `${k}: ${v.join('; ')}`).join(' | ') || '(none)') + '.',
+      `The admins entered ${d.existing.admin_phyto_count || 0} Major Phyto Chemical(s): write at most ${10 - (d.existing.admin_phyto_count || 0)} (E4).`,
+      `Leave every other filled section as [], and drug.family, synonyms, origin, strength and drug.sources blank.`,
     )
   } else {
     lines.push('This is a NEW Drug (the demo does not have it): research every section.')
+  }
+  if (d.reference) {
+    lines.push(
+      `Reference page (decision record 0002, E8): ${d.reference}. Read it page by page as images. Its items are LEADS to search for, never a source: ` +
+        `list every one in "leads", each ending as a row (with its path) or a searched note. Copy nothing from it.`,
+    )
   }
   lines.push('Read ai_research/briefs/research.md first and follow it exactly. Reply with one short line: the output path and how many rows you wrote per section.')
   return lines.join('\n')
@@ -103,7 +120,10 @@ async function gate(d, allowFix) {
         `Fix exactly these problems in that file, following ai_research/briefs/research.md: remove a claim you cannot cite from an allowlisted source, ` +
         `cite the authority's own search page for a "not listed" legal status (IUCN, CITES) or remove it, empty a section the demo already has, write a name as "<Latin> - <native script>" from its name source or drop it, ` +
         `reword a banned or vague word (ai_research/wording.json), split a cell holding several names into one row each, cut natural content or formulations to the limits (most important kept, formulations in system order), ` +
-        `and for an empty research target add a searched line saying what you searched and why nothing qualified. Never add a claim to make an error go away. ` +
+        `and for an empty research target (a section, or an empty heading "<section>.<index>") add a searched line saying what you searched and why nothing qualified. ` +
+        `Decision record 0002: give each human study of clinical pharmacology a Pharmacological medical use citing it; add a parts_used row (with its source) for each part your rows name; ` +
+        `cite a classical source first on a Classical medical use, or move the use to a note; keep isolated-compound data only in natural_content and experimental_pharmacology; ` +
+        `move a food product from dosage_forms to food_forms; account for every lead of the reference page in "leads". Never add a claim to make an error go away. ` +
         `Write the whole file back and reply with one line.`,
       { label: `fix ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' },
     )
@@ -124,7 +144,7 @@ function validatorTask(claims, verdicts, secondPass) {
 async function runDrug(d) {
   const base = { drug: d.task, slug: d.slug, started_at: d.next }
   const stop = (status, detail) => ({ ...base, status: 'stopped: ' + status, detail: detail || '' })
-  if (d.next === 'done') {
+  if (d.next === 'done' && d.recheck_done && d.admin_done) {
     const r = d.report
     return { ...base, status: 'already validated', detail: r ? `${r.claims} claims, ${r.kept} kept, ${r.blanked} blanked` : '' }
   }
@@ -144,8 +164,8 @@ async function runDrug(d) {
   }
 
   // one retry pass over sources the validator could not read (captcha, rate limit) or did not judge
-  let withRetry = d.retry_done && d.next === 'apply'
-  if (!withRetry) {
+  let withRetry = d.retry_done && (d.next === 'apply' || d.next === 'done')
+  if (!withRetry && d.next !== 'done') {
     const listed = await run(
       [`${PY} tools/ai/list_claims.py ${q(d.paths.research)} --retry ${q(d.paths.verdicts)} --out ${q(d.paths.claims_retry)}`],
       `retry list ${d.slug}`,
@@ -161,19 +181,68 @@ async function runDrug(d) {
     }
   }
 
-  const verdictFiles = q(d.paths.verdicts) + (withRetry ? ' ' + q(d.paths.verdicts_retry) : '')
-  const applied = await run(
-    [
-      `${PY} tools/ai/apply_validation.py ${q(d.paths.research)} ${verdictFiles}`,
-      `${PY} tools/ai/check_research.py ${q(d.paths.validated)} --reject`,
-    ],
-    `apply ${d.slug}`,
-    'Apply',
-  )
-  if (!applied || !applied.ok) return stop('applying verdicts or checking the validated file failed (file moved aside)', applied ? applied.output : '')
-  const summary = (applied.output.match(/^\S+\.json: (\d+ claims.*)$/m) || ['', ''])[1]
-  const warning = (applied.output.match(/^WARNING:.*$/m) || [''])[0]
-  return { ...base, status: 'validated', detail: summary + (warning ? ' | ' + warning : '') }
+  let verdictFiles = q(d.paths.verdicts) + (withRetry ? ' ' + q(d.paths.verdicts_retry) : '')
+
+  // decision record 0002, E5: a second look at notes of several sentences that were rejected whole
+  let summary = ''
+  let warning = ''
+  if (!(d.next === 'done' && d.recheck_done)) {
+    const listed = await run(
+      [`${PY} tools/ai/list_claims.py ${q(d.paths.research)} --recheck ${verdictFiles} --out ${q(d.paths.claims_recheck)}`],
+      `recheck list ${d.slug}`,
+      'Validate',
+    )
+    const m = listed && listed.ok ? listed.output.match(/Wrote (\d+) claims/) : null
+    if (!m) return stop('could not list the notes for a second look', listed ? listed.output : '')
+    if (Number(m[1]) > 0) {
+      log(`${d.slug}: ${m[1]} notes for a second look`)
+      const task = validatorTask(d.paths.claims_recheck, d.paths.verdicts_recheck, false) +
+        '\nThis is a SECOND LOOK (validator brief: "Second look"): judge each note sentence by sentence.'
+      const v = await agent(task, { label: `second look ${d.slug}`, phase: 'Validate', agentType: 'drug-validator' })
+      if (v === null) return stop('second-look validator returned nothing')
+      verdictFiles += ' ' + q(d.paths.verdicts_recheck)
+    }
+    const applied = await run(
+      [
+        `${PY} tools/ai/apply_validation.py ${q(d.paths.research)} ${verdictFiles}`,
+        `${PY} tools/ai/check_research.py ${q(d.paths.validated)} --validated --reject`,
+      ],
+      `apply ${d.slug}`,
+      'Apply',
+    )
+    if (!applied || !applied.ok) return stop('applying verdicts or checking the validated file failed (file moved aside)', applied ? applied.output : '')
+    summary = (applied.output.match(/^\S+\.json: (\d+ claims.*)$/m) || ['', ''])[1]
+    warning = (applied.output.match(/^WARNING:.*$/m) || [''])[0]
+  }
+
+  // decision record 0002, E11: the Admin check of an existing Drug's admin rows
+  let admin = ''
+  if (!d.admin_done) {
+    const listed = await run([`${PY} tools/ai/admin_check.py claims ${d.slug} --out ${q(d.paths.admin_claims)}`], `admin claims ${d.slug}`, 'Apply')
+    const count = listed && listed.ok ? listed.output.match(/Wrote (\d+) admin claims/) : null
+    if (count && Number(count[1]) === 0) {
+      await run([`${PY} tools/ai/admin_check.py apply ${q(d.paths.admin_claims)} --out ${q(d.paths.admin_actions)}`], `admin apply ${d.slug}`, 'Apply')
+      admin = 'Admin check: no admin rows to check'
+    } else if (count) {
+      const v = await agent(
+        `Working directory: ${DEMO}\nThis is an ADMIN CHECK task, not research: read ai_research/briefs/admin_check.md and follow it ` +
+          `(it tells you to read ai_research/briefs/validator.md too).\nClaims file: ${d.paths.admin_claims}\nOutput path (verdicts): ${d.paths.admin_verdicts}\n` +
+          `Write only that file. Reply with one short line: the output path and the counts per verdict.`,
+        { label: `admin check ${d.slug}`, phase: 'Apply', agentType: 'drug-researcher' },
+      )
+      if (v === null) return stop('Admin check agent returned nothing')
+      const acted = await run(
+        [`${PY} tools/ai/admin_check.py apply ${q(d.paths.admin_claims)} ${q(d.paths.admin_verdicts)} --out ${q(d.paths.admin_actions)}`],
+        `admin apply ${d.slug}`,
+        'Apply',
+      )
+      if (!acted || !acted.ok) return stop('could not turn the Admin check into actions', acted ? acted.output : '')
+      admin = (acted.output.match(/Admin check of Drug.*$/m) || [''])[0]
+    } else if (!listed || !listed.ok) {
+      return stop('could not list the admin claims', listed ? listed.output : '')
+    }
+  }
+  return { ...base, status: 'validated', detail: [summary, warning, admin].filter(Boolean).join(' | ') }
 }
 
 // ---------------------------------------------------------------------------------------------

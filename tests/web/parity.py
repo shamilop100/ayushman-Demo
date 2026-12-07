@@ -248,6 +248,15 @@ def strip_port_additions(page):
     return PORT_SCRIPT.subn('', page)
 
 
+BLANK_STRENGTH = re.compile(r'<h4 class="pull-right">\s*<b>Strength</b> :\s*</h4>')
+
+
+def strip_blank_strength(page):
+    """A PHP Drug page without its blank Natural contents "Strength" line, which the port leaves out on purpose
+    (decision record 0002, E14.7)."""
+    return BLANK_STRENGTH.sub('', page)
+
+
 def strip_php_messages(page):
     """The page without PHP's notices/warnings, and how many there were."""
     return PHP_MESSAGE.subn('', page)

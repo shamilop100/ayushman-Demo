@@ -40,7 +40,7 @@
 
 
             <div class="card-content col-md-8">
-                <table class="table" width="100%" cellspacing="0">
+                {% if names|select|list %}<table class="table" width="100%" cellspacing="0">
                     <tbody>
 {% for rows in names %}{% if rows|length != 0 %}
                         <tr>
@@ -55,7 +55,7 @@
                         </tr>
 {% endif %}{% endfor %}
                     </tbody>
-                </table>
+                </table>{% endif %}
             </div>
 
             <div class="row" style="padding-left:15px; padding-right:15px">

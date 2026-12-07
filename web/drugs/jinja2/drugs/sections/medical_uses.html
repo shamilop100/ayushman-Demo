@@ -54,9 +54,9 @@
 <div class="card" style="margin-top:-10px">
     <div class="row" style="padding-left:15px; padding-right:15px" id="medical">
         <div class="card-content col-md-12">
-            <h3 class="title"><b>
+            {% if n_medical_tables != 0 %}<h3 class="title"><b>
                     <font color="green">Medical Uses</font>
-                </b></h3>
+                </b></h3>{% endif %}
 {% if medical_classical|length != 0 %}{{ medical_table(medical_classical, 'Classical Indications') }}
             <hr>
                     {% endif %}

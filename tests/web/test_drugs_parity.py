@@ -3,7 +3,8 @@ import os
 
 import pytest
 
-from parity import SESSION_ID, canonical, difference, fetch, php_session_file, strip_php_messages
+from parity import (SESSION_ID, canonical, difference, fetch, php_session_file, strip_blank_strength,
+                    strip_php_messages)
 from drugs.search import QUERIES
 
 SEARCH_PAGES = sorted(QUERIES) + ['langauge']
@@ -14,6 +15,7 @@ def same_page(servers, path, data=None, **kwargs):
     django = fetch(servers.django, path, data, **kwargs)
     assert php.status == django.status == 200, (path, php.status, django.status, django.text[:500])
     php_page, notices = strip_php_messages(php.text)
+    php_page = strip_blank_strength(php_page)
     diff = difference(php_page, django.text)
     assert not diff, '%s differs:\n%s' % (path, diff)
     return notices

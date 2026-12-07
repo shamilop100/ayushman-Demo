@@ -2,6 +2,10 @@
 
 Each view runs the PHP page's queries (``drugs.sql``, copied unchanged) and renders a template that mirrors the PHP
 page's HTML. The comparison tests (``tests/web``) check that every page gives the same HTML as the PHP page.
+
+One departure from PHP (decision record 0002, E14.7): a section, sub-table or heading with no rows to show is left out.
+PHP counted a section's rows in its own table (``n_*``) but showed the rows of a different query (joined to their
+notes, parts, ...), so a section could print its heading and no rows; here each ``n_*`` counts the rows shown.
 """
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
@@ -116,8 +120,9 @@ def drug_page(request):
         n_formulations=count(formulations), n_lab_values=count(lab_values_count), n_legal_status=count(legal_status),
     )
 
-    # General Details
-    context['names'] = [db.rows(sql.SECTION_GENERAL_DRUGS__QRY_NAMES, [str(language), text_id])
+    # General Details (a language whose names are all blank has no row: E14.7)
+    context['names'] = [[row for row in db.rows(sql.SECTION_GENERAL_DRUGS__QRY_NAMES, [str(language), text_id])
+                         if not php_eq(row['name'], '')]
                         for language in NAME_LANGUAGES]
     context['general_notes'] = db.rows(sql.SECTION_GENERAL_DRUGS__STMT_SELCT_GENERAL_NOTES,
                                        ['drug___single_drug', drug_id, 'SINGLE DRUG NOTES'])
@@ -127,6 +132,7 @@ def drug_page(request):
         context['natural_strength'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CNSTRENGTH, [drug_id])
         context['natural_nutrients'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CN, [drug_id])
         context['natural_phyto'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_, [drug_id])
+        context['n_natural_content'] = count(context['natural_nutrients']) + count(context['natural_phyto'])
 
     # Medical Uses
     if context['n_medical_uses'] != 0:
@@ -136,6 +142,8 @@ def drug_page(request):
                                                      three)
         context['medical_notes'] = db.rows(sql.SECTION_MEDICAL_USERS__STMT_SELCT_GENERAL_NOTES,
                                            ['drug___medical_uses', drug_id, 'MEDICAL USES NOTES'])
+        context['n_medical_tables'] = count(context['medical_classical']) + count(context['medical_pharmacological'])
+        context['n_medical_uses'] = context['n_medical_tables'] + count(context['medical_notes'])
 
     # Pharmacodynamics: 1, 6 and 7 are tables, the others descriptions
     if context['n_dynamics'] != 0:
@@ -149,6 +157,7 @@ def drug_page(request):
             else:
                 blocks.append(('description', _index_sort_all(dynamics, index_sort)))
         context['dynamics_blocks'] = blocks
+        context['n_dynamics'] = count(blocks)
 
     # Pharmacovigilance: the section runs its own query (ordered by index_sort only)
     if context['n_vigilance'] != 0:
@@ -163,6 +172,7 @@ def drug_page(request):
             else:
                 blocks.append(('description', _index_sort_all(vigilance, index_sort)))
         context['vigilance_blocks'] = blocks
+        context['n_vigilance'] = count(blocks)
 
     # Important Formulations: each links to the formula with that exact name
     if context['n_formulations'] != 0:
@@ -173,7 +183,8 @@ def drug_page(request):
 
     # Lab Values
     if context['n_lab_values'] != 0:
-        context['lab_tables'] = _lab_value_groups(db.rows(sql.SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES,
-                                                          [drug_id]))
+        lab_rows = db.rows(sql.SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES, [drug_id])
+        context['lab_tables'] = [rows for rows in _lab_value_groups(lab_rows) if rows]
+        context['n_lab_values'] = count(context['lab_tables'])
 
     return render(request, 'drugs/drug.html', context)

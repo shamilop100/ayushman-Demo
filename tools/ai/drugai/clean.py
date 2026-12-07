@@ -30,7 +30,8 @@ def allowlist_path():
 
 
 def allowlist_load(path=None, library=None):
-    """{'domains': domain => tier, 'names_only', 'vernacular_only', 'name_sources', 'library_volumes'}."""
+    """{'domains': domain => tier, 'url_prefixes': prefix => tier, 'names_only', 'vernacular_only', 'name_sources',
+    'section_only': domain => [section], 'never', 'library_volumes'}."""
     path = path or allowlist_path()
     try:
         with open(path, encoding='utf-8') as f:
@@ -45,6 +46,9 @@ def allowlist_load(path=None, library=None):
         return php.values(v) if isinstance(v, (list, dict)) else []
     return {
         'domains': data['domains'],
+        'url_prefixes': {php.strtolower(k): v for k, v in (data.get('url_prefixes') or {}).items()},
+        'section_only': {k: php.values(v) for k, v in (data.get('section_only') or {}).items()},
+        'never': lst('never'),
         'names_only': lst('names_only'),
         'vernacular_only': lst('vernacular_only'),
         'name_sources': lst('name_sources'),
@@ -58,7 +62,26 @@ def host_in(host, domain):
     return host == domain or host.endswith('.' + domain)
 
 
-def source_counts(source, evidence, allowlist, role):
+def on_entry(url, entry):
+    """Is the url under an allowlist entry: a url prefix (starting "https://", case ignored) or a domain?"""
+    if php.strtolower(entry).startswith('https://'):
+        return php.strtolower(php.trim(url)).startswith(php.strtolower(entry))
+    host = php.strtolower(php.url_host(php.trim(url)))
+    return host != '' and host_in(host, entry)
+
+
+def allowlisted(url, allowlist):
+    """Is the url on an allowlisted domain (or a subdomain of one), or under an allowlisted url prefix (a journal's
+    DOIs, decision record 0002, E14.14)? A domain on the never list is never allowlisted."""
+    host = php.strtolower(php.url_host(php.trim(url)))
+    if host == '' or any(host_in(host, d) for d in allowlist.get('never', [])):
+        return False
+    if any(host_in(host, d) for d in allowlist['domains']):
+        return True
+    return any(on_entry(url, prefix) for prefix in allowlist.get('url_prefixes', {}))
+
+
+def source_counts(source, evidence, allowlist, role, section=None):
     """Does this source count? A url must be https on an allowlisted domain (or a subdomain of one);
     names-only domains (Wikidata) count only for a name or the Drug's taxonomy (role 'names' or
     'taxonomy'), vernacular-only domains only for a name ('names'). Any other https page (a company or
@@ -66,7 +89,10 @@ def source_counts(source, evidence, allowlist, role):
     A source without a url
     (a book) counts only for a traditional-use claim, unless it names a volume of the pharmacopoeia
     library (`library`): that book counts for any claim. role: 'names' (names.*), 'taxonomy'
-    (drug.sources), 'product' (a dosage_forms or food_forms row) or False (any other claim)."""
+    (drug.sources), 'product' (a dosage_forms or food_forms row) or False (any other claim). section: the section
+    the claim is in; a section-only domain or url prefix counts only there (GBIF, for the IUCN category: decision
+    record 0002, E12; the clinical and secondary safety sources of E14.14, for safety and interactions). A domain on the never list (Scribd, the Egyptian Drug Authority: E14.14) never counts, not even as a
+    product page."""
     url = php.trim(source['url'])
     if url == '' and source.get('library') is not None:
         return php.strval(source['library']) in allowlist.get('library_volumes', [])
@@ -76,22 +102,26 @@ def source_counts(source, evidence, allowlist, role):
     if not parts or 'scheme' not in parts or 'host' not in parts or php.strtolower(parts['scheme']) != 'https':
         return False
     host = php.strtolower(parts['host'])
+    for domain in allowlist.get('never', []):
+        if host_in(host, domain):
+            return False  # before the product rule below, which would otherwise take any https page
+    for key, sections in allowlist.get('section_only', {}).items():
+        if on_entry(url, key):
+            return section in sections
     for domain in allowlist.get('vernacular_only', []):
         if host_in(host, domain):
             return role == 'names'
     for domain in allowlist['names_only']:
         if host_in(host, domain):
             return role in ('names', 'taxonomy')
-    for domain in allowlist['domains']:
-        if host_in(host, domain):
-            return True
+    if allowlisted(url, allowlist):
+        return True
     return role == 'product'
 
 
 def on_product_page(source, allowlist):
     """Is the source a product (company or shop) page: an https page on no allowlisted domain? (D6)"""
-    host = php.strtolower(php.url_host(php.trim(source['url'])))
-    return host != '' and not any(host_in(host, d) for d in allowlist['domains'])
+    return php.url_host(php.trim(source['url'])) != '' and not allowlisted(source['url'], allowlist)
 
 
 def url_on(url, domain):
@@ -100,11 +130,11 @@ def url_on(url, domain):
     return host != '' and host_in(host, domain)
 
 
-def clean_sources(sources, evidence, allowlist, role, path, log):
+def clean_sources(sources, evidence, allowlist, role, path, log, section=None):
     """Keep only the sources that count; each dropped one is logged."""
     kept = []
     for src in php.values(sources):
-        if source_counts(src, evidence, allowlist, role):
+        if source_counts(src, evidence, allowlist, role, section):
             kept.append(src)
         else:
             what = src['url'] if src['url'] != '' else '"%s" (no url; only counts for traditional-use, or as a volume of the library index)' % src['label']
@@ -211,7 +241,7 @@ def clean_document(doc, allowlist):
         for r, row in enumerate(php.values(doc[key])):
             path = '%s[%d]' % (key, r)
             if key in NOTE_SECTIONS:
-                row['sources'] = clean_sources(row['sources'], row['evidence'], allowlist, False, path, log)
+                row['sources'] = clean_sources(row['sources'], row['evidence'], allowlist, False, path, log, key)
                 row['html'] = clean_html(row['html'])
                 if row['sources']:
                     kept.append(row)
@@ -219,7 +249,7 @@ def clean_document(doc, allowlist):
                     blank(path)
                 continue
             row['sources'] = clean_sources(row['sources'], row['evidence'], allowlist,
-                                           'product' if key in PRODUCT_SECTIONS else False, path, log)
+                                           'product' if key in PRODUCT_SECTIONS else False, path, log, key)
             if key == 'dosage_forms':
                 row['company'] = ''  # D6: never a company or a brand
                 row['brand_name'] = GENERIC_PRODUCT
@@ -241,7 +271,7 @@ def clean_document(doc, allowlist):
                 row[notes_key] = php.values(row[notes_key])
                 for i, nt in enumerate(row[notes_key]):
                     nt['sources'] = clean_sources(nt['sources'], nt['evidence'] if nt['evidence'] != '' else row['evidence'],
-                                                  allowlist, False, '%s.%s[%d]' % (path, notes_key, i), log)
+                                                  allowlist, False, '%s.%s[%d]' % (path, notes_key, i), log, key)
                     nt['html'] = clean_html(nt['html'])
                     notes_cited = notes_cited or bool(nt['sources'])
             if not row_cited and not notes_cited:

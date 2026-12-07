@@ -5,7 +5,9 @@ and the demo state report (ai_research/examples/demo_drugs_state.json, written b
 
 Errors (exit 1): not JSON or not schema-valid; file name not the scientific-name slug; a source that
 does not count or a claim with none (one counting source is enough, ticket 19); a legal status of
-"not listed" / "not yet assessed" that does not cite the own site of the authority it names; for a Drug the demo already has, a filled section, heading or name language; an
+absence or "not retrieved" (a searched line instead), an official classification (IUCN via GBIF, FDA GRAS via eCFR,
+EMA/HMPC, FSSAI, Drugs and Cosmetics Rules) not citing its official site, or GBIF on anything but the IUCN
+category (decision record 0002, E12); for a Drug the demo already has, a filled section, heading or name language; an
 empty research target without a `searched` line; a name not written "<Latin> - <native script>" or
 from a site that is not a name source; ticket 21's wording rules (banned words from
 ai_research/wording.json, one name per cell, natural content and formulation limits and order); an empty
@@ -25,7 +27,6 @@ since validation may have removed the rows they look for.
   .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject] [--validated]
 """
 import os
-import re
 import sys
 
 from drugai import admin_rows
@@ -36,17 +37,12 @@ from drugai import php
 from drugai import research
 from drugai import schema
 from drugai import wording
-from drugai.clean import allowlist_load, clean_document, has_section, url_on
+from drugai.clean import allowlist_load, clean_document, has_section
 from drugai.importer_names import normalise_scientific
 from drugai.paths import DEMO_DIR
 
-# Legal-status authorities whose own (search) page may state "not listed" (ticket 19): authority => its site.
-LEGAL_AUTHORITIES = {'IUCN': 'iucnredlist.org', 'CITES': 'cites.org'}
-
 # Decision record 0002, E8: the reference pages the owner supplies (ai_research/reference/<slug>.pdf, not in git).
 REFERENCE_DIR = DEMO_DIR + '/ai_research/reference'
-
-ABSENCE = re.compile(r'^\s*(not\s+(yet\s+)?(listed|evaluated|assessed|included)|unlisted)\b', re.IGNORECASE | re.ASCII)
 
 
 def main(argv):
@@ -103,22 +99,6 @@ def main(argv):
         return 1
     cli.out('OK: %s\n' % cli.basename(file))
     return 0
-
-
-def authority_site(authority):
-    """The site of a known authority named in the text ("IUCN", "IUCN Red List", "cites"), or None."""
-    for name, site in LEGAL_AUTHORITIES.items():
-        if re.search(r'\b%s\b' % name, authority, re.IGNORECASE):
-            return site
-    return None
-
-
-def legal_status_sources(row):
-    """A legal status row's sources: its own and its notes' (the status is stated in either)."""
-    sources = list(php.values(row['sources']))
-    for nt in php.values(row['notes']):
-        sources += php.values(nt['sources'])
-    return sources
 
 
 def check(file, state_path, library_path, validated=False, reference_dir=REFERENCE_DIR):
@@ -178,18 +158,9 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         errors.append(str(e))
     for path, message in problems:
         errors.append('%s: %s' % (path, message))
-    # ticket 19: "not listed" stands only on the own (search) page of the authority it names
-    for i, row in enumerate(php.values(doc['legal_status'])):
-        if not ABSENCE.search(row['legal_status']):
-            continue
-        site = authority_site(row['authority'])
-        if site is None:
-            errors.append('legal_status[%d]: "%s" needs the own page of the authority it names, and no site is known for "%s" '
-                          '(known: %s): leave it out' % (i, row['legal_status'], row['authority'],
-                                                         ', '.join(LEGAL_AUTHORITIES)))
-        elif not any(url_on(s['url'], site) for s in legal_status_sources(row)):
-            errors.append('legal_status[%d]: "%s" must cite the %s page that shows it (%s), e.g. its search for this species'
-                          % (i, row['legal_status'], row['authority'], site))
+    # decision record 0002, E12: legal status only as a readable source states it
+    for path, message in research.legal_status_problems(doc):
+        errors.append('%s: %s' % (path, message))
 
     # ticket 22 round 2: an empty trial or safety target must have searched the required sources
     for target, missing in research.missing_searches(doc):

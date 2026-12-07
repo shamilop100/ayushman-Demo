@@ -132,32 +132,94 @@ def test_one_source_is_enough_for_dosage_pharmacovigilance_and_legal_status(env)
     assert code == 0, 'a dose, a pharmacovigilance row and a legal status on one source pass\n' + out
 
 
-def test_legal_status_authority_page_and_not_listed(env):
-    """ticket 19: "Not listed" stands on the named authority's own (search) page; any official list may be named."""
-    def row(status, authority, urls, note_urls=()):
-        return {'legal_status': status, 'authority': authority, 'parts_used': '', 'evidence': 'evidence-based',
-                'sources': [{'url': u, 'label': 'page'} for u in urls],
-                'notes': [{'heading': '', 'html': '<p>Checked.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
-                           'sources': [{'url': u, 'label': 'page'} for u in note_urls]}] if note_urls else []}
+def legal_row(status, authority, urls, note_urls=()):
+    return {'legal_status': status, 'authority': authority, 'parts_used': '', 'evidence': 'evidence-based',
+            'sources': [{'url': u, 'label': 'page'} for u in urls],
+            'notes': [{'heading': '', 'html': '<p>Checked.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+                       'sources': [{'url': u, 'label': 'page'} for u in note_urls]}] if note_urls else []}
+
+
+GBIF_IUCN = 'https://api.gbif.org/v1/species/7458904/iucnRedListCategory'
+
+
+def test_legal_status_absence_is_a_searched_line_never_a_row(env):
+    """decision record 0002, E12: no "Not listed" (CITES) and no "Not evaluated" (IUCN) rows; a classification
+    with no readable source is a searched line, never a "Not retrieved" row."""
     legal = well_sourced(manjista_as('Testlegal', 'Testia legalii'))
     legal['legal_status'] = [
-        row('Not listed', 'CITES', ['https://checklist.cites.org/#/en/search/output_layout=alphabetical&scientific_name=Testia']),
-        row('Not listed', 'CITES', ['https://www.iucnredlist.org/search?query=Testia']),
-        row('Not yet assessed', 'IUCN', [], ['https://www.iucnredlist.org/search?query=Testia']),
-        row('Not listed', 'CAMP', ['https://pubmed.ncbi.nlm.nih.gov/5/']),
-        row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://pubmed.ncbi.nlm.nih.gov/6/']),
-        row('Appendix II', 'CITES', ['https://www.iucnredlist.org/species/1/1']),
-        row('Not listed', 'IUCN Red List', ['https://www.iucnredlist.org/search?query=Testia']),
+        legal_row('Not listed', 'CITES', ['https://checklist.cites.org/#/en/search/scientific_name=Testia']),
+        legal_row('Not evaluated', 'IUCN Red List', [GBIF_IUCN]),
+        legal_row('Not retrieved', 'FSSAI', ['https://www.fssai.gov.in/a']),
+        legal_row('Unknown', 'CAMP', ['https://pubmed.ncbi.nlm.nih.gov/5/']),
+        legal_row('Appendix II', 'CITES', ['https://pubmed.ncbi.nlm.nih.gov/6/']),
+        legal_row('Vulnerable', 'CAMP', ['https://pubmed.ncbi.nlm.nih.gov/7/']),
     ]
     code, out = env.check_cli(env.write('testia-legalii.json', legal), env.state)
-    assert code == 1, 'a "not listed" without its authority page fails\n' + out
-    assert 'legal_status[0]' not in out, '"Not listed" from the CITES checklist search passes\n' + out
-    assert 'legal_status[1]' in out and 'cites.org' in out, '"Not listed" in CITES from the IUCN page fails, naming the site it needs\n' + out
-    assert 'legal_status[2]' not in out, '"Not yet assessed" from the IUCN search, cited on the note, passes\n' + out
-    assert 'legal_status[3]' in out, '"Not listed" for an authority without a known site fails\n' + out
-    assert 'legal_status[4]' not in out, 'another official list (Schedule E(1)) passes\n' + out
-    assert 'legal_status[5]' not in out, 'a positive status needs only one counting source\n' + out
-    assert 'legal_status[6]' not in out, 'the authority is recognised in a longer name ("IUCN Red List")\n' + out
+    assert code == 1, out
+    for i in range(4):
+        assert 'legal_status[%d]' % i in out, 'an absence or "not retrieved" row fails\n' + out
+    assert 'searched line' in out, 'the error says to write a searched line instead\n' + out
+    assert 'legal_status[4]' not in out, 'a CITES listing a readable paper states passes\n' + out
+    assert 'legal_status[5]' not in out, 'another list (CAMP) on any counting source passes\n' + out
+
+
+def test_legal_status_classifications_cite_their_official_readable_source(env):
+    """decision record 0002, E12: the IUCN category via GBIF; FDA GRAS (eCFR), EMA/HMPC, FSSAI and Drugs and Cosmetics
+    Rules Schedule E(1) only when the official source states them; GBIF for the IUCN category only."""
+    legal = well_sourced(manjista_as('Testlegal', 'Testia legalii'))
+    legal['legal_status'] = [
+        legal_row('Near Threatened', 'IUCN Red List (category via GBIF)', [GBIF_IUCN]),
+        legal_row('Near Threatened', 'IUCN Red List', ['https://pubmed.ncbi.nlm.nih.gov/8/']),
+        legal_row('GRAS (21 CFR 182.20)', 'US FDA', ['https://www.ecfr.gov/current/title-21/section-182.20']),
+        legal_row('GRAS', 'US FDA', ['https://pubmed.ncbi.nlm.nih.gov/9/']),
+        legal_row('Community herbal monograph', 'EMA/HMPC', [], ['https://www.ema.europa.eu/en/medicines/herbal/x']),
+        legal_row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://pubmed.ncbi.nlm.nih.gov/10/']),
+        legal_row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://cdsco.gov.in/opencms/rules.pdf']),
+        legal_row('Appendix II', 'CITES', [GBIF_IUCN]),
+        legal_row('Permitted', 'FSSAI', ['https://www.fssai.gov.in/upload/x.pdf']),
+    ]
+    legal['medical_uses'][0]['sources'].append({'url': GBIF_IUCN, 'label': 'GBIF'})
+    code, out = env.check_cli(env.write('testia-legalii.json', legal), env.state)
+    assert code == 1, out
+    for i in (0, 2, 4, 6, 8):
+        assert 'legal_status[%d]' % i not in out, 'a classification on its official readable source passes\n' + out
+    assert 'legal_status[1]' in out and 'gbif.org' in out, 'the IUCN category comes from GBIF\n' + out
+    assert 'legal_status[3]' in out and 'ecfr.gov' in out, 'GRAS from a paper fails, naming eCFR\n' + out
+    assert 'legal_status[5]' in out and 'cdsco.gov.in' in out, 'Schedule E(1) from a paper fails\n' + out
+    assert 'legal_status[7]' in out, 'GBIF is no source for CITES\n' + out
+    assert 'medical_uses[0]' in out and 'gbif.org' in out, 'GBIF is no source outside the IUCN category\n' + out
+
+
+def test_new_allowed_sources_and_the_ones_that_stay_out(env):
+    """decision record 0002, E14.14: MSKCC, the MSD/Merck Manual and the JPHC "Potion or Poison?" column (by DOI) count;
+    Scribd, the Egyptian Drug Authority and title-only citations do not, Scribd not even as a product page."""
+    doc = well_sourced(manjista_as('Testsrc', 'Testia srcii'))
+    pv = doc['pharmacovigilance']
+    pv += [copy.deepcopy(pv[0]) for _ in range(7 - len(pv))]
+    pv[0]['sources'] = [{'url': 'https://www.mskcc.org/cancer-care/integrative-medicine/herbs/almond', 'label': 'MSKCC'}]
+    pv[1]['sources'] = [{'url': 'https://www.msdmanuals.com/professional/special-subjects/x', 'label': 'MSD Manual'}]
+    pv[2]['sources'] = [{'url': 'https://doi.org/10.1071/HC20001', 'label': 'J Prim Health Care, Potion or Poison?'}]
+    pv[3]['sources'] = [{'url': 'https://www.scribd.com/document/1/almond', 'label': 'Scribd'}]
+    pv[4]['sources'] = [{'url': 'https://www.edaegypt.gov.eg/media/x.pdf', 'label': 'EDA monograph'}]
+    pv[5]['sources'] = [{'url': '', 'label': 'Smith J. Almond safety. 2019.'}]
+    pv[6]['sources'] = [{'url': 'https://doi.org/10.1000/other', 'label': 'Another journal'}]
+    for row in pv[:7]:
+        for nt in row['notes']:
+            nt['sources'] = []
+    pv[1]['sources'][0]['url'] = 'https://dx.doi.org/10.1071/HC20002'
+    pv.append(copy.deepcopy(pv[1]))
+    pv[7]['sources'] = [{'url': 'https://www.msdmanuals.com/professional/special-subjects/x', 'label': 'MSD Manual'}]
+    doc['medical_uses'][0]['sources'] = [{'url': 'https://www.mskcc.org/cancer-care/integrative-medicine/herbs/x',
+                                          'label': 'MSKCC'}]
+    doc['dosage_forms'][0]['sources'] = [{'url': 'https://www.scribd.com/document/2/capsules', 'label': 'Scribd'}]
+    code, out = env.check_cli(env.write('testia-srcii.json', doc), env.state)
+    assert code == 1, out
+    for i in (0, 1, 2, 7):
+        assert 'pharmacovigilance[%d]: source' % i not in out, 'an allowed clinical or safety source counts\n' + out
+    assert 'medical_uses[0]: source https://www.mskcc.org' in out, 'MSKCC counts for interactions and safety only\n' + out
+    for i, host in ((3, 'scribd.com'), (4, 'edaegypt.gov.eg'), (5, 'Smith J.'), (6, 'doi.org/10.1000')):
+        assert 'pharmacovigilance[%d]: source' % i in out and host in out, host + ' does not count\n' + out
+    assert 'dosage_forms[0]: source https://www.scribd.com' in out, 'Scribd is not even a product page\n' + out
 
 
 # ---- ticket 20: evidence level and system on medical uses; human evidence only for pharmacological rows ----

@@ -316,7 +316,7 @@ def apply(doc, verdicts, allowlist):
             j = judged.get(c['path'], {}).get(k, {'verdict': 'unsupported', 'reason': 'no verdict'})
             entry['sources'].append({'source': k, 'verdict': j['verdict'], 'reason': j['reason']})
             counts.setdefault(c['path'], {})[k] = j['verdict'] in ('supported', 'partly_supported') \
-                and source_counts(s, c['evidence'], allowlist, role)
+                and source_counts(s, c['evidence'], allowlist, role, c['path'].split('[')[0])
         report[c['path']] = entry
 
     def trim(path):

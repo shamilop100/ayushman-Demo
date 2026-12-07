@@ -1,7 +1,10 @@
 """Research rules the gate (check_research.py) and the validation step share:
  - research targets: sections every Drug's research must attempt (ticket 13);
- - names: the sites a name may come from and how it is written (tickets 14, 21).
+ - names: the sites a name may come from and how it is written (tickets 14, 21);
+ - legal status: only a status an official, readable source states (decision record 0002, E12).
 """
+import re
+
 import regex
 
 from . import php
@@ -416,4 +419,54 @@ def lead_problems(doc, has_reference):
         elif php.trim(php.strval(lead.get('note'))) == '':
             problems.append((path, 'lead "%s" was not written as a row: say what was searched and why nothing qualified'
                              % lead.get('item')))
+    return problems
+
+
+# Decision record 0002, E12: an absence ("Not listed", "Not evaluated") or a status nobody found ("Not retrieved")
+# is never a legal status row: the researcher writes a searched line instead.
+ABSENCE = re.compile(r'^\s*((not\s+(yet\s+)?(listed|evaluated|assessed|included|retrieved|found|available|stated|known)'
+                     r'|unlisted|unknown|no\s+(data|information|listing|record)|n/?a)\b|-+\s*$)',
+                     re.IGNORECASE | re.ASCII)
+
+# Decision record 0002, E12: a classification names its authority and is stated on that authority's own readable
+# source: (authority pattern, sites, what the error names). The IUCN category is read through GBIF (the Red List site
+# cannot be read); CITES may stand on any counting source that states a listing (a paper, the appendices PDF).
+OFFICIAL_SOURCES = (
+    (re.compile(r'\bIUCN\b', re.IGNORECASE), ('gbif.org',), 'IUCN Red List category via GBIF'),
+    (re.compile(r'\b(FDA|GRAS)\b|21\s*CFR', re.IGNORECASE), ('ecfr.gov',), 'US FDA GRAS (eCFR, 21 CFR 182/184)'),
+    (re.compile(r'\b(EMA|HMPC)\b', re.IGNORECASE), ('ema.europa.eu',), 'EMA/HMPC'),
+    (re.compile(r'\bFSSAI\b', re.IGNORECASE), ('fssai.gov.in',), 'FSSAI'),
+    (re.compile(r'Drugs\s+(and|&)\s+Cosmetics|Schedule\s+E\s*\(?1\)?', re.IGNORECASE), ('cdsco.gov.in',),
+     'Drugs and Cosmetics Rules (CDSCO)'),
+)
+GBIF = 'gbif.org'
+
+
+def legal_status_sources(row):
+    """A legal status row's sources: its own and its notes' (the status is stated in either)."""
+    sources = list(php.values(row['sources']))
+    for nt in php.values(row['notes']):
+        sources += php.values(nt['sources'])
+    return sources
+
+
+def legal_status_problems(doc):
+    """[(path, message)]: decision record 0002, E12."""
+    problems = []
+    for i, row in enumerate(php.values(doc['legal_status'])):
+        path = 'legal_status[%d]' % i
+        if ABSENCE.search(row['legal_status']) or php.trim(row['legal_status']) == '':
+            problems.append((path, '"%s" (%s) is not a status a source states: leave the row out and write a searched '
+                                   'line saying what was searched (E12)' % (row['legal_status'], row['authority'])))
+            continue
+        urls = [s['url'] for s in legal_status_sources(row)]
+        text = row['authority'] + ' ' + row['legal_status']
+        official = [(sites, name) for pattern, sites, name in OFFICIAL_SOURCES if pattern.search(text)]
+        for sites, name in official:
+            if not any(url_on(u, site) for u in urls for site in sites):
+                problems.append((path, '%s must cite %s (%s), the official source that states it; with none, leave the '
+                                       'row out and write a searched line (E12)' % (name, ' or '.join(sites), row['authority'])))
+        if any(url_on(u, GBIF) for u in urls) and not any(GBIF in sites for sites, _ in official):
+            problems.append((path, 'GBIF (%s) counts only for the IUCN Red List category, and this row is %s (E12)'
+                                   % (GBIF, row['authority'])))
     return problems

@@ -1,9 +1,9 @@
 {
-  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources); one in vernacular_only only for names. Product pages (decision record 0001, D6): any other https page (a company or shop page) counts only for a dosage_forms or food_forms row itself, and only for \"a product in this form exists\": the row's content, dose and uses need an allowlisted source, and the page is never shown on the site (no company or brand names). name_sources: the only sites a name (any language) may come from (check_research.py). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred.",
+  "description": "Source allowlist (spec: Source priority). A source counts only if its url is https and its host is one of these domains or a subdomain of one. A domain in names_only counts only for names and the Drug's own taxonomy (drug.sources); one in vernacular_only only for names. Product pages (decision record 0001, D6): any other https page (a company or shop page) counts only for a dosage_forms or food_forms row itself, and only for \"a product in this form exists\": the row's content, dose and uses need an allowlisted source, and the page is never shown on the site (no company or brand names). name_sources: the only sites a name (any language) may come from (check_research.py). A source with no url (a book, e.g. a Classical text) counts only on a claim whose evidence is traditional-use. Claims left without a counting source are blanked by the importer. Tier = priority: lower is preferred. Decision record 0002, E12 and E14.14: section_only: a domain or url prefix that counts only in the sections listed (GBIF, for the IUCN Red List category in legal_status only; MSKCC, the MSD/Merck Manual and the JPHC column, for interactions and safety: pharmacodynamics and pharmacovigilance); url_prefixes: sources allowed by url prefix (the Journal of Primary Health Care \"Potion or Poison?\" column, cited by DOI); never: domains that never count, not even as a product page (Scribd, the Egyptian Drug Authority). Title-only citations (a modern paper with no url) never count: a source with no url counts only for traditional-use or as a library volume.",
   "tiers": {
-    "1": "Evidence-based: PubMed/PMC/LiverTox (NCBI), Pharmacopoeia Commission for Indian Medicine (API/UPI/SPI), WHO monographs, Cochrane, EMA/HMPC monographs, IMPPAT, NCCIH",
+    "1": "Evidence-based: PubMed/PMC/LiverTox (NCBI), Pharmacopoeia Commission for Indian Medicine (API/UPI/SPI), WHO monographs, Cochrane, EMA/HMPC monographs, IMPPAT, NCCIH; clinical references for interactions and safety: MSKCC \"About Herbs\" and the MSD/Merck Manual; then, ranked below official monographs and MSKCC, the Journal of Primary Health Care \"Potion or Poison?\" column (secondary safety source, cited by DOI)",
     "2": "Taxonomy and names: Plants of the World Online (Kew), Wikidata (names and taxonomy only), ENVIS/FRLHT (regional names), Flowers of India (names only, decision record 0001, D3), India Biodiversity Portal and National Medicinal Plants Board (names only), the Sanskrit, Hindi, Urdu, Tamil and Malayalam Wikipedias (names only)",
-    "3": "Legal status: IUCN Red List, CITES, FSSAI, Ministry of AYUSH, CDSCO (Drugs and Cosmetics Rules)",
+    "3": "Legal status: GBIF (the IUCN Red List category only), CITES (only a stated listing), US eCFR (FDA GRAS, 21 CFR 182/184), EMA/HMPC, FSSAI, Ministry of AYUSH, CDSCO (Drugs and Cosmetics Rules, Schedule E(1)), IUCN Red List",
     "4": "Classical sources outside the library: only when the library and every tier above give nothing; always evidence traditional-use; cited without a url"
   },
   "domains": {
@@ -29,8 +29,46 @@
     "ur.wikipedia.org": 2,
     "ta.wikipedia.org": 2,
     "ml.wikipedia.org": 2,
-    "flowersofindia.net": 2
+    "flowersofindia.net": 2,
+    "mskcc.org": 1,
+    "msdmanuals.com": 1,
+    "merckmanuals.com": 1,
+    "gbif.org": 3,
+    "ecfr.gov": 3
   },
+  "url_prefixes": {
+    "https://doi.org/10.1071/hc": 1,
+    "https://dx.doi.org/10.1071/hc": 1
+  },
+  "section_only": {
+    "gbif.org": [
+      "legal_status"
+    ],
+    "mskcc.org": [
+      "pharmacodynamics",
+      "pharmacovigilance"
+    ],
+    "msdmanuals.com": [
+      "pharmacodynamics",
+      "pharmacovigilance"
+    ],
+    "merckmanuals.com": [
+      "pharmacodynamics",
+      "pharmacovigilance"
+    ],
+    "https://doi.org/10.1071/hc": [
+      "pharmacodynamics",
+      "pharmacovigilance"
+    ],
+    "https://dx.doi.org/10.1071/hc": [
+      "pharmacodynamics",
+      "pharmacovigilance"
+    ]
+  },
+  "never": [
+    "scribd.com",
+    "edaegypt.gov.eg"
+  ],
   "names_only": [
     "wikidata.org"
   ],

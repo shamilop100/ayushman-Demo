@@ -14,7 +14,8 @@ from . import php
 from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
 from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS
 from .export import has_heading
-from .research import HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE, evidence_level, heading_target
+from .research import (DESCRIPTION_ELEMENTS, HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE,
+                       description_elements_present, description_target, evidence_level, heading_target)
 
 VERDICTS = ('supported', 'partly_supported', 'unsupported', 'unreachable')
 
@@ -450,6 +451,10 @@ def apply(doc, verdicts, allowlist):
             target = heading_target(key, index)
             if has_heading(researched, key, index) and not has_heading(validated, key, index) and target not in emptied:
                 emptied.append(target)
+    # E14.1: a description element whose note it removed, in a description that keeps other notes
+    if validated['description']:
+        removed = description_elements_present(researched) - description_elements_present(validated)
+        emptied += [description_target(e) for e in DESCRIPTION_ELEMENTS if e in removed]
     for target in emptied:
         validated['searched'] = php.values(validated.get('searched') or [])
         validated['searched'].append({'section': target, 'note': VALIDATION_EMPTIED_NOTE})

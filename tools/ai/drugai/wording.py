@@ -1,6 +1,8 @@
 """Ticket 21's wording and structure rules, which the gate (check_research.py) applies to a research file:
- - banned words (ai_research/wording.json) anywhere in the content, except the classical term in a medical use's
-   "Classical term: <term>" note label (decision record 0001, D8);
+ - banned words (ai_research/wording.json) anywhere in the content; an AYUSH term among them is allowed in the notes
+   that decision record 0002, E14.4 names (before E14.4: only as a medical use's "Classical term: <term>" label, D8);
+ - decision record 0002: AYUSH terms in the Medical uses and Dosage forms cells (E14.4), invented categories (E14.8),
+   "Not retrieved" rows (E14.13), each from its list in ai_research/wording.json;
  - one name per cell in name-type fields;
  - count and order limits on natural content and formulations.
 Each check returns a list of (path, message). The name format ("<Latin> - <native script>") is in research.py.
@@ -20,15 +22,19 @@ def wording_path():
     return os.path.join(DEMO_DIR, 'ai_research', 'wording.json')
 
 
+LISTS = ('banned', 'banned_alone', 'one_name_exceptions', 'ayush_terms', 'invented_categories', 'not_retrieved')
+
+
 def load(path=None):
-    """The wording lists: {'banned': [...], 'banned_alone': [...], 'one_name_exceptions': [...]}."""
+    """The wording lists: {'banned': [...], 'banned_alone': [...], 'one_name_exceptions': [...], 'ayush_terms': [...],
+    'invented_categories': [...], 'not_retrieved': [...]}."""
     path = path or wording_path()
     try:
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         raise RuntimeError('cannot read the wording lists %s: %s' % (path, e))
-    return {k: [str(w) for w in data.get(k) or []] for k in ('banned', 'banned_alone', 'one_name_exceptions')}
+    return {k: [str(w) for w in data.get(k) or []] for k in LISTS}
 
 
 # Row fields that are not content: enums, file paths, and proper names (a formulation, product, brand or company).
@@ -74,21 +80,30 @@ def word_pattern(word):
     return regex.compile(r'(?<![\p{L}\p{N}])' + body + r'(?![\p{L}\p{N}])', regex.IGNORECASE)
 
 
-# Decision record 0001, D8: a medical use's Notes (column 11) may name the classical term as a label only,
-# "Classical term: Jwara"; the term runs to the end of the sentence. Column 3 (diseases) keeps modern terms only.
-CLASSICAL_TERM = regex.compile(r'Classical term:[^.;\n]*')
-CLASSICAL_TERM_CELL = regex.compile(r'medical_uses\[\d+\]\.notes\[\d+\]\.html')
+# Decision record 0002, E14.4 (replacing 0001, D8's "Classical term: <term>" label): AYUSH terms go only in the
+# Medical uses notes (a row's notes and the general notes) and the Dosage form notes; the cells of those two tables
+# use modern medical terms only.
+AYUSH_NOTE_CELL = regex.compile(r'(?:medical_uses|dosage_forms)\[\d+\]\.notes\[\d+\]\.\w+|medical_uses_notes\[\d+\]\.\w+')
+AYUSH_CELL = regex.compile(r'(?:medical_uses|dosage_forms)\[\d+\]\.\w+')
+
+
+def word_list(lists, key):
+    """One wording list, blank entries left out."""
+    return [w for w in lists.get(key) or [] if php.trim(w) != '']
 
 
 def banned_word_problems(doc, lists):
-    """Cells using a banned word, or holding only a `banned_alone` word."""
+    """Cells using a banned word, or holding only a `banned_alone` word. A banned word that is an AYUSH term is
+    allowed in the E14.4 notes, and in the E14.4 cells ayush_term_problems reports it."""
     problems = []
-    patterns = [(w, word_pattern(w)) for w in lists['banned'] if php.trim(w) != '']
+    ayush = {php.strtolower(php.trim(w)) for w in word_list(lists, 'ayush_terms')}
+    patterns = [(w, word_pattern(w)) for w in word_list(lists, 'banned')]
     alone = {php.strtolower(php.trim(w)) for w in lists['banned_alone']}
     for path, text in content_cells(doc):
-        if CLASSICAL_TERM_CELL.fullmatch(path):
-            text = CLASSICAL_TERM.sub('', text)  # the label may hold the classical term (D8)
+        e14_4 = AYUSH_NOTE_CELL.fullmatch(path) or AYUSH_CELL.fullmatch(path)
         for word, pattern in patterns:
+            if e14_4 and php.strtolower(php.trim(word)) in ayush:
+                continue
             if pattern.search(text):
                 problems.append((path, '"%s" is a banned word (ai_research/wording.json): name the specific condition, '
                                        'action or modern term instead' % php.strtolower(word)))
@@ -96,6 +111,48 @@ def banned_word_problems(doc, lists):
         if whole in alone:
             problems.append((path, '"%s" alone is too vague (ai_research/wording.json): name the specific kind' % whole))
     return problems
+
+
+def phrase_problems(doc, lists, key, message, where=None):
+    """[(path, message % word)] for every content cell holding a word of the list; `where`, if given, a predicate on
+    the cell's path that picks the cells checked."""
+    patterns = [(w, word_pattern(w)) for w in word_list(lists, key)]
+    problems = []
+    for path, text in content_cells(doc):
+        if where is not None and not where(path):
+            continue
+        found = [w for w, pattern in patterns if pattern.search(text)]
+        if found:
+            problems.append((path, message % php.strtolower(found[0])))
+    return problems
+
+
+def ayush_term_problems(doc, lists):
+    """Decision record 0002, E14.4: an AYUSH term in a Medical uses or Dosage forms cell (not its notes)."""
+    return phrase_problems(doc, lists, 'ayush_terms',
+                           '"%s" is an AYUSH term: the Medical uses and Dosage forms cells use modern medical terms; the '
+                           'AYUSH term goes in the row\'s notes (ai_research/wording.json, ayush_terms; E14.4)',
+                           lambda path: AYUSH_CELL.fullmatch(path) is not None)
+
+
+def invented_category_problems(doc, lists):
+    """Decision record 0002, E14.8: a category no source states ("working equivalent", "D-equivalent", editorial)."""
+    return phrase_problems(doc, lists, 'invented_categories',
+                           '"%s": only a category a source states, never a working equivalent or an editorial one; with '
+                           'none, leave it out and write a searched line (ai_research/wording.json; E14.8)')
+
+
+# E12 reports a legal status of "Not retrieved" (research.legal_status_problems)
+LEGAL_STATUS_CELL = regex.compile(r'legal_status\[\d+\]\.legal_status')
+
+
+def not_retrieved_problems(doc, lists):
+    """Decision record 0002, E14.13: a row or note saying nothing was found ("Not retrieved", "Left empty")."""
+    return phrase_problems(doc, lists, 'not_retrieved',
+                           '"%s" is never a row or note: leave it out and say what was searched in a searched line '
+                           '(ai_research/wording.json; E14.13)',
+                           lambda path: LEGAL_STATUS_CELL.fullmatch(path) is None)
+
 
 
 # Name-type cells: one name each (section => the field; pharmacodynamics only on interaction rows).

@@ -340,25 +340,23 @@ def test_dosage_forms_are_generic(env):
     assert 'food_forms[0].company_name: leave company_name empty' in out, out
 
 
-def test_classical_term_label_in_medical_use_notes(env):
-    """Decision record 0001, D8: column 3 keeps modern terms; a medical use's note may name the classical term as
-    the label "Classical term: Jwara", and nowhere else."""
+def test_ayush_terms_in_medical_use_notes_only(env):
+    """Decision record 0002, E14.4 (replacing 0001, D8's "Classical term:" label): column 3 keeps modern terms; AYUSH
+    terms may stand in a medical use's notes, and stay banned elsewhere."""
     doc = well_sourced(manjista_as('Testterm', 'Testia termii'))
     doc['medical_uses'][0]['diseases'] = 'Fever'
-    doc['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. Used for fever in the classical texts.</p>'
+    doc['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. Traditionally said to calm Vata.</p>'
     code, out = env.check_cli(env.write('testia-termii.json', doc), env.state)
-    assert code == 0, 'the label in a medical use note passes\n' + out
+    assert code == 0, 'AYUSH terms in a medical use note pass\n' + out
 
     bad = copy.deepcopy(doc)
     bad['medical_uses'][0]['diseases'] = 'Jwara'
-    bad['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. It calms Vata.</p>'
     bad['description'][0]['html'] = '<p>Classical term: Jwara.</p>'
     code, out = env.check_cli(env.write('testia-termii.json', bad), env.state)
     assert code == 1, out
-    assert 'medical_uses[0].diseases: "jwara"' in out, 'column 3 keeps modern terms\n' + out
-    assert 'medical_uses[0].notes[0].html: "vata"' in out, 'classical theory after the label still fails\n' + out
-    assert 'medical_uses[0].notes[0].html: "jwara"' not in out, out
-    assert 'description[0].html: "jwara"' in out, 'the label is allowed in medical use notes only\n' + out
+    assert 'medical_uses[0].diseases: "jwara" is an AYUSH term' in out, 'column 3 keeps modern terms\n' + out
+    assert 'medical_uses[0].notes[0].html' not in out, out
+    assert 'description[0].html: "jwara"' in out, 'outside the E14.4 notes the term stays banned\n' + out
 
 
 def test_pregnancy_and_breast_feeding_category_are_research_targets(env):
@@ -733,3 +731,43 @@ def test_regional_wikipedias_count_for_names_only(env):
     assert 'names.2[' not in out and 'names.4[' not in out, 'a name from a regional Wikipedia counts\n' + out
     assert 'https://en.wikipedia.org/wiki/x does not count' in out, 'English Wikipedia is no name source\n' + out
     assert 'natural_content[0]' in out, 'a regional Wikipedia is no source for a section claim\n' + out
+
+
+# ---- decision record 0002, E14 writing rules (ticket 07) --------------------------------------
+
+def test_e14_writing_rules_at_the_gate(env):
+    """E14.1 description elements, E14.3 the Medical uses general note, E14.4 AYUSH terms in cells, E14.8 invented
+    categories, E14.13 "Not retrieved" rows: each fails the gate with its rule named."""
+    doc = well_sourced(manjista_as('Testwrite', 'Testia writei'))
+    code, out = env.check_cli(env.write('testia-writei.json', doc), env.state)
+    assert code == 0, out
+
+    bad = copy.deepcopy(doc)
+    bad['searched'] = [s for s in bad['searched'] if s['section'] != 'description.seed']
+    bad['medical_uses_notes'] = []
+    bad['searched'].append({'section': 'medical_uses_notes', 'note': 'Nothing.'})
+    bad['medical_uses'][0]['diseases'] = 'Kapha disorders'
+    bad['pharmacovigilance'][0]['sub_heading'] = 'Working equivalent'
+    bad['lab_values'][0]['reference_value'] = 'Not retrieved'
+    code, out = env.check_cli(env.write('testia-writei.json', bad), env.state)
+    assert code == 1, out
+    assert 'description.seed is empty with no `searched` line' in out, 'E14.1\n' + out
+    assert 'medical_uses_notes: ' in out and 'E14.3' in out, out
+    assert 'medical_uses[0].diseases: "kapha"' in out and 'E14.4' in out, out
+    assert 'pharmacovigilance[0].sub_heading: ' in out and 'E14.8' in out, out
+    assert 'lab_values[0].reference_value: ' in out and 'E14.13' in out, out
+
+    # an existing Drug whose demo has the Medical uses notes: the admin's note counts
+    sections = dict(env.sections, medical_uses_notes='filled')
+    ash = ashwagandha()
+    ash['medical_uses_notes'] = []
+    code, out = env.check_cli(env.write('withania-somnifera.json', ash), env.state_file('mun.json', sections))
+    assert code == 0, out
+    no_note = dict(ash, searched=ash['searched'] + [{'section': 'medical_uses_notes', 'note': 'Nothing.'}])
+    code, out = env.check_cli(env.write('withania-somnifera.json', no_note), env.state_file('mun2.json', dict(env.sections)))
+    assert code == 1 and 'E14.3' in out, out
+    # the admin's medical uses need the note too, when this file adds none
+    sections = dict(env.sections, medical_uses='filled')
+    code, out = env.check_cli(env.write('withania-somnifera.json', dict(no_note, medical_uses=[])),
+                              env.state_file('mun3.json', sections))
+    assert code == 1 and 'E14.3' in out, out

@@ -347,3 +347,108 @@ def test_e5_phrase_with_tags_inside_is_found_and_cut():
     assert cut is not None and 'attributed' not in cut and 'Blood loss fell by 54%.' in cut and '<em></em>' not in cut
     assert cut_phrase('<p>A &amp; B were found.</p>', 'A & B were found.') is not None
     assert cut_phrase(html, 'not in the note') is None
+
+# ---- E14 writing rules (ticket 07): description, Medical uses general note, AYUSH terms, categories, "Not retrieved" ----
+
+def note(heading, html):
+    return {'heading': heading, 'html': html, 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+            'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'Flora'}]}
+
+
+def test_e14_1_every_description_element_is_present_or_searched():
+    d = doc()
+    assert research.unexplained_targets(d) == []
+    assert {'description.' + e for e in research.DESCRIPTION_ELEMENTS} <= {s['section'] for s in d['searched']}, \
+        'the fixture searched every element its description lacks'
+    d['searched'] = [s for s in d['searched'] if s['section'] != 'description.leaves']
+    assert research.unexplained_targets(d) == ['description.leaves']
+    d['description'].append(note('Leaves', ''))
+    assert research.unexplained_targets(d) == ['description.leaves'], 'a blank note is not the element'
+    d['description'][-1] = note('leaves ', '<p>Leaves in whorls of four to six.</p>')
+    assert research.unexplained_targets(d) == [], 'a note headed with the element (any case) is the element'
+    # a description with no notes at all is one target, as a section
+    d['description'] = []
+    d['searched'] = [s for s in d['searched'] if not s['section'].startswith('description')]
+    assert research.unexplained_targets(d) == ['description']
+    # an existing Drug whose description is filled in the demo: not researched, nothing asked
+    assert research.unexplained_targets(d, only_these=['lab_values']) == []
+    assert 'description.leaves' in research.all_target_names()
+
+
+def test_e14_1_validation_explains_a_description_element_it_removed():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = doc()
+    d['description'].append(note('Leaves', '<p>Leaves in whorls of four to six.</p>'))
+    d['searched'] = [s for s in d['searched'] if s['section'] != 'description.leaves']
+    assert research.unexplained_targets(d) == []
+    leaves = 'description[%d]' % (len(d['description']) - 1)
+    validated, _ = apply(d, verdicts(d, {leaves: {'verdict': 'unsupported'}}), allowlist)
+    assert validated['description'], 'the description keeps its other notes'
+    assert 'description.leaves' in [s['section'] for s in validated['searched']]
+    assert research.unexplained_targets(validated) == []
+
+
+def test_e14_3_medical_uses_general_note_is_required_with_medical_uses():
+    d = doc()
+    assert research.medical_uses_note_problems(d) == []
+    d['medical_uses_notes'] = [note('General note', '<p> </p>')]
+    assert paths(research.medical_uses_note_problems(d)) == ['medical_uses_notes']
+    assert research.medical_uses_note_problems(d, admin_has_note=True) == [], "the admin's note counts"
+    d['medical_uses'] = []
+    assert research.medical_uses_note_problems(d) == [], 'no medical uses, no note needed'
+    assert paths(research.medical_uses_note_problems(d, admin_has_uses=True)) == ['medical_uses_notes'], \
+        "the admin's medical uses need the note too"
+
+
+def test_e14_4_ayush_terms_only_in_medical_use_and_dosage_form_notes():
+    from drugai import wording
+    lists = wording.load()
+    assert 'vata' in [w.lower() for w in lists['ayush_terms']]
+    d = doc()
+    d['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. Traditionally said to calm Vata and Kapha.</p>'
+    d['medical_uses_notes'][0]['html'] = '<p>Ayurveda: a Rasayana that pacifies Pitta.</p>'
+    d['dosage_forms'][0]['notes'] = [note('Form', '<p>Sold as Manjishtha churna.</p>')]
+    assert wording.ayush_term_problems(d, lists) == []
+    assert wording.banned_word_problems(d, lists) == [], 'the notes E14.4 names may hold AYUSH terms'
+    d['medical_uses'][0]['diseases'] = 'Vata disorders'
+    d['medical_uses'][1]['dosage_form'] = 'Churna'
+    d['dosage_forms'][0]['uses_html'] = '<p>Rasayana</p>'
+    d['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: calms Vata.</p>'
+    assert sorted(paths(wording.ayush_term_problems(d, lists))) == [
+        'dosage_forms[0].uses_html', 'medical_uses[0].diseases', 'medical_uses[1].dosage_form']
+    assert paths(wording.banned_word_problems(d, lists)) == ['pharmacodynamics[0].notes[0].html'], \
+        'elsewhere a dosha stays banned, and a cell is reported once'
+    # the owner extends the list
+    d = doc()
+    d['medical_uses'][0]['diseases'] = 'Improve skin colour - Varnya'
+    assert wording.ayush_term_problems(d, lists) == []
+    assert paths(wording.ayush_term_problems(d, dict(lists, ayush_terms=lists['ayush_terms'] + ['Varnya']))) == \
+        ['medical_uses[0].diseases']
+
+
+def test_e14_8_no_invented_categories():
+    from drugai import wording
+    lists = wording.load()
+    d = doc()
+    assert wording.invented_category_problems(d, lists) == []
+    d['pharmacovigilance'][0]['sub_heading'] = 'Working equivalent (editorial, not official)'
+    d['pharmacovigilance'][0]['notes'][0]['html'] = '<p>Whole drug: D-equivalent for heavy intake.</p>'
+    d['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Glycyrrhizin: a dose equivalent to 100 mg.</p>'
+    assert sorted(paths(wording.invented_category_problems(d, lists))) == [
+        'pharmacovigilance[0].notes[0].html', 'pharmacovigilance[0].sub_heading']
+
+
+def test_e14_13_not_retrieved_is_never_a_row():
+    from drugai import wording
+    lists = wording.load()
+    d = doc()
+    assert wording.not_retrieved_problems(d, lists) == []
+    d['natural_content'][0]['range_of_value'] = 'Not retrieved'
+    d['experimental_pharmacology'][0]['notes'][0]['html'] = '<p>Dose left empty.</p>'
+    d['searched'].append({'section': 'lab_values', 'note': 'API has no monograph; left empty, not retrieved.'})
+    assert sorted(paths(wording.not_retrieved_problems(d, lists))) == [
+        'experimental_pharmacology[0].notes[0].html', 'natural_content[0].range_of_value']
+    # a legal status of "Not retrieved" is reported once, by E12
+    d = doc()
+    d['legal_status'][0]['legal_status'] = 'Not retrieved'
+    assert wording.not_retrieved_problems(d, lists) == []

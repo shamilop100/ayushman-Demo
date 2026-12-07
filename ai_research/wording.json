@@ -1,5 +1,5 @@
 {
-  "_comment": "Ticket 21. Edit freely. banned: refused anywhere in a Drug's content (whole words, any case; names, formulation names and source labels are not checked). banned_alone: refused only as a whole cell (\"Cancer\" is refused, \"Breast cancer\" passes). one_name_exceptions: whole cells (any case) that hold one name although they contain \",\", \"+\", \"/\" or \" and \"; a comma between digits (\"1,8-cineole\") always passes.",
+  "_comment": "Ticket 21 and decision record 0002, E14. Edit freely; every list matches whole words and phrases in any case. banned: refused anywhere in a Drug's content (names, formulation names and source labels are not checked). banned_alone: refused only as a whole cell (\"Cancer\" is refused, \"Breast cancer\" passes). one_name_exceptions: whole cells (any case) that hold one name although they contain \",\", \"+\", \"/\" or \" and \"; a comma between digits (\"1,8-cineole\") always passes. ayush_terms (E14.4): Ayurveda, Siddha, Unani and other AYUSH terms, refused in the Medical uses and Dosage forms cells and allowed only in their notes and the Medical uses general notes; a term also in banned stays refused everywhere else. invented_categories (E14.8): wording of a category no source states. not_retrieved (E14.13): wording of a row that says nothing was found (a searched line instead).",
   "banned": [
     "blood purifier",
     "stomach problems",
@@ -21,5 +21,60 @@
   ],
   "one_name_exceptions": [
     "Nausea and vomiting"
+  ],
+  "ayush_terms": [
+    "dosha",
+    "doshas",
+    "tridosha",
+    "vata",
+    "pitta",
+    "kapha",
+    "jwara",
+    "amavata",
+    "agnimandya",
+    "rasayana",
+    "deepana",
+    "pachana",
+    "rasa",
+    "virya",
+    "vipaka",
+    "prabhava",
+    "karma",
+    "churna",
+    "kwatha",
+    "kashaya",
+    "arishta",
+    "asava",
+    "ghrita",
+    "taila",
+    "vati",
+    "gutika",
+    "bhasma",
+    "avaleha",
+    "lepa",
+    "mizaj",
+    "akhlat",
+    "balgham",
+    "safra",
+    "sauda",
+    "vatham",
+    "pitham",
+    "kabam"
+  ],
+  "invented_categories": [
+    "working equivalent",
+    "editorial category",
+    "editorial classification",
+    "unofficial category",
+    "A-equivalent",
+    "B-equivalent",
+    "C-equivalent",
+    "D-equivalent",
+    "X-equivalent"
+  ],
+  "not_retrieved": [
+    "not retrieved",
+    "left empty",
+    "left blank"
   ]
 }

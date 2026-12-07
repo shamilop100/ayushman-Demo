@@ -17,7 +17,10 @@ or a second row of the same form (D6) (decision record 0001). Decision record 00
 fixed heading has a searched line (E6.4); a human study in clinical pharmacology has a Pharmacological medical use (E6.1);
 every part a row or study names is in parts_used (E6.2); a Classical medical use cites a classical source (E6.3);
 isolated-compound data only in natural contents and experimental pharmacology (E7); with a reference page, every lead
-accounted for (E8); no food product among the dosage forms (E9); at most 10 Major Phyto Chemicals counting the admin's (E4).
+accounted for (E8); no food product among the dosage forms (E9); at most 10 Major Phyto Chemicals counting the admin's (E4);
+every description element (habit, stem, leaves, flowers, fruit, seed, distribution, part used) present or searched (E14.1);
+a Medical uses general note when there are medical uses (E14.3); no AYUSH term in a Medical uses or Dosage forms cell
+(E14.4), no invented category (E14.8), no "Not retrieved" row (E14.13), from the lists in ai_research/wording.json.
 For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
 list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
@@ -154,6 +157,10 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     try:
         lists = wording.load()
         problems += wording.banned_word_problems(doc, lists) + wording.one_name_problems(doc, lists)
+        # decision record 0002: AYUSH terms only in notes (E14.4), no invented categories (E14.8), never a
+        # "Not retrieved" row (E14.13)
+        problems += (wording.ayush_term_problems(doc, lists) + wording.invented_category_problems(doc, lists)
+                     + wording.not_retrieved_problems(doc, lists))
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:
@@ -184,6 +191,12 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         errors.append('%s is empty with no `searched` line: research it (brief: Research targets), '
                       'or add {"section": "%s", "note": "<what you searched and why nothing qualified>"} to searched'
                       % (section, section))
+
+    # E14.3: medical uses need the Medical uses general note (an existing Drug's admin note counts)
+    admin_note = existing is not None and existing['sections'].get('medical_uses_notes') == 'filled'
+    admin_uses = existing is not None and existing['sections'].get('medical_uses') == 'filled'
+    for path, message in research.medical_uses_note_problems(doc, admin_note, admin_uses):
+        errors.append('%s: %s' % (path, message))
 
     # E6.2: every part named has a parts_used row (this file's or, for an existing Drug, the admin's; parts_used is an
     # E2 list section since 3 Dec 2026)

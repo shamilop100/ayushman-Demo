@@ -1,5 +1,0 @@
-{"file": "prunus-dulcis.json", "verdicts": [
-  {"path": "legal_status[0]", "source": "https://checklist.cites.org/#/en/search/scientific_name=Prunus%20dulcis",
-   "verdict": "unreachable",
-   "reason": "The CITES Checklist search loads its results with JavaScript; the fetched page showed only the title 'Checklist of CITES species' and no results, so the absence of an entry could not be confirmed (the checklist API paths tried returned 404)"}
-]}

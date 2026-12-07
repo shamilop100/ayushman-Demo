@@ -1,20 +1,4 @@
 {
     "file": "prunus-dulcis.json",
-    "claims": [
-        {
-            "path": "legal_status[0]",
-            "text": "legal_status: legal_status: Not listed; authority: CITES",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://checklist.cites.org/#/en/search/scientific_name=Prunus%20dulcis",
-                    "label": "CITES Checklist search: Prunus dulcis"
-                }
-            ],
-            "core": [
-                "authority",
-                "legal_status"
-            ]
-        }
-    ]
+    "claims": []
 }

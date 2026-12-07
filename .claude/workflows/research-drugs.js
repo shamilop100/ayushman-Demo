@@ -80,8 +80,11 @@ function run(commands, label, phase) {
   )
 }
 
+const afiPath = (d) => `ai_research/out/afi/${d.slug}.json`
+
 function researchTask(d) {
   const lines = [`Working directory: ${DEMO}`, `Drug: ${d.task}`, `Output path: ${d.paths.research}`]
+  lines.push(`AFI formulations containing this Drug (decision record 0002, E14.9; brief, "The AFI"): ${afiPath(d)}`)
   if (d.existing) {
     const keys = d.existing.admin_keys || {}
     const names = d.existing.admin_names || {}
@@ -118,12 +121,19 @@ async function gate(d, allowFix) {
     await agent(
       `Working directory: ${DEMO}\nYour research file ${d.paths.research} failed the pipeline's checker:\n\n${result.output}\n\n` +
         `Fix exactly these problems in that file, following ai_research/briefs/research.md: remove a claim you cannot cite from an allowlisted source, ` +
-        `cite the authority's own search page for a "not listed" legal status (IUCN, CITES) or remove it, empty a section the demo already has, write a name as "<Latin> - <native script>" from its name source or drop it, ` +
+        `turn a legal status row that states an absence ("Not listed", "Not evaluated", "Not retrieved") into a searched line, and cite an IUCN category from GBIF and an FDA GRAS, EMA/HMPC, FSSAI or Drugs and Cosmetics Rules row from its official readable source or remove it, and keep a CITES row only when a readable source states the listing (E12); ` +
+        `empty a section the demo already has, write a name as "<Latin> - <native script>" from its name source or drop it, ` +
         `reword a banned or vague word (ai_research/wording.json), split a cell holding several names into one row each, cut natural content or formulations to the limits (most important kept, formulations in system order), ` +
         `and for an empty research target (a section, or an empty heading "<section>.<index>") add a searched line saying what you searched and why nothing qualified. ` +
         `Decision record 0002: give each human study of clinical pharmacology a Pharmacological medical use citing it; add a parts_used row (with its source) for each part your rows name; ` +
         `cite a classical source first on a Classical medical use, or move the use to a note; keep isolated-compound data only in natural_content and experimental_pharmacology; ` +
-        `move a food product from dosage_forms to food_forms; account for every lead of the reference page in "leads". Never add a claim to make an error go away. ` +
+        `move a food product from dosage_forms to food_forms; account for every lead of the reference page in "leads". ` +
+        `Decision record 0002, E14: give the description a note or a searched line ("description.<element>") for each of habit, stem, leaves, flowers, fruit, seed, distribution and part used; ` +
+        `write the Natural contents general note and the Medical uses general note when those tables have rows; move an AYUSH term (wording.json ayush_terms) out of a Medical uses or Dosage forms cell into that row's note; ` +
+        `set a dosage or food form company to "Generic" or "Proprietary" with the product name in its own column; remove an invented category and any "Not retrieved", "Left empty" or "Left blank" text (a searched line instead); ` +
+        `put main-ingredient formulations before minor-ingredient ones, each minor one noted "Minor ingredient; role not described" or with its sourced role; ` +
+        `note a lab value without a pharmacopoeia source "Measured in one sample, <study>", never as a limit, after the pharmacopoeia limits of the same type; write full names, not abbreviations, in table cells. ` +
+        `Never add a claim to make an error go away. ` +
         `Write the whole file back and reply with one line.`,
       { label: `fix ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' },
     )
@@ -150,6 +160,9 @@ async function runDrug(d) {
   }
 
   if (d.next === 'research') {
+    // decision record 0002, E13 and E14.9: the AFI formulations containing this Drug, for the researcher (it cannot run scripts)
+    const afi = await run([`${PY} tools/ai/afi_formulations.py ${q(d.task)} --out ${q(afiPath(d))}`], `afi ${d.slug}`, 'Research')
+    if (!afi || !afi.ok) return stop('could not list the AFI formulations', afi ? afi.output : '')
     const done = await agent(researchTask(d), { label: `research ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' })
     if (done === null) return stop('research agent returned nothing')
   }

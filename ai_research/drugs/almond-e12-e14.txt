@@ -1,0 +1,2 @@
+# E12-E14 rollout (decision record 0002, ticket 11): Almond only, researched again from scratch
+Almond | Prunus dulcis

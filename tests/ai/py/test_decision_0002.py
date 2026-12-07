@@ -77,7 +77,7 @@ def test_e3_admin_fixes():
                                               'photo_tag': '', 'evidence': '', 'sources': []}]})
     d['names']['3'] = [{'value': 'मजीठ majith', 'sources': []}]
     rules = {rule for _, rule, _ in admin_rows.admin_fixes(d, ['jwara'])}
-    assert {'D2', 'D3', 'D6', 'D8'} <= rules
+    assert {'D2', 'D3', 'E14.5', 'D8'} <= rules
 
 
 # ---- E6 follow-through -----------------------------------------------------------------------
@@ -183,8 +183,8 @@ def test_e8_gate_skips_follow_through_on_validated_files(tmp_path):
 
 def dosage_doc():
     d = doc()
-    d['dosage_forms'] = [{'part_used': 'Seed', 'brand_name': 'Generic product', 'content_specification': 'Oil from ripe kernels',
-                          'company': '', 'dosage_form': 'Oil', 'form_used_inside': '', 'roa': 'Oral',
+    d['dosage_forms'] = [{'part_used': 'Seed', 'brand_name': 'Almond oil', 'content_specification': 'Oil from ripe kernels',
+                          'company': 'Generic', 'dosage_form': 'Oil', 'form_used_inside': '', 'roa': 'Oral',
                           'dosage': '10 mL twice daily (trial)', 'uses_html': '', 'evidence': 'evidence-based',
                           'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7146189/', 'label': 'PMC'}],
                           'notes': []}]
@@ -574,3 +574,113 @@ def test_e14_6_admin_rows_with_empty_columns_are_listed():
                                      mechanism='Inhibits platelet aggregation')]
     assert [(p, r) for p, r, _ in admin_rows.admin_fixes(d) if r == 'E14.6'] == [('pharmacodynamics[2]', 'E14.6')], \
         'a partly filled row: its empty Severity is listed'
+
+
+# ---- E14.5 company values; E14.9 formulations; E14.10 measured lab values ------------------------
+
+def test_e14_5_company_is_generic_or_proprietary():
+    d = doc()
+    assert research.dosage_form_problems(d) == []
+    d['dosage_forms'][0]['company'] = 'Testco'
+    d['food_forms'][0]['company_name'] = ''
+    assert paths(research.dosage_form_problems(d)) == ['dosage_forms[0].company', 'food_forms[0].company_name']
+    d['dosage_forms'][0]['company'] = 'Proprietary'
+    d['food_forms'][0]['company_name'] = 'Generic'
+    assert research.dosage_form_problems(d) == []
+    # the product's name stays in its own column; "Generic product" is no longer written there
+    d['dosage_forms'][0]['brand_name'] = 'Generic product'
+    assert paths(research.dosage_form_problems(d)) == ['dosage_forms[0].brand_name']
+    d['dosage_forms'][0]['brand_name'] = ''
+    assert paths(research.dosage_form_problems(d)) == ['dosage_forms[0].brand_name']
+
+
+def test_e14_5_admin_rows_with_other_company_values_are_listed():
+    d = doc()
+    assert [f for f in admin_rows.admin_fixes(d) if f[1] in ('E14.5', 'D6')] == []
+    d['dosage_forms'][0]['company'] = 'Consumer product'
+    d['dosage_forms'][0]['brand_name'] = 'Majishta Powder'                  # a product name in its own column: allowed
+    d['food_forms'][0]['company_name'] = ''
+    assert [(p, r) for p, r, _ in admin_rows.admin_fixes(d) if r in ('E14.5', 'D6')] == [
+        ('dosage_forms[0].company', 'E14.5'), ('food_forms[0].company_name', 'E14.5')]
+
+
+def formulation(name, system='Ayurveda', note=None, note_sources=()):
+    notes = [] if note is None else [{'heading': '', 'html': '<p>%s</p>' % note, 'photo': '', 'photo_tag': '',
+                                      'evidence': 'evidence-based', 'sources': list(note_sources)}]
+    return {'formulation': name, 'parts_used': 'Root', 'system_of_medicine': system, 'dosage_form_under': '',
+            'dosage_form_som': '', 'evidence': 'traditional-use',
+            'sources': [{'url': '', 'label': 'Ayurvedic Formulary of India, Part I, p. 12'}], 'notes': notes}
+
+
+def test_e14_9_main_ingredient_formulations_first():
+    d = doc()
+    minor = 'Minor ingredient; role not described'
+    d['important_formulations'] = [formulation('Manjishthadi kwatha'), formulation('Chandanadi taila', note=minor),
+                                   formulation('Majun ushba', 'Unani'), formulation('Itrifal', 'Unani', note=minor)]
+    assert research.formulation_problems(d) == [], 'main ones first in each system, minor ones after'
+    d['important_formulations'].insert(1, formulation('Mahatiktaka ghrita', note=minor))
+    d['important_formulations'].insert(1, d['important_formulations'].pop(2))
+    assert research.formulation_problems(d) == []
+    d['important_formulations'][1], d['important_formulations'][0] = d['important_formulations'][0], d['important_formulations'][1]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[1]'], 'a main one after a minor one'
+
+
+def test_e14_9_minor_ingredient_note():
+    d = doc()
+    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient')]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[0].notes[0]'], \
+        'write "Minor ingredient; role not described" or the role a source states'
+    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient; adds colour')]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[0].notes[0]'], 'a stated role needs a source'
+    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient; adds colour', note_sources=[
+        {'url': '', 'label': 'Ayurvedic Formulary of India, Part I, p. 40'}])]
+    assert research.formulation_problems(d) == []
+    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient: role not described')]
+    assert research.formulation_problems(d) == [], 'a colon reads the same'
+
+
+API_LIMIT = {'url': '', 'label': 'Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 115', 'page': 115,
+             'library': 'api-1-3'}
+ANALYSIS = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7/', 'label': 'Nutrient analysis of almond kernels, 2019'}
+
+
+def lab(test, value, sources, note=None, kind='Physical Test'):
+    notes = [] if note is None else [{'heading': '', 'html': '<p>%s</p>' % note, 'photo': '', 'photo_tag': '',
+                                      'evidence': 'evidence-based', 'sources': []}]
+    return {'type': kind, 'part_used': 'Seed', 'test_for': test, 'test_name': test, 'reference_value': value,
+            'index_sort': None, 'evidence': 'evidence-based', 'sources': [dict(s) for s in sources], 'notes': notes}
+
+
+def test_e14_10_measured_lab_values_are_labelled():
+    d = doc()
+    measured = 'Measured in one sample, Nutrient analysis of almond kernels (2019).'
+    d['lab_values'] = [lab('Total ash', 'Not more than 5 per cent', [API_LIMIT]),
+                       lab('Moisture', '4.7 per cent', [ANALYSIS], measured)]
+    assert research.lab_value_problems(d) == [], 'a pharmacopoeia limit, then a labelled measured value'
+    d['lab_values'][1]['notes'] = []
+    assert paths(research.lab_value_problems(d)) == ['lab_values[1]'], 'a measured value needs its label'
+    d['lab_values'][1] = lab('Moisture', '4.7 per cent', [ANALYSIS], 'Measured in one sample.')
+    assert paths(research.lab_value_problems(d)) == ['lab_values[1]'], 'the label names the study'
+
+
+def test_e14_10_measured_values_are_never_limits_and_come_after_pharmacopoeia_limits():
+    d = doc()
+    measured = 'Measured in one sample, Nutrient analysis of almond kernels (2019).'
+    d['lab_values'] = [lab('Moisture', 'Not more than 5 per cent', [ANALYSIS], measured)]
+    assert paths(research.lab_value_problems(d)) == ['lab_values[0].reference_value'], 'never presented as a limit'
+    d['lab_values'] = [lab('Moisture', '4.7 per cent', [ANALYSIS], measured),
+                       lab('Total ash', 'Not more than 5 per cent', [API_LIMIT]),
+                       lab('Fat', '50.6 per cent', [ANALYSIS], measured, kind='Chemical Test')]
+    assert paths(research.lab_value_problems(d)) == ['lab_values[1]'], 'pharmacopoeia limits first within their type'
+    # a pharmacopoeia named in the label counts as one (a volume not in the library)
+    d['lab_values'] = [lab('Total ash', 'Not more than 5 per cent',
+                           [{'url': '', 'label': 'Unani Pharmacopoeia of India, Part I, Vol. I, p. 20'}])]
+    assert research.lab_value_problems(d) == []
+    # so does a pharmacopoeia cited on the row's note
+    d['lab_values'] = [lab('Total ash', 'Not more than 5 per cent', [], 'Total ash of the dried kernel.')]
+    d['lab_values'][0]['notes'][0]['sources'] = [dict(API_LIMIT)]
+    assert research.lab_value_problems(d) == []
+    # a time or an absorbance maximum in a measured value is not a limit
+    d['lab_values'] = [lab('Loss on drying', '5.1 per cent (105 degrees, 30 min)', [ANALYSIS], measured),
+                       lab('UV spectrum', 'Maximum absorbance at 254 nm', [ANALYSIS], measured)]
+    assert research.lab_value_problems(d) == []

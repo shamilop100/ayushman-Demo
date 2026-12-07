@@ -166,7 +166,7 @@
     },
 
     "dosage_forms": {
-      "description": "drug___dosage_form, notes: DOSAGE FORM. AI research (decision record 0001, D6): one row per dosage form, brand_name \"Generic product\", company empty; a company or shop page may confirm the form only and is never imported.",
+      "description": "drug___dosage_form, notes: DOSAGE FORM. AI research (decision record 0001, D6): one row per dosage form; a company or shop page may confirm the form only and is never imported. Decision record 0002, E14.5: company \"Generic\" or \"Proprietary\", brand_name the product's name, never a company or brand.",
       "type": "array",
       "items": {
         "type": "object",
@@ -174,9 +174,9 @@
         "required": ["part_used", "brand_name", "content_specification", "company", "dosage_form", "form_used_inside", "roa", "dosage", "uses_html", "evidence", "sources", "notes"],
         "properties": {
           "part_used": {"type": "string"},
-          "brand_name": {"type": "string", "description": "AI research: always \"Generic product\" (D6); admin-entered rows keep theirs"},
+          "brand_name": {"type": "string", "description": "AI research: the product's name, e.g. \"Almond oil\" (E14.5); admin-entered rows keep theirs"},
           "content_specification": {"type": "string"},
-          "company": {"type": "string", "description": "AI research: always empty (D6)"},
+          "company": {"type": "string", "description": "\"Generic\" or \"Proprietary\" (decision record 0002, E14.5); never a company name"},
           "dosage_form": {"type": "string"},
           "form_used_inside": {"type": "string"},
           "roa": {"type": "string"},
@@ -190,7 +190,7 @@
     },
 
     "food_forms": {
-      "description": "drug___food_form_used, notes: FOOD FORM USED. AI research: company_name empty, no brand names (D6).",
+      "description": "drug___food_form_used, notes: FOOD FORM USED. AI research: company_name \"Generic\" or \"Proprietary\" (decision record 0002, E14.5), no brand names (D6).",
       "type": "array",
       "items": {
         "type": "object",
@@ -209,7 +209,7 @@
     },
 
     "important_formulations": {
-      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy (the importer stores the Admin's code, decision record 0002, E1); at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21).",
+      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy (the importer stores the Admin's code, decision record 0002, E1); at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21). In each system main-ingredient formulations first; a minor-ingredient one after them, noted \"Minor ingredient; role not described\" or the role a source states (decision record 0002, E14.9).",
       "type": "array",
       "items": {
         "type": "object",
@@ -229,7 +229,7 @@
     },
 
     "lab_values": {
-      "description": "drug___lab_values, notes: LAB VALUES. type is the admin form's suggestion list (stored text) plus Quantitative Microscopy, which the admin uses for Manjista.",
+      "description": "drug___lab_values, notes: LAB VALUES. type is the admin form's suggestion list (stored text) plus Quantitative Microscopy, which the admin uses for Manjista. A value with no pharmacopoeia source is a measured value: a note \"Measured in one sample, <study>\", never a limit, after its type's pharmacopoeia limits (decision record 0002, E14.10).",
       "type": "array",
       "items": {
         "type": "object",

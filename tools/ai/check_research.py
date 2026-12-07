@@ -12,8 +12,8 @@ empty research target without a `searched` line; a name not written "<Latin> - <
 from a site that is not a name source; ticket 21's wording rules (banned words from
 ai_research/wording.json, one name per cell, natural content and formulation limits and order); an empty
 clinical pharmacology, pregnancy or breast-feeding category whose searched note does not name the required
-searches (ticket 22 round 2); an animal/lab interaction without D1's label, a dosage form with a company, a brand
-or a second row of the same form (D6) (decision record 0001). Decision record 0002: every empty section and every empty
+searches (ticket 22 round 2); an animal/lab interaction without D1's label, or a second row of the same dosage form (D6)
+(decision record 0001). Decision record 0002: every empty section and every empty
 fixed heading has a searched line (E6.4); a human study in clinical pharmacology has a Pharmacological medical use (E6.1);
 every part a row or study names is in parts_used (E6.2); a Classical medical use cites a classical source (E6.3);
 isolated-compound data only in natural contents and experimental pharmacology (E7); with a reference page, every lead
@@ -22,7 +22,11 @@ every description element (habit, stem, leaves, flowers, fruit, seed, distributi
 a Medical uses general note when there are medical uses (E14.3); no AYUSH term in a Medical uses or Dosage forms cell
 (E14.4), no invented category (E14.8), no "Not retrieved" row (E14.13), from the lists in ai_research/wording.json;
 the pharmacodynamics table columns only on their headings, a phytochemical on every table row and Severity one of the
-fixed values (E14.6), and no abbreviation in a table cell (E14.12).
+fixed values (E14.6), and no abbreviation in a table cell (E14.12); company "Generic" or "Proprietary" in dosage and
+food forms, with the dosage form's product name in its own column (E14.5); main-ingredient formulations first in each
+system, minor ones noted "Minor ingredient; role not described" or a sourced role (E14.9); a lab value with no
+pharmacopoeia source noted "Measured in one sample, <study>", never a limit, after its type's pharmacopoeia limits
+(E14.10).
 For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
 list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
@@ -148,8 +152,10 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         errors.append('%s: %s' % (path, message))
     # decision record 0002: classical sources (E6.3), isolated compounds (E7), food products (E9); the researcher's
     # follow-through (E6.1 human studies, E8 leads) only before validation, which may remove the rows they look for
+    # E14.9 main-ingredient formulations first, minor ones labelled; E14.10 measured lab values labelled
     problems = (research.classical_source_problems(doc) + research.isolated_compound_problems(doc)
-                + research.food_in_dosage_problems(doc))
+                + research.food_in_dosage_problems(doc) + research.formulation_problems(doc)
+                + research.lab_value_problems(doc))
     if not validated:
         problems += research.human_study_problems(doc)
         slug = key.replace(' ', '-')

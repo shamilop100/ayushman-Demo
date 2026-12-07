@@ -62,7 +62,7 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(natural_noted(followed_through(generic(worded(labelled(allowlisted(undemo(doc))))))))
+    return searched_for_empty(natural_noted(followed_through(measured(generic(worded(labelled(allowlisted(undemo(doc)))))))))
 
 
 def undemo(doc):
@@ -155,14 +155,26 @@ def worded(doc):
 
 
 def generic(doc):
-    """Decision record 0001, D6, on an admin-entered record: every dosage form a "Generic product" with no company,
-    and no food form company (Manjista's admin rows name brands and companies)."""
+    """Decision record 0002, E14.5, on an admin-entered record: every dosage form and food form "Generic", the
+    dosage form's product named for its form, never a brand (Manjista's admin rows name brands and companies)."""
     doc = copy.deepcopy(doc)
     for row in doc['dosage_forms']:
-        row['brand_name'] = 'Generic product'
-        row['company'] = ''
+        row['brand_name'] = '%s of the root' % row['dosage_form']
+        row['company'] = 'Generic'
     for row in doc['food_forms']:
-        row['company_name'] = ''
+        row['company_name'] = 'Generic'
+    return doc
+
+
+def measured(doc):
+    """Decision record 0002, E14.10, on an admin-entered record: Manjista's lab values come from published analyses,
+    not a pharmacopoeia, so each carries the note "Measured in one sample, <study>"."""
+    doc = copy.deepcopy(doc)
+    for row in doc['lab_values']:
+        sources = row['sources'] or next((nt['sources'] for nt in row['notes'] if nt['sources']), [])
+        study = sources[0]['label'] if sources else 'the cited study'
+        row['notes'].append({'heading': '', 'html': '<p>Measured in one sample, %s.</p>' % study, 'photo': '',
+                             'photo_tag': '', 'evidence': '', 'sources': [dict(s) for s in sources]})
     return doc
 
 

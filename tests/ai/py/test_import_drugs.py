@@ -799,7 +799,8 @@ def test_safety(ctx, cleanup, ck):
     clean['natural_content'][2]['notes'].append({'heading': 'Uncited', 'html': '<p>No source.</p>', 'photo': '',
                                                  'photo_tag': '', 'evidence': '', 'sources': []})   # ... so this note has nothing behind it
     clean['lab_values'][0]['sources'] = [{'url': 'https://www.wikidata.org/wiki/Q1', 'label': 'Wikidata'}]
-    clean['lab_values'][0]['notes'][0]['sources'] = []        # Wikidata counts for names and taxonomy only
+    for nt in clean['lab_values'][0]['notes']:
+        nt['sources'] = []                                       # Wikidata counts for names and taxonomy only
     clean['names']['2'][0]['sources'] = [{'url': 'https://www.wikidata.org/wiki/Q2', 'label': 'Wikidata'}]
     clean['description'] = [
         {'heading': 'Dirty', 'evidence': 'evidence-based', 'photo': '', 'photo_tag': '',
@@ -1080,10 +1081,42 @@ def test_natural_content_general_note(ctx, cleanup, ck):
     ck.done()
 
 
+def test_company_values(ctx, cleanup, ck):
+    '''Decision record 0002, E14.5: the company column is stored as "Generic" or "Proprietary"; any other value (a
+    company name) never reaches the site. The product's name stays in its own column.'''
+    doc = manjista_as('Testcompany', 'Testia companii')
+    proprietary = copy.deepcopy(doc['dosage_forms'][0])
+    proprietary.update(dosage_form='Capsule', brand_name='Root capsule', company='Proprietary')
+    named = copy.deepcopy(doc['dosage_forms'][0])
+    named.update(dosage_form='Tablet', brand_name='Root tablet', company='Testco Ltd')
+    doc['dosage_forms'] += [proprietary, named]
+    d = cleanup.fixture_dir({'testia-companii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('the copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testcompany (Testia companii)'])[0]['id'])
+    ck.same('dosage forms keep Generic and Proprietary and their product names; a company name is not written', [
+        {'brand_name': 'Powder of the root', 'company': 'Generic'}, {'brand_name': 'Root capsule', 'company': 'Proprietary'},
+        {'brand_name': 'Root tablet', 'company': ''}],
+        ctx.rows('SELECT brand_name, company FROM drug___dosage_form WHERE single_drug_id = %s ORDER BY id', [drug_id]))
+    ck.same('food forms keep Generic', ['Generic'],
+            col(ctx.rows('SELECT company_name FROM drug___food_form_used WHERE single_drug_id = %s ORDER BY id', [drug_id]),
+                'company_name'))
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    # the demo Manjista's admin dosage form names a company: reported, never changed
+    manjista_before = export_drug(1)
+    d = cleanup.fixture_dir({'rubia-cordifolia.json': allowlisted(load_manjista())})
+    code, out, _ = cleanup.run([d, '--dry-run'])
+    ck.check('an admin company that is not Generic or Proprietary is listed in Admin fixes',
+             'dosage_forms[0].company [E14.5]: company "Consumer product"' in out, out)
+    ck.same('and the admin row is left as it is', manjista_before['dosage_forms'], export_drug(1)['dosage_forms'])
+    ck.done()
+
+
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column), plus 19 for decision record
     # 0002, E1 (7 Dec): stored as the Admin stores it, plus 4 for E14.6 (pharmacodynamics tables), plus 6 for E14.2
-    # (the Natural contents general note)
-    assert TOTAL['checks'] == 210, 'expected 210 checks; this run made %d' % TOTAL['checks']
+    # (the Natural contents general note), plus 6 for E14.5 (company values and their Admin fixes)
+    assert TOTAL['checks'] == 216, 'expected 216 checks; this run made %d' % TOTAL['checks']

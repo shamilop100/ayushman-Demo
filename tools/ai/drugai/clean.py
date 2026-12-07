@@ -17,7 +17,12 @@ from .paths import DEMO_DIR
 NOTE_SECTIONS = ('description', 'natural_content_notes', 'medical_uses_notes')
 # Sections whose rows a product page may support (ticket 22 round 2; decision record 0001, D6).
 PRODUCT_SECTIONS = ('dosage_forms', 'food_forms')
-# D6: no company or brand names on the site. Every dosage form row is a generic product with no company.
+# Decision record 0002, E14.5 (replacing 0001 D6's empty company and brand "Generic product"): the Dosage forms and
+# Food forms company column holds one of these, never a company name; the product's name stays in its own column.
+COMPANY_VALUES = ('Generic', 'Proprietary')
+# The company column of each section that has one.
+COMPANY_FIELDS = {'dosage_forms': 'company', 'food_forms': 'company_name'}
+# D6's old brand value: no longer written (E14.5); the product's name goes in its place.
 GENERIC_PRODUCT = 'Generic product'
 
 
@@ -250,11 +255,10 @@ def clean_document(doc, allowlist):
                 continue
             row['sources'] = clean_sources(row['sources'], row['evidence'], allowlist,
                                            'product' if key in PRODUCT_SECTIONS else False, path, log, key)
-            if key == 'dosage_forms':
-                row['company'] = ''  # D6: never a company or a brand
-                row['brand_name'] = GENERIC_PRODUCT
-            elif key == 'food_forms':
-                row['company_name'] = ''
+            # E14.5: the company column is Generic or Proprietary, never a company name (D6)
+            company_field = COMPANY_FIELDS.get(key)
+            if company_field is not None and php.trim(row.get(company_field) or '') not in COMPANY_VALUES:
+                row[company_field] = ''
             product_only = bool(row['sources']) and all(on_product_page(s, allowlist) for s in row['sources'])
             if product_only:
                 # a product page shows only that the form exists: its content, dose, uses and uncited notes need another source

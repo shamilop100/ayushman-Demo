@@ -327,24 +327,29 @@ def test_animal_lab_interactions_carry_the_label(env):
 
 
 def test_dosage_forms_are_generic(env):
-    """Decision record 0001, D6: no company or brand names, one row per dosage form."""
+    """Decision record 0002, E14.5: company "Generic" or "Proprietary", the product's name in its own column; 0001,
+    D6: one row per dosage form."""
     doc = well_sourced(manjista_as('Testform', 'Testia formii'))
     code, out = env.check_cli(env.write('testia-formii.json', doc), env.state)
     assert code == 0, 'generic dosage forms pass\n' + out
+    proprietary = copy.deepcopy(doc)
+    proprietary['dosage_forms'][0]['company'] = 'Proprietary'
+    code, out = env.check_cli(env.write('testia-formii.json', proprietary), env.state)
+    assert code == 0, 'a proprietary product passes\n' + out
     bad = copy.deepcopy(doc)
     second = copy.deepcopy(bad['dosage_forms'][0])
     second['dosage_form'] = ' ' + second['dosage_form'].upper()
-    bad['dosage_forms'][0].update(company='Testco', brand_name='Testbrand Powder')
+    bad['dosage_forms'][0].update(company='Testco', brand_name='Generic product')
     bad['dosage_forms'].append(second)
     bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Herbal tea', 'parts_used': 'Root', 'company_name': 'Testco',
                           'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/94/', 'label': 'PubMed'}],
                           'notes': []}]
     code, out = env.check_cli(env.write('testia-formii.json', bad), env.state)
-    assert code == 1, 'a company, a brand or a second row of the same form fails\n' + out
-    assert 'dosage_forms[0].company: leave company empty' in out, out
-    assert 'dosage_forms[0].brand_name: write "Generic product"' in out, out
+    assert code == 1, 'a company name, no product name or a second row of the same form fails\n' + out
+    assert 'dosage_forms[0].company: write "Generic" or "Proprietary"' in out, out
+    assert "dosage_forms[0].brand_name: write the product's name" in out, out
     assert 'dosage_forms[1]: a second' in out and 'one row per dosage form' in out, out
-    assert 'food_forms[0].company_name: leave company_name empty' in out, out
+    assert 'food_forms[0].company_name: write "Generic" or "Proprietary"' in out, out
 
 
 def test_ayush_terms_in_medical_use_notes_only(env):
@@ -612,7 +617,7 @@ def test_banned_words_are_refused(env):
     bad['description'][0]['html'] = '<p>Used as a Blood Purifier.</p>'
     bad['medical_uses'][1]['diseases'] = 'Cancer.'
     bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Pitta Shamak tea', 'parts_used': 'Root',
-                          'company_name': '', 'evidence': 'evidence-based',
+                          'company_name': 'Generic', 'evidence': 'evidence-based',
                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/93/', 'label': 'PubMed'}], 'notes': []}]
     bad['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: balances Vata DOSHA.</p>'
     code, out = env.check_cli(env.write('testia-wordii.json', bad), env.state)

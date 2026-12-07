@@ -2,7 +2,9 @@
  - research targets: sections every Drug's research must attempt (ticket 13);
  - names: the sites a name may come from and how it is written (tickets 14, 21);
  - legal status: only a status an official, readable source states (decision record 0002, E12);
- - the description's elements and the Medical uses general note (decision record 0002, E14.1 and E14.3).
+ - the description's elements and the Medical uses general note (decision record 0002, E14.1 and E14.3);
+ - list sections: company values (E14.5), formulation order and the minor-ingredient note (E14.9), measured lab
+   values (E14.10).
 """
 import re
 
@@ -327,24 +329,111 @@ def interaction_label_problems(doc):
 
 
 def dosage_form_problems(doc):
-    """D6: no company or brand names, every dosage form a generic product, one row per dosage form: (path, message)."""
-    from .clean import GENERIC_PRODUCT
+    """Company "Generic" or "Proprietary" in Dosage forms and Food forms, the product's name in its own column
+    (decision record 0002, E14.5, replacing D6's empty company and "Generic product"); one row per dosage form (0001,
+    D6): (path, message)."""
+    from .clean import COMPANY_FIELDS, COMPANY_VALUES, GENERIC_PRODUCT
+    allowed = ' or '.join('"%s"' % v for v in COMPANY_VALUES)
     problems = []
+    for key, field in COMPANY_FIELDS.items():
+        for i, row in enumerate(php.values(doc[key])):
+            if php.trim(row[field]) not in COMPANY_VALUES:
+                problems.append(('%s[%d].%s' % (key, i, field), 'write %s, never a company name (decision record 0002, '
+                                 'E14.5)' % allowed))
     seen = {}
     for i, row in enumerate(php.values(doc['dosage_forms'])):
         path = 'dosage_forms[%d]' % i
-        if php.trim(row['company']) != '':
-            problems.append((path + '.company', 'leave company empty: no company names (decision record 0001, D6)'))
-        if php.trim(row['brand_name']) != GENERIC_PRODUCT:
-            problems.append((path + '.brand_name', 'write "%s", never a brand (decision record 0001, D6)' % GENERIC_PRODUCT))
+        brand = php.trim(row['brand_name'])
+        if brand == '' or brand == GENERIC_PRODUCT or brand in COMPANY_VALUES:
+            problems.append((path + '.brand_name', 'write the product\'s name (e.g. "Almond oil"); %s goes in company '
+                             '(decision record 0002, E14.5)' % allowed))
         form = php.strtolower(php.trim(row['dosage_form']))
         if form != '' and form in seen:
             problems.append((path, 'a second "%s" row (first: dosage_forms[%d]): one row per dosage form (decision record 0001, D6)'
                              % (php.trim(row['dosage_form']), seen[form])))
         seen.setdefault(form, i)
-    for i, row in enumerate(php.values(doc['food_forms'])):
-        if php.trim(row['company_name']) != '':
-            problems.append(('food_forms[%d].company_name' % i, 'leave company_name empty: no company names (decision record 0001, D6)'))
+    return problems
+
+
+# Decision record 0002, E14.9: a formulation that holds this Drug only as a minor ingredient carries a note
+# "Minor ingredient; role not described", or "Minor ingredient; <the role>" when a source on that note states it.
+MINOR_INGREDIENT = regex.compile(r'^\s*Minor ingredient\b', regex.IGNORECASE)
+MINOR_INGREDIENT_NOTE = regex.compile(r'^\s*Minor ingredient\s*[;:]\s*(.*?)\s*\.?\s*$', regex.IGNORECASE | regex.DOTALL)
+ROLE_NOT_DESCRIBED = 'role not described'
+
+
+def _plain(html):
+    return php.trim(php.html_entity_decode(php.strip_tags(php.strval(html))))
+
+
+def formulation_problems(doc):
+    """Decision record 0002, E14.9: in each system, main-ingredient formulations first, then minor-ingredient ones
+    (a row with a note starting "Minor ingredient"), each noted "Minor ingredient; role not described" unless a source
+    on the note states the role: (path, message)."""
+    problems = []
+    first_minor = {}   # system => index of its first minor-ingredient row
+    for i, row in enumerate(php.values(doc['important_formulations'])):
+        path = 'important_formulations[%d]' % i
+        system = php.trim(row['system_of_medicine'])
+        minor = False
+        for n, nt in enumerate(php.values(row['notes'])):
+            text = _plain(nt['html'])
+            if not MINOR_INGREDIENT.match(text):
+                continue
+            minor = True
+            found = MINOR_INGREDIENT_NOTE.match(text)
+            role = found.group(1) if found else ''
+            if role == '':
+                problems.append(('%s.notes[%d]' % (path, n), 'write "Minor ingredient; %s", or the role a source states '
+                                 '(decision record 0002, E14.9)' % ROLE_NOT_DESCRIBED))
+            elif php.strtolower(role) != ROLE_NOT_DESCRIBED and not php.values(nt['sources']):
+                problems.append(('%s.notes[%d]' % (path, n), 'the role "%s" needs a source on this note; without one, '
+                                 'write "Minor ingredient; %s" (decision record 0002, E14.9)' % (role, ROLE_NOT_DESCRIBED)))
+        if minor:
+            first_minor.setdefault(system, i)
+        elif system in first_minor:
+            problems.append((path, 'a main-ingredient formulation after a minor-ingredient one (important_formulations[%d]): '
+                             'main-ingredient formulations come first in each system (decision record 0002, E14.9)'
+                             % first_minor[system]))
+    return problems
+
+
+# Decision record 0002, E14.10: a lab value from a published analysis (no pharmacopoeia among its sources) carries the
+# note "Measured in one sample, <study>", is never written as a limit, and follows its type's pharmacopoeia limits.
+MEASURED_LABEL = 'Measured in one sample, '
+MEASURED_NOTE = regex.compile(r'^\s*%s\s*\S' % regex.escape(MEASURED_LABEL.strip()), regex.IGNORECASE)
+LIMIT_WORDING = regex.compile(r'\b(?:not (?:more|less) than|NMT|NLT|at (?:least|most))\b'
+                              r'|[<>≤≥]', regex.IGNORECASE)
+PHARMACOPOEIA = regex.compile(r'pharmacop[oe]?eia', regex.IGNORECASE)
+
+
+def is_pharmacopoeia_source(source):
+    """A pharmacopoeia cited as the book: a library volume (decision record 0002, E13) or a label naming one."""
+    return php.trim(php.strval(source.get('library'))) != '' or bool(PHARMACOPOEIA.search(php.strval(source.get('label'))))
+
+
+def lab_value_problems(doc):
+    """Decision record 0002, E14.10: measured lab values labelled, never limits, after the pharmacopoeia limits of
+    their type: (path, message)."""
+    problems = []
+    first_measured = {}   # lab type => index of its first measured row
+    for i, row in enumerate(php.values(doc['lab_values'])):
+        path = 'lab_values[%d]' % i
+        kind = php.trim(php.strval(row.get('type')))
+        cited = php.values(row['sources']) + [s for nt in php.values(row['notes']) for s in php.values(nt['sources'])]
+        if any(is_pharmacopoeia_source(s) for s in cited):
+            if kind in first_measured:
+                problems.append((path, 'a pharmacopoeia limit after a measured value of the same type (lab_values[%d]): '
+                                 'pharmacopoeia limits come first (decision record 0002, E14.10)' % first_measured[kind]))
+            continue
+        first_measured.setdefault(kind, i)
+        if not any(MEASURED_NOTE.match(_plain(nt['html'])) for nt in php.values(row['notes'])):
+            problems.append((path, 'no pharmacopoeia gives this value: add the note "%s<study>" naming the published '
+                             'analysis (decision record 0002, E14.10)' % MEASURED_LABEL))
+        found = LIMIT_WORDING.search(php.strval(row['reference_value']))
+        if found:
+            problems.append((path + '.reference_value', '"%s": a measured value is never written as a limit; give the '
+                             'value the study measured (decision record 0002, E14.10)' % found.group(0)))
     return problems
 
 

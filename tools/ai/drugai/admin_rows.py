@@ -2,7 +2,8 @@
  - E1 placeholders: demo text ("Demo disease B", "Placeholder mechanism of action (demo).", an example.invalid
    link) counts as empty, cell by cell;
  - E2 duplicate keys: an AI row is added to an admin-filled list section only when no admin row has its key;
- - E3 Admin fixes: admin rows that break decision record 0001 (D2, D3, D5, D6, D8), reported, never changed.
+ - E3 Admin fixes: admin rows that break decision record 0001 (D2, D3, D5, D8) or 0002 (E14.5, E14.6), reported,
+   never changed.
 Pure functions on Drug JSON documents (format v1), no database.
 """
 import copy
@@ -243,10 +244,14 @@ def admin_fixes(doc, banned_words=()):
             if not sourced and not php.values(row.get('sources') or []):
                 fixes.append(('pharmacovigilance[%d]' % i, 'D2', 'a %s with no source: leave it empty unless a source states it'
                               % ('pregnancy category' if php.intval(row['index']) == 7 else 'breast-feeding category')))
-    for i, row in enumerate(php.values(clean['dosage_forms'])):
-        if php.trim(row.get('company') or '') != '' or php.trim(row.get('brand_name') or '') not in ('', 'Generic product'):
-            fixes.append(('dosage_forms[%d]' % i, 'D6', 'brand "%s", company "%s": write "Generic product" and no company'
-                          % (row.get('brand_name') or '', row.get('company') or '')))
+    # E14.5 (replacing D6's company and brand rule): company is Generic or Proprietary; the product name stays
+    from .clean import COMPANY_FIELDS, COMPANY_VALUES
+    for key, field in COMPANY_FIELDS.items():
+        for i, row in enumerate(php.values(clean[key])):
+            company = php.trim(php.strval(row.get(field)))
+            if company not in COMPANY_VALUES:
+                fixes.append(('%s[%d].%s' % (key, i, field), 'E14.5', 'company "%s": choose %s in the Admin; the '
+                              'product name stays in its own column' % (company, ' or '.join(COMPANY_VALUES))))
     words = [w.lower() for w in banned_words]
     for i, row in enumerate(php.values(clean['medical_uses'])):
         disease = php.strval(row.get('diseases'))

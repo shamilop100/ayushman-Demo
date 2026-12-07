@@ -21,7 +21,8 @@ accounted for (E8); no food product among the dosage forms (E9); at most 10 Majo
 every description element (habit, stem, leaves, flowers, fruit, seed, distribution, part used) present or searched (E14.1);
 a Medical uses general note when there are medical uses (E14.3); no AYUSH term in a Medical uses or Dosage forms cell
 (E14.4), no invented category (E14.8), no "Not retrieved" row (E14.13), from the lists in ai_research/wording.json;
-the pharmacodynamics table columns only on their headings, a phytochemical on every table row and Severity one of the
+the pharmacodynamics and pharmacovigilance table columns only on their headings, a phytochemical on every table row
+(at Pregnancy and Breast-feeding a category, with a source, never Advice or Severity wording: E14.8), Severity and Advice
 fixed values (E14.6), and no abbreviation in a table cell (E14.12); company "Generic" or "Proprietary" in dosage and
 food forms, with the dosage form's product name in its own column (E14.5); main-ingredient formulations first in each
 system, minor ones noted "Minor ingredient; role not described" or a sourced role (E14.9); a lab value with no
@@ -145,10 +146,12 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     # ticket 20: evidence level (and system) on medical uses, human evidence only; pharmacology blocks say
     # what they describe, interaction and pharmacovigilance rows name their item
     # decision record 0001: D1 the animal/lab interaction label, D6 generic dosage forms, one per form
-    # decision record 0002, E14.6: pharmacodynamics tables (their columns on their headings only, fixed Severity values)
+    # decision record 0002, E14.6: pharmacodynamics and pharmacovigilance tables (their columns on their headings only,
+    # fixed Severity and Advice values, a sourced category at Pregnancy and Breast-feeding)
     for path, message in (research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)
-                          + research.pharmacodynamics_table_problems(doc)):
+                          + research.pharmacodynamics_table_problems(doc)
+                          + research.pharmacovigilance_table_problems(doc)):
         errors.append('%s: %s' % (path, message))
     # decision record 0002: classical sources (E6.3), isolated compounds (E7), food products (E9); the researcher's
     # follow-through (E6.1 human studies, E8 leads) only before validation, which may remove the rows they look for

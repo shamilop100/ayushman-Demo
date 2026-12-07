@@ -1113,10 +1113,65 @@ def test_company_values(ctx, cleanup, ck):
     ck.done()
 
 
+# ---- decision record 0002, E14.6: pharmacovigilance tables (ticket 05) ------------------------
+
+def pv_table_row(index, sub_heading, **columns):
+    who = [{'url': 'https://www.who.int/monograph', 'label': 'WHO monograph'}]
+    return dict({'index': index, 'heading': '', 'sub_heading': sub_heading, 'evidence': 'evidence-based',
+                 'sources': copy.deepcopy(who),
+                 'notes': [{'heading': '', 'html': '<p>Two case reports.</p>', 'photo': '', 'photo_tag': '',
+                            'evidence': 'evidence-based', 'sources': []}]}, **columns)
+
+
+PV_COLUMNS = ('phytochemical', 'severity', 'advice', 'category', 'trimester', 'exposure')
+
+
+def test_pharmacovigilance_table_columns(ctx, cleanup, ck):
+    doc = manjista_as('Testvigil', 'Testia vigilii')
+    doc['pharmacovigilance'] = [
+        pv_table_row(0, 'Nausea', phytochemical='Whole drug', severity='Mild'),
+        pv_table_row(2, 'Acute toxicity'),
+        pv_table_row(4, 'Warfarin', phytochemical='Coumarin', severity='Severe', advice='Monitor'),
+        pv_table_row(7, 'Therapeutic Goods Administration (Australia)', category='B2', trimester='All trimesters',
+                     advice='Caution', exposure='Medicinal doses of the root'),
+        pv_table_row(8, 'LactMed', category='No data', advice='Caution', exposure='Dietary amounts'),
+    ]
+    d = cleanup.fixture_dir({'testia-vigilii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('table copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testvigil (Testia vigilii)'])[0]['id'])
+    def stored(index_sort, sub_heading, **columns):
+        return dict({'index_sort': index_sort, 'sub_heading': sub_heading}, **{c: columns.get(c) for c in PV_COLUMNS})
+    ck.same('each table row stores its own columns; Toxicity has none', [
+        stored(0, 'Nausea', phytochemical='Whole drug', severity='Mild'),
+        stored(2, 'Acute toxicity'),
+        stored(4, 'Warfarin', phytochemical='Coumarin', severity='Severe', advice='Monitor'),
+        stored(7, 'Therapeutic Goods Administration (Australia)', category='B2', trimester='All trimesters',
+               advice='Caution', exposure='Medicinal doses of the root'),
+        stored(8, 'LactMed', category='No data', advice='Caution', exposure='Dietary amounts')],
+        ctx.rows('SELECT index_sort, sub_heading, %s FROM drug___pharmacovigilance WHERE single_drug_id = %%s ORDER BY id'
+                 % ', '.join(PV_COLUMNS), [drug_id]))
+    ck.same('the source becomes the note link (the Evidence column)', ['https://www.who.int/monograph'] * 5,
+            col(ctx.rows("SELECT n.link FROM notes n JOIN drug___pharmacovigilance p ON p.id = n.ref_id"
+                         " WHERE n.ref_tableName = 'drug___pharmacovigilance' AND p.single_drug_id = %s ORDER BY n.id",
+                         [drug_id]), 'link'))
+    exported = export_drug(drug_id)['pharmacovigilance']
+    ck.same('the export gives the columns back on the table rows only', [
+        {'phytochemical': 'Whole drug', 'severity': 'Mild'}, {},
+        {'phytochemical': 'Coumarin', 'severity': 'Severe', 'advice': 'Monitor'},
+        {'advice': 'Caution', 'category': 'B2', 'trimester': 'All trimesters', 'exposure': 'Medicinal doses of the root'},
+        {'advice': 'Caution', 'category': 'No data', 'exposure': 'Dietary amounts'}],
+        [{k: r[k] for k in PV_COLUMNS if k in r} for r in exported])
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column), plus 19 for decision record
     # 0002, E1 (7 Dec): stored as the Admin stores it, plus 4 for E14.6 (pharmacodynamics tables), plus 6 for E14.2
-    # (the Natural contents general note), plus 6 for E14.5 (company values and their Admin fixes)
-    assert TOTAL['checks'] == 216, 'expected 216 checks; this run made %d' % TOTAL['checks']
+    # (the Natural contents general note), plus 6 for E14.5 (company values and their Admin fixes), plus 5 for E14.6
+    # (pharmacovigilance tables)
+    assert TOTAL['checks'] == 221, 'expected 221 checks; this run made %d' % TOTAL['checks']

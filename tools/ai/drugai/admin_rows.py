@@ -224,6 +224,9 @@ def phyto_count(doc):
     return sum(1 for row in php.values(without_placeholders(doc)['natural_content']) if php.intval(row.get('type')) == 1)
 
 
+# E14.6 columns an Admin row may leave blank without being listed (ticket 05)
+OPTIONAL_TABLE_COLUMNS = ('trimester', 'exposure')
+
 # ---- E3 Admin fixes ----------------------------------------------------------------------------
 
 _CLASSICAL_SUFFIX = regex.compile(r'\s-\s?\p{Lu}\p{Ll}+\s*$')   # "Improve skin colour -Varnya"
@@ -259,21 +262,25 @@ def admin_fixes(doc, banned_words=()):
         if _CLASSICAL_SUFFIX.search(disease) or any(regex.search(r'(?<!\w)%s(?!\w)' % regex.escape(w), low) for w in words):
             fixes.append(('medical_uses[%d]' % i, 'D8', '"%s": column 3 takes the modern term only; a classical term goes '
                           'in the note as "Classical term: ..."' % disease))
-    # E14.6: an admin row at a table heading with empty columns still has that content in the note (or none); the
-    # admins fill them (the pipeline never splits a row). A Severity outside the fixed values is listed too.
-    from .export import SEVERITIES, table_columns
-    for i, row in enumerate(php.values(clean['pharmacodynamics'])):
-        own = table_columns('pharmacodynamics', row.get('index_sort'))
-        if not own:
-            continue
-        empty = [c for c in own if php.trim(php.strval(row.get(c))) == '']
-        if empty:
-            fixes.append(('pharmacodynamics[%d]' % i, 'E14.6', '"%s": fill the empty table columns (%s) in the Admin, '
-                          'from the note or a source' % (php.strval(row.get('sub_heading')), ', '.join(empty))))
-        severity = php.trim(php.strval(row.get('severity')))
-        if 'severity' in own and severity != '' and severity not in SEVERITIES:
-            fixes.append(('pharmacodynamics[%d].severity' % i, 'E14.6', 'Severity "%s": one of %s, the rest in the note'
-                          % (severity, ', '.join(SEVERITIES))))
+    # E14.6: an admin row at a table heading (pharmacodynamics, and pharmacovigilance since ticket 05) with empty columns
+    # still has that content in the note (or none); the admins fill them (the pipeline never splits a row). A Severity
+    # or Advice outside the fixed values is listed too.
+    from .export import ADVICE, SEVERITIES, TABLE_COLUMNS, table_columns
+    for key in TABLE_COLUMNS:
+        for i, row in enumerate(php.values(clean[key])):
+            own = table_columns(key, row.get(HEADING_SECTIONS[key]['field']))
+            if not own:
+                continue
+            # Trimester and Exposure / preparation may stay blank (the gate does not ask for them either)
+            empty = [c for c in own if c not in OPTIONAL_TABLE_COLUMNS and php.trim(php.strval(row.get(c))) == '']
+            if empty:
+                fixes.append(('%s[%d]' % (key, i), 'E14.6', '"%s": fill the empty table columns (%s) in the Admin, '
+                              'from the note or a source' % (php.strval(row.get('sub_heading')), ', '.join(empty))))
+            for col, values in (('severity', SEVERITIES), ('advice', ADVICE)):
+                value = php.trim(php.strval(row.get(col)))
+                if col in own and value != '' and value not in values:
+                    fixes.append(('%s[%d].%s' % (key, i, col), 'E14.6', '%s "%s": one of %s, the rest in the note'
+                                  % (col.capitalize(), value, ', '.join(values))))
     count = sum(1 for row in php.values(clean['natural_content']) if php.intval(row.get('type')) == 1)
     if count > 10:
         fixes.append(('natural_content', 'D5', '%d Major Phyto Chemicals: at most 10, ranked by main medicinal effect' % count))

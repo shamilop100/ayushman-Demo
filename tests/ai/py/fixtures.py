@@ -62,7 +62,7 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(natural_noted(followed_through(measured(generic(worded(labelled(allowlisted(undemo(doc)))))))))
+    return searched_for_empty(tabled(natural_noted(followed_through(measured(generic(worded(labelled(allowlisted(undemo(doc))))))))))
 
 
 def undemo(doc):
@@ -201,6 +201,36 @@ def labelled(doc):
     for row in doc['pharmacovigilance']:
         if trim(row['sub_heading']) == '':
             row['sub_heading'] = 'Reported effect'
+    return doc
+
+
+def tabled(doc):
+    """Decision record 0002, E14.6 (ticket 05), on an admin-entered record: Manjista's pharmacovigilance rows at the table
+    headings get their columns (the admin's rows keep their item and notes there), after sub_heading and in
+    export.TABLE_COLUMNS order, as the export gives them back. Pregnancy and breast-feeding name the classification
+    system first and the category it gives."""
+    doc = copy.deepcopy(doc)
+    rows = []
+    for row in doc['pharmacovigilance']:
+        index = int(row['index'])
+        columns = {}
+        if index in (0, 1, 3, 4, 5, 6):
+            columns = {'phytochemical': 'Whole drug', 'severity': 'Not stated'}
+            if index >= 3:
+                columns['advice'] = 'Caution'
+        elif index in (7, 8):
+            row['sub_heading'] = 'Natural Medicines'
+            columns = {'category': 'Insufficient reliable information'}
+            if index == 7:
+                columns['trimester'] = 'All trimesters'
+            columns.update(advice='Caution', exposure='Medicinal doses')
+        out = {}
+        for key, value in row.items():
+            out[key] = value
+            if key == 'sub_heading':
+                out.update(columns)
+        rows.append(out)
+    doc['pharmacovigilance'] = rows
     return doc
 
 

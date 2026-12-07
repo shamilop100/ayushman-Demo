@@ -8,6 +8,8 @@
 --   ai_import_replaced               every demo placeholder a batch removed (decision record 0002); --undo restores them
 --   drug___pharmacodynamics          phytochemical, effect, mechanism, severity: the table columns of Site Therapeutic
 --                                    Action (1) and Drug / Food Interactions (6, 7) (decision record 0002, E14.6)
+--   drug___pharmacovigilance         phytochemical, severity, advice, category, trimester, exposure: the table columns of
+--                                    headings 0, 1, 3-6 and Pregnancy / Breast Feeding (7, 8) (decision record 0002, E14.6)
 --
 -- Safe to run more than once: adds only what is missing, never drops or changes data.
 -- Run by setup.ps1 after seed.sql. To patch an existing demo database without resetting it:
@@ -94,6 +96,24 @@ CREATE TABLE IF NOT EXISTS ai_import_replaced (
 SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
                   AND table_name = 'drug___pharmacodynamics' AND column_name = 'phytochemical') = 0,
                  'ALTER TABLE drug___pharmacodynamics ADD COLUMN phytochemical VARCHAR(255) NULL, ADD COLUMN effect TEXT NULL, ADD COLUMN mechanism TEXT NULL, ADD COLUMN severity VARCHAR(20) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+-- decision record 0002, E14.6: Side Effects (index_sort 0), Other ADR (1), Contraindicated in / with (3, 4), Precautions
+-- in diseases / with other medicines (5, 6), Pregnancy (7) and Breast Feeding (8) are tables. sub_heading stays the first
+-- column (Item, or Classification system at 7 and 8) and the note stays Notes; Evidence is the row's source (the note's
+-- link), never stored. Nullable: existing rows, Toxicity (2) and Elderly/Pediatric Use (9) keep NULL.
+--   phytochemical  Phytochemical or whole drug (0, 1, 3-6)
+--   severity       Severity (0, 1, 3-6): Mild, Moderate, Severe or Not stated
+--   advice         Advice (3-8): Avoid, Caution or Monitor
+--   category       Category (7, 8), as a source states it
+--   trimester      Trimester (7)
+--   exposure       Exposure / preparation (7, 8)
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___pharmacovigilance' AND column_name = 'phytochemical') = 0,
+                 'ALTER TABLE drug___pharmacovigilance ADD COLUMN phytochemical VARCHAR(255) NULL, ADD COLUMN severity VARCHAR(20) NULL, ADD COLUMN advice VARCHAR(20) NULL, ADD COLUMN category VARCHAR(255) NULL, ADD COLUMN trimester VARCHAR(100) NULL, ADD COLUMN exposure TEXT NULL',
                  'DO 0');
 PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;

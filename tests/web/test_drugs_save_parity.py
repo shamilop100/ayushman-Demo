@@ -482,3 +482,50 @@ def test_pharmacodynamics_table_columns(copies, save_servers):
         cur.execute('SELECT phytochemical, severity FROM `%s`.drug___pharmacodynamics WHERE id = %%s' % PARITY_PY_DB,
                     (row['id'],))
         assert cur.fetchone() == {'phytochemical': 'Whole drug', 'severity': 'Moderate'}
+
+
+# ---- decision record 0002, E14.6: the Pharmacovigilance table columns (ticket 05) --------------------------------
+
+PV_COLUMNS = {'pv_phytochemical': 'Whole drug', 'pv_severity': 'Mild', 'pv_advice': 'Caution', 'pv_category': 'B2',
+              'pv_trimester': 'All trimesters', 'pv_exposure': 'Medicinal doses'}
+PV_NONE = {'phytochemical': None, 'severity': None, 'advice': None, 'category': None, 'trimester': None,
+           'exposure': None}
+
+
+def last_vigilance_row(copies):
+    with copies.cursor() as cur:
+        cur.execute('SELECT index_sort, sub_heading, phytochemical, severity, advice, category, trimester, exposure'
+                    ' FROM `%s`.drug___pharmacovigilance ORDER BY id DESC LIMIT 1' % PARITY_PY_DB)
+        return cur.fetchone()
+
+
+def test_pharmacovigilance_table_columns(copies, save_servers):
+    """Each table heading stores its own columns, the other headings none; Severity and Advice only as fixed values."""
+    path = BACK_END + 'backend_Pharmacovigilance.php'
+    cases = [
+        ('0', PV_COLUMNS, dict(PV_NONE, phytochemical='Whole drug', severity='Mild')),
+        ('4', PV_COLUMNS, dict(PV_NONE, phytochemical='Whole drug', severity='Mild', advice='Caution')),
+        ('7', PV_COLUMNS, dict(PV_NONE, category='B2', trimester='All trimesters', advice='Caution',
+                               exposure='Medicinal doses')),
+        ('8', PV_COLUMNS, dict(PV_NONE, category='B2', advice='Caution', exposure='Medicinal doses')),
+        ('5', dict(PV_COLUMNS, pv_severity='Major', pv_advice='Avoid or monitor'),
+         dict(PV_NONE, phytochemical='Whole drug')),
+        ('2', PV_COLUMNS, PV_NONE),
+        ('9', PV_COLUMNS, PV_NONE),
+    ]
+    for heading, columns, stored in cases:
+        form = dict(note_form(), main_heading=heading, Sub_heading_pharmacov='Nausea', btn_add_Pharmacovigilance='',
+                    **columns)
+        compare(copies, save_servers, path, form, files={})
+        row = last_vigilance_row(copies)
+        assert {k: row[k] for k in stored} == stored, (heading, row)
+    # an edit moves an admin row to Pregnancy and fills its columns
+    row = a_row_with_note(copies, 'drug___pharmacovigilance', 'PHARMACOVIGILANCE')
+    form = dict(note_form(), main_heading='7', Sub_heading_pharmacov='Therapeutic Goods Administration',
+                edit_Pharmacovigilance='', edit_id=row['id'], notes_id=row['note_id'], old_note_image=row['photo'] or '',
+                new_note_image=row['photo'] or '', **PV_COLUMNS)
+    compare(copies, save_servers, path, form, files={})
+    with copies.cursor() as cur:
+        cur.execute('SELECT phytochemical, category, advice FROM `%s`.drug___pharmacovigilance WHERE id = %%s'
+                    % PARITY_PY_DB, (row['id'],))
+        assert cur.fetchone() == {'phytochemical': None, 'category': 'B2', 'advice': 'Caution'}

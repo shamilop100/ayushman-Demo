@@ -148,7 +148,7 @@
     },
 
     "pharmacovigilance": {
-      "description": "drug___pharmacovigilance, notes: PHARMACOVIGILANCE. index is the fixed heading (index_sort): 0 Side Effects, 1 Other Adverse Drug Reaction(ADR), 2 Toxicity / Over dose, 3 Contraindicated in (Diseases or Symptoms), 4 Contraindicated with (Other Medicine), 5 Precautions /Warning (in Diseases), 6 Precautions /Warning (with Other Medicines), 7 Pregnancy Category, 8 Breast Feeding Category, 9 Elderly/Pediatric Use. heading is the stored main_heading text; the importer derives it from index. sub_heading: the item (side effect, contraindicated disease or medicine, ...), required (ticket 20); every note starts with \"Whole drug:\" or \"<phytochemical>:\".",
+      "description": "drug___pharmacovigilance, notes: PHARMACOVIGILANCE. index is the fixed heading (index_sort): 0 Side Effects, 1 Other Adverse Drug Reaction(ADR), 2 Toxicity / Over dose, 3 Contraindicated in (Diseases or Symptoms), 4 Contraindicated with (Other Medicine), 5 Precautions /Warning (in Diseases), 6 Precautions /Warning (with Other Medicines), 7 Pregnancy Category, 8 Breast Feeding Category, 9 Elderly/Pediatric Use. heading is the stored main_heading text; the importer derives it from index. sub_heading: the item (side effect, contraindicated disease or medicine, ...), required (ticket 20); every note starts with \"Whole drug:\" or \"<phytochemical>:\". Decision record 0002, E14.6 (ticket 05): headings 0, 1 and 3-8 are tables. Side Effects (0) and Other ADR (1): Item (sub_heading), Phytochemical or whole drug, Severity, Evidence, Notes; Contraindicated in / with (3, 4) and Precautions (5, 6): the same plus Advice; Pregnancy Category (7): Classification system (sub_heading), Category, Trimester, Advice, Exposure / preparation, Evidence, Notes; Breast Feeding Category (8): the same without Trimester. The note is Notes and needs no \"Whole drug:\" start; Evidence is the row's sources. Toxicity / Over dose (2) and Elderly/Pediatric Use (9) stay heading + notes and have none of these fields. No abbreviations in these cells (E14.12).",
       "type": "array",
       "items": {
         "type": "object",
@@ -158,6 +158,12 @@
           "index": {"type": "integer", "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]},
           "heading": {"type": "string"},
           "sub_heading": {"type": "string"},
+          "phytochemical": {"type": "string", "description": "Decision record 0002, E14.6, headings 0, 1 and 3-6 only: Phytochemical or whole drug, \"Whole drug\" or the compound's full name. Optional; required on those rows by the checker."},
+          "severity": {"type": "string", "description": "E14.6, headings 0, 1 and 3-6 only: Mild, Moderate, Severe or Not stated; other wording goes in the note."},
+          "advice": {"type": "string", "description": "E14.6, headings 3-8 only: Avoid, Caution or Monitor. \"Avoid or monitor\" takes the stricter value with the rest in the note; regulatory wording (\"Contraindicated\", \"Not recommended\") goes in the note."},
+          "category": {"type": "string", "description": "E14.6 and E14.8, Pregnancy (7) and Breast Feeding (8) only: the category in the source's words (e.g. \"B2\"), from a source on the row or its note; never a category of your own, Advice or Severity wording. Required on those rows by the checker."},
+          "trimester": {"type": "string", "description": "E14.6, Pregnancy (7) only: the trimester the category applies to, as the source gives it."},
+          "exposure": {"type": "string", "description": "E14.6, Pregnancy (7) and Breast Feeding (8) only: Exposure / preparation, e.g. \"Medicinal doses of the root\" or \"Dietary amounts\"."},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"}

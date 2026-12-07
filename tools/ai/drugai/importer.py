@@ -286,9 +286,11 @@ def structured_sections():
             'index_sort': r['index_sort'], 'sub_heading': r['sub_heading']},
             **{c: php.strval(r.get(c)) for c in table_columns('pharmacodynamics', r['index_sort'])}), None),
         # the heading is fixed by the index, exactly as backend_Pharmacovigilance.php stores it
-        'pharmacovigilance': ('drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r, part_id: {
+        # decision record 0002, E14.6 (ticket 05): a table heading's row also fills its own columns
+        'pharmacovigilance': ('drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r, part_id: dict({
             'main_heading': PHARMACOVIGILANCE_HEADINGS[php.intval(r['index'])], 'index_sort': r['index'],
-            'sub_heading': r['sub_heading']}, None),
+            'sub_heading': r['sub_heading']},
+            **{c: php.strval(r.get(c)) for c in table_columns('pharmacovigilance', r['index'])}), None),
     }
 
 

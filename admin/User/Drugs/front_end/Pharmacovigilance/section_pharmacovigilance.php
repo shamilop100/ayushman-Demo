@@ -43,7 +43,7 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                      //  this section for rendering Other Adverse Drug Reaction(ADR)
                       if(in_array(1,$index_sort_values_available))
                      {
-                        pharmacovigilance_discription($pharmacovigilance_data_array,1,$ROOT_URI_IMG);
+                        pharmacovigilance_table($pharmacovigilance_data_array,1);
                      }
 
                        //  this section for rendering Toxicity / Over dose
@@ -74,12 +74,12 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                          //  this section for rendering Pregnancy Category
                      if(in_array(7,$index_sort_values_available))
                      {
-                        pharmacovigilance_discription($pharmacovigilance_data_array,7,$ROOT_URI_IMG);
+                        pharmacovigilance_table($pharmacovigilance_data_array,7);
                      }
                        //  this section for rendering  Breast Feeding Category
                        if(in_array(8,$index_sort_values_available))
                        {
-                          pharmacovigilance_discription($pharmacovigilance_data_array,8,$ROOT_URI_IMG);
+                          pharmacovigilance_table($pharmacovigilance_data_array,8);
                        } if(in_array(9,$index_sort_values_available)){
                         pharmacovigilance_discription($pharmacovigilance_data_array,9,$ROOT_URI_IMG);
                        }
@@ -101,12 +101,35 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
 
     <?php 
     
+    // Decision record 0002, E14.6: Side Effects (0), Other ADR (1), Contraindicated in / with (3, 4), Precautions (5, 6),
+    // Pregnancy (7) and Breast Feeding (8) are tables with their own columns: [header => column], the first one the
+    // row's sub_heading; Evidence (the note's link) and Notes follow. Same page as
+    // web/drugs/jinja2/drugs/sections/_index_sort_blocks.html (VIGILANCE_TABLE_COLUMNS in web/drugs/views.py).
+    function pharmacovigilance_table_columns($index_sort_value)
+    {
+        if($index_sort_value==7 || $index_sort_value==8){
+            $columns = array('Classification system'=>'sub_heading','Category'=>'category');
+            if($index_sort_value==7){
+                $columns['Trimester'] = 'trimester';
+            }
+            $columns['Advice'] = 'advice';
+            $columns['Exposure / preparation'] = 'exposure';
+            return $columns;
+        }
+        $columns = array('Item'=>'sub_heading','Phytochemical or whole drug'=>'phytochemical','Severity'=>'severity');
+        if($index_sort_value>=3){
+            $columns['Advice'] = 'advice';
+        }
+        return $columns;
+    }
+
     function pharmacovigilance_table($data,$index_sort_value)
     {
         // this fuction is to render table for the index_sort value passed in $index_sort from the data in array $data
         // 1. loop through the data ; if the title match with
         $render_started=False;
         $n=1;
+        $columns=pharmacovigilance_table_columns($index_sort_value);
         foreach($data as $row_select_exp){
             // check if the row.index_sort = $index_sort
             if($row_select_exp['index_sort']==$index_sort_value)
@@ -120,9 +143,10 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
 	                </b></h4> 
                 <table class="table table-bordered data_table_">
                 <thead class="text-success" bgcolor="#e0ffe0">
-	                    <td width="10%" align="center"><b>SLNO</b></td>
-	                    <th width="70%" ><b><?php echo $row_select_exp['main_heading']; ?></b></th>
-	                    <th width="10%"><b> Notes</b></th>
+	                    <td width="5%" align="center"><b>SLNO</b></td>
+<?php foreach($columns as $header=>$key){ ?>	                    <th><b><?php echo $header; ?></b></th>
+<?php } ?>	                    <th><b>Evidence</b></th>
+	                    <th width="5%"><b> Notes</b></th>
 	                   
 	                </thead>
                     <tbody>
@@ -132,11 +156,13 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                 }
                     ?>
                     <tr>
-	                    <td width="10%" align="center"><?php echo $n++ ?></td>
-	                    <td width="70%"><b>
-	                            <font color="black"><?php echo $row_select_exp['sub_heading']; ?></font>
+	                    <td width="5%" align="center"><?php echo $n++ ?></td>
+<?php $first=True; foreach($columns as $header=>$key){ if($first){ $first=False; ?>	                    <td><b>
+	                            <font color="black"><?php echo $row_select_exp[$key]; ?></font>
 	                        </b></td>
-	                    <td width="10%">
+<?php } else { ?>	                    <td><?php echo $row_select_exp[$key]; ?></td>
+<?php } } ?>	                    <td><?php if($row_select_exp['link']!=''){ ?><a href="<?php echo $row_select_exp['link']; ?>" target="_blank"><?php echo $row_select_exp['link_word']!='' ? $row_select_exp['link_word'] : $row_select_exp['link']; ?></a><?php } else { echo $row_select_exp['link_word']; } ?></td>
+	                    <td width="5%">
                           <?php if( $row_select_exp['NOTE_EXIST'] ==1 ){ ?>
                         <a onclick="open_notes_modal(<?php echo $row_select_exp['id']; ?>,'notes');"><i
 	                                class="fa fa-sticky-note-o" aria-hidden="true"

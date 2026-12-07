@@ -383,7 +383,10 @@ def test_pregnancy_and_breast_feeding_category_are_research_targets(env):
 
     doc['searched'].append({'section': 'pregnancy_category', 'note': 'LactMed, WHO monographs and PubMed: no pregnancy data for this herb.'})
     preg = copy.deepcopy(doc['pharmacovigilance'][0])
-    preg.update(index=8, sub_heading='Breast feeding')
+    # decision record 0002, E14.6: a breast-feeding row is a table row with its category, not a side effect's columns
+    for column in ('phytochemical', 'severity', 'advice'):
+        preg.pop(column, None)
+    preg.update(index=8, sub_heading='LactMed', category='No data', advice='Caution')
     doc['pharmacovigilance'].append(preg)
     code, out = env.check_cli(env.write('testia-pregii.json', doc), env.state)
     assert code == 0, 'a searched line or a row at the heading passes\n' + out

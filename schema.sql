@@ -256,6 +256,13 @@ CREATE TABLE drug___pharmacovigilance (
   main_heading   TEXT DEFAULT NULL,                          -- inferred
   index_sort     INT DEFAULT NULL,                           -- inferred: 0..9 fixed headings (see docs/drugs-schema-reconstructed.md)
   sub_heading    TEXT DEFAULT NULL,                          -- inferred
+  -- decision record 0002, E14.6 (also added by ai_import.sql): columns of the tables at index_sort 0, 1, 3-8
+  phytochemical  VARCHAR(255) DEFAULT NULL,                  -- Phytochemical or whole drug (0, 1, 3-6)
+  severity       VARCHAR(20) DEFAULT NULL,                   -- Severity (0, 1, 3-6): Mild, Moderate, Severe, Not stated
+  advice         VARCHAR(20) DEFAULT NULL,                   -- Advice (3-8): Avoid, Caution, Monitor
+  category       VARCHAR(255) DEFAULT NULL,                  -- Category (7, 8), as a source states it
+  trimester      VARCHAR(100) DEFAULT NULL,                  -- Trimester (7)
+  exposure       TEXT DEFAULT NULL,                          -- Exposure / preparation (7, 8)
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

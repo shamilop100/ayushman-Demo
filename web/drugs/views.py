@@ -85,6 +85,19 @@ DYNAMICS_TABLE_COLUMNS = {
     7: [('Food', 'sub_heading'), ('Phytochemical', 'phytochemical'), ('Mechanism', 'mechanism'),
         ('Severity', 'severity')],
 }
+# The same for Pharmacovigilance (decision record 0002, E14.6, ticket 05): Side Effects (0), Other ADR (1),
+# Contraindicated in / with (3, 4), Precautions in diseases / with other medicines (5, 6), Pregnancy (7) and Breast
+# Feeding (8). Toxicity (2) and Elderly/Pediatric Use (9) stay heading + notes.
+_ITEM_HEADERS = [('Item', 'sub_heading'), ('Phytochemical or whole drug', 'phytochemical'), ('Severity', 'severity')]
+_ITEM_ADVICE_HEADERS = _ITEM_HEADERS + [('Advice', 'advice')]
+VIGILANCE_TABLE_COLUMNS = {
+    0: _ITEM_HEADERS, 1: _ITEM_HEADERS,
+    3: _ITEM_ADVICE_HEADERS, 4: _ITEM_ADVICE_HEADERS, 5: _ITEM_ADVICE_HEADERS, 6: _ITEM_ADVICE_HEADERS,
+    7: [('Classification system', 'sub_heading'), ('Category', 'category'), ('Trimester', 'trimester'),
+        ('Advice', 'advice'), ('Exposure / preparation', 'exposure')],
+    8: [('Classification system', 'sub_heading'), ('Category', 'category'), ('Advice', 'advice'),
+        ('Exposure / preparation', 'exposure')],
+}
 
 
 def _index_sort_all(found, index_sort):
@@ -174,7 +187,8 @@ def drug_page(request):
         context['dynamics_blocks'] = blocks
         context['n_dynamics'] = count(blocks)
 
-    # Pharmacovigilance: the section runs its own query (ordered by index_sort only)
+    # Pharmacovigilance: the section runs its own query (ordered by index_sort only); 0, 1 and 3-8 are tables with
+    # their own columns (E14.6), 2 and 9 descriptions
     if context['n_vigilance'] != 0:
         vigilance = db.rows(sql.SECTION_PHARMACOVIGILANCE__QUERY_SELECT_EXP, [drug_id])
         available = [row['index_sort'] for row in vigilance]
@@ -182,8 +196,8 @@ def drug_page(request):
         for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9):
             if not any(php_eq(value, index_sort) for value in available):
                 continue
-            if index_sort in (0, 3, 4, 5, 6):
-                blocks.append(('table', _index_sort_rows(vigilance, index_sort), None))
+            if index_sort in VIGILANCE_TABLE_COLUMNS:
+                blocks.append(('table', _index_sort_rows(vigilance, index_sort), VIGILANCE_TABLE_COLUMNS[index_sort]))
             else:
                 blocks.append(('description', _index_sort_all(vigilance, index_sort), None))
         context['vigilance_blocks'] = blocks

@@ -28,6 +28,16 @@ reads PHP's session files in `.php-sessions/` (`web/legacy/session.py`) until th
   `modal_pharmacodynamics.php`, `ajax_for_editing_notes.php`, `backend_Pharmacodynamics.php`), so the comparison tests
   still compare like with like; tests in `tests/web/test_drug_page_pharmacodynamics_tables.py` and
   `test_drugs_save_parity.py::test_pharmacodynamics_table_columns`.
+- Pharmacovigilance is built the same way (decision record 0002, E14.6, ticket 05): `drug___pharmacovigilance` gains
+  `phytochemical`, `severity`, `advice`, `category`, `trimester`, `exposure`; Side Effects, Other ADR, Contraindicated
+  in / with, Precautions and Pregnancy / Breast Feeding are tables (Item/Phytochemical or whole drug/Severity, plus
+  Advice from heading 3; Classification system/Category/Trimester (Pregnancy only)/Advice/Exposure / preparation), then
+  Evidence and Notes; Toxicity and Elderly/Pediatric Use stay heading + notes. Changed in the PHP files too (`User/`
+  and `Admin/` `Pharmacovigilance/section_pharmacovigilance.php`, `modal_pharmacovigilance.php`, the Pharmacovigilance
+  form of `ajax_for_editing_notes.php`, `backend_Pharmacovigilance.php`); the Admin list computes its columns inline,
+  because the converter turns a PHP function into a macro, which returns no value. Tests in
+  `tests/web/test_drug_page_pharmacovigilance_tables.py` and
+  `test_drugs_save_parity.py::test_pharmacovigilance_table_columns`.
 - Natural contents has a general note above its table (decision record 0002, E14.2), stored like the Medical uses
   notes: a `notes` row with `ref_tableName` `drug___natural_content`, `ref_id` the Drug's id and context
   `NATURAL CONTENT NOTES`. The Admin adds it with the generic "Add Description" pop-up (`create_modal_code` in

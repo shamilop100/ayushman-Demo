@@ -44,8 +44,22 @@ TABLE_COLUMNS = {
         6: ('phytochemical', 'mechanism', 'severity'),     # Drug interactions: Interacting drug, Phytochemical, ...
         7: ('phytochemical', 'mechanism', 'severity'),     # Food interactions: Food, Phytochemical, ...
     },
+    # ticket 05: Item, Phytochemical or whole drug, Severity (and Advice), Evidence, Notes; Pregnancy and Breast-feeding:
+    # Classification system, Category, Trimester (Pregnancy only), Advice, Exposure / preparation, Evidence, Notes.
+    # Toxicity / Over dose (2) and Elderly/Pediatric Use (9) stay heading + notes.
+    'pharmacovigilance': {
+        0: ('phytochemical', 'severity'),                  # Side Effects
+        1: ('phytochemical', 'severity'),                  # Other Adverse Drug Reaction(ADR)
+        3: ('phytochemical', 'severity', 'advice'),        # Contraindicated in (Diseases or Symptoms)
+        4: ('phytochemical', 'severity', 'advice'),        # Contraindicated with (Other Medicine)
+        5: ('phytochemical', 'severity', 'advice'),        # Precautions /Warning (in Diseases)
+        6: ('phytochemical', 'severity', 'advice'),        # Precautions /Warning (with Other Medicines)
+        7: ('category', 'trimester', 'advice', 'exposure'),  # Pregnancy Category
+        8: ('category', 'advice', 'exposure'),             # Breast Feeding Category
+    },
 }
 SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
+ADVICE = ('Avoid', 'Caution', 'Monitor')
 
 
 def table_columns(section, index):
@@ -256,8 +270,10 @@ def pharmacodynamics(raw):
 
 
 def pharmacovigilance(raw):
-    return section(raw, 'drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r: {
-        'index': to_int(r['index_sort']), 'heading': s(r['main_heading']), 'sub_heading': s(r['sub_heading'])})
+    """A row at a table heading (decision record 0002, E14.6) also carries that table's columns."""
+    return section(raw, 'drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r: dict({
+        'index': to_int(r['index_sort']), 'heading': s(r['main_heading']), 'sub_heading': s(r['sub_heading'])},
+        **{c: s(r.get(c)) for c in table_columns('pharmacovigilance', r['index_sort'])}))
 
 
 def columns(r, mapping):

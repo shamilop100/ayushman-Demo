@@ -38,7 +38,7 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                      //  this section for rendering Other Adverse Drug Reaction(ADR)
                       if(in_array(1,$index_sort_values_available))
                      {
-                        pharmacovigilance_discription($pharmacovigilance_data_array,1);
+                        pharmacovigilance_table($pharmacovigilance_data_array,1);
                      }
 
                        //  this section for rendering Toxicity / Over dose
@@ -69,12 +69,12 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                          //  this section for rendering Pregnancy Category
                      if(in_array(7,$index_sort_values_available))
                      {
-                        pharmacovigilance_discription($pharmacovigilance_data_array,7);
+                        pharmacovigilance_table($pharmacovigilance_data_array,7);
                      }
                        //  this section for rendering  Breast Feeding Category
                        if(in_array(8,$index_sort_values_available))
                        {
-                          pharmacovigilance_discription($pharmacovigilance_data_array,8);
+                          pharmacovigilance_table($pharmacovigilance_data_array,8);
                        } if(in_array(9,$index_sort_values_available)){
                         pharmacovigilance_discription($pharmacovigilance_data_array,9);
                        }
@@ -109,6 +109,23 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
         // 1. loop through the data ; if the title match with
         $render_started=False;
         $n=1;
+        // Decision record 0002, E14.6: the columns after the heading's first one (sub_heading) of the tables Side
+        // Effects (0), Other ADR (1), Contraindicated in / with (3, 4), Precautions (5, 6), Pregnancy (7) and Breast
+        // Feeding (8): [header => column]. Same columns as the public page (User/Drugs/front_end/Pharmacovigilance).
+        // Inline, not a function: the converter makes functions macros, which return no value.
+        if($index_sort_value==7 || $index_sort_value==8){
+            $columns = array('Category'=>'category');
+            if($index_sort_value==7){
+                $columns['Trimester'] = 'trimester';
+            }
+            $columns['Advice'] = 'advice';
+            $columns['Exposure / preparation'] = 'exposure';
+        } else {
+            $columns = array('Phytochemical or whole drug'=>'phytochemical','Severity'=>'severity');
+            if($index_sort_value>=3){
+                $columns['Advice'] = 'advice';
+            }
+        }
         foreach($data as $row_select_exp){
             // check if the row.index_sort = $index_sort
             if($row_select_exp['index_sort']==$index_sort_value)
@@ -125,8 +142,9 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                <table class="table table-bordered "> 
                 <thead class="text-success" bgcolor="#e0ffe0">
 	                    <td width="10%" align="center"><b>SLNO</b></td>
-	                    <th width="70%"><b><?php echo $row_select_exp['main_heading']; ?></b></th>
-	                    <th width="10%"><b> Notes</b></th>
+	                    <th width="30%"><b><?php echo $row_select_exp['main_heading']; ?></b></th>
+<?php foreach($columns as $header=>$key){ ?>	                    <th><b><?php echo $header; ?></b></th>
+<?php } ?>	                    <th width="10%"><b> Notes</b></th>
 	                    <th width="10%">Action</th>
 	                </thead>
                     <tbody>
@@ -138,10 +156,11 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
 					   
                     <tr>
 	                    <td width="10%" align="center"><?php echo $n++ ?></td>
-	                    <td width="70%"><b>
+	                    <td width="30%"><b>
 	                            <font color="black"><?php echo $row_select_exp['sub_heading']; ?></font>
 	                        </b></td>
-	                    <td width="10%"><a onclick="open_notes_modal(<?php echo $row_select_exp['id']; ?>,'notes');"><i
+<?php foreach($columns as $header=>$key){ ?>	                    <td><?php echo $row_select_exp[$key]; ?></td>
+<?php } ?>	                    <td width="10%"><a onclick="open_notes_modal(<?php echo $row_select_exp['id']; ?>,'notes');"><i
 	                                class="fa fa-sticky-note-o" aria-hidden="true"
 	                                style='color:blue; cursor: pointer; font-size:15px;'></i>
 	                        </a>

@@ -684,3 +684,119 @@ def test_e14_10_measured_values_are_never_limits_and_come_after_pharmacopoeia_li
     d['lab_values'] = [lab('Loss on drying', '5.1 per cent (105 degrees, 30 min)', [ANALYSIS], measured),
                        lab('UV spectrum', 'Maximum absorbance at 254 nm', [ANALYSIS], measured)]
     assert research.lab_value_problems(d) == []
+
+
+# ---- E14.6 pharmacovigilance tables (ticket 05) --------------------------------------------
+
+MSKCC = {'url': 'https://www.mskcc.org/cancer-care/integrative-medicine/herbs/testia', 'label': 'MSKCC About Herbs'}
+
+
+def pv_row(index, sub_heading, note_html='', sourced=True, **columns):
+    """A pharmacovigilance row (on one source, unless sourced is False), with its E14.6 columns."""
+    row = {'index': index, 'heading': '', 'sub_heading': sub_heading, 'evidence': 'evidence-based',
+           'sources': [dict(MSKCC)] if sourced else [], 'notes': [note('', note_html)] if note_html else []}
+    row.update(columns)
+    return row
+
+
+def pv_tables():
+    return [
+        pv_row(0, 'Nausea', phytochemical='Whole drug', severity='Mild'),
+        pv_row(1, 'Contact dermatitis', phytochemical='Whole drug', severity='Not stated'),
+        pv_row(2, 'Acute toxicity', '<p>Whole drug: LD50 above 2 g/kg, oral, rats.</p>'),
+        pv_row(3, 'Kidney stones', phytochemical='Oxalic acid', severity='Not stated', advice='Avoid'),
+        pv_row(4, 'Warfarin', '<p>Contraindicated (regulatory wording).</p>', phytochemical='Coumarin',
+               severity='Severe', advice='Monitor'),
+        pv_row(7, 'Therapeutic Goods Administration (Australia)', category='B2', trimester='All trimesters',
+               advice='Caution', exposure='Medicinal doses of the root'),
+        pv_row(8, 'LactMed', category='No data', advice='Caution', exposure='Dietary amounts'),
+        pv_row(9, 'Children', '<p>Whole drug: no data in children.</p>'),
+        pv_row(5, 'Diabetes', phytochemical='Whole drug', severity='Not stated', advice='Monitor'),
+    ]
+
+
+def test_e14_6_pharmacovigilance_table_columns():
+    d = doc()
+    d['pharmacovigilance'] = pv_tables()
+    assert research.pharmacovigilance_table_problems(d) == []
+    assert research.pharmacology_block_problems(d) == [], 'a table row names what it describes in its columns'
+    pv = d['pharmacovigilance']
+    pv[0]['advice'] = 'Avoid'                    # Side effects have no Advice column
+    pv[1]['phytochemical'] = ''                  # a table row names what it describes
+    pv[2]['severity'] = 'Mild'                   # Toxicity stays heading + notes
+    pv[3]['advice'] = 'Avoid or monitor'         # the stricter value, the rest in Notes
+    pv[4]['severity'] = 'Major'                  # not a fixed value
+    pv[5]['phytochemical'] = 'Whole drug'        # Pregnancy has no Phytochemical column
+    pv[6]['trimester'] = 'Third'                 # Trimester is pregnancy only
+    pv[6]['category'] = ''                       # a Pregnancy / Breast-feeding row gives its category
+    assert sorted(paths(research.pharmacovigilance_table_problems(d))) == [
+        'pharmacovigilance[0].advice', 'pharmacovigilance[1].phytochemical', 'pharmacovigilance[2].severity',
+        'pharmacovigilance[3].advice', 'pharmacovigilance[4].severity', 'pharmacovigilance[5].phytochemical',
+        'pharmacovigilance[6].category', 'pharmacovigilance[6].trimester']
+
+
+def test_e14_8_a_pregnancy_category_only_as_a_source_states_it():
+    d = doc()
+    d['pharmacovigilance'] = [pv_row(7, 'Natural Medicines', category='Possibly unsafe', advice='Avoid', sourced=False)]
+    assert paths(research.pharmacovigilance_table_problems(d)) == ['pharmacovigilance[0].category'], \
+        'a category with no source is refused'
+    d['pharmacovigilance'][0]['notes'] = [dict(note('', '<p>Uterine stimulant.</p>'), sources=[dict(MSKCC)])]
+    assert research.pharmacovigilance_table_problems(d) == [], "a source on the row's note counts"
+    for value in ('Caution', 'avoid', 'Not stated', 'Moderate'):   # Advice or Severity wording is not a category
+        d['pharmacovigilance'][0]['category'] = value
+        assert paths(research.pharmacovigilance_table_problems(d)) == ['pharmacovigilance[0].category'], value
+
+
+def test_e14_6_e14_8_and_e14_12_gate_on_a_file_with_pharmacovigilance_tables(tmp_path):
+    d = doc()
+    d['pharmacovigilance'] = pv_tables()
+    library = api_library_fixture(tmp_path)
+    path = write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 0, out
+    d['pharmacovigilance'][5]['category'] = 'B2 (working equivalent)'          # E14.8: no invented category
+    d['pharmacovigilance'][6]['sub_heading'] = 'FDA'                            # E14.12: the full name in a cell
+    d['pharmacovigilance'][3]['advice'] = 'Contraindicated'                     # regulatory wording goes in Notes
+    write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 1
+    errors = [line for line in out.splitlines() if line.startswith('ERROR')]
+    assert len(errors) == 3, out
+    assert 'pharmacovigilance[5].category' in out and 'E14.8' in out, out
+    assert 'pharmacovigilance[6].sub_heading' in out and '"FDA"' in out, out
+    assert 'pharmacovigilance[3].advice' in out and 'Avoid, Caution, Monitor' in out, out
+
+
+def test_e14_6_pharmacovigilance_admin_rows_are_listed_never_split():
+    d = doc()
+    d['pharmacovigilance'] = [
+        pv_row(0, 'Nausea', '<p>Whole drug: Severity: mild</p>'),                                # columns in the note
+        pv_row(3, 'Kidney stones', phytochemical='Whole drug', severity='Not stated', advice='Avoid or monitor'),
+        # Trimester and Exposure / preparation may stay blank
+        pv_row(7, 'Therapeutic Goods Administration (Australia)', category='B2', advice='Caution'),
+        pv_row(2, 'Acute toxicity', '<p>Whole drug: LD50 above 2 g/kg, oral, rats.</p>'),
+    ]
+    fixes = [(path, rule) for path, rule, _ in admin_rows.admin_fixes(d) if rule == 'E14.6']
+    assert fixes == [('pharmacovigilance[0]', 'E14.6'), ('pharmacovigilance[1].advice', 'E14.6')], fixes
+
+
+def test_e14_6_a_pharmacovigilance_rows_phytochemical_or_category_is_core():
+    """The gate requires them, so the validator cannot blank them: unsupported, the row goes (E5)."""
+    d = doc()
+    d['pharmacovigilance'] = pv_tables()
+    core = {c['path']: c['core'] for c in claims(d) if c['path'].startswith('pharmacovigilance[') and 'core' in c}
+    assert 'phytochemical' in core['pharmacovigilance[0]'] and 'severity' not in core['pharmacovigilance[0]']
+    assert 'category' in core['pharmacovigilance[5]'] and 'advice' not in core['pharmacovigilance[5]']
+
+
+def test_e14_12_a_classification_system_is_one_name_written_in_full():
+    """At Pregnancy and Breast-feeding the first column is the classification system: its full name may contain "and"
+    ("Food and Drug Administration"), while an item at the other headings is still one name per row."""
+    from drugai import wording
+    lists = wording.load()
+    d = doc()
+    d['pharmacovigilance'] = [
+        pv_row(7, 'Food and Drug Administration (United States)', category='C', advice='Caution'),
+        pv_row(0, 'Nausea and headache', phytochemical='Whole drug', severity='Mild'),
+    ]
+    assert paths(wording.one_name_problems(d, lists)) == ['pharmacovigilance[1].sub_heading']

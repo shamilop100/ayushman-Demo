@@ -347,6 +347,66 @@
 
         </div>
     </div>
+<!-- decision record 0002, E14.6: the table columns of Side Effects (0), Other ADR (1), Contraindicated in / with (3, 4),
+     Precautions (5, 6), Pregnancy (7) and Breast Feeding (8); saved only for those headings. Evidence is the link of the
+     note. -->
+<div class="well" style="background-color: #f9fcf9;">
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Phytochemical or whole drug (Side Effects to Precautions: "Whole drug" or the full name)</label>
+            <input type="text" name="pv_phytochemical" class="form-control" value="{{ php.row_ep['phytochemical'] }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Severity (Side Effects to Precautions)</label>
+            <select class="form-control" name="pv_severity">
+                        <option value="{{ php.row_ep['severity'] }}">{{ php.row_ep['severity'] }}</option>
+                        <option value="">Not set</option>
+                        <option value="Mild">Mild</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Severe">Severe</option>
+                        <option value="Not stated">Not stated</option>
+            </select>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Advice (Contraindicated, Precautions, Pregnancy and Breast Feeding)</label>
+            <select class="form-control" name="pv_advice">
+                        <option value="{{ php.row_ep['advice'] }}">{{ php.row_ep['advice'] }}</option>
+                        <option value="">Not set</option>
+                        <option value="Avoid">Avoid</option>
+                        <option value="Caution">Caution</option>
+                        <option value="Monitor">Monitor</option>
+            </select>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Category (Pregnancy and Breast Feeding: only as a source states it)</label>
+            <input type="text" name="pv_category" class="form-control" value="{{ php.row_ep['category'] }}">
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Trimester (Pregnancy)</label>
+            <input type="text" name="pv_trimester" class="form-control" value="{{ php.row_ep['trimester'] }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Exposure / preparation (Pregnancy and Breast Feeding)</label>
+            <input type="text" name="pv_exposure" class="form-control" value="{{ php.row_ep['exposure'] }}">
+        </div>
+    </div>
+</div>
+</div>
     {% include resolve('modal_edit_without_form.php', 'Admin/Drugs/front_end') %}    {{ generate_names_modal(php.row_ep['heading'], php.row_ep['notes'], php.row_ep['link'], php.row_ep['link_word'], php.row_ep['photo'], php.row_ep['photo_tag'], php.row_ep['ref_id'], php.row_ep['id']) }}
 
     <button type="submit" name="edit_Pharmacovigilance" class="btn btn-success pull-right"><i

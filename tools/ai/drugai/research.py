@@ -12,8 +12,8 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
-from .export import (HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, SECTIONS, SEVERITIES, all_table_columns, has_heading,
-                     table_columns)
+from .export import (ADVICE, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, SECTIONS,
+                     SEVERITIES, all_table_columns, has_heading, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -245,17 +245,20 @@ SUBJECT = regex.compile(r"(?:Whole drug|[\p{L}\p{N}][\p{L}\p{N} ,'-]{0,79}):\s")
 
 def pharmacology_block_problems(doc):
     """Pharmacology notes that do not start with what they describe, and rows without their item: (path, message).
-    A table row (decision record 0002, E14.6) names what it describes in its phytochemical column instead."""
+    A table row (decision record 0002, E14.6) names what it describes in its phytochemical (or, at Pregnancy and
+    Breast-feeding, category) column instead, and its note is the Notes column."""
     problems = []
     for key in SUBJECT_SECTIONS:
         for i, row in enumerate(php.values(doc[key])):
             path = '%s[%d]' % (key, i)
             named = key == 'pharmacovigilance' or (key == 'pharmacodynamics' and php.intval(row['index_sort']) in INTERACTION_HEADINGS)
             if named and php.trim(row['sub_heading']) == '':
-                what = 'interacting drug or food' if key == 'pharmacodynamics' else 'item (side effect, contraindication, ...)'
+                what = ('interacting drug or food' if key == 'pharmacodynamics' else
+                        'classification system' if 'category' in table_columns(key, row['index']) else
+                        'item (side effect, contraindication, ...)')
                 problems.append((path, 'give the %s in sub_heading, one per row' % what))
-            if 'phytochemical' in table_columns(key, row.get(HEADING_SECTIONS[key]['field'])):
-                continue  # pharmacodynamics_table_problems asks for the column
+            if table_columns(key, row.get(HEADING_SECTIONS[key]['field'])):
+                continue  # pharmacodynamics_ / pharmacovigilance_table_problems ask for the columns
             for j, note in enumerate(php.values(row['notes'])):
                 text = php.trim(php.html_entity_decode(php.strip_tags(note['html'])))
                 if text != '' and not SUBJECT.match(text):
@@ -265,34 +268,72 @@ def pharmacology_block_problems(doc):
 
 
 TABLE_LABELS = {'phytochemical': 'Phytochemical (Compound)', 'effect': 'Effect', 'mechanism': 'Mechanism',
-                'severity': 'Severity'}
+                'severity': 'Severity', 'advice': 'Advice', 'category': 'Category', 'trimester': 'Trimester',
+                'exposure': 'Exposure / preparation'}
+TABLE_HEADINGS = {'pharmacodynamics': PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance': PHARMACOVIGILANCE_HEADINGS}
+# Advice and Severity wording is never a category (E14.8): the source's category, or no row (D2)
+NOT_A_CATEGORY = {php.strtolower(v) for v in ADVICE + SEVERITIES}
 
 
-def pharmacodynamics_table_problems(doc):
-    """Decision record 0002, E14.6: Site of therapeutic action (1), Drug (6) and Food interactions (7) are tables. Their
-    rows name what they describe in `phytochemical` ("Whole drug" or the compound), Severity is one of the fixed values,
-    and no other heading has these columns: (path, message)."""
+def _sourced(row):
+    """A row with a source of its own or on one of its notes."""
+    return bool(php.values(row.get('sources') or [])) or any(php.values(nt.get('sources') or [])
+                                                            for nt in php.values(row.get('notes') or []))
+
+
+def table_problems(doc, key):
+    """Decision record 0002, E14.6: a section's table headings have their own columns and no other heading has them.
+    A table row names what it describes (`phytochemical`: "Whole drug" or the compound) or, at Pregnancy and
+    Breast-feeding, the `category` a source states (E14.8: never Advice or Severity wording, never without a source);
+    Severity and Advice are fixed values: (path, message)."""
     problems = []
-    every = all_table_columns('pharmacodynamics')
-    for i, row in enumerate(php.values(doc['pharmacodynamics'])):
-        path = 'pharmacodynamics[%d]' % i
-        index = php.intval(row['index_sort'])
-        own = table_columns('pharmacodynamics', index)
+    every = all_table_columns(key)
+    headings = TABLE_HEADINGS[key]
+    field = HEADING_SECTIONS[key]['field']
+    for i, row in enumerate(php.values(doc[key])):
+        path = '%s[%d]' % (key, i)
+        index = php.intval(row[field])
+        own = table_columns(key, index)
         for col in every:
             value = php.trim(php.strval(row.get(col)))
+            cell = '%s.%s' % (path, col)
             if col not in own:
                 if value != '':
                     where = ('heading %d has no %s column' % (index, TABLE_LABELS[col]) if own else
-                             'heading %d (%s) stays heading + notes' % (index, PHARMACODYNAMICS_HEADINGS[index]
-                                                                         if index < len(PHARMACODYNAMICS_HEADINGS) else '?'))
-                    problems.append(('%s.%s' % (path, col), '%s: write it in the note (decision record 0002, E14.6)' % where))
+                             'heading %d (%s) stays heading + notes' % (index, headings[index]
+                                                                         if index < len(headings) else '?'))
+                    problems.append((cell, '%s: write it in the note (decision record 0002, E14.6)' % where))
             elif col == 'phytochemical' and value == '':
-                problems.append(('%s.%s' % (path, col), 'name what the row describes: "Whole drug" or the phytochemical '
-                                                        '(decision record 0002, E14.6)'))
+                problems.append((cell, 'name what the row describes: "Whole drug" or the phytochemical '
+                                       '(decision record 0002, E14.6)'))
+            elif col == 'category' and value == '':
+                problems.append((cell, 'give the category the source states; with none, leave the heading empty and '
+                                       'write a searched line (decision record 0001, D2; 0002, E14.6)'))
+            elif col == 'category' and php.strtolower(value) in NOT_A_CATEGORY:
+                problems.append((cell, '"%s" is Advice or Severity wording, not a category: give the category the '
+                                       'source states, the advice in Advice (decision record 0002, E14.8)' % value))
+            elif col == 'category' and not _sourced(row):
+                problems.append((cell, 'a category with no source: only a category a source states (decision record '
+                                       '0002, E14.8)'))
             elif col == 'severity' and value != '' and value not in SEVERITIES:
-                problems.append(('%s.%s' % (path, col), 'Severity is one of %s, got "%s"; other wording goes in the note '
-                                                        '(decision record 0002, E14.6)' % (', '.join(SEVERITIES), value)))
+                problems.append((cell, 'Severity is one of %s, got "%s"; other wording goes in the note '
+                                       '(decision record 0002, E14.6)' % (', '.join(SEVERITIES), value)))
+            elif col == 'advice' and value != '' and value not in ADVICE:
+                problems.append((cell, 'Advice is one of %s, got "%s": "Avoid or monitor" takes the stricter value, '
+                                       'the rest and regulatory wording ("Contraindicated") go in the note (decision '
+                                       'record 0002, E14.6)' % (', '.join(ADVICE), value)))
     return problems
+
+
+def pharmacodynamics_table_problems(doc):
+    """Decision record 0002, E14.6: Site of therapeutic action (1), Drug (6) and Food interactions (7) are tables."""
+    return table_problems(doc, 'pharmacodynamics')
+
+
+def pharmacovigilance_table_problems(doc):
+    """Decision record 0002, E14.6 (ticket 05): Side effects (0), Other ADRs (1), Contraindicated in / with (3, 4),
+    Precautions in diseases / with other medicines (5, 6), Pregnancy (7) and Breast-feeding (8) are tables."""
+    return table_problems(doc, 'pharmacovigilance')
 
 
 # Decision record 0001, D1: an interaction found only in animal or lab (in vitro) studies may be shown, with this

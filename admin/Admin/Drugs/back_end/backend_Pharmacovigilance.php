@@ -13,6 +13,32 @@ echo $single_drug_id=$_SESSION['drug_id'];
 
 include("../../function_logs.php");
 
+// Decision record 0002, E14.6: Side Effects (0), Other ADR (1), Contraindicated in / with (3, 4), Precautions (5, 6),
+// Pregnancy (7) and Breast Feeding (8) are tables with their own columns, filled from the form's pv_* fields; every
+// other heading stores NULL in them. Severity and Advice are fixed values (anything else NULL). Same as
+// web/drugs/save/pharmacology.py.
+function pv_table_values($index)
+{
+    $item = array('phytochemical','severity');
+    $advice = array('phytochemical','severity','advice');
+    $columns = array('0'=>$item, '1'=>$item, '3'=>$advice, '4'=>$advice, '5'=>$advice, '6'=>$advice,
+                     '7'=>array('category','trimester','advice','exposure'), '8'=>array('category','advice','exposure'));
+    $values = array('phytochemical'=>null, 'severity'=>null, 'advice'=>null, 'category'=>null, 'trimester'=>null,
+                    'exposure'=>null);
+    if(isset($columns[$index])){
+        foreach($columns[$index] as $column){
+            $values[$column] = isset($_POST['pv_'.$column]) ? $_POST['pv_'.$column] : null;
+        }
+    }
+    if(!in_array($values['severity'], array('Mild','Moderate','Severe','Not stated'), true)){
+        $values['severity'] = null;
+    }
+    if(!in_array($values['advice'], array('Avoid','Caution','Monitor'), true)){
+        $values['advice'] = null;
+    }
+    return $values;
+}
+
 
 
 // <!-- add Pharmacokinetics  -->
@@ -47,8 +73,9 @@ if(isset($_POST['btn_add_Pharmacovigilance'])){
 
     $Sub_heading_pharmacov=$_POST['Sub_heading_pharmacov'];
     
-    $stmt_main_heading = $con->prepare("INSERT INTO drug___pharmacovigilance (	main_heading,single_drug_id,index_sort,sub_heading) VALUES (?,?,?,?)");
-    $stmt_main_heading->bind_param("siis", $main_heading,$single_drug_id, $main_heading_index,$Sub_heading_pharmacov);
+    $pv = pv_table_values($main_heading_index);
+    $stmt_main_heading = $con->prepare("INSERT INTO drug___pharmacovigilance (	main_heading,single_drug_id,index_sort,sub_heading,phytochemical,severity,advice,category,trimester,exposure) VALUES (?,?,?,?,?,?,?,?,?,?)");
+    $stmt_main_heading->bind_param("siisssssss", $main_heading,$single_drug_id, $main_heading_index,$Sub_heading_pharmacov,$pv['phytochemical'],$pv['severity'],$pv['advice'],$pv['category'],$pv['trimester'],$pv['exposure']);
    
         
         
@@ -170,11 +197,18 @@ if(isset($_POST['edit_Pharmacovigilance'])){
 
      
     // 1 . update  in to drug___pharmacovigilance
-    $stmt_update_exper = $con->prepare("UPDATE drug___pharmacovigilance SET 	main_heading = ?,index_sort=?,sub_heading=? WHERE id = ?");
-    $stmt_update_exper->bind_param("sisi",$main_heading,$main_heading_index ,$Sub_heading_pharmacov,$edit_id);
+    $stmt_update_exper = $con->prepare("UPDATE drug___pharmacovigilance SET 	main_heading = ?,index_sort=?,sub_heading=?, phytochemical=?, severity=?, advice=?, category=?, trimester=?, exposure=? WHERE id = ?");
+    $stmt_update_exper->bind_param("sisssssssi",$main_heading,$main_heading_index ,$Sub_heading_pharmacov,$pv_phytochemical,$pv_severity,$pv_advice,$pv_category,$pv_trimester,$pv_exposure,$edit_id);
  
     
     $main_heading_index=$_POST['main_heading'];
+    $pv = pv_table_values($main_heading_index);
+    $pv_phytochemical=$pv['phytochemical'];
+    $pv_severity=$pv['severity'];
+    $pv_advice=$pv['advice'];
+    $pv_category=$pv['category'];
+    $pv_trimester=$pv['trimester'];
+    $pv_exposure=$pv['exposure'];
     if($main_heading_index==0){
         $main_heading="Side Effects";
     } else if($main_heading_index==1){

@@ -205,6 +205,10 @@ def one_name_problems(doc, lists):
         for i, row in enumerate(php.values(doc[key])):
             if key == 'pharmacodynamics' and php.intval(row['index_sort']) not in INTERACTION_HEADINGS:
                 continue
+            # decision record 0002, E14.6: at Pregnancy and Breast-feeding sub_heading is the classification system,
+            # one name written in full (E14.12), which may contain "and" ("Food and Drug Administration")
+            if key == 'pharmacovigilance' and php.intval(row['index']) in (7, 8):
+                continue
             text = cell_text(row[field])
             if CLUSTER.search(text) and php.strtolower(text) not in exceptions:
                 problems.append(('%s[%d].%s' % (key, i, field), '"%s" holds more than one name: give one name per row '

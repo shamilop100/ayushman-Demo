@@ -86,7 +86,11 @@ Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo 
 .venv\Scripts\python tools\ai\import_drugs.py ai_research\out\validated             # one batch, one transaction per Drug
 .venv\Scripts\python tools\ai\import_drugs.py --undo <batch_id>                       # remove exactly that batch's rows
 .venv\Scripts\python tools\ai\import_drugs.py --undo <batch_id> --drug <drug_id>       # only that batch's rows for one Drug
+.venv\Scripts\python tools\ai\import_drugs.py --repair [--drug <drug_id>] --dry-run    # AI rows not stored as the Admin stores them
+.venv\Scripts\python tools\ai\import_drugs.py --repair [--drug <drug_id>]              # store them so, as one batch (--undo restores)
 ```
+
+- Stored as the Admin stores it (decision record 0002, E1): a lab row's `index_sort` comes from its type (Physical Test 0, Chemical Test 1, Heavy Metal Test 2, Microscopic Test 3, Bacteriological Test 4, Test for Pesticides 5, Chromatographic Fingerprinting Test 6, any other 7), never from the file, because the page shows only the rows of a type whose `index_sort` equals its last row's; a formulation's `system_of_medicine` is stored as the Admin's code (0 Ayurveda, 1 Homeopathy, 2 Siddha, 3 Unani, ...; an unknown name makes the Drug invalid) and exported as the name. `--repair` stores rows imported before this rule the same way: only rows a batch not undone inserted, never an Admin row; each change is recorded under a new batch (outcome `repaired`) so `--undo <batch_id>` restores it.
 
 - New Drug: named "Common (Scientific)", `ai_generated = 1`, placeholder icon `No_Image.png`, names in every language, description notes, one `logs` row by `ai-importer`.
 - Structured sections (parts used, natural content, medical uses + medical-use notes, dosage forms, food forms, important formulations, lab values, legal status): each row with its notes in the section's context, and one blank note when it has none (the pages INNER JOIN notes, so a row without a note is invisible). A row's first source goes to its reference column (`referene` / `refrence`) where it has one, otherwise to its first note's link; further sources are added to that note as a "References" line.

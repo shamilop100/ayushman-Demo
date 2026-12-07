@@ -2,7 +2,8 @@
 --
 --   drug___single_drug.ai_generated  1 = Drug created by an Import batch (GLOSSARY: AI-generated)
 --   ai_import_batch                  one row per real import run (undone_at set by --undo)
---   ai_import_drug                   outcome of each Drug JSON file in a batch (undone_at set by --undo ... --drug)
+--   ai_import_drug                   outcome of each Drug JSON file in a batch (undone_at set by --undo ... --drug);
+--                                    'repaired': a --repair batch changed the Drug's AI rows (decision record 0002, E1)
 --   ai_import_row                    every row a batch inserted; --undo deletes exactly these
 --   ai_import_replaced               every demo placeholder a batch removed (decision record 0002); --undo restores them
 --
@@ -38,7 +39,7 @@ CREATE TABLE IF NOT EXISTS ai_import_drug (
   file            VARCHAR(255) NOT NULL,
   scientific_name VARCHAR(255) NOT NULL,
   drug_id         INT UNSIGNED NULL,
-  outcome         ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed') NOT NULL,
+  outcome         ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed','repaired') NOT NULL,
   message         TEXT NULL,
   PRIMARY KEY (id),
   KEY idx_ai_import_drug_batch (batch_id)
@@ -64,10 +65,11 @@ EXECUTE ai_stmt;
 DEALLOCATE PREPARE ai_stmt;
 
 -- outcome values grow with the importer; MODIFY to the full list is a no-op when it is already current
-ALTER TABLE ai_import_drug MODIFY outcome ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed') NOT NULL;
+ALTER TABLE ai_import_drug MODIFY outcome ENUM('imported','filled','skipped-existing','skipped-complete','maybe-duplicate','not-enough-evidence','invalid','failed','repaired') NOT NULL;
 
 -- decision record 0002, E1: a demo placeholder the importer deleted (a row or note) or blanked (a cell or link) on an
--- existing Drug; --undo puts it back exactly (old_row: the deleted row, or the changed columns' old values, as JSON)
+-- existing Drug, or a value --repair stored again as the Admin stores it; --undo puts it back exactly (old_row: the
+-- deleted row, or the changed columns' old values, as JSON)
 CREATE TABLE IF NOT EXISTS ai_import_replaced (
   id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
   batch_id   INT UNSIGNED NOT NULL,

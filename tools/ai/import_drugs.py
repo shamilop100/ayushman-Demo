@@ -5,6 +5,11 @@
   .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id>    remove exactly the rows that batch added
   .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> --drug <drug_id>
                                                                     only the rows that batch added for one Drug
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py --repair [--drug <drug_id>] [--dry-run]
+                                                                    store the AI rows already imported as the Admin
+                                                                    stores them (decision record 0002, E1): lab
+                                                                    index_sort from the type, system_of_medicine as
+                                                                    its code; one batch, undone with --undo
 
 Demo only (refuses any database but ayushman_demo), parameterised queries only.
 Needs the migration ai_import.sql (setup.ps1, or .venv\\Scripts\\python tools\\ai\\migrate.py).
@@ -22,7 +27,8 @@ OUTCOMES = ('imported', 'filled', 'skipped-complete', 'skipped-existing', 'maybe
             'invalid', 'failed')
 
 USAGE = ('Usage: .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> [--dry-run]\n'
-         '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> [--drug <drug_id>]\n')
+         '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> [--drug <drug_id>]\n'
+         '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --repair [--drug <drug_id>] [--dry-run]\n')
 
 
 class Fail(Exception):
@@ -43,8 +49,8 @@ def main(argv):
 
 
 def run(args):
-    undo = undo_drug = folder = None
-    dry_run = False
+    undo = drug = folder = None
+    dry_run = repair = False
     i = 0
     while i < len(args):
         a = args[i]
@@ -53,10 +59,12 @@ def run(args):
             undo = int(nxt)
             i += 1
         elif a == '--drug' and digits(nxt):
-            undo_drug = int(nxt)
+            drug = int(nxt)
             i += 1
         elif a == '--dry-run':
             dry_run = True
+        elif a == '--repair':
+            repair = True
         elif a == '--help':
             cli.out(USAGE)
             return 0
@@ -65,10 +73,10 @@ def run(args):
         else:
             raise Fail('unexpected argument %s\n%s' % (a, USAGE))
         i += 1
-    if (undo is None) == (folder is None):
-        raise Fail('give a folder or --undo <batch_id>\n' + USAGE)
-    if undo_drug is not None and undo is None:
-        raise Fail('--drug works only with --undo <batch_id>\n' + USAGE)
+    if [undo is not None, folder is not None, repair].count(True) != 1:
+        raise Fail('give a folder, --undo <batch_id> or --repair\n' + USAGE)
+    if drug is not None and undo is None and not repair:
+        raise Fail('--drug works only with --undo <batch_id> or --repair\n' + USAGE)
     if dry_run and undo is not None:
         raise Fail('--dry-run cannot be combined with --undo')
     if folder is not None and not os.path.isdir(folder):
@@ -85,9 +93,11 @@ def run(args):
         if not importer.query(con, "SHOW TABLES LIKE 'ai_import_row'"):
             raise Fail('the AI import tables are missing: run .venv\\Scripts\\python tools\\ai\\migrate.py')
         if undo is not None:
-            deleted = importer.undo(con, undo, undo_drug)
-            cli.out('%s undone: %d rows removed.\n' % ('Batch %d' % undo if undo_drug is None else 'Drug %d of batch %d' % (undo_drug, undo), deleted))
+            deleted = importer.undo(con, undo, drug)
+            cli.out('%s undone: %d rows removed.\n' % ('Batch %d' % undo if drug is None else 'Drug %d of batch %d' % (drug, undo), deleted))
             return 0
+        if repair:
+            return print_repair(importer.repair_storage(con, dry_run, drug), dry_run)
         report = importer.run(con, folder, dry_run)
     except Fail:
         raise
@@ -128,6 +138,22 @@ def run(args):
     if not dry_run:
         cli.out('\nUndo this batch: .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo %d\n' % report['batch_id'])
     return 1 if ('failed' in by_outcome or 'invalid' in by_outcome) else 0
+
+
+def print_repair(report, dry_run):
+    """The --repair report: each Drug's changed AI rows, and how to undo them."""
+    if not report['drugs']:
+        cli.out('Nothing to repair: every AI row is stored as the Admin stores it.\n')
+        return 0
+    cli.out('DRY RUN - nothing was written.\n' if dry_run else 'Batch %d (repair)\n' % report['batch_id'])
+    cli.out('\nAI rows stored again as the Admin stores them (decision record 0002, E1)\n')
+    for d in report['drugs']:
+        cli.out('  %s [Drug %d]\n' % (d['display_name'], d['drug_id']))
+        for line in d['changes']:
+            cli.out('    %s\n' % line)
+    if not dry_run:
+        cli.out('\nUndo this repair: .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo %d\n' % report['batch_id'])
+    return 0
 
 
 if __name__ == '__main__':

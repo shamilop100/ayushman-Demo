@@ -200,7 +200,7 @@
     },
 
     "important_formulations": {
-      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy; at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21).",
+      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy (the importer stores the Admin's code, decision record 0002, E1); at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21).",
       "type": "array",
       "items": {
         "type": "object",
@@ -232,7 +232,7 @@
           "test_for": {"type": "string"},
           "test_name": {"type": "string", "description": "e.g. Quantitative Microscopy"},
           "reference_value": {"type": "string", "description": "refrence_value"},
-          "index_sort": {"type": ["integer", "null"]},
+          "index_sort": {"type": ["integer", "null"], "description": "Not used by the importer: it stores the type's index as the Admin form does (Physical Test 0 ... Chromatographic Fingerprinting Test 6, any other type 7; decision record 0002, E1)."},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"}

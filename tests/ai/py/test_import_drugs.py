@@ -14,6 +14,7 @@ import copy
 import json
 import os
 import re
+import sys
 import tempfile
 
 import pytest
@@ -868,8 +869,132 @@ def test_admin_check_actions(ctx, cleanup, ck):
     ck.done()
 
 
+# ---- decision record 0002, E1 (7 Dec): stored as the Admin stores it --------------------------
+
+def django_ready():
+    """The public site (web/) importable, as tests/web sets it up."""
+    web = os.path.join(DEMO, 'web')
+    if web not in sys.path:
+        sys.path.insert(0, web)
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ayushman.settings')
+    import django
+    django.setup()
+
+
+def page_lab_tables(drug_id, ctx):
+    """The lab value rows the public Drug page shows, table by table (drugs.views, on the page's own query)."""
+    django_ready()
+    from drugs import sql
+    from drugs.views import _lab_value_groups
+    found = ctx.rows(sql.SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES.replace('?', '%s'), [drug_id])
+    return [[r['test_name'] for r in table] for table in _lab_value_groups(found)]
+
+
+def lab_row(lab_type, test, index_sort):
+    who = [{'url': 'https://www.who.int/monograph', 'label': 'WHO'}]
+    return {'type': lab_type, 'part_used': 'Root', 'test_for': test, 'test_name': test, 'reference_value': 'NMT 5%',
+            'index_sort': index_sort, 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []}
+
+
+def test_lab_values_stored_as_admin(ctx, cleanup, ck):
+    doc = manjista_as('Teststore', 'Testia storeii')
+    # a running number, as round 4 wrote it: the page showed only the last row of each type
+    doc['lab_values'] = [lab_row('Physical Test', 'Total ash', 0), lab_row('Physical Test', 'Acid-insoluble ash', 1),
+                         lab_row('Physical Test', 'Foreign matter', 2), lab_row('Chemical Test', 'Tannins', 3),
+                         lab_row('Quantitative Microscopy', 'Palisade ratio', 4)]
+    d = cleanup.fixture_dir({'testia-storeii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('lab copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Teststore (Testia storeii)'])[0]['id'])
+    ck.same('index_sort comes from the test type, as the Admin form sets it', [0, 0, 0, 1, 7],
+            [int(r['index_sort']) for r in ctx.rows('SELECT index_sort FROM drug___lab_values WHERE single_drug_id = %s ORDER BY id', [drug_id])])
+    ck.same('the public page shows every lab value',
+            [['Total ash', 'Acid-insoluble ash', 'Foreign matter'], ['Tannins'], ['Palisade ratio']], page_lab_tables(drug_id, ctx))
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def formulation(name, system):
+    who = [{'url': 'https://www.who.int/monograph', 'label': 'WHO'}]
+    return {'formulation': name, 'parts_used': 'Root', 'system_of_medicine': system, 'dosage_form_under': '',
+            'dosage_form_som': '', 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []}
+
+
+def page_systems(drug_id, ctx):
+    """The system of medicine the public Drug page shows for each formulation (its section template, on the page's
+    own query), in page order."""
+    django_ready()
+    from django.template.loader import get_template
+    from drugs import sql
+    found = ctx.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_IMPORTANT_FORMULATIONS.replace('?', '%s'), [drug_id])
+    html = get_template('drugs/sections/important_formulations.html').render({'formulations': found})
+    return re.findall(r'<td><font color="[^"]*">([^<]+)</font></td>', html)
+
+
+def test_system_of_medicine_stored_as_code(ctx, cleanup, ck):
+    doc = manjista_as('Testsystem', 'Testia systemii')
+    doc['important_formulations'] = [formulation('Testarishta', 'Ayurveda'), formulation('Test chooranam', 'Siddha'),
+                                     formulation('Test majoon', 'Unani'), formulation('Test tincture', 'Homeopathy')]
+    d = cleanup.fixture_dir({'testia-systemii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('formulation copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testsystem (Testia systemii)'])[0]['id'])
+    ck.same("system_of_medicine is the Admin's code", ['0', '2', '3', '1'],
+            col(ctx.rows('SELECT system_of_medicine FROM drug___important_formulations WHERE single_drug_id = %s ORDER BY id', [drug_id]),
+                'system_of_medicine'))
+    ck.same('the public page shows each real system, sorted by code', ['Ayurveda', 'Homeopathy', 'Siddha', 'Unani'], page_systems(drug_id, ctx))
+    ck.same('the export gives the names back', ['Ayurveda', 'Siddha', 'Unani', 'Homeopathy'],
+            col(export_drug(drug_id)['important_formulations'], 'system_of_medicine'))
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def test_repair_stored_values(ctx, cleanup, ck):
+    doc = manjista_as('Testrepair', 'Testia repairii')
+    doc['lab_values'] = [lab_row('Physical Test', 'Total ash', 0), lab_row('Physical Test', 'Foreign matter', 0)]
+    doc['important_formulations'] = [formulation('Test majoon', 'Unani')]
+    d = cleanup.fixture_dir({'testia-repairii.json': doc})
+    code, out, batch = cleanup.run([d])
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testrepair (Testia repairii)'])[0]['id'])
+    # the rows as round 4 stored them: a running index_sort, the system's name
+    labs = col(ctx.rows('SELECT id FROM drug___lab_values WHERE single_drug_id = %s ORDER BY id', [drug_id]), 'id')
+    ctx.execute('UPDATE drug___lab_values SET index_sort = 1 WHERE id = %s', [labs[1]])
+    ctx.execute("UPDATE drug___important_formulations SET system_of_medicine = 'Unani' WHERE single_drug_id = %s", [drug_id])
+    # an Admin row stored the same wrong way is never changed
+    admin = cleanup.admin_row('drug___lab_values', ctx.execute(
+        "INSERT INTO drug___lab_values (single_drug_id, type, part_used, test_for, test_name, refrence_value, index_sort)"
+        " VALUES (%s, 'Physical Test', 'Root', 'Admin test', 'Admin test', '1%%', 5)", [drug_id]))
+    before = ctx.snapshot()
+
+    code, out = import_cli(['--repair', '--drug', drug_id, '--dry-run'])
+    ck.same('repair dry run succeeds', 0, code)
+    ck.check('the dry run lists the changes', 'index_sort: 1 -> 0' in out and 'system_of_medicine: Unani -> 3' in out, out)
+    ck.same('the dry run changes nothing', [], changed_tables(before, ctx.snapshot()))
+
+    code, out, repair = cleanup.run(['--repair', '--drug', drug_id])
+    ck.same('repair succeeds', 0, code)
+    ck.same('the AI lab row gets its index_sort from its type; the Admin row keeps its own', [0, 0, 5],
+            col(ctx.rows('SELECT index_sort FROM drug___lab_values WHERE single_drug_id = %s ORDER BY id', [drug_id]), 'index_sort'))
+    ck.same('the AI formulation gets its code', ['3'],
+            col(ctx.rows('SELECT system_of_medicine FROM drug___important_formulations WHERE single_drug_id = %s', [drug_id]),
+                'system_of_medicine'))
+    code, out = import_cli(['--repair', '--drug', drug_id])
+    ck.check('a second repair has nothing to change', code == 0 and 'Nothing to repair' in out and not batch_id_from(out), out)
+
+    code, out = import_cli(['--undo', repair])
+    ck.same('undo of the repair succeeds', 0, code)
+    ck.same('undo of the repair restores the old values', [], changed_tables(before, ctx.snapshot()))
+    cleanup.delete_admin('drug___lab_values', admin)
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
-    # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column)
-    assert TOTAL['checks'] == 181, 'expected 181 checks; this run made %d' % TOTAL['checks']
+    # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column), plus 19 for decision record
+    # 0002, E1 (7 Dec): stored as the Admin stores it
+    assert TOTAL['checks'] == 200, 'expected 200 checks; this run made %d' % TOTAL['checks']

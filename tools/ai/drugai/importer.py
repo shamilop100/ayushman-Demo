@@ -18,13 +18,14 @@ from .clean import PRODUCT_SECTIONS, allowlist_load, clean_document, has_section
 from .db import text_row
 from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
                      PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, RELIABILITY_EVIDENCE,
-                     RELIABILITY_TRADITIONAL, SECTIONS, heading_taken, row_heading)
+                     RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE, heading_taken, lab_index, row_heading,
+                     system_code)
 from .importer_names import normalise_name, normalise_scientific
 
 PLACEHOLDER = '../images/No_Image.png'
 
 # Outcomes of a Drug file that wrote rows, and so can be undone.
-WRITTEN_OUTCOMES = "'imported', 'filled'"  # SQL list, constants only
+WRITTEN_OUTCOMES = "'imported', 'filled', 'repaired'"  # SQL list, constants only
 
 # Tables the importer may insert into, and so the only tables undo may delete from.
 TABLES = ('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'drug___part',
@@ -262,11 +263,11 @@ def structured_sections():
             'food_form_used': r['food_form_used'], 'name_of_product': r['name_of_product'],
             'parts_used': r['parts_used'], 'company_name': r['company_name']}, None),
         'important_formulations': ('drug___important_formulations', 'IMPORTANT FORMULATION', lambda r, part_id: {
-            'formulation': r['formulation'], 'parts_used': r['parts_used'], 'system_of_medicine': r['system_of_medicine'],
+            'formulation': r['formulation'], 'parts_used': r['parts_used'], 'system_of_medicine': system_code(r['system_of_medicine']),
             'dosage_form_under': r['dosage_form_under'], 'dosage_form_som': r['dosage_form_som']}, 'refrence'),
         'lab_values': ('drug___lab_values', 'LAB VALUES', lambda r, part_id: {
             'type': r['type'], 'part_used': r['part_used'], 'test_for': r['test_for'],
-            'test_name': r['test_name'], 'refrence_value': r['reference_value'], 'index_sort': r['index_sort']}, None),
+            'test_name': r['test_name'], 'refrence_value': r['reference_value'], 'index_sort': lab_index(r['type'])}, None),
         'legal_status': ('drug___legal_status', 'LEGAL STATUS', lambda r, part_id: {
             'legal_status': r['legal_status'], 'refrence': r['authority'], 'parts_used': r['parts_used']}, None),
         'experimental_pharmacology': ('drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', lambda r, part_id: {
@@ -330,6 +331,13 @@ def reliability_problems(doc, reliability):
             elif not any(e in values for e in RELIABILITY_EVIDENCE):
                 problems.append('medical_uses[%d]: evidence-based needs Reliability %s' % (i, ' or '.join(RELIABILITY_EVIDENCE)))
     return problems
+
+
+def system_problems(doc):
+    """Formulations whose system of medicine has no Admin code (decision record 0002, E1: stored as the code)."""
+    return ['important_formulations[%d]: unknown system_of_medicine "%s" (known: %s)'
+            % (i, row['system_of_medicine'], ', '.join(SYSTEMS_OF_MEDICINE))
+            for i, row in enumerate(php.values(doc['important_formulations'])) if system_code(row['system_of_medicine']) is None]
 
 
 # ---- writing -------------------------------------------------------------------------------
@@ -809,7 +817,7 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
             messages.insert(0, 'filled: ' + (', '.join(filled) if filled else 'nothing'))
 
         # only what will be written is checked: a bad value in a section the Drug already has does not matter
-        problems = reliability_problems(doc, reliability)
+        problems = reliability_problems(doc, reliability) + system_problems(doc)
         if problems:
             con.rollback()
             result['outcome'] = 'invalid'
@@ -897,6 +905,73 @@ def run(con, folder, dry_run):
         if dry_run:
             restore_counters(con, saved)
     return {'batch_id': batch_id, 'drugs': drugs}
+
+
+# ---- decision record 0002, E1 (7 Dec): repair of rows imported before the Admin's storage ----------
+
+def _lab_as_admin(row):
+    wanted = lab_index(row['type'])
+    return {} if row['index_sort'] is not None and php.intval(row['index_sort']) == wanted else {'index_sort': wanted}
+
+
+def _formulation_as_admin(row):
+    code = system_code(row['system_of_medicine'])   # an unknown name is left as it is
+    return {} if code is None or code == php.strval(row['system_of_medicine']) else {'system_of_medicine': code}
+
+
+# Tables --repair fixes: table => (the columns the Admin form would store differently {column: value}, the row's name)
+REPAIRED = {'drug___lab_values': (_lab_as_admin, 'test_name'),
+            'drug___important_formulations': (_formulation_as_admin, 'formulation')}
+
+
+def repair_storage(con, dry_run, drug_id=None):
+    """Store the AI rows of every Drug (or one) still imported the way the Admin form does: lab index_sort from the
+    test type, system_of_medicine as the Admin's code. Admin rows are never read or changed: only rows that a batch
+    not undone inserted (ai_import_row). Every change is recorded in ai_import_replaced under a new batch, so --undo
+    restores it; a dry run changes nothing. Returns {'batch_id' (0 when nothing was written), 'drugs': [{drug_id,
+    display_name, changes}]}."""
+    only = php.intval(drug_id)
+    found = query(con, 'SELECT DISTINCT r.drug_id, r.table_name, r.row_id FROM ai_import_row r'
+                       ' JOIN ai_import_drug d ON d.batch_id = r.batch_id AND d.drug_id = r.drug_id AND d.undone_at IS NULL'
+                       ' JOIN ai_import_batch b ON b.id = r.batch_id AND b.undone_at IS NULL'
+                       ' WHERE r.table_name IN (%s)' % ', '.join("'%s'" % t for t in REPAIRED) +   # constants
+                       ' AND (%s = 0 OR r.drug_id = %s) ORDER BY r.drug_id, r.table_name, r.row_id', [only, only])
+    changes = {}     # drug id => change lines, in Drug order
+    recorders = {}   # drug id => the Recorder that remembers its old values
+    con.begin()
+    try:
+        for ref in found:
+            drug = php.intval(ref['drug_id'])
+            table = ref['table_name']
+            rows = query(con, 'SELECT * FROM `%s` WHERE id = %%s AND single_drug_id = %%s' % table, [ref['row_id'], drug])
+            if not rows:
+                continue   # removed since it was imported
+            row = rows[0]
+            fix, name_column = REPAIRED[table]
+            values = fix(row)
+            if values:
+                recorders.setdefault(drug, Recorder(con)).update(table, row, values)
+                changes.setdefault(drug, []).extend('%s %s "%s" %s: %s -> %s' % (
+                    table.replace('drug___', ''), row['id'], row[name_column], column,
+                    'NULL' if row[column] is None else php.strval(row[column]), value) for column, value in values.items())
+        batch_id = 0
+        if changes and not dry_run:
+            with con.cursor() as cur:
+                cur.execute('INSERT INTO ai_import_batch (started_at, source_dir) VALUES (NOW(), %s)',
+                            ('--repair (decision record 0002, E1)',))
+                batch_id = int(cur.lastrowid)
+            for drug, lines in changes.items():
+                recorders[drug].track(batch_id, drug)
+                query(con, 'INSERT INTO ai_import_drug (batch_id, file, scientific_name, drug_id, outcome, message)'
+                           " VALUES (%s, '--repair', '', %s, 'repaired', %s)", [batch_id, drug, '; '.join(lines)])
+            con.commit()
+        else:
+            con.rollback()
+    except Exception:
+        con.rollback()
+        raise
+    return {'batch_id': batch_id, 'drugs': [{'drug_id': drug, 'display_name': existing_drug(con, drug)['name'], 'changes': lines}
+                                            for drug, lines in changes.items()]}
 
 
 # ---- undo ----------------------------------------------------------------------------------

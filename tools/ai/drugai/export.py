@@ -40,6 +40,45 @@ PHARMACOVIGILANCE_HEADINGS = ('Side Effects', 'Other Adverse Drug Reaction(ADR)'
                               'Precautions /Warning (in Diseases)', 'Precautions /Warning (with Other Medicines)',
                               'Pregnancy Category', 'Breast Feeding Category', 'Elderly/Pediatric Use')
 
+# Decision record 0002, E1 (7 Dec): values stored as the Admin form stores them.
+# Lab test types in index_sort order, as the Admin save handler has them (backend_lab_values.php, now
+# web/drugs/save/sections.py LAB_TEST_ORDER); any other type is 7.
+LAB_TEST_ORDER = ('Physical Test', 'Chemical Test', 'Heavy Metal Test', 'Microscopic Test', 'Bacteriological Test',
+                  'Test for Pesticides', 'Chromatographic Fingerprinting Test')
+# Systems of medicine by the code the Admin form stores in drug___important_formulations.system_of_medicine (the page
+# names them in web/drugs/jinja2/drugs/sections/important_formulations.html).
+SYSTEMS_OF_MEDICINE = ('Ayurveda', 'Homeopathy', 'Siddha', 'Unani', 'Allopathic', 'Traditional Chinese Medicine',
+                       'Western Herbal Medicine')
+
+
+def lab_index(test_type):
+    """A lab row's index_sort: its type's place in LAB_TEST_ORDER, 7 for any other type (matched as the Admin does,
+    untrimmed)."""
+    t = php.strval(test_type)
+    return LAB_TEST_ORDER.index(t) if t in LAB_TEST_ORDER else len(LAB_TEST_ORDER)
+
+
+def _system_code_text(t):
+    """True when a stored or written value is one of the Admin's system codes ("0" .. "6")."""
+    return re.fullmatch(r'[0-9]+', t) is not None and int(t) < len(SYSTEMS_OF_MEDICINE)
+
+
+def system_code(system):
+    """The Admin's code for a system of medicine named in a Drug JSON (case ignored) as stored text, or None when the
+    name is not one of SYSTEMS_OF_MEDICINE. A code is kept as it is."""
+    t = php.trim(php.strval(system))
+    if _system_code_text(t):
+        return str(int(t))
+    names = [n.lower() for n in SYSTEMS_OF_MEDICINE]
+    return str(names.index(t.lower())) if t.lower() in names else None
+
+
+def system_name(stored):
+    """A stored system_of_medicine as its name: a code becomes the name, anything else stays as stored."""
+    t = php.trim(php.strval(stored))
+    return SYSTEMS_OF_MEDICINE[int(t)] if _system_code_text(t) else php.strval(stored)
+
+
 # Reliability (efficency_set) values that say how a medical use is supported.
 RELIABILITY_TRADITIONAL = 'Traditional use'
 RELIABILITY_EVIDENCE = ('Preclinical evidence', 'Clinical evidence')
@@ -212,10 +251,13 @@ def food_forms(raw):
 
 
 def important_formulations(raw):
-    return section(raw, 'drug___important_formulations', 'IMPORTANT FORMULATION', lambda r: columns(r, {
-        'formulation': 'formulation', 'parts_used': 'parts_used', 'system_of_medicine': 'system_of_medicine',
-        'dosage_form_under': 'dosage_form_under', 'dosage_form_som': 'dosage_form_som'}),
-        lambda r: ref_sources(r['refrence']))
+    def fields(r):
+        row = columns(r, {'formulation': 'formulation', 'parts_used': 'parts_used', 'system_of_medicine': 'system_of_medicine',
+                          'dosage_form_under': 'dosage_form_under', 'dosage_form_som': 'dosage_form_som'})
+        row['system_of_medicine'] = system_name(r['system_of_medicine'])   # stored as the Admin's code (0002, E1)
+        return row
+    return section(raw, 'drug___important_formulations', 'IMPORTANT FORMULATION', fields,
+                   lambda r: ref_sources(r['refrence']))
 
 
 def lab_values(raw):

@@ -1,0 +1,1239 @@
+{
+  "description": "Local copies of the Unani Pharmacopoeia of India (UPI), Part I (decision record 0002, E13; ticket 09), indexed like the API (../api/index.json, same fields and the same builder, tools/ai/build_api_index.py --index ai_research/library/upi/index.json). The PDFs are git-ignored. A volume is cited as the book, without a url: {\"url\": \"\", \"label\": \"<label>, p. <printed page>\", \"page\": <PDF page>, \"library\": \"<id>\"}. format: \"upi\" parses the text (number and name from the contents list); Vol. II is a scan without text (\"scanned\"), its monographs are in by_hand, read from the page images on 7 Dec 2026 (printed page = PDF page - 36). A by_hand note says why a name the book does not print is among the synonyms. Vols. III-VI are not in the library yet.",
+  "volumes": [
+    {
+      "id": "upi-1-1",
+      "label": "Unani Pharmacopoeia of India, Part I, Vol. I",
+      "file": "UPI PART1 VOL1.pdf",
+      "downloaded_from": "the owner's copy from pcimh.gov.in, added 7 Dec 2026 (ticket 09)",
+      "format": "upi"
+    },
+    {
+      "id": "upi-1-2",
+      "label": "Unani Pharmacopoeia of India, Part I, Vol. II",
+      "file": "UPI PART1 VOL2.pdf",
+      "downloaded_from": "the owner's copy from pcimh.gov.in, added 7 Dec 2026 (ticket 09)",
+      "format": "scanned"
+    }
+  ],
+  "overrides": [
+    {
+      "volume": "upi-1-1",
+      "number": 1,
+      "synonyms": ["Calotropis procera"],
+      "note": "the book prints \"Calotropis pocera\""
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 2,
+      "synonyms": ["Phyllanthus emblica", "Emblica officinalis"],
+      "note": "the book prints \"Emblica officianalis\""
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 7,
+      "synonyms": ["Foeniculum vulgare"],
+      "note": "the book prints \"Feoniculum vulgare\""
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 28,
+      "synonyms": ["Vigna unguiculata"],
+      "note": "the book prints \"Vigna unquiculata\""
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 34,
+      "synonyms": ["Eugenia aromatica", "Eugenia caryophyllata"],
+      "note": "the book gives two synonyms; the text finds the first"
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 40,
+      "synonyms": ["Aloe vera", "Aloe indica"],
+      "note": "the book gives two synonyms; the text finds the first"
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 41,
+      "scientific_name": "Nardostachys jatamansi",
+      "note": "the book prints no botanical name; its names (Sanskrit Jatamansi, English Indian Spikenard) are those of Nardostachys jatamansi"
+    },
+    {
+      "volume": "upi-1-1",
+      "number": 43,
+      "scientific_name": "Zingiber officinale",
+      "note": "the book prints the genus in lower case (\"zingiber officinale\")"
+    }
+  ],
+  "by_hand": [
+    {
+      "number": 1,
+      "name": "Aaqarqarha (Root)",
+      "scientific_name": "Anacyclus pyrethrum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [37, 38]
+    },
+    {
+      "number": 2,
+      "name": "Afsanteen (Stem)",
+      "scientific_name": "Artemisia absinthium",
+      "synonyms": ["Absinthium vulgare", "Absinthium officinale"],
+      "volume": "upi-1-2",
+      "pages": [39, 40]
+    },
+    {
+      "number": 3,
+      "name": "Anar (Leaf)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [41, 42]
+    },
+    {
+      "number": 4,
+      "name": "Anardana (Seed)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [43, 44]
+    },
+    {
+      "number": 5,
+      "name": "Anisoon (Fruit)",
+      "scientific_name": "Pimpinella anisum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [45, 46]
+    },
+    {
+      "number": 6,
+      "name": "Anjeer (Fruit)",
+      "scientific_name": "Ficus carica",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [47, 48]
+    },
+    {
+      "number": 7,
+      "name": "Aspaghol (Seed)",
+      "scientific_name": "Plantago ovata",
+      "synonyms": ["Plantago ispaghul"],
+      "volume": "upi-1-2",
+      "pages": [49, 50]
+    },
+    {
+      "number": 8,
+      "name": "Azaraqi (Seed)",
+      "scientific_name": "Strychnos nux-vomica",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [51, 52]
+    },
+    {
+      "number": 9,
+      "name": "Badam Shireen (Seed)",
+      "scientific_name": "Prunus amygdalus",
+      "synonyms": ["Prunus communis", "Amygdalus communis", "Prunus dulcis"],
+      "volume": "upi-1-2",
+      "pages": [53, 54],
+      "note": "the book gives Prunus amygdalus Batsch. var. \"dulces\" (sweet almond); Prunus dulcis is its accepted name"
+    },
+    {
+      "number": 10,
+      "name": "Badranjboya (Leaf)",
+      "scientific_name": "Nepeta hindostana",
+      "synonyms": ["Nepeta ruderalis"],
+      "volume": "upi-1-2",
+      "pages": [55, 55]
+    },
+    {
+      "number": 11,
+      "name": "Baqla (Seed)",
+      "scientific_name": "Vicia faba",
+      "synonyms": ["Faba vulgaris"],
+      "volume": "upi-1-2",
+      "pages": [56, 56]
+    },
+    {
+      "number": 12,
+      "name": "Bartang (Seed)",
+      "scientific_name": "Plantago major",
+      "synonyms": ["Plantago asiatica"],
+      "volume": "upi-1-2",
+      "pages": [57, 58]
+    },
+    {
+      "number": 13,
+      "name": "Bed Mushk (Flower)",
+      "scientific_name": "Salix caprea",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [59, 60]
+    },
+    {
+      "number": 14,
+      "name": "Beejband (Seed)",
+      "scientific_name": "Rumex maritimus",
+      "synonyms": ["Rumex palustris"],
+      "volume": "upi-1-2",
+      "pages": [61, 62]
+    },
+    {
+      "number": 15,
+      "name": "Behidana (Seed)",
+      "scientific_name": "Cydonia oblonga",
+      "synonyms": ["Cydonia vulgaris", "Pyrus cydonia"],
+      "volume": "upi-1-2",
+      "pages": [63, 64]
+    },
+    {
+      "number": 16,
+      "name": "Bisfayej (Rhizome)",
+      "scientific_name": "Polypodium vulgare",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [65, 66]
+    },
+    {
+      "number": 17,
+      "name": "Chaksu (Seed)",
+      "scientific_name": "Casssia absus",
+      "synonyms": ["Cassia absus"],
+      "volume": "upi-1-2",
+      "pages": [67, 68],
+      "note": "the book prints \"Casssia absus\""
+    },
+    {
+      "number": 18,
+      "name": "Dhatura (Seed)",
+      "scientific_name": "Datura metel",
+      "synonyms": ["Datura alba"],
+      "volume": "upi-1-2",
+      "pages": [69, 70]
+    },
+    {
+      "number": 19,
+      "name": "Gaozaban (Leaf)",
+      "scientific_name": "Borago officinalis",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [71, 72]
+    },
+    {
+      "number": 20,
+      "name": "Gazar (Root)",
+      "scientific_name": "Daucus carota",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [73, 74]
+    },
+    {
+      "number": 21,
+      "name": "Gul-e-Babuna (Flower)",
+      "scientific_name": "Matricaria chamomilla",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [75, 76]
+    },
+    {
+      "number": 22,
+      "name": "Gul-e-Banafsha (Flower)",
+      "scientific_name": "Viola odorata",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [77, 78]
+    },
+    {
+      "number": 23,
+      "name": "Gul-e-Madar (Flower)",
+      "scientific_name": "Calotropis procera",
+      "synonyms": ["Calotropis hamiltoni"],
+      "volume": "upi-1-2",
+      "pages": [79, 80]
+    },
+    {
+      "number": 24,
+      "name": "Gurmar Buti (Leaf)",
+      "scientific_name": "Gymnema sylvestre",
+      "synonyms": ["Asclepias geminata", "Periploca sylvestre"],
+      "volume": "upi-1-2",
+      "pages": [81, 82]
+    },
+    {
+      "number": 25,
+      "name": "Habb-ul-Neel (Seed)",
+      "scientific_name": "Ipomoea nil",
+      "synonyms": ["Ipomoea hederacea"],
+      "volume": "upi-1-2",
+      "pages": [83, 84]
+    },
+    {
+      "number": 26,
+      "name": "Hanzal (Root)",
+      "scientific_name": "Citrullus colocynthis",
+      "synonyms": ["Cucumis colocynthis"],
+      "volume": "upi-1-2",
+      "pages": [85, 86]
+    },
+    {
+      "number": 27,
+      "name": "Hina (Leaf)",
+      "scientific_name": "Lawsonia inermis",
+      "synonyms": ["Lawsonia alba"],
+      "volume": "upi-1-2",
+      "pages": [87, 88]
+    },
+    {
+      "number": 28,
+      "name": "Hulba (Seed)",
+      "scientific_name": "Trigonella foenum-graecum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [89, 90]
+    },
+    {
+      "number": 29,
+      "name": "Inderjao Shireen (Seed)",
+      "scientific_name": "Wrightia tinctoria",
+      "synonyms": ["Nerium tinctorium"],
+      "volume": "upi-1-2",
+      "pages": [91, 92]
+    },
+    {
+      "number": 30,
+      "name": "Irsa (Root)",
+      "scientific_name": "Iris ensata",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [93, 94]
+    },
+    {
+      "number": 31,
+      "name": "Ispand (Seed)",
+      "scientific_name": "Peganum harmala",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [95, 96]
+    },
+    {
+      "number": 32,
+      "name": "Kaifal (Stem Bark)",
+      "scientific_name": "Myrica esculenta",
+      "synonyms": ["Myrica nagi"],
+      "volume": "upi-1-2",
+      "pages": [97, 98]
+    },
+    {
+      "number": 33,
+      "name": "Katai (Shoot)",
+      "scientific_name": "Solanum surattense",
+      "synonyms": ["Solanum xanthocarpum"],
+      "volume": "upi-1-2",
+      "pages": [99, 100]
+    },
+    {
+      "number": 34,
+      "name": "Khashkhaash (Seed)",
+      "scientific_name": "Papaver somnifera",
+      "synonyms": ["Papaver somniferum"],
+      "volume": "upi-1-2",
+      "pages": [101, 102],
+      "note": "the book prints \"Papaver somnifera\" (its description: somniferum)"
+    },
+    {
+      "number": 35,
+      "name": "Khulanjan (Rhizome)",
+      "scientific_name": "Alpinia galanga",
+      "synonyms": ["Alpinia calcarata"],
+      "volume": "upi-1-2",
+      "pages": [103, 104]
+    },
+    {
+      "number": 36,
+      "name": "Konch (Seed)",
+      "scientific_name": "Mucuna pruriens",
+      "synonyms": ["Mucuna prurita"],
+      "volume": "upi-1-2",
+      "pages": [105, 106]
+    },
+    {
+      "number": 37,
+      "name": "Kunjad Siyah (Seed)",
+      "scientific_name": "Sesamum indicum",
+      "synonyms": ["Sesamum orientale", "Sesamum luteum"],
+      "volume": "upi-1-2",
+      "pages": [107, 108]
+    },
+    {
+      "number": 38,
+      "name": "Mocharas (Gum)",
+      "scientific_name": "Salmalia malabarica",
+      "synonyms": ["Bombax malabaricum"],
+      "volume": "upi-1-2",
+      "pages": [109, 110]
+    },
+    {
+      "number": 39,
+      "name": "Mundi (Inflorescence)",
+      "scientific_name": "Sphaeranthus indicus",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [111, 112]
+    },
+    {
+      "number": 40,
+      "name": "Mur Makki (Gum-resin)",
+      "scientific_name": "Commiphora myrrha",
+      "synonyms": ["Balsamodendron myrrha"],
+      "volume": "upi-1-2",
+      "pages": [113, 114]
+    },
+    {
+      "number": 41,
+      "name": "Musli Safaid (Root)",
+      "scientific_name": "Chlorophytum arundinaceum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [115, 116]
+    },
+    {
+      "number": 42,
+      "name": "Neem (Leaf)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "upi-1-2",
+      "pages": [117, 118]
+    },
+    {
+      "number": 43,
+      "name": "Palaspapra (Seed)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "upi-1-2",
+      "pages": [119, 120]
+    },
+    {
+      "number": 44,
+      "name": "Panwar (Seed)",
+      "scientific_name": "Cassia tora",
+      "synonyms": ["Cassia obtusifolia"],
+      "volume": "upi-1-2",
+      "pages": [121, 122]
+    },
+    {
+      "number": 45,
+      "name": "Post-e-Kachnal (Stem Bark)",
+      "scientific_name": "Bauhinia racemosa",
+      "synonyms": ["Bauhinia parviflora"],
+      "volume": "upi-1-2",
+      "pages": [123, 124]
+    },
+    {
+      "number": 46,
+      "name": "Rasaut (Root extract)",
+      "scientific_name": "Berberis aristata",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [125, 126]
+    },
+    {
+      "number": 47,
+      "name": "Rewandchini (Root)",
+      "scientific_name": "Rheum emodi",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [127, 128]
+    },
+    {
+      "number": 48,
+      "name": "Tukhm-e-Karafs (Seed)",
+      "scientific_name": "Apium graveolens",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [129, 130]
+    },
+    {
+      "number": 49,
+      "name": "Tukhm-e-Kasoos (Seed)",
+      "scientific_name": "Cuscuta reflexa",
+      "synonyms": ["Cuscuta grandiflora", "Cuscuta verucosa"],
+      "volume": "upi-1-2",
+      "pages": [131, 132]
+    },
+    {
+      "number": 50,
+      "name": "Zufa Yabis (Flower)",
+      "scientific_name": "Hyssopus officinalis",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [133, 134]
+    }
+  ],
+  "monographs": [
+    {
+      "number": 1,
+      "name": "Aak",
+      "scientific_name": "Calotropis pocera",
+      "synonyms": ["Calotropis procera"],
+      "volume": "upi-1-1",
+      "pages": [32, 33]
+    },
+    {
+      "number": 2,
+      "name": "Amala",
+      "scientific_name": "Emblica officianalis",
+      "synonyms": ["Phyllanthus emblica", "Emblica officinalis"],
+      "volume": "upi-1-1",
+      "pages": [34, 35]
+    },
+    {
+      "number": 3,
+      "name": "Asgand",
+      "scientific_name": "Withania somnifera",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [36, 37]
+    },
+    {
+      "number": 4,
+      "name": "Asl-us-Soos",
+      "scientific_name": "Glycyrrhiza glabra",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [38, 39]
+    },
+    {
+      "number": 5,
+      "name": "Atees Shireen",
+      "scientific_name": "Aconitum heterophyllum",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [40, 41]
+    },
+    {
+      "number": 6,
+      "name": "Babchi",
+      "scientific_name": "Psoralea corylifolia",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [42, 43]
+    },
+    {
+      "number": 7,
+      "name": "Badiyan",
+      "scientific_name": "Feoniculum vulgare",
+      "synonyms": ["Foeniculum vulgare"],
+      "volume": "upi-1-1",
+      "pages": [44, 45]
+    },
+    {
+      "number": 8,
+      "name": "Balela",
+      "scientific_name": "Terminalia belerica",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [46, 47]
+    },
+    {
+      "number": 9,
+      "name": "Baobarang",
+      "scientific_name": "Embelia ribes",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [48, 49]
+    },
+    {
+      "number": 10,
+      "name": "Belgiri",
+      "scientific_name": "Aegle marmelos",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [50, 51]
+    },
+    {
+      "number": 11,
+      "name": "Chiraita",
+      "scientific_name": "Swertia chirata",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [52, 54]
+    },
+    {
+      "number": 12,
+      "name": "Darchini",
+      "scientific_name": "Cinnamomum zeylanicum",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [55, 56]
+    },
+    {
+      "number": 13,
+      "name": "Fufal",
+      "scientific_name": "Areca catechu",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [57, 58]
+    },
+    {
+      "number": 14,
+      "name": "Gilo",
+      "scientific_name": "Tinospora cordifolia",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [59, 60]
+    },
+    {
+      "number": 15,
+      "name": "Halela Zard",
+      "scientific_name": "Terminalia chebula",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [61, 62]
+    },
+    {
+      "number": 16,
+      "name": "Heel Khurd",
+      "scientific_name": "Elettaria cardamomum",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [63, 64]
+    },
+    {
+      "number": 17,
+      "name": "Hilteet",
+      "scientific_name": "Ferula foetida",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [65, 66]
+    },
+    {
+      "number": 18,
+      "name": "Jauzbuwa",
+      "scientific_name": "Myristica fragrans",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [67, 68]
+    },
+    {
+      "number": 19,
+      "name": "Kababchini",
+      "scientific_name": "Piper cubeba",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [69, 70]
+    },
+    {
+      "number": 20,
+      "name": "Kalonji",
+      "scientific_name": "Nigella sativa",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [71, 72]
+    },
+    {
+      "number": 21,
+      "name": "Kamila",
+      "scientific_name": "Mallotus philippinensis",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [73, 74]
+    },
+    {
+      "number": 22,
+      "name": "Kaner",
+      "scientific_name": "Nerium indicum",
+      "synonyms": ["Nerium odorum"],
+      "volume": "upi-1-1",
+      "pages": [75, 76]
+    },
+    {
+      "number": 23,
+      "name": "Karanj",
+      "scientific_name": "Pongamia pinnata",
+      "synonyms": ["Pongamia glabra"],
+      "volume": "upi-1-1",
+      "pages": [77, 78]
+    },
+    {
+      "number": 24,
+      "name": "Katan",
+      "scientific_name": "Linum usitatissimum",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [79, 80]
+    },
+    {
+      "number": 25,
+      "name": "Khar-e-Khasak Khurd",
+      "scientific_name": "Tribulus terrestris",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [81, 82]
+    },
+    {
+      "number": 26,
+      "name": "Khiyar Shambar",
+      "scientific_name": "Cassia fistula",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [83, 84]
+    },
+    {
+      "number": 27,
+      "name": "Kishneez",
+      "scientific_name": "Coriandrum sativum",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [85, 86]
+    },
+    {
+      "number": 28,
+      "name": "Kulthi",
+      "scientific_name": "Vigna unquiculata",
+      "synonyms": ["Vigna unguiculata"],
+      "volume": "upi-1-1",
+      "pages": [87, 88]
+    },
+    {
+      "number": 29,
+      "name": "Lodh Pathani",
+      "scientific_name": "Symplocos racemosa",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [89, 90]
+    },
+    {
+      "number": 30,
+      "name": "Mainphal",
+      "scientific_name": "Xeromphis spinosa",
+      "synonyms": ["Randia dumetorum"],
+      "volume": "upi-1-1",
+      "pages": [91, 92]
+    },
+    {
+      "number": 31,
+      "name": "Muqil",
+      "scientific_name": "Commiphora wightii",
+      "synonyms": ["Balsamodendron mukul"],
+      "volume": "upi-1-1",
+      "pages": [93, 94]
+    },
+    {
+      "number": 32,
+      "name": "Pambadana",
+      "scientific_name": "Gossypium herbaceum",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [95, 96]
+    },
+    {
+      "number": 33,
+      "name": "Post-e-Gular",
+      "scientific_name": "Ficus racemosa",
+      "synonyms": ["Ficus glomerata"],
+      "volume": "upi-1-1",
+      "pages": [97, 98]
+    },
+    {
+      "number": 34,
+      "name": "Qaranful",
+      "scientific_name": "Syzygium aromaticum",
+      "synonyms": ["Eugenia aromatica", "Eugenia caryophyllata"],
+      "volume": "upi-1-1",
+      "pages": [99, 100]
+    },
+    {
+      "number": 35,
+      "name": "Qinnab",
+      "scientific_name": "Cannabis sativa",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [101, 102]
+    },
+    {
+      "number": 36,
+      "name": "Qust",
+      "scientific_name": "Saussurea lappa",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [103, 104]
+    },
+    {
+      "number": 37,
+      "name": "Sana",
+      "scientific_name": "Cassia angustifolia",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [105, 106]
+    },
+    {
+      "number": 38,
+      "name": "Sazaj Hindi",
+      "scientific_name": "Cinnamomum tamala",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [107, 108]
+    },
+    {
+      "number": 39,
+      "name": "Sheetraj (Hindi)",
+      "scientific_name": "Plumbago zeylanica",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [109, 110]
+    },
+    {
+      "number": 40,
+      "name": "Sibr",
+      "scientific_name": "Aloe barbadensis",
+      "synonyms": ["Aloe vera", "Aloe indica"],
+      "volume": "upi-1-1",
+      "pages": [111, 112]
+    },
+    {
+      "number": 41,
+      "name": "Sumbul-ut-Teeb",
+      "scientific_name": "Nardostachys jatamansi",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [113, 114]
+    },
+    {
+      "number": 42,
+      "name": "Tagar",
+      "scientific_name": "Valeriana wallichii",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [115, 116]
+    },
+    {
+      "number": 43,
+      "name": "Zanjabeel",
+      "scientific_name": "Zingiber officinale",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [117, 118]
+    },
+    {
+      "number": 44,
+      "name": "Zard Chob",
+      "scientific_name": "Curcuma longa",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [119, 120]
+    },
+    {
+      "number": 45,
+      "name": "Zeera Siyah",
+      "scientific_name": "Carum carvi",
+      "synonyms": [],
+      "volume": "upi-1-1",
+      "pages": [121, 123]
+    },
+    {
+      "number": 1,
+      "name": "Aaqarqarha (Root)",
+      "scientific_name": "Anacyclus pyrethrum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [37, 38]
+    },
+    {
+      "number": 2,
+      "name": "Afsanteen (Stem)",
+      "scientific_name": "Artemisia absinthium",
+      "synonyms": ["Absinthium vulgare", "Absinthium officinale"],
+      "volume": "upi-1-2",
+      "pages": [39, 40]
+    },
+    {
+      "number": 3,
+      "name": "Anar (Leaf)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [41, 42]
+    },
+    {
+      "number": 4,
+      "name": "Anardana (Seed)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [43, 44]
+    },
+    {
+      "number": 5,
+      "name": "Anisoon (Fruit)",
+      "scientific_name": "Pimpinella anisum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [45, 46]
+    },
+    {
+      "number": 6,
+      "name": "Anjeer (Fruit)",
+      "scientific_name": "Ficus carica",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [47, 48]
+    },
+    {
+      "number": 7,
+      "name": "Aspaghol (Seed)",
+      "scientific_name": "Plantago ovata",
+      "synonyms": ["Plantago ispaghul"],
+      "volume": "upi-1-2",
+      "pages": [49, 50]
+    },
+    {
+      "number": 8,
+      "name": "Azaraqi (Seed)",
+      "scientific_name": "Strychnos nux-vomica",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [51, 52]
+    },
+    {
+      "number": 9,
+      "name": "Badam Shireen (Seed)",
+      "scientific_name": "Prunus amygdalus",
+      "synonyms": ["Prunus communis", "Amygdalus communis", "Prunus dulcis"],
+      "volume": "upi-1-2",
+      "pages": [53, 54],
+      "note": "the book gives Prunus amygdalus Batsch. var. \"dulces\" (sweet almond); Prunus dulcis is its accepted name"
+    },
+    {
+      "number": 10,
+      "name": "Badranjboya (Leaf)",
+      "scientific_name": "Nepeta hindostana",
+      "synonyms": ["Nepeta ruderalis"],
+      "volume": "upi-1-2",
+      "pages": [55, 55]
+    },
+    {
+      "number": 11,
+      "name": "Baqla (Seed)",
+      "scientific_name": "Vicia faba",
+      "synonyms": ["Faba vulgaris"],
+      "volume": "upi-1-2",
+      "pages": [56, 56]
+    },
+    {
+      "number": 12,
+      "name": "Bartang (Seed)",
+      "scientific_name": "Plantago major",
+      "synonyms": ["Plantago asiatica"],
+      "volume": "upi-1-2",
+      "pages": [57, 58]
+    },
+    {
+      "number": 13,
+      "name": "Bed Mushk (Flower)",
+      "scientific_name": "Salix caprea",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [59, 60]
+    },
+    {
+      "number": 14,
+      "name": "Beejband (Seed)",
+      "scientific_name": "Rumex maritimus",
+      "synonyms": ["Rumex palustris"],
+      "volume": "upi-1-2",
+      "pages": [61, 62]
+    },
+    {
+      "number": 15,
+      "name": "Behidana (Seed)",
+      "scientific_name": "Cydonia oblonga",
+      "synonyms": ["Cydonia vulgaris", "Pyrus cydonia"],
+      "volume": "upi-1-2",
+      "pages": [63, 64]
+    },
+    {
+      "number": 16,
+      "name": "Bisfayej (Rhizome)",
+      "scientific_name": "Polypodium vulgare",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [65, 66]
+    },
+    {
+      "number": 17,
+      "name": "Chaksu (Seed)",
+      "scientific_name": "Casssia absus",
+      "synonyms": ["Cassia absus"],
+      "volume": "upi-1-2",
+      "pages": [67, 68],
+      "note": "the book prints \"Casssia absus\""
+    },
+    {
+      "number": 18,
+      "name": "Dhatura (Seed)",
+      "scientific_name": "Datura metel",
+      "synonyms": ["Datura alba"],
+      "volume": "upi-1-2",
+      "pages": [69, 70]
+    },
+    {
+      "number": 19,
+      "name": "Gaozaban (Leaf)",
+      "scientific_name": "Borago officinalis",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [71, 72]
+    },
+    {
+      "number": 20,
+      "name": "Gazar (Root)",
+      "scientific_name": "Daucus carota",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [73, 74]
+    },
+    {
+      "number": 21,
+      "name": "Gul-e-Babuna (Flower)",
+      "scientific_name": "Matricaria chamomilla",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [75, 76]
+    },
+    {
+      "number": 22,
+      "name": "Gul-e-Banafsha (Flower)",
+      "scientific_name": "Viola odorata",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [77, 78]
+    },
+    {
+      "number": 23,
+      "name": "Gul-e-Madar (Flower)",
+      "scientific_name": "Calotropis procera",
+      "synonyms": ["Calotropis hamiltoni"],
+      "volume": "upi-1-2",
+      "pages": [79, 80]
+    },
+    {
+      "number": 24,
+      "name": "Gurmar Buti (Leaf)",
+      "scientific_name": "Gymnema sylvestre",
+      "synonyms": ["Asclepias geminata", "Periploca sylvestre"],
+      "volume": "upi-1-2",
+      "pages": [81, 82]
+    },
+    {
+      "number": 25,
+      "name": "Habb-ul-Neel (Seed)",
+      "scientific_name": "Ipomoea nil",
+      "synonyms": ["Ipomoea hederacea"],
+      "volume": "upi-1-2",
+      "pages": [83, 84]
+    },
+    {
+      "number": 26,
+      "name": "Hanzal (Root)",
+      "scientific_name": "Citrullus colocynthis",
+      "synonyms": ["Cucumis colocynthis"],
+      "volume": "upi-1-2",
+      "pages": [85, 86]
+    },
+    {
+      "number": 27,
+      "name": "Hina (Leaf)",
+      "scientific_name": "Lawsonia inermis",
+      "synonyms": ["Lawsonia alba"],
+      "volume": "upi-1-2",
+      "pages": [87, 88]
+    },
+    {
+      "number": 28,
+      "name": "Hulba (Seed)",
+      "scientific_name": "Trigonella foenum-graecum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [89, 90]
+    },
+    {
+      "number": 29,
+      "name": "Inderjao Shireen (Seed)",
+      "scientific_name": "Wrightia tinctoria",
+      "synonyms": ["Nerium tinctorium"],
+      "volume": "upi-1-2",
+      "pages": [91, 92]
+    },
+    {
+      "number": 30,
+      "name": "Irsa (Root)",
+      "scientific_name": "Iris ensata",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [93, 94]
+    },
+    {
+      "number": 31,
+      "name": "Ispand (Seed)",
+      "scientific_name": "Peganum harmala",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [95, 96]
+    },
+    {
+      "number": 32,
+      "name": "Kaifal (Stem Bark)",
+      "scientific_name": "Myrica esculenta",
+      "synonyms": ["Myrica nagi"],
+      "volume": "upi-1-2",
+      "pages": [97, 98]
+    },
+    {
+      "number": 33,
+      "name": "Katai (Shoot)",
+      "scientific_name": "Solanum surattense",
+      "synonyms": ["Solanum xanthocarpum"],
+      "volume": "upi-1-2",
+      "pages": [99, 100]
+    },
+    {
+      "number": 34,
+      "name": "Khashkhaash (Seed)",
+      "scientific_name": "Papaver somnifera",
+      "synonyms": ["Papaver somniferum"],
+      "volume": "upi-1-2",
+      "pages": [101, 102],
+      "note": "the book prints \"Papaver somnifera\" (its description: somniferum)"
+    },
+    {
+      "number": 35,
+      "name": "Khulanjan (Rhizome)",
+      "scientific_name": "Alpinia galanga",
+      "synonyms": ["Alpinia calcarata"],
+      "volume": "upi-1-2",
+      "pages": [103, 104]
+    },
+    {
+      "number": 36,
+      "name": "Konch (Seed)",
+      "scientific_name": "Mucuna pruriens",
+      "synonyms": ["Mucuna prurita"],
+      "volume": "upi-1-2",
+      "pages": [105, 106]
+    },
+    {
+      "number": 37,
+      "name": "Kunjad Siyah (Seed)",
+      "scientific_name": "Sesamum indicum",
+      "synonyms": ["Sesamum orientale", "Sesamum luteum"],
+      "volume": "upi-1-2",
+      "pages": [107, 108]
+    },
+    {
+      "number": 38,
+      "name": "Mocharas (Gum)",
+      "scientific_name": "Salmalia malabarica",
+      "synonyms": ["Bombax malabaricum"],
+      "volume": "upi-1-2",
+      "pages": [109, 110]
+    },
+    {
+      "number": 39,
+      "name": "Mundi (Inflorescence)",
+      "scientific_name": "Sphaeranthus indicus",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [111, 112]
+    },
+    {
+      "number": 40,
+      "name": "Mur Makki (Gum-resin)",
+      "scientific_name": "Commiphora myrrha",
+      "synonyms": ["Balsamodendron myrrha"],
+      "volume": "upi-1-2",
+      "pages": [113, 114]
+    },
+    {
+      "number": 41,
+      "name": "Musli Safaid (Root)",
+      "scientific_name": "Chlorophytum arundinaceum",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [115, 116]
+    },
+    {
+      "number": 42,
+      "name": "Neem (Leaf)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "upi-1-2",
+      "pages": [117, 118]
+    },
+    {
+      "number": 43,
+      "name": "Palaspapra (Seed)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "upi-1-2",
+      "pages": [119, 120]
+    },
+    {
+      "number": 44,
+      "name": "Panwar (Seed)",
+      "scientific_name": "Cassia tora",
+      "synonyms": ["Cassia obtusifolia"],
+      "volume": "upi-1-2",
+      "pages": [121, 122]
+    },
+    {
+      "number": 45,
+      "name": "Post-e-Kachnal (Stem Bark)",
+      "scientific_name": "Bauhinia racemosa",
+      "synonyms": ["Bauhinia parviflora"],
+      "volume": "upi-1-2",
+      "pages": [123, 124]
+    },
+    {
+      "number": 46,
+      "name": "Rasaut (Root extract)",
+      "scientific_name": "Berberis aristata",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [125, 126]
+    },
+    {
+      "number": 47,
+      "name": "Rewandchini (Root)",
+      "scientific_name": "Rheum emodi",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [127, 128]
+    },
+    {
+      "number": 48,
+      "name": "Tukhm-e-Karafs (Seed)",
+      "scientific_name": "Apium graveolens",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [129, 130]
+    },
+    {
+      "number": 49,
+      "name": "Tukhm-e-Kasoos (Seed)",
+      "scientific_name": "Cuscuta reflexa",
+      "synonyms": ["Cuscuta grandiflora", "Cuscuta verucosa"],
+      "volume": "upi-1-2",
+      "pages": [131, 132]
+    },
+    {
+      "number": 50,
+      "name": "Zufa Yabis (Flower)",
+      "scientific_name": "Hyssopus officinalis",
+      "synonyms": [],
+      "volume": "upi-1-2",
+      "pages": [133, 134]
+    }
+  ]
+}

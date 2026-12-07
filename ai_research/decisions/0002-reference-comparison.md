@@ -37,6 +37,17 @@ validator and `apply_validation.py`, `export_drugs.py` and the importer
 - The importer replaces placeholder rows and cells. Each replacement is logged in the batch, and `--undo`
   restores the placeholder.
 
+**Storage as the Admin stores it (added 7 Dec 2026):** the importer stores every value the way the Admin form does,
+because the public page depends on it:
+- **Lab values:** `index_sort` comes from the test type, as `backend_lab_values.php` sets it (Physical Test 0,
+  Chemical Test 1, Heavy Metal Test 2, Microscopic Test 3, Bacteriological Test 4, Test for Pesticides 5,
+  Chromatographic Fingerprinting Test 6, anything else 7). A running number hides rows: the page shows only rows whose
+  `index_sort` equals the group's last one.
+- **Important formulations:** `system_of_medicine` is stored as the Admin's code (0 Ayurveda, 1 Homeopathy, 2 Siddha,
+  3 Unani, 4 Allopathic, 5 Traditional Chinese Medicine, 6 Western Herbal Medicine), never the name. A name shows
+  as "Ayurveda" whatever it says.
+- Rows already imported are repaired in place, each change recorded in `ai_import_replaced` so undo restores it.
+
 ## E2. Admin-filled list sections: additions only (R1)
 
 **Rule:**
@@ -172,6 +183,122 @@ The gate checks all four, for every Drug:
 
 ---
 
+> **E12-E14 added 7 Dec 2026** (grilling with the owner, after the four Drugs showed no legal status, hidden lab
+> values and Almond's empty lab values and formulations; and the owner's Almond review, `Almond_review.md`, with the
+> owner's licorice monograph made by their own prompt, both kept out of git in `demo picture (remove)/`).
+
+## E12. Legal status sources that can be read (R3)
+
+**Why:** the validator cannot read the IUCN Red List (HTTP 403) or the CITES checklist (a JavaScript app), so every
+IUCN and CITES row was dropped as unreachable. Only Ashoka kept one, through a PubMed paper.
+
+**Rule:**
+- **IUCN:** the category is taken from **GBIF** (gbif.org species page or API), cited as "IUCN Red List category via
+  GBIF". GBIF is used for the IUCN category only.
+- **CITES:** a CITES row appears only when a readable source (a paper, the CITES appendices PDF) states a listing.
+  No "Not listed" rows. (Species+ with an owner-registered token may come later if the client wants CITES on every
+  Drug.)
+- **Further classifications**, each only when an official, readable source states it: US FDA GRAS (eCFR, 21 CFR
+  184), EMA/HMPC monograph status, FSSAI, Drugs and Cosmetics Rules Schedule E(1).
+- A classification with no readable source is a `searched` line, never a "Not retrieved" row.
+
+## E13. The pharmacopoeia library: API, UPI and AFI (R3)
+
+**Why:** the library holds only the Ayurvedic Pharmacopoeia of India (API) Part I. Almond has no API monograph, so it
+got no lab values and no formulations.
+
+**Rule:**
+- The library adds the **Unani Pharmacopoeia of India (UPI) Part I, all volumes** and the **Ayurvedic Formulary of
+  India (AFI) Part I**. pcimh.gov.in cannot be fetched automatically, so the owner downloads the PDFs into
+  `ai_research/library/upi/` and `ai_research/library/afi/` (git-ignored, like the API).
+- The UPI is indexed like the API: one monograph per herb, by scientific name and synonyms, with page ranges. Lab
+  values and doses then come from whichever pharmacopoeia has the Drug, API first.
+- The AFI is indexed **by ingredient**: each formulation with the herbs in it (Sanskrit and Latin names) and its
+  pages. The researcher gets "formulations containing this Drug" and picks them as E14.9 says, citing the AFI page.
+- Citation is unchanged: a volume is cited as the book, without a url, with the printed page.
+
+## E14. The owner's Almond review (R5)
+
+**Why:** the owner compared Almond with a licorice monograph their own prompt produced and listed what the site needs.
+Each point applies to every Drug from now on.
+
+**Rule:**
+1. **Description covers the whole plant:** habit and size, stem or bark, leaves, flowers, fruit, seed, distribution
+   and cultivation, then the part used, from flora or pharmacopoeia sources. An element with no source gets a
+   `searched` line. The gate checks each element is present or searched.
+2. **Natural contents general note:** a short general note above the natural contents table (what the signature
+   compounds are, how content varies with species, origin and processing). The site gets a place for it, built like
+   the Medical uses notes: notes stored against the Drug with their own context, shown above the table, editable in
+   the Admin.
+3. **Medical uses general note is required** whenever the Drug has medical uses: a short summary of the evidence and
+   the traditional view. The gate fails when it is empty and the table has rows.
+4. **AYUSH terms only in notes:** the Medical uses and Dosage forms table cells use modern medical terms only.
+   Ayurveda, Siddha, Unani and other AYUSH terms (e.g. *Vata*, *Kapha*, *Rasayana*, *Jwara*) go only in the Medical
+   uses notes and the Dosage form notes. The gate flags them in cells using a term list the owner can extend.
+5. **Company is "Generic" or "Proprietary"**, in the Dosage forms and Food forms company columns. The brand or
+   product name stays in its own column. Admin rows that break this go on the Admin fixes report (E3). This replaces
+   E9's "Generic product".
+6. **Pharmacodynamics and pharmacovigilance as tables with real columns.** These headings become tables whose
+   columns are stored in their own database columns, shown as tables on the public page, searchable, and editable in
+   the Admin:
+
+   | Heading | Columns |
+   |---|---|
+   | PD Site of therapeutic action | Site · Compound · Effect · Evidence |
+   | PD Drug interactions | Interacting drug · Phytochemical · Mechanism · Severity · Notes |
+   | PD Food interactions | Food · Phytochemical · Mechanism · Severity · Notes |
+   | PV Side effects; Other ADRs | Item · Phytochemical or whole drug · Severity · Evidence · Notes |
+   | PV Contraindicated in / with; Precautions in diseases / with other medicines | as above, plus Advice |
+   | PV Pregnancy category | Classification system · Category · Trimester · Advice · Exposure / preparation · Evidence · Notes |
+   | PV Breast-feeding category | as Pregnancy, without Trimester |
+
+   - The first column (Site, Interacting drug, Food, Item, Classification system) is the existing `sub_heading`;
+     Notes is the existing note. The rest are new nullable columns on the two tables.
+   - **Evidence** is filled from the row's sources, never typed.
+   - **Severity:** Mild, Moderate, Severe, Not stated. **Advice:** Avoid, Caution, Monitor. Wording like "Avoid or
+     monitor" becomes the stricter value with the rest in Notes; regulatory wording ("Contraindicated", "Not
+     recommended") goes in Notes.
+   - The other headings (mechanism, onset, dose-response, physiological effects, potency, duration, timing,
+     frequency, modifying factors, duration of use, toxicity, elderly and paediatric use) stay heading + notes.
+   - Admin rows are never split into the new columns; they go on the Admin fixes report (E3).
+7. **Empty tables are hidden:** the public page hides any heading or table with no rows, in every section.
+8. **No invented categories:** only a category a source states. No "working equivalent" or editorial categories.
+9. **Formulations:** main-ingredient formulations first. Minor-ingredient ones only while under the limit, noted
+   "Minor ingredient; role not described" unless a source states the role.
+10. **Measured lab values:** when no pharmacopoeia covers the Drug, a published analysis may give a lab value, noted
+    "Measured in one sample, <study>", never presented as a limit. Pharmacopoeia limits come first.
+11. **Part used details:** each part used carries market names, substitutes and adulterants in its notes, sourced.
+12. **No abbreviations in table cells:** full names ("glycyrrhizin", not "GZ"). Abbreviations only in notes, after
+    the full name once.
+13. **"Not retrieved" is never a row:** it stays a `searched` line, reported to the owner, never shown.
+14. **New allowed sources:** MSKCC "About Herbs" and the MSD/Merck Manual (clinical: interactions and safety); US
+    eCFR (FDA GRAS); GBIF (IUCN category, E12); the *Journal of Primary Health Care* "Potion or Poison?" column, cited
+    by DOI as a secondary safety source ranked below official monographs and MSKCC. **Not allowed:** Scribd, product
+    or shop listings, title-only citations, and the Egyptian Drug Authority monographs (their PDF text cannot be
+    read automatically; may return as a local library like E13).
+15. Pharmacokinetics stays heading + notes for now.
+
+### E12-E14: how they are tested
+
+Tests check behaviour at the seams the pipeline already has, no new ones:
+- **The gate** (`check_research.py` on a Drug file, as `test_check_research.py` and `test_decision_0002.py` do):
+  E12 legal-status rules, E14.1, 3, 4, 8, 12, 13 and the fixed Severity/Advice values.
+- **The importer against the demo database** (dry run, import, undo, as `test_import_drugs.py` does): the E1 storage
+  fixes and repair with undo, the new pharmacology columns, the Natural contents note, E14.5 company values and the
+  Admin fixes report.
+- **The public Drug page** through the Django test client (as `tests/web` does): the new tables, the Natural contents
+  note, and empty tables hidden.
+- **The library loader and index builder** (as the API index is tested): UPI monographs found by name; AFI
+  formulations found by ingredient.
+
+### E12-E14: out of scope
+
+- Pharmacokinetics as a table; CITES through Species+; Egyptian Drug Authority monographs.
+- Moving existing Admin pharmacology rows into the new columns (the owner's team does this in the Admin).
+- Reruns of Drugs other than Almond until the owner approves Almond.
+
+---
+
 ## Changes to apply (for Claude Code)
 
 | # | File / part | Change |
@@ -186,6 +313,14 @@ The gate checks all four, for every Drug:
 | E8 | Workflow, researcher brief, `.gitignore` | `ai_research/reference/`; leads in; every lead accounted for |
 | E9 | Brief (Section 16), importer | Food vs dosage forms; Brand "Generic product"; one form for raw and roasted |
 | E10 | Brief, schema (evidence levels), gate | Names, doses, "Non-randomised trial", column 3 wording |
+| E1 (7 Dec) | Importer; repair of imported rows | Lab `index_sort` from type; `system_of_medicine` codes; repair undoable |
+| E12 | Brief, `sources.json`, validator brief, gate | GBIF for IUCN; CITES only when stated; further classifications |
+| E13 | Library loader and index builders, brief | UPI index by herb; AFI index by ingredient |
+| E14 | Site (database, Admin form, public page), schema, brief, validator brief, gate, importer, `sources.json` | Points 1-15 |
+
+**Rollout for E12-E14 (7 Dec 2026):** storage repair → site change → pipeline change → UPI/AFI library (after the
+owner's downloads) → full rerun of **Almond only** → dry run → owner review. The other Drugs follow only after the
+owner approves Almond.
 
 **After updating (rollout):**
 1. Add tests for each change.

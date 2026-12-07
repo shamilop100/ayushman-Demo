@@ -438,12 +438,17 @@ def test_e14_4_ayush_terms_only_in_medical_use_and_dosage_form_notes():
         'dosage_forms[0].uses_html', 'medical_uses[0].diseases', 'medical_uses[1].dosage_form']
     assert paths(wording.banned_word_problems(d, lists)) == ['pharmacodynamics[0].notes[0].html'], \
         'elsewhere a dosha stays banned, and a cell is reported once'
-    # the owner extends the list
+    # the owner extends the list (Varnya, from Manjista's admin row, was added on 7 Dec 2026)
     d = doc()
     d['medical_uses'][0]['diseases'] = 'Improve skin colour - Varnya'
+    assert paths(wording.ayush_term_problems(d, lists)) == ['medical_uses[0].diseases']
+    d['medical_uses'][0]['diseases'] = 'Memory - Medhya'
     assert wording.ayush_term_problems(d, lists) == []
-    assert paths(wording.ayush_term_problems(d, dict(lists, ayush_terms=lists['ayush_terms'] + ['Varnya']))) == \
+    assert paths(wording.ayush_term_problems(d, dict(lists, ayush_terms=lists['ayush_terms'] + ['Medhya']))) == \
         ['medical_uses[0].diseases']
+    # the Unani terms of the UPI (ticket 09: Badam Shireen's action and therapeutic use)
+    d['medical_uses'][0]['diseases'] = 'Brain tonic - Muqawwi-e-Dimagh'
+    assert paths(wording.ayush_term_problems(d, lists)) == ['medical_uses[0].diseases']
 
 
 def test_e14_8_no_invented_categories():

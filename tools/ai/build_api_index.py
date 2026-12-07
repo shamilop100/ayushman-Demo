@@ -1,11 +1,14 @@
-"""Rebuild the monographs of the pharmacopoeia library index from its PDFs (ticket 18, decision 6).
+"""Rebuild the monographs of a pharmacopoeia library index from its PDFs (ticket 18, decision 6; the UPI,
+decision record 0002, E13).
 
-Reads ai_research/library/api/index.json (its volumes and overrides), extracts the text of each
-volume's PDF from the same folder, finds the monographs and writes them back into index.json.
-To add a volume: put the PDF in the folder, add it to "volumes" (id, label, file, downloaded_from),
+Reads an index (default ai_research/library/api/index.json; the UPI's is ai_research/library/upi/index.json): its
+volumes, overrides and by_hand monographs. Extracts the text of each volume's PDF from the same folder, finds the
+monographs as the volume's "format" says ("api", the default; "upi"; "scanned": no text, its monographs are the
+index's "by_hand" entries) and writes them back into the index.
+To add a volume: put the PDF in the folder, add it to "volumes" (id, label, file, downloaded_from, format),
 and run this. --check compares with the current index and writes nothing (exit 1 if it differs).
 
-  .venv\\Scripts\\python tools\\ai\\build_api_index.py [--index ai_research\\library\\api\\index.json] [--check]
+  .venv\\Scripts\\python tools\\ai\\build_api_index.py [--index ai_research\\library\\upi\\index.json] [--check]
 """
 import os
 import sys
@@ -44,11 +47,22 @@ def main(argv):
         if not os.path.isfile(pdf):
             cli.err('build_api_index: %s: %s is not in %s\n' % (v['id'], v['file'], folder))
             return 1
+        layout = v.get('format', 'api')
+        if layout not in ('api', 'upi', 'scanned'):
+            cli.err('build_api_index: %s: format must be api, upi or scanned\n' % v['id'])
+            return 1
+        if layout == 'scanned':
+            cli.out('%s: scanned, monographs entered by hand\n' % v['id'])
+            continue
         pages = [(p.extract_text() or '') for p in PdfReader(pdf).pages]
-        mono = api_index.monographs(v['id'], pages)
+        mono = api_index.monographs(v['id'], pages, layout)
         cli.out('%s: %d pages, %d monographs\n' % (v['id'], len(pages), len(mono)))
         found += mono
     errors = api_index.apply_overrides(found, index.get('overrides', []))
+    hand, hand_errors = api_index.by_hand(index.get('by_hand', []), [v['id'] for v in index['volumes']])
+    errors += hand_errors
+    order = [v['id'] for v in index['volumes']]
+    found = sorted(found + hand, key=lambda m: (order.index(m['volume']), m['pages'][0]))
     for e in errors:
         cli.err('build_api_index: %s\n' % e)
     if errors:

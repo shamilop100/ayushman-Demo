@@ -1,5 +1,5 @@
 {
-  "description": "Local copies of the Ayurvedic Pharmacopoeia of India (API), Part I (ticket 12). pcimh.gov.in cannot be fetched automatically, so the PDFs are kept in this folder (git-ignored). A volume is cited as the book, without a url: {\"url\": \"\", \"label\": \"<label>, p. <printed page>\", \"page\": <PDF page>, \"library\": \"<id>\"}. volumes: id, label (the book as cited), file (PDF name here), downloaded_from (where this copy came from; audit only, never cited). monographs: number (as printed in the book), name (the monograph heading), scientific_name and synonyms (as the book gives them; a Drug matches a monograph by either), volume, pages ([first, last] PDF pages). Built from the PDFs' text by tools/ai/build_api_index.py (first on 2026-11-22); overrides: fields the text cannot give, set by hand; Vol. III prints monograph 54 (Mashaparni) as 53, and Karkatashringi names three source species.",
+  "description": "Local copies of the Ayurvedic Pharmacopoeia of India (API), Part I, Vols. I-V (ticket 12; Vols. II, IV and V added by ticket 09). pcimh.gov.in cannot be fetched automatically, so the PDFs are kept in this folder (git-ignored). A volume is cited as the book, without a url: {\"url\": \"\", \"label\": \"<label>, p. <printed page>\", \"page\": <PDF page>, \"library\": \"<id>\"}. volumes: id, label (the book as cited), file (PDF name here), downloaded_from (where this copy came from; audit only, never cited). monographs: number (as printed in the book), name (the monograph heading), scientific_name and synonyms (as the book gives them; a Drug matches a monograph by either), volume, pages ([first, last] PDF pages). Built from the PDFs' text by tools/ai/build_api_index.py (first on 2026-11-22); overrides: fields the text cannot give, set by hand (Vol. III prints monograph 54, Mashaparni, as 53, kept as printed; Karkatashringi names three source species; a misprinted botanical name gets the correct spelling as a synonym, so a Drug still matches). The Unani Pharmacopoeia of India is indexed the same way in ../upi/index.json; the loader reads both, API first.",
   "volumes": [
     {
       "id": "api-1-1",
@@ -8,10 +8,28 @@
       "downloaded_from": "https://www.ayurveda.hu/archiv/api/API-Vol-1.pdf"
     },
     {
+      "id": "api-1-2",
+      "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. II",
+      "file": "API-Vol-2.pdf",
+      "downloaded_from": "the owner's copy, added 7 Dec 2026 (ticket 09)"
+    },
+    {
       "id": "api-1-3",
       "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. III",
       "file": "API-Vol-3.pdf",
       "downloaded_from": "https://www.ayurveda.hu/archiv/api/API-Vol-3.pdf"
+    },
+    {
+      "id": "api-1-4",
+      "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. IV",
+      "file": "API-Vol-4.pdf",
+      "downloaded_from": "the owner's copy, added 7 Dec 2026 (ticket 09)"
+    },
+    {
+      "id": "api-1-5",
+      "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. V",
+      "file": "API-Vol-5.pdf",
+      "downloaded_from": "the owner's copy, added 7 Dec 2026 (ticket 09)"
     }
   ],
   "overrides": [
@@ -21,6 +39,54 @@
       "scientific_name": "Pistacia integerrima",
       "synonyms": ["Pistacia chinensis", "Rhus succedanea"],
       "note": "the book names three source species; the text extraction finds none of them"
+    },
+    {
+      "volume": "api-1-2",
+      "number": 25,
+      "synonyms": ["Eugenia jambolana", "Syzygium cumini"],
+      "note": "the book prints \"Syzygium cuminii\""
+    },
+    {
+      "volume": "api-1-2",
+      "number": 26,
+      "synonyms": ["Eugenia jambolana", "Syzygium cumini"],
+      "note": "the book prints \"Syzygium cuminii\""
+    },
+    {
+      "volume": "api-1-2",
+      "number": 41,
+      "synonyms": ["Hygrophila spinosa", "Asteracantha longifolia"],
+      "note": "the book prints \"Asteracantha longifolla\" (monographs 42 and 43: longifolia)"
+    },
+    {
+      "volume": "api-1-2",
+      "number": 74,
+      "synonyms": ["Acorus calamus"],
+      "note": "the book prints \"Acarus calamus\""
+    },
+    {
+      "volume": "api-1-4",
+      "number": 3,
+      "synonyms": ["Lodoicea seychellarum"],
+      "note": "the text splits the synonym \"L. seychel larum\""
+    },
+    {
+      "volume": "api-1-4",
+      "number": 28,
+      "synonyms": ["Melia azedarach"],
+      "note": "the book prints \"Melia azedarachta\""
+    },
+    {
+      "volume": "api-1-4",
+      "number": 50,
+      "synonyms": ["Asparagus racemosus"],
+      "note": "the book prints \"Asparagus recemosus\""
+    },
+    {
+      "volume": "api-1-5",
+      "number": 46,
+      "synonyms": ["Eleusine coracana"],
+      "note": "the book prints \"Eleusine corocana\""
     }
   ],
   "monographs": [
@@ -666,6 +732,630 @@
     },
     {
       "number": 1,
+      "name": "Akarakarabha (Rt.)",
+      "scientific_name": "Anacyclus pyrethrum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [13, 14]
+    },
+    {
+      "number": 2,
+      "name": "Akshoda (Cotldn.)",
+      "scientific_name": "Juglans regia",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [15, 16]
+    },
+    {
+      "number": 3,
+      "name": "Amrata (St.Bk.)",
+      "scientific_name": "Spondias pinnata",
+      "synonyms": ["Spondias mangifera"],
+      "volume": "api-1-2",
+      "pages": [17, 18]
+    },
+    {
+      "number": 4,
+      "name": "Apamarga (W.P.)",
+      "scientific_name": "Achyranthes aspera",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [19, 21]
+    },
+    {
+      "number": 5,
+      "name": "Aparajita (Rt.)",
+      "scientific_name": "Clitoria ternatea",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [22, 23]
+    },
+    {
+      "number": 6,
+      "name": "Ardraka (Rz.)",
+      "scientific_name": "Zingiber officinale",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [24, 26]
+    },
+    {
+      "number": 7,
+      "name": "Arimeda (St.Bk.)",
+      "scientific_name": "Acacia leucophloea",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [27, 28]
+    },
+    {
+      "number": 8,
+      "name": "Arjuna (St.Bk.)",
+      "scientific_name": "Terminalia arjuna",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [29, 30]
+    },
+    {
+      "number": 9,
+      "name": "Bhallataka (Fr.)",
+      "scientific_name": "Semecarpus anacardium",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [31, 32]
+    },
+    {
+      "number": 10,
+      "name": "Bhringaraja (W.P.)",
+      "scientific_name": "Eclipta alba",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [33, 36]
+    },
+    {
+      "number": 11,
+      "name": "Brahmi (W.P.)",
+      "scientific_name": "Bacopa monnieri",
+      "synonyms": ["Herpestis monnieria"],
+      "volume": "api-1-2",
+      "pages": [37, 39]
+    },
+    {
+      "number": 12,
+      "name": "Brihati (Rt.)",
+      "scientific_name": "Solanum indicum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [40, 41]
+    },
+    {
+      "number": 13,
+      "name": "Chavya (St.)",
+      "scientific_name": "Piper retrofractum",
+      "synonyms": ["Piper chaba"],
+      "volume": "api-1-2",
+      "pages": [42, 43]
+    },
+    {
+      "number": 14,
+      "name": "Dadima (Sd.)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [44, 45]
+    },
+    {
+      "number": 15,
+      "name": "Daruharidra (St.)",
+      "scientific_name": "Berberis aristata",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [46, 48]
+    },
+    {
+      "number": 16,
+      "name": "Dronapushpi (W.P.)",
+      "scientific_name": "Leucas cephalotes",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [49, 51]
+    },
+    {
+      "number": 17,
+      "name": "Ervaru (Sd.)",
+      "scientific_name": "Cucumis melo",
+      "synonyms": ["Cucumis utilissimus"],
+      "volume": "api-1-2",
+      "pages": [52, 53]
+    },
+    {
+      "number": 18,
+      "name": "Gajapippali (Fr.)",
+      "scientific_name": "Scindapsus officinalis",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [54, 55]
+    },
+    {
+      "number": 19,
+      "name": "Gambhari (Fr.)",
+      "scientific_name": "Gmelina arborea",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [56, 57]
+    },
+    {
+      "number": 20,
+      "name": "Gangeru (St.Bk.)",
+      "scientific_name": "Grewia tenax",
+      "synonyms": ["Grewia populifolia"],
+      "volume": "api-1-2",
+      "pages": [58, 59]
+    },
+    {
+      "number": 21,
+      "name": "Gunja (Rt.)",
+      "scientific_name": "Abrus precatorius",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [60, 61]
+    },
+    {
+      "number": 22,
+      "name": "Ikshu (St.)",
+      "scientific_name": "Saccharum officinarum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [62, 63]
+    },
+    {
+      "number": 23,
+      "name": "Indravaruni (Rt.)",
+      "scientific_name": "Citrullus colocynthis",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [64, 65]
+    },
+    {
+      "number": 24,
+      "name": "Indravaruni (Lf .)",
+      "scientific_name": "Citrullus colocynthis",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [66, 68]
+    },
+    {
+      "number": 25,
+      "name": "Jambu (Sd.)",
+      "scientific_name": "Syzygium cuminii",
+      "synonyms": ["Eugenia jambolana", "Syzygium cumini"],
+      "volume": "api-1-2",
+      "pages": [69, 70]
+    },
+    {
+      "number": 26,
+      "name": "Jambu (St.Bk.)",
+      "scientific_name": "Syzygium cuminii",
+      "synonyms": ["Eugenia jambolana", "Syzygium cumini"],
+      "volume": "api-1-2",
+      "pages": [71, 72]
+    },
+    {
+      "number": 27,
+      "name": "Jayapala (Sd.)",
+      "scientific_name": "Croton tiglium",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [73, 74]
+    },
+    {
+      "number": 28,
+      "name": "Jayanti (Lf.)",
+      "scientific_name": "Sesbania sesban",
+      "synonyms": ["Sesbania aegyptiaca"],
+      "volume": "api-1-2",
+      "pages": [75, 76]
+    },
+    {
+      "number": 29,
+      "name": "Jyotishmati (Sd.)",
+      "scientific_name": "Celastrus paniculatus",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [77, 79]
+    },
+    {
+      "number": 30,
+      "name": "Kadamba (St.Bk.)",
+      "scientific_name": "Anthocephalus cadamba",
+      "synonyms": ["Anthocephalus indicus"],
+      "volume": "api-1-2",
+      "pages": [80, 81]
+    },
+    {
+      "number": 31,
+      "name": "Kakamachi (W.P.)",
+      "scientific_name": "Solanum nigrum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [82, 85]
+    },
+    {
+      "number": 32,
+      "name": "Kamala (Fl.)",
+      "scientific_name": "Nelumbo nucifera",
+      "synonyms": ["Nelumbium speciosum"],
+      "volume": "api-1-2",
+      "pages": [86, 87]
+    },
+    {
+      "number": 33,
+      "name": "Kapittha (Fr. Pulp.)",
+      "scientific_name": "Feronia limonia",
+      "synonyms": ["Feronia elephantum"],
+      "volume": "api-1-2",
+      "pages": [88, 89]
+    },
+    {
+      "number": 34,
+      "name": "Karamarda (St.Bk.)",
+      "scientific_name": "Carissa carandas",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [90, 91]
+    },
+    {
+      "number": 35,
+      "name": "Karanja (Rt. Bk.)",
+      "scientific_name": "Pongamia pinnata",
+      "synonyms": ["Pongamia glabra"],
+      "volume": "api-1-2",
+      "pages": [92, 93]
+    },
+    {
+      "number": 36,
+      "name": "Karanja (Rt.)",
+      "scientific_name": "Pongamia pinnata",
+      "synonyms": ["Pongamia glabra"],
+      "volume": "api-1-2",
+      "pages": [94, 95]
+    },
+    {
+      "number": 37,
+      "name": "Karanja (St.Bk.)",
+      "scientific_name": "Pongamia pinnata",
+      "synonyms": ["Pongamia glabra"],
+      "volume": "api-1-2",
+      "pages": [96, 97]
+    },
+    {
+      "number": 38,
+      "name": "Karanja (Lf.)",
+      "scientific_name": "Pongamia pinnata",
+      "synonyms": ["Pongamia glabra"],
+      "volume": "api-1-2",
+      "pages": [98, 100]
+    },
+    {
+      "number": 39,
+      "name": "Karavallaka (Fresh.Fr.)",
+      "scientific_name": "Momordica charantia",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [101, 102]
+    },
+    {
+      "number": 40,
+      "name": "Katuka (Rz.)",
+      "scientific_name": "Picrorhiza kurroa",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [103, 105]
+    },
+    {
+      "number": 41,
+      "name": "Kokilaksha (W.P.)",
+      "scientific_name": "Asteracantha longifolla",
+      "synonyms": ["Hygrophila spinosa", "Asteracantha longifolia"],
+      "volume": "api-1-2",
+      "pages": [106, 109]
+    },
+    {
+      "number": 42,
+      "name": "Kokilaksha (Rt.)",
+      "scientific_name": "Asteracantha longifolia",
+      "synonyms": ["Hygrophila spinosa"],
+      "volume": "api-1-2",
+      "pages": [110, 111]
+    },
+    {
+      "number": 43,
+      "name": "Kokilaksha (Sd.)",
+      "scientific_name": "Asteracantha longifolia",
+      "synonyms": ["Hygrophila spinosa"],
+      "volume": "api-1-2",
+      "pages": [112, 113]
+    },
+    {
+      "number": 44,
+      "name": "Kuzuppa (W.P)",
+      "scientific_name": "Portulaca oleracea",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [114, 116]
+    },
+    {
+      "number": 45,
+      "name": "Lajjalu (W.P)",
+      "scientific_name": "Mimosa pudica",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [117, 120]
+    },
+    {
+      "number": 46,
+      "name": "Madhuka (Fl.)",
+      "scientific_name": "Madhuca indica",
+      "synonyms": ["Madhuca latifolia"],
+      "volume": "api-1-2",
+      "pages": [121, 122]
+    },
+    {
+      "number": 47,
+      "name": "Matshyakshi (W.P.)",
+      "scientific_name": "Alternanthera sessilis",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [123, 125]
+    },
+    {
+      "number": 48,
+      "name": "Methi (Sd.)",
+      "scientific_name": "Trigonella foenum-graecum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [126, 127]
+    },
+    {
+      "number": 49,
+      "name": "Mulaka (W.P.)",
+      "scientific_name": "Raphanus sativus",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [128, 130]
+    },
+    {
+      "number": 50,
+      "name": "Mulaka (Rt.)",
+      "scientific_name": "Raphanus sativus",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [131, 132]
+    },
+    {
+      "number": 51,
+      "name": "Mura (Rt.)",
+      "scientific_name": "Selinum candollei",
+      "synonyms": ["Selinum tenuifolium"],
+      "volume": "api-1-2",
+      "pages": [133, 134]
+    },
+    {
+      "number": 52,
+      "name": "Murva (Rt.)",
+      "scientific_name": "Marsdenia tenacissima",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [135, 136]
+    },
+    {
+      "number": 53,
+      "name": "Nagakesar (Stmn.)",
+      "scientific_name": "Mesua ferrea",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [137, 138]
+    },
+    {
+      "number": 54,
+      "name": "Nili (Lf.)",
+      "scientific_name": "Indigofera tinctoria",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [139, 140]
+    },
+    {
+      "number": 55,
+      "name": "Nili (Rt.)",
+      "scientific_name": "Indigofera tinctoria",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [141, 142]
+    },
+    {
+      "number": 56,
+      "name": "Nimba (Lf.)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "api-1-2",
+      "pages": [143, 144]
+    },
+    {
+      "number": 57,
+      "name": "Nimba (St.Bk)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "api-1-2",
+      "pages": [145, 147]
+    },
+    {
+      "number": 58,
+      "name": "Palasha (St.Bk)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [148, 150]
+    },
+    {
+      "number": 59,
+      "name": "Paribhadra (St.Bk)",
+      "scientific_name": "Erythrina indica",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [151, 152]
+    },
+    {
+      "number": 60,
+      "name": "Pippali mula (Stm.)",
+      "scientific_name": "Piper longum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [153, 154]
+    },
+    {
+      "number": 61,
+      "name": "Plaksha (St.Bk)",
+      "scientific_name": "Ficus lacor",
+      "synonyms": ["Ficus infectoria"],
+      "volume": "api-1-2",
+      "pages": [155, 156]
+    },
+    {
+      "number": 62,
+      "name": "Prasarini (W.P.)",
+      "scientific_name": "Paederia foetida",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [157, 160]
+    },
+    {
+      "number": 63,
+      "name": "Priyala (Sd.)",
+      "scientific_name": "Buchanania lanzan",
+      "synonyms": ["Buchanania latifolia"],
+      "volume": "api-1-2",
+      "pages": [161, 162]
+    },
+    {
+      "number": 64,
+      "name": "Priyangu (Infl.)",
+      "scientific_name": "Callicarpa macrophylla",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [163, 164]
+    },
+    {
+      "number": 65,
+      "name": "Shali (Rt.)",
+      "scientific_name": "Oryza sativa",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [165, 166]
+    },
+    {
+      "number": 66,
+      "name": "Sankha pushpin (W.P.)",
+      "scientific_name": "Convolvulus pluricaulis",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [167, 169]
+    },
+    {
+      "number": 67,
+      "name": "Saptala (W.P.)",
+      "scientific_name": "Euphorbia dracunculoides",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [170, 172]
+    },
+    {
+      "number": 68,
+      "name": "Satahva (Fr.)",
+      "scientific_name": "Anethum sowa",
+      "synonyms": ["Anethum graveolens"],
+      "volume": "api-1-2",
+      "pages": [173, 174]
+    },
+    {
+      "number": 69,
+      "name": "Shigru (Lf.)",
+      "scientific_name": "Moringa oleifera",
+      "synonyms": ["Moringa pterygosperma"],
+      "volume": "api-1-2",
+      "pages": [175, 177]
+    },
+    {
+      "number": 70,
+      "name": "Sthulaela (Sd.)",
+      "scientific_name": "Amomum subulatum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [178, 179]
+    },
+    {
+      "number": 71,
+      "name": "Tejovati (St.Bk.)",
+      "scientific_name": "Zanthoxylum armatum",
+      "synonyms": ["Zanthoxylum alatum"],
+      "volume": "api-1-2",
+      "pages": [180, 181]
+    },
+    {
+      "number": 72,
+      "name": "Tulasi (W.P.)",
+      "scientific_name": "Ocimum sanctum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [182, 185]
+    },
+    {
+      "number": 73,
+      "name": "Tulasi (Lf.)",
+      "scientific_name": "Ocimum sanctum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [186, 188]
+    },
+    {
+      "number": 74,
+      "name": "Vacha (Rz.)",
+      "scientific_name": "Acarus calamus",
+      "synonyms": ["Acorus calamus"],
+      "volume": "api-1-2",
+      "pages": [189, 191]
+    },
+    {
+      "number": 75,
+      "name": "Vatsanabha (Rt.)",
+      "scientific_name": "Aconitum chasmanthum",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [192, 194]
+    },
+    {
+      "number": 76,
+      "name": "Vidari (Tub.Rt.)",
+      "scientific_name": "Pueraria tuberosa",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [195, 196]
+    },
+    {
+      "number": 77,
+      "name": "Yava (Fr.)",
+      "scientific_name": "Hordeum vulgare",
+      "synonyms": ["Hordeum sativum"],
+      "volume": "api-1-2",
+      "pages": [197, 199]
+    },
+    {
+      "number": 78,
+      "name": "Yavasaka (W.P.)",
+      "scientific_name": "Alhagi pseudalhagi",
+      "synonyms": [],
+      "volume": "api-1-2",
+      "pages": [200, 202]
+    },
+    {
+      "number": 1,
       "name": "Adhaki (Rt.)",
       "scientific_name": "Cajanus cajan",
       "synonyms": [],
@@ -708,7 +1398,7 @@
       "number": 6,
       "name": "Amrata (St)",
       "scientific_name": "Spondias pinnata",
-      "synonyms": [],
+      "synonyms": ["Spondias mangifera"],
       "volume": "api-1-3",
       "pages": [25, 26]
     },
@@ -756,7 +1446,7 @@
       "number": 12,
       "name": "Atmagupta (Sd)",
       "scientific_name": "Mucuna prurita",
-      "synonyms": [],
+      "synonyms": ["Mucuna pruriens"],
       "volume": "api-1-3",
       "pages": [37, 38]
     },
@@ -820,7 +1510,7 @@
       "number": 20,
       "name": "Dhattura (Sd.)",
       "scientific_name": "Datura metel",
-      "synonyms": [],
+      "synonyms": ["Datura fastuosa"],
       "volume": "api-1-3",
       "pages": [57, 58]
     },
@@ -948,7 +1638,7 @@
       "number": 36,
       "name": "Kakanasika (Sd)",
       "scientific_name": "Martynia annua",
-      "synonyms": [],
+      "synonyms": ["Martynia diandra"],
       "volume": "api-1-3",
       "pages": [91, 92]
     },
@@ -972,7 +1662,7 @@
       "number": 39,
       "name": "Karavira (Rt)",
       "scientific_name": "Nerium indicum",
-      "synonyms": [],
+      "synonyms": ["Nerium odorum"],
       "volume": "api-1-3",
       "pages": [98, 99]
     },
@@ -996,7 +1686,7 @@
       "number": 42,
       "name": "Katphala (Frt.)",
       "scientific_name": "Myrica esculenta",
-      "synonyms": [],
+      "synonyms": ["Myrica nagi"],
       "volume": "api-1-3",
       "pages": [104, 105]
     },
@@ -1004,7 +1694,7 @@
       "number": 43,
       "name": "Katphala (St.Bk.)",
       "scientific_name": "Myrica esculenta",
-      "synonyms": [],
+      "synonyms": ["Myrica nagi"],
       "volume": "api-1-3",
       "pages": [106, 107]
     },
@@ -1012,7 +1702,7 @@
       "number": 44,
       "name": "Kola (Frt. Pulp)",
       "scientific_name": "Zizyphus mauritiana",
-      "synonyms": [],
+      "synonyms": ["Zizyphus jujuba"],
       "volume": "api-1-3",
       "pages": [108, 109]
     },
@@ -1020,7 +1710,7 @@
       "number": 45,
       "name": "Kola (St.Bk.)",
       "scientific_name": "Zizyphus mauritiana",
-      "synonyms": [],
+      "synonyms": ["Zizyphus jujuba"],
       "volume": "api-1-3",
       "pages": [110, 111]
     },
@@ -1236,7 +1926,7 @@
       "number": 72,
       "name": "Ramashtalika (W.P.)",
       "scientific_name": "Amaranthus tricolor",
-      "synonyms": [],
+      "synonyms": ["Amaranthus gangeticus"],
       "volume": "api-1-3",
       "pages": [174, 176]
     },
@@ -1308,7 +1998,7 @@
       "number": 81,
       "name": "Shalmali (St.Bk.)",
       "scientific_name": "Bombax ceiba",
-      "synonyms": [],
+      "synonyms": ["Bombax malabaricum"],
       "volume": "api-1-3",
       "pages": [198, 199]
     },
@@ -1324,7 +2014,7 @@
       "number": 83,
       "name": "Sara (Rt.)",
       "scientific_name": "Saccharum bengalense",
-      "synonyms": [],
+      "synonyms": ["Saccharum sara"],
       "volume": "api-1-3",
       "pages": [202, 203]
     },
@@ -1436,7 +2126,7 @@
       "number": 97,
       "name": "Tumbini (Fr. Frt.)",
       "scientific_name": "Lagenaria siceraria",
-      "synonyms": [],
+      "synonyms": ["Lagenaria leucantha"],
       "volume": "api-1-3",
       "pages": [230, 231]
     },
@@ -1444,7 +2134,7 @@
       "number": 98,
       "name": "Udumbara (Frt.)",
       "scientific_name": "Ficus glomerata",
-      "synonyms": [],
+      "synonyms": ["Ficus racemosa"],
       "volume": "api-1-3",
       "pages": [232, 233]
     },
@@ -1463,6 +2153,1286 @@
       "synonyms": [],
       "volume": "api-1-3",
       "pages": [236, 238]
+    },
+    {
+      "number": 1,
+      "name": "Adhaki (Sd.)",
+      "scientific_name": "Cajanus cajan",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [13, 15]
+    },
+    {
+      "number": 2,
+      "name": "Agaru (Ht.Wd.)",
+      "scientific_name": "Aquilaria agallocha",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [16, 17]
+    },
+    {
+      "number": 3,
+      "name": "Aklari (Endm.)",
+      "scientific_name": "Lodoicea maldivica",
+      "synonyms": ["Lodoicea seychellarum"],
+      "volume": "api-1-4",
+      "pages": [18, 19]
+    },
+    {
+      "number": 4,
+      "name": "Aparajita (Lf.)",
+      "scientific_name": "Clitoria ternatea",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [20, 22]
+    },
+    {
+      "number": 5,
+      "name": "Atmagupta (Rt.)",
+      "scientific_name": "Mucuna prurita",
+      "synonyms": ["Mucuna pruriens"],
+      "volume": "api-1-4",
+      "pages": [23, 24]
+    },
+    {
+      "number": 6,
+      "name": "Bilva (St.Bk)",
+      "scientific_name": "Aegle marmelos",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [25, 26]
+    },
+    {
+      "number": 7,
+      "name": "Champaka (Fl.)",
+      "scientific_name": "Michelia champaca",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [27, 29]
+    },
+    {
+      "number": 8,
+      "name": "Chicha (Ft. Pl.)",
+      "scientific_name": "Tamarindus indica",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [30, 31]
+    },
+    {
+      "number": 9,
+      "name": "Dadima (Fr.Fruit.)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [32, 33]
+    },
+    {
+      "number": 10,
+      "name": "Dadima (Ft. Rind.)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [34, 35]
+    },
+    {
+      "number": 11,
+      "name": "Dadima (Lf.)",
+      "scientific_name": "Punica granatum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [36, 38]
+    },
+    {
+      "number": 12,
+      "name": "Devadaru (Ht.Wd.)",
+      "scientific_name": "Cedrus deodara",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [39, 40]
+    },
+    {
+      "number": 13,
+      "name": "Dhattura (W.P.)",
+      "scientific_name": "Datura metel",
+      "synonyms": ["Datura fastuosa"],
+      "volume": "api-1-4",
+      "pages": [41, 44]
+    },
+    {
+      "number": 14,
+      "name": "Durva (W.P.)",
+      "scientific_name": "Cynodon dactylon",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [45, 47]
+    },
+    {
+      "number": 15,
+      "name": "Gambhari (St.Bk.)",
+      "scientific_name": "Gmelina arborea",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [48, 49]
+    },
+    {
+      "number": 16,
+      "name": "Ikshu (Rt. Stock.)",
+      "scientific_name": "Saccharum officinarum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [50, 51]
+    },
+    {
+      "number": 17,
+      "name": "Kadali (Fl.)",
+      "scientific_name": "Musa paradisiaca",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [52, 54]
+    },
+    {
+      "number": 18,
+      "name": "Karchura (Rz.)",
+      "scientific_name": "Curcuma zedoaria",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [55, 57]
+    },
+    {
+      "number": 19,
+      "name": "Kasturilatika (Sd.)",
+      "scientific_name": "Hibiscus abelmoschus",
+      "synonyms": ["Abelmoschus moschatus"],
+      "volume": "api-1-4",
+      "pages": [58, 59]
+    },
+    {
+      "number": 20,
+      "name": "Kataka (Sd.)",
+      "scientific_name": "Strychnos potatorum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [60, 61]
+    },
+    {
+      "number": 21,
+      "name": "Kharjura (Drd. Ft.)",
+      "scientific_name": "Phoenix dactylifera",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [62, 63]
+    },
+    {
+      "number": 22,
+      "name": "Kharjura (Fr. Ft)",
+      "scientific_name": "Phoenix dactylifera",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [64, 65]
+    },
+    {
+      "number": 23,
+      "name": "Krishna Sariva (Rt.)",
+      "scientific_name": "Cryptolepis buchanani",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [66, 68]
+    },
+    {
+      "number": 24,
+      "name": "Kunduru (Exud.)",
+      "scientific_name": "Boswellia serrata",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [69, 70]
+    },
+    {
+      "number": 25,
+      "name": "Kumkuma (Sty & Stg.)",
+      "scientific_name": "Crocus sativus",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [71, 73]
+    },
+    {
+      "number": 26,
+      "name": "Kushmanda (Ft.)",
+      "scientific_name": "Benincasa hispida",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [74, 75]
+    },
+    {
+      "number": 27,
+      "name": "Madayanti (Lf.)",
+      "scientific_name": "Lawsonia inermis",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [76, 78]
+    },
+    {
+      "number": 28,
+      "name": "Mahanimba (St.Bk.)",
+      "scientific_name": "Melia azedarachta",
+      "synonyms": ["Melia azedarach"],
+      "volume": "api-1-4",
+      "pages": [79, 80]
+    },
+    {
+      "number": 29,
+      "name": "Mandukaparni (W.P.)",
+      "scientific_name": "Centella asiatica",
+      "synonyms": ["Hydrocotyle asiatica"],
+      "volume": "api-1-4",
+      "pages": [81, 83]
+    },
+    {
+      "number": 30,
+      "name": "Mayyaku (Gall.)",
+      "scientific_name": "Quercus infectoria",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [84, 86]
+    },
+    {
+      "number": 31,
+      "name": "Mudgaparni (W.P.)",
+      "scientific_name": "Vigna trilobata",
+      "synonyms": ["Phaseolus trilobus"],
+      "volume": "api-1-4",
+      "pages": [87, 89]
+    },
+    {
+      "number": 32,
+      "name": "Munditika (W.P.)",
+      "scientific_name": "Sphaeranthus indicus",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [90, 92]
+    },
+    {
+      "number": 33,
+      "name": "Nyagrodha Jata (Ar.Rt.)",
+      "scientific_name": "Ficus bengalensis",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [93, 94]
+    },
+    {
+      "number": 34,
+      "name": "Nimbu (Fr.Ft.)",
+      "scientific_name": "Citrus limon",
+      "synonyms": ["Citrus medica"],
+      "volume": "api-1-4",
+      "pages": [95, 96]
+    },
+    {
+      "number": 35,
+      "name": "Nirgundi (Rt.)",
+      "scientific_name": "Vitex negundo",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [97, 99]
+    },
+    {
+      "number": 36,
+      "name": "Palasa (Fl.)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "api-1-4",
+      "pages": [100, 102]
+    },
+    {
+      "number": 37,
+      "name": "Palasa (Gum.)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "api-1-4",
+      "pages": [103, 104]
+    },
+    {
+      "number": 38,
+      "name": "Palasa (Sd.)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "api-1-4",
+      "pages": [105, 107]
+    },
+    {
+      "number": 39,
+      "name": "Parpata (W.P.)",
+      "scientific_name": "Fumaria parviflora",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [108, 110]
+    },
+    {
+      "number": 40,
+      "name": "Patalai (St.Bk.)",
+      "scientific_name": "Stereospermum chelonoides",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [111, 113]
+    },
+    {
+      "number": 41,
+      "name": "Pattanga (Ht.Wd.)",
+      "scientific_name": "Caesalpinia sappan",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [114, 116]
+    },
+    {
+      "number": 42,
+      "name": "Pippali (Ft.)",
+      "scientific_name": "Piper longum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [117, 118]
+    },
+    {
+      "number": 43,
+      "name": "Plaksha ( Ft.)",
+      "scientific_name": "Ficus lacor",
+      "synonyms": ["Ficus lucescens"],
+      "volume": "api-1-4",
+      "pages": [119, 120]
+    },
+    {
+      "number": 44,
+      "name": "Priyala (St.Bk.)",
+      "scientific_name": "Buchanania lanzan",
+      "synonyms": ["Buchanania latifolia"],
+      "volume": "api-1-4",
+      "pages": [121, 122]
+    },
+    {
+      "number": 45,
+      "name": "Priyangu (Fruit.)",
+      "scientific_name": "Callicarpa macrophylla",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [123, 124]
+    },
+    {
+      "number": 46,
+      "name": "Prishnaiparni (W.P.)",
+      "scientific_name": "Uraria picta",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [125, 127]
+    },
+    {
+      "number": 47,
+      "name": "Pushkara (Rt.)",
+      "scientific_name": "Inula racemosa",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [128, 129]
+    },
+    {
+      "number": 48,
+      "name": "Rudraksha (Sd.)",
+      "scientific_name": "Elaeocarpus sphaericus",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [130, 131]
+    },
+    {
+      "number": 49,
+      "name": "Saraja (Exud.)",
+      "scientific_name": "Vateria indica",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [132, 133]
+    },
+    {
+      "number": 50,
+      "name": "Satavari (Rt.)",
+      "scientific_name": "Asparagus recemosus",
+      "synonyms": ["Asparagus racemosus"],
+      "volume": "api-1-4",
+      "pages": [134, 135]
+    },
+    {
+      "number": 51,
+      "name": "Shigru (Rt.Bk.)",
+      "scientific_name": "Moringa oleifera",
+      "synonyms": ["Moringa pterygosperma"],
+      "volume": "api-1-4",
+      "pages": [136, 138]
+    },
+    {
+      "number": 52,
+      "name": "Shigru (Seed.)",
+      "scientific_name": "Moringa oleifera",
+      "synonyms": ["Moringa pterygosperma"],
+      "volume": "api-1-4",
+      "pages": [139, 140]
+    },
+    {
+      "number": 53,
+      "name": "Shigru (St.Bk.)",
+      "scientific_name": "Moringa oleifera",
+      "synonyms": ["Moringa pterygosperma"],
+      "volume": "api-1-4",
+      "pages": [141, 143]
+    },
+    {
+      "number": 54,
+      "name": "Sringataka (Drd.Sd.)",
+      "scientific_name": "Trapa natans",
+      "synonyms": ["Trapa bispinosa"],
+      "volume": "api-1-4",
+      "pages": [144, 145]
+    },
+    {
+      "number": 55,
+      "name": "Sruvavriksha (Lf. )",
+      "scientific_name": "Flacourtia indica",
+      "synonyms": ["Flacourtia ramontchi"],
+      "volume": "api-1-4",
+      "pages": [146, 147]
+    },
+    {
+      "number": 56,
+      "name": "Sruvavriksha (St.Bk.)",
+      "scientific_name": "Flacourtia indica",
+      "synonyms": ["Flacourtia ramontchi"],
+      "volume": "api-1-4",
+      "pages": [148, 149]
+    },
+    {
+      "number": 57,
+      "name": "Talamuli (Rz.)",
+      "scientific_name": "Curculigo orchioides",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [150, 152]
+    },
+    {
+      "number": 58,
+      "name": "Talisa (Drd.Lf.)",
+      "scientific_name": "Abies webbiana",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [153, 154]
+    },
+    {
+      "number": 59,
+      "name": "Tila (Sd.)",
+      "scientific_name": "Sesamum indicum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [155, 157]
+    },
+    {
+      "number": 60,
+      "name": "Tulasi (Sd.)",
+      "scientific_name": "Ocimum sanctum",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [158, 159]
+    },
+    {
+      "number": 61,
+      "name": "Tumburu (Ft. )",
+      "scientific_name": "Zanthoxylum armatum",
+      "synonyms": ["Zanthoxylum alatum"],
+      "volume": "api-1-4",
+      "pages": [160, 161]
+    },
+    {
+      "number": 62,
+      "name": "Utingana (Sd.)",
+      "scientific_name": "Blepharis persica",
+      "synonyms": ["Blepharis edulis"],
+      "volume": "api-1-4",
+      "pages": [162, 163]
+    },
+    {
+      "number": 63,
+      "name": "Varahi (Rz.)",
+      "scientific_name": "Dioscorea bulbifera",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [164, 165]
+    },
+    {
+      "number": 64,
+      "name": "Vrshabhu (Rt.)",
+      "scientific_name": "Trianthema portulacastrum",
+      "synonyms": ["Trianthema monogyna"],
+      "volume": "api-1-4",
+      "pages": [166, 167]
+    },
+    {
+      "number": 65,
+      "name": "Vasa (Rt.)",
+      "scientific_name": "Adhatoda zeylanica",
+      "synonyms": ["Adhatoda vasica"],
+      "volume": "api-1-4",
+      "pages": [168, 169]
+    },
+    {
+      "number": 66,
+      "name": "Vishamushti (Sd)",
+      "scientific_name": "Strychnos nux-vomica",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [170, 172]
+    },
+    {
+      "number": 67,
+      "name": "Vrischikalli (W.P.)",
+      "scientific_name": "Tragia involucrata",
+      "synonyms": [],
+      "volume": "api-1-4",
+      "pages": [173, 176]
+    },
+    {
+      "number": 68,
+      "name": "Yava (W.P.)",
+      "scientific_name": "Hordeum vulgare",
+      "synonyms": ["Hordeum sativum"],
+      "volume": "api-1-4",
+      "pages": [177, 179]
+    },
+    {
+      "number": 1,
+      "name": "Amra  Haridra (Rz)",
+      "scientific_name": "Curcuma amada",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [15, 17]
+    },
+    {
+      "number": 2,
+      "name": "Anishuna (Fr)",
+      "scientific_name": "Pimpinella anisum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [18, 20]
+    },
+    {
+      "number": 3,
+      "name": "Ankolaha (Lf)",
+      "scientific_name": "Alangium salviifolium",
+      "synonyms": ["Alangium lamarckii"],
+      "volume": "api-1-5",
+      "pages": [21, 23]
+    },
+    {
+      "number": 4,
+      "name": "Aragvadha (St.Bk)",
+      "scientific_name": "Cassia fistula",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [24, 26]
+    },
+    {
+      "number": 5,
+      "name": "Asphota (Rt)",
+      "scientific_name": "Vallaris solanacea",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [27, 29]
+    },
+    {
+      "number": 6,
+      "name": "Bastantri (Rt.)",
+      "scientific_name": "Argyreia nervosa",
+      "synonyms": ["Argyreia speciosa"],
+      "volume": "api-1-5",
+      "pages": [30, 32]
+    },
+    {
+      "number": 7,
+      "name": "Bhurjaha (St.Bk)",
+      "scientific_name": "Betula utilis",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [33, 34]
+    },
+    {
+      "number": 8,
+      "name": "Canda (Rt)",
+      "scientific_name": "Angelica archangelica",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [35, 37]
+    },
+    {
+      "number": 9,
+      "name": "Corakaha(Rt & Rt.Stock)",
+      "scientific_name": "Angelica glauca",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [38, 40]
+    },
+    {
+      "number": 10,
+      "name": "Darbha (Rt)",
+      "scientific_name": "Imperata cylindrica",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [41, 43]
+    },
+    {
+      "number": 11,
+      "name": "Dhanvayasah (Wh/Pl)",
+      "scientific_name": "Fagonia cretica",
+      "synonyms": ["Fagonia arabica"],
+      "volume": "api-1-5",
+      "pages": [44, 46]
+    },
+    {
+      "number": 12,
+      "name": "Dravanti (Sd)",
+      "scientific_name": "Jatropha glandulifera",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [47, 49]
+    },
+    {
+      "number": 13,
+      "name": "Dugdhika (Wh.Pl)",
+      "scientific_name": "Euphorbia prostrata",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [50, 52]
+    },
+    {
+      "number": 14,
+      "name": "Elavalukam (Sd)",
+      "scientific_name": "Prunus avium",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [53, 55]
+    },
+    {
+      "number": 15,
+      "name": "Gandira (Rt)",
+      "scientific_name": "Coleus forskohlii",
+      "synonyms": ["Coleus barbatus"],
+      "volume": "api-1-5",
+      "pages": [56, 58]
+    },
+    {
+      "number": 16,
+      "name": "Gavedhuka (Rt)",
+      "scientific_name": "Coix lachryma-jobi",
+      "synonyms": ["Coix lachryma"],
+      "volume": "api-1-5",
+      "pages": [59, 60]
+    },
+    {
+      "number": 17,
+      "name": "Ghonta (Fr)",
+      "scientific_name": "Ziziphus xylopyrus",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [61, 63]
+    },
+    {
+      "number": 18,
+      "name": "Gundrah (Rz.&Rt)",
+      "scientific_name": "Typha australis",
+      "synonyms": ["Typha angustata"],
+      "volume": "api-1-5",
+      "pages": [64, 66]
+    },
+    {
+      "number": 19,
+      "name": "Himsra (Rt)",
+      "scientific_name": "Capparis spinosa",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [67, 68]
+    },
+    {
+      "number": 20,
+      "name": "Hingupatri (Lf)",
+      "scientific_name": "Ferula jaeschkeana",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [69, 70]
+    },
+    {
+      "number": 21,
+      "name": "Itkata (Rt)",
+      "scientific_name": "Sesbania bispinosa",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [71, 72]
+    },
+    {
+      "number": 22,
+      "name": "Itkata (St)",
+      "scientific_name": "Sesbania bispinosa",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [73, 74]
+    },
+    {
+      "number": 23,
+      "name": "Jalapippali (Wh.Pl)",
+      "scientific_name": "Phyla nodiflora",
+      "synonyms": ["Lippia nodiflora"],
+      "volume": "api-1-5",
+      "pages": [75, 77]
+    },
+    {
+      "number": 24,
+      "name": "Jivakaha (Pseudo bulb)",
+      "scientific_name": "Malaxis acuminata",
+      "synonyms": ["Microstylis wallichii"],
+      "volume": "api-1-5",
+      "pages": [78, 80]
+    },
+    {
+      "number": 25,
+      "name": "Kadara (Ht.Wd)",
+      "scientific_name": "Acacia suma",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [81, 83]
+    },
+    {
+      "number": 26,
+      "name": "Kakajangha (Sd)",
+      "scientific_name": "Peristrophe bicalyculata",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [84, 85]
+    },
+    {
+      "number": 27,
+      "name": "Kakanaja(Fr)",
+      "scientific_name": "Physalis alkekengi",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [86, 88]
+    },
+    {
+      "number": 28,
+      "name": "Kaliyaka (Rt &St)",
+      "scientific_name": "Coscinium fenestratum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [89, 91]
+    },
+    {
+      "number": 29,
+      "name": "Kapitana (St.Bk)",
+      "scientific_name": "Thespesia populnea",
+      "synonyms": ["Hibiscus populneus"],
+      "volume": "api-1-5",
+      "pages": [92, 93]
+    },
+    {
+      "number": 30,
+      "name": "Karkasha(Rt.)",
+      "scientific_name": "Momordica dioica",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [94, 95]
+    },
+    {
+      "number": 31,
+      "name": "Karnasphota (Sd)",
+      "scientific_name": "Cardiospermum halicacabum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [96, 97]
+    },
+    {
+      "number": 32,
+      "name": "Karnasphota (Rt)",
+      "scientific_name": "Cardiospermum halicacabum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [98, 99]
+    },
+    {
+      "number": 33,
+      "name": "Kattrina (Wh.Pl)",
+      "scientific_name": "Cymbopogon citratus",
+      "synonyms": ["Andropogon citratus"],
+      "volume": "api-1-5",
+      "pages": [100, 102]
+    },
+    {
+      "number": 34,
+      "name": "Kebuka (Rz.)",
+      "scientific_name": "Costus speciosus",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [103, 104]
+    },
+    {
+      "number": 35,
+      "name": "Khaskhasa(Sd.)",
+      "scientific_name": "Papaver somniferum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [105, 106]
+    },
+    {
+      "number": 36,
+      "name": "Khatmi (Rt)",
+      "scientific_name": "Althaea officinalis",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [107, 109]
+    },
+    {
+      "number": 37,
+      "name": "Khatmi (Seed)",
+      "scientific_name": "Althaea officinalis",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [110, 112]
+    },
+    {
+      "number": 38,
+      "name": "Khubkalan (Sd)",
+      "scientific_name": "Sisymbrium irio",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [113, 114]
+    },
+    {
+      "number": 39,
+      "name": "Kodravah(Grain)",
+      "scientific_name": "Paspalum scrobiculatum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [115, 116]
+    },
+    {
+      "number": 40,
+      "name": "Kshirakakoli (Bulb)",
+      "scientific_name": "Fritillaria roylei",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [117, 118]
+    },
+    {
+      "number": 41,
+      "name": "Kshiravidari (Bulb)",
+      "scientific_name": "Ipomoea digitata",
+      "synonyms": ["Ipomoea paniculata"],
+      "volume": "api-1-5",
+      "pages": [119, 120]
+    },
+    {
+      "number": 42,
+      "name": "Kulanjan(Rz)",
+      "scientific_name": "Alpinia galanga",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [121, 123]
+    },
+    {
+      "number": 43,
+      "name": "Kumbhika(Sd)",
+      "scientific_name": "Careya arborea",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [124, 125]
+    },
+    {
+      "number": 44,
+      "name": "Latakarnja (Sd)",
+      "scientific_name": "Caesalpinia bonduc",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [126, 128]
+    },
+    {
+      "number": 45,
+      "name": "Lavaliphala(Fr)",
+      "scientific_name": "Phyllanthus acidus",
+      "synonyms": ["Cicca acida"],
+      "volume": "api-1-5",
+      "pages": [129, 130]
+    },
+    {
+      "number": 46,
+      "name": "Madhulika (Rt)",
+      "scientific_name": "Eleusine corocana",
+      "synonyms": ["Eleusine coracana"],
+      "volume": "api-1-5",
+      "pages": [131, 132]
+    },
+    {
+      "number": 47,
+      "name": "Mahameda (Rz & Rt.)",
+      "scientific_name": "Polygonatum cirrhifolium",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [133, 135]
+    },
+    {
+      "number": 48,
+      "name": "Madhusnuhi (Tub.Rt)",
+      "scientific_name": "Smilax china",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [136, 137]
+    },
+    {
+      "number": 49,
+      "name": "Medasaka(St.Bk.)",
+      "scientific_name": "Litsea chinensis",
+      "synonyms": ["Litsea glutinosa"],
+      "volume": "api-1-5",
+      "pages": [138, 139]
+    },
+    {
+      "number": 50,
+      "name": "Medasaka(Wd)",
+      "scientific_name": "Litsea chinensis",
+      "synonyms": ["Litsea glutinosa"],
+      "volume": "api-1-5",
+      "pages": [140, 141]
+    },
+    {
+      "number": 51,
+      "name": "Meshashringi (Lf)",
+      "scientific_name": "Gymnema sylvestre",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [142, 144]
+    },
+    {
+      "number": 52,
+      "name": "Meshashringi (LRt)",
+      "scientific_name": "Gymnema sylvestre",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [145, 146]
+    },
+    {
+      "number": 53,
+      "name": "Nandi (Rt)",
+      "scientific_name": "Ficus arnottiana",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [147, 148]
+    },
+    {
+      "number": 54,
+      "name": "Nilajhinti (Rt)",
+      "scientific_name": "Barleria strigosa",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [149, 150]
+    },
+    {
+      "number": 55,
+      "name": "Nimba (Rt.Bk)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "api-1-5",
+      "pages": [151, 153]
+    },
+    {
+      "number": 56,
+      "name": "Nimba (Fl)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "api-1-5",
+      "pages": [154, 156]
+    },
+    {
+      "number": 57,
+      "name": "Nimba (Fr)",
+      "scientific_name": "Azadirachta indica",
+      "synonyms": ["Melia azadirachta"],
+      "volume": "api-1-5",
+      "pages": [157, 159]
+    },
+    {
+      "number": 58,
+      "name": "Palasha (Sd)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "api-1-5",
+      "pages": [160, 162]
+    },
+    {
+      "number": 59,
+      "name": "Palasha (Fl)",
+      "scientific_name": "Butea monosperma",
+      "synonyms": ["Butea frondosa"],
+      "volume": "api-1-5",
+      "pages": [163, 165]
+    },
+    {
+      "number": 60,
+      "name": "Parasika yavani (Sd)",
+      "scientific_name": "Hyoscyamus niger",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [166, 167]
+    },
+    {
+      "number": 61,
+      "name": "Pattura(Wh.Pl)",
+      "scientific_name": "Aerva lanata",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [168, 171]
+    },
+    {
+      "number": 62,
+      "name": "Pilu(Fr)",
+      "scientific_name": "Salvadora persica",
+      "synonyms": ["Salvadora persica"],
+      "volume": "api-1-5",
+      "pages": [172, 173]
+    },
+    {
+      "number": 63,
+      "name": "Pilu(Lf)",
+      "scientific_name": "Salvadora persica",
+      "synonyms": ["Salvadora persica"],
+      "volume": "api-1-5",
+      "pages": [174, 176]
+    },
+    {
+      "number": 64,
+      "name": "Pilu (Rt.Bk)",
+      "scientific_name": "Salvadora persica",
+      "synonyms": ["Salvadora persica"],
+      "volume": "api-1-5",
+      "pages": [177, 179]
+    },
+    {
+      "number": 65,
+      "name": "Potagala (Rt)",
+      "scientific_name": "Typha elephantina",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [180, 182]
+    },
+    {
+      "number": 66,
+      "name": "Pudina(Aerialpart)",
+      "scientific_name": "Mentha viridis",
+      "synonyms": ["Mentha spicata"],
+      "volume": "api-1-5",
+      "pages": [183, 185]
+    },
+    {
+      "number": 67,
+      "name": "Pullani(Lf)",
+      "scientific_name": "Calycopteris floribunda",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [186, 188]
+    },
+    {
+      "number": 68,
+      "name": "Pullani(LRt)",
+      "scientific_name": "Calycopteris floribunda",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [189, 190]
+    },
+    {
+      "number": 69,
+      "name": "Pullani(St)",
+      "scientific_name": "Calycopteris floribunda",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [191, 192]
+    },
+    {
+      "number": 70,
+      "name": "Putikaranja(St.Bk)",
+      "scientific_name": "Caesalpinia crista",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [193, 194]
+    },
+    {
+      "number": 71,
+      "name": "Renuka (Fr)",
+      "scientific_name": "Vitex negundo",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [195, 197]
+    },
+    {
+      "number": 72,
+      "name": "Riddhi (tuber)",
+      "scientific_name": "Habenaria intermedia",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [198, 200]
+    },
+    {
+      "number": 73,
+      "name": "Rohisha(Wh.Pl)",
+      "scientific_name": "Cymbopogon martinii",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [201, 203]
+    },
+    {
+      "number": 74,
+      "name": "Rumimastagi (Resin)",
+      "scientific_name": "Pistacia lentiscus",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [204, 205]
+    },
+    {
+      "number": 75,
+      "name": "Sarala (Exudate )",
+      "scientific_name": "Pinus roxburghii",
+      "synonyms": ["Pinus longifolia"],
+      "volume": "api-1-5",
+      "pages": [206, 207]
+    },
+    {
+      "number": 76,
+      "name": "Sarpagandha(Rt)",
+      "scientific_name": "Rauwolfia serpentina",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [208, 210]
+    },
+    {
+      "number": 77,
+      "name": "Svetapunarnava(Rt)",
+      "scientific_name": "Boerhaavia verticillata",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [211, 212]
+    },
+    {
+      "number": 78,
+      "name": "Tailaparnah(Lf)",
+      "scientific_name": "Eucalyptus globulus",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [213, 215]
+    },
+    {
+      "number": 79,
+      "name": "Tinisha (Wd)",
+      "scientific_name": "Ougeinia oojeinensis",
+      "synonyms": ["Ougeinia dalbergioides"],
+      "volume": "api-1-5",
+      "pages": [216, 218]
+    },
+    {
+      "number": 80,
+      "name": "Tintidika (AerialPart )",
+      "scientific_name": "Rhus parviflora",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [219, 221]
+    },
+    {
+      "number": 81,
+      "name": "Trapusha (Sd)",
+      "scientific_name": "Cucumis sativus",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [222, 223]
+    },
+    {
+      "number": 82,
+      "name": "Tuni (St.Bk)",
+      "scientific_name": "Cedrela toona",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [224, 225]
+    },
+    {
+      "number": 83,
+      "name": "Vanda(Lf)",
+      "scientific_name": "Dendrophthoe falcata",
+      "synonyms": ["Loranthus falcatus"],
+      "volume": "api-1-5",
+      "pages": [226, 227]
+    },
+    {
+      "number": 84,
+      "name": "Vanda(St)",
+      "scientific_name": "Dendrophthoe falcata",
+      "synonyms": ["Loranthus falcatus"],
+      "volume": "api-1-5",
+      "pages": [228, 229]
+    },
+    {
+      "number": 85,
+      "name": "Vanda(Aerial Rt.)",
+      "scientific_name": "Dendrophthoe falcata",
+      "synonyms": ["Loranthus falcatus"],
+      "volume": "api-1-5",
+      "pages": [230, 231]
+    },
+    {
+      "number": 86,
+      "name": "Vanda(Fl)",
+      "scientific_name": "Dendrophthoe falcata",
+      "synonyms": ["Loranthus falcatus"],
+      "volume": "api-1-5",
+      "pages": [232, 233]
+    },
+    {
+      "number": 87,
+      "name": "VandaFr.)",
+      "scientific_name": "Dendrophthoe falcata",
+      "synonyms": ["Loranthus falcatus"],
+      "volume": "api-1-5",
+      "pages": [234, 235]
+    },
+    {
+      "number": 88,
+      "name": "Vanyajiraka(Fr)",
+      "scientific_name": "Centratherum anthelminticum",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [236, 237]
+    },
+    {
+      "number": 89,
+      "name": "Vidarikanda (Tuber)",
+      "scientific_name": "Pueraria tuberosa",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [238, 240]
+    },
+    {
+      "number": 90,
+      "name": "Virala (St.Bk)",
+      "scientific_name": "Diospyros exsculpta",
+      "synonyms": ["Diospyros tomentosa"],
+      "volume": "api-1-5",
+      "pages": [241, 242]
+    },
+    {
+      "number": 91,
+      "name": "Vishala (Rt)",
+      "scientific_name": "Trichosanthes bracteata",
+      "synonyms": [],
+      "volume": "api-1-5",
+      "pages": [243, 244]
+    },
+    {
+      "number": 92,
+      "name": "Vyaghranakha(Fr)",
+      "scientific_name": "Capparis sepiaria",
+      "synonyms": ["Capparis zeylanica"],
+      "volume": "api-1-5",
+      "pages": [245, 246]
     }
   ]
 }

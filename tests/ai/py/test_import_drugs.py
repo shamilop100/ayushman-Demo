@@ -1041,9 +1041,49 @@ def test_pharmacodynamics_table_columns(ctx, cleanup, ck):
     ck.done()
 
 
+NATURAL_NOTES_SQL = ("SELECT heading, notes FROM notes WHERE ref_tableName = 'drug___natural_content'"
+                     " AND context = 'NATURAL CONTENT NOTES' AND ref_id = %s ORDER BY id")
+
+
+def test_natural_content_general_note(ctx, cleanup, ck):
+    """Decision record 0002, E14.2: the importer writes the Natural contents general note against the Drug (as Medical
+    uses notes), undo removes it, and an existing Drug's Admin note is never replaced."""
+    doc = manjista_as('Testnatural', 'Testia naturalii')
+    doc['natural_content_notes'] = [{'heading': 'General note', 'html': '<p>Anthraquinones; content varies with origin.</p>',
+                                     'photo': '', 'photo_tag': '', 'evidence': '',
+                                     'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/77/', 'label': 'PubMed'}]}]
+    d = cleanup.fixture_dir({'testia-naturalii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('copy with a general note imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testnatural (Testia naturalii)'])[0]['id'])
+    ck.same('the note is stored against the Drug, context NATURAL CONTENT NOTES',
+            [{'heading': 'General note', 'notes': '<p>Anthraquinones; content varies with origin.</p>'}],
+            ctx.rows(NATURAL_NOTES_SQL, [drug_id]))
+    ck.same('the export reads it back', doc['natural_content_notes'][0]['html'],
+            export_drug(drug_id)['natural_content_notes'][0]['html'])
+    import_cli(['--undo', batch])
+    ck.same('undo removes it', [], ctx.rows(NATURAL_NOTES_SQL, [drug_id]))
+
+    # an existing Drug (the Tulsi stub, Drug 3) whose Admin wrote a general note: the file's note is not written
+    admin_note = cleanup.admin_row('notes', ctx.execute(
+        'INSERT INTO notes (heading, notes, link, link_word, photo, photo_tag, ref_tableName, ref_id, context)'
+        " VALUES ('Admin note', '<p>Written by the Admin.</p>', '', '', '../images/No_Image.png', '',"
+        " 'drug___natural_content', 3, 'NATURAL CONTENT NOTES')"))
+    tulsi = manjista_as('Tulsi', 'Ocimum tenuiflorum L.')
+    tulsi['natural_content_notes'] = doc['natural_content_notes']
+    d = cleanup.fixture_dir({'ocimum-tenuiflorum.json': tulsi})
+    code, out, batch = cleanup.run([d])
+    ck.same('the Admin note stays the only one', [{'heading': 'Admin note', 'notes': '<p>Written by the Admin.</p>'}],
+            ctx.rows(NATURAL_NOTES_SQL, [3]))
+    import_cli(['--undo', batch])
+    cleanup.delete_admin('notes', admin_note)
+    ck.done()
+
+
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column), plus 19 for decision record
-    # 0002, E1 (7 Dec): stored as the Admin stores it, plus 4 for E14.6 (pharmacodynamics tables)
-    assert TOTAL['checks'] == 204, 'expected 204 checks; this run made %d' % TOTAL['checks']
+    # 0002, E1 (7 Dec): stored as the Admin stores it, plus 4 for E14.6 (pharmacodynamics tables), plus 6 for E14.2
+    # (the Natural contents general note)
+    assert TOTAL['checks'] == 210, 'expected 210 checks; this run made %d' % TOTAL['checks']

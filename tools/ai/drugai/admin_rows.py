@@ -47,7 +47,7 @@ MAIN_CELL = {
 # placeholder is a placeholder row (Manjista: "Placeholder mechanism of action (demo).").
 NOTE_CONTENT_SECTIONS = ('experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology',
                          'pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance')
-NOTE_SECTIONS = ('description', 'medical_uses_notes')
+NOTE_SECTIONS = ('description', 'natural_content_notes', 'medical_uses_notes')
 
 
 def note_is_placeholder(nt):

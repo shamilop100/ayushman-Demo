@@ -12,6 +12,14 @@ $query_select_natural_cn = $con->prepare(" SELECT * FROM `drug___natural_content
 $query_select_natural_cn->bind_param("i", $singleDrug_id);
 $query_select_natural_cn->execute();
 $result_natural_cn = $query_select_natural_cn->get_result();
+
+// the general note above the table (decision record 0002, E14.2), selected as the Medical uses notes
+$stmt_selct_natural_notes = $con->prepare("SELECT * FROM notes WHERE ref_tableName=? and ref_id=? and context=? order by heading DESC");
+$natural_notes_table = "drug___natural_content";
+$natural_notes_context = "NATURAL CONTENT NOTES";
+$stmt_selct_natural_notes->bind_param("sis", $natural_notes_table, $singleDrug_id, $natural_notes_context);
+$stmt_selct_natural_notes->execute();
+$result_natural_notes = $stmt_selct_natural_notes->get_result();
 ?>
 
 <!-- php section end -->
@@ -37,6 +45,37 @@ echo $row_natural_cn_strength['strength'];
 
                 </a>
             </h4>
+<?php // decision record 0002, E14.2: the general note, edited and deleted as the Medical uses notes
+$main_heading=""; while ($row_gen_notes = $result_natural_notes->fetch_assoc()) {
+    if( $main_heading !=$row_gen_notes['heading']){ ?>
+
+                        <h4><b>
+                        <font color="green"><?php echo $row_gen_notes['heading']; ?></font>
+                        </b></h4>
+
+                        <?php  $main_heading=$row_gen_notes['heading']; } ?>
+						<table class="table" width="100%" cellspacing="0" >
+							<tbody>
+								<tr>
+									<td width="80%">
+										<p align="justify"><?php if ($row_gen_notes['notes'] != "") { echo $row_gen_notes['notes']; } ?></p>
+									</td>
+<?php if($row_gen_notes['photo']!="../images/No_Image.png"){ ?>
+									<td width="10%">
+										<img src="<?php echo $row_gen_notes['photo']; ?>" style="width:100px;" />
+									</td>
+<?php } ?>
+									<td width="10%"><a onclick="edit_note_modal(<?php echo $row_gen_notes['id']; ?>);">
+											<i class='fa fa-edit' style='color:green; cursor: pointer;'></i>
+										</a>
+										<a onclick="return confirm('Are you sure?');" href="../back_end/backend_addGenereal_drugs.php?del_id_notes_genDrugs=<?php echo $row_gen_notes['id']; ?>">
+											<i class='fa fa-trash'  style='color:green; color:red '></i>
+										</a>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+<?php } ?>
             <table class="table table-bordered">
                 <thead class="text-success" bgcolor="#e0ffe0" bgcolor="#e0ffe0">
                     <td  width="10%" align="center"><b>SLNO</b></td>
@@ -119,6 +158,12 @@ echo $row_natural_cn_strength['strength'];
                         data-target="#modalAdd_natural_content" class=" btn btn-success pull-right"><i
                             class="material-icons ">add</i> Add
                         Natural Content</button>
+                </a>
+                <a>
+                    <button type="submit" data-toggle="modal" data-toggle="modal"
+                        data-target="#modalAdd_description_natural_content" class=" btn btn-success pull-right"><i
+                            class="material-icons ">add</i> Add
+                        General Note</button>
                 </a>
             </div>
         </div>

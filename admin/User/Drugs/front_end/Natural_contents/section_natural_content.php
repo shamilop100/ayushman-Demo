@@ -29,6 +29,14 @@ $query_select_natural_->bind_param("i", $singleDrug_id);
 $query_select_natural_->execute();
 $result_natural_mpc = $query_select_natural_->get_result();
 $rwo_count1 = $result_natural_mpc->num_rows;
+
+// the general note above the table (decision record 0002, E14.2), selected as the Medical uses notes
+$stmt_selct_natural_notes = $con->prepare("SELECT * FROM notes WHERE ref_tableName=? and ref_id=? and context=? order by heading DESC");
+$natural_notes_table = "drug___natural_content";
+$natural_notes_context = "NATURAL CONTENT NOTES";
+$stmt_selct_natural_notes->bind_param("sis", $natural_notes_table, $singleDrug_id, $natural_notes_context);
+$stmt_selct_natural_notes->execute();
+$result_natural_notes = $stmt_selct_natural_notes->get_result();
 ?>
 
 <!-- php section end -->
@@ -50,6 +58,31 @@ echo $row_natural_cn_mnstrength['strength'];
                  
             </h4>
         <div class="card-content col-md-12">
+<?php // decision record 0002, E14.2: the general note, built as the Medical uses notes
+$main_heading=""; while ($row_gen_notes = $result_natural_notes->fetch_assoc()) {
+    if( $main_heading !=$row_gen_notes['heading']){ ?>
+
+                        <h4><b>
+                        <font color="green"><?php echo $row_gen_notes['heading']; ?></font>
+                        </b></h4>
+
+                        <?php  $main_heading=$row_gen_notes['heading']; } ?>
+						<table class="table" width="100%" cellspacing="0" >
+							<tbody>
+								<tr>
+									<td width="80%">
+										<p align="justify"><?php if ($row_gen_notes['notes'] != "") { echo $row_gen_notes['notes']; } ?></p>
+									</td>
+<?php if($row_gen_notes['photo']!="../images/No_Image.png" && $row_gen_notes['photo']!=""){ ?>
+    <td width="10%">
+										<img src="<?php echo $ROOT_URI_IMG ?>/<?php echo $row_gen_notes['photo']; ?>" style="width:100px;" onclick="image_view(this,'<?php echo $row_gen_notes['photo_tag']; ?>');" />
+                                        </td>
+<?php } ?>
+
+								</tr>
+							</tbody>
+						</table>
+<?php } ?>
           
          
 

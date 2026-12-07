@@ -52,6 +52,30 @@
 
             </h4>{% endif %}
         <div class="card-content col-md-12">
+{#- Decision record 0002, E14.2: the general note, built as the Medical uses notes #}
+					{% set state = namespace(main_heading="") %}{% for row_gen_notes in natural_notes %}{% if ne(state.main_heading, row_gen_notes.heading) %}
+
+                        <h4><b>
+                        <font color="green">{{ row_gen_notes.heading }}</font>
+                        </b></h4>
+
+                        {% set state.main_heading = row_gen_notes.heading %}{% endif %}
+						<table class="table" width="100%" cellspacing="0" >
+							<tbody>
+								<tr>
+									<td width="80%">
+										<p align="justify">{% if ne(row_gen_notes.notes, "") %}{{ row_gen_notes.notes }}{% endif %}</p>
+									</td>
+{% if ne(row_gen_notes.photo, "../images/No_Image.png") %}{% if ne(row_gen_notes.photo, "") %}
+    <td width="10%">
+										<img src="{{ ROOT_URI_IMG }}/{{ row_gen_notes.photo }}" style="width:100px;" onclick="image_view(this,'{{ row_gen_notes.photo_tag }}');" />
+                                        </td>
+{% endif %}{% endif %}
+
+								</tr>
+							</tbody>
+						</table>
+						{% endfor %}
 
  {% if natural_nutrients|length != 0 %}{{ natural_table(natural_nutrients, 'Major Nutrients / Chemicals') }}
 <hr>

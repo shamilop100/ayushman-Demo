@@ -61,6 +61,10 @@ SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS_OTHER = "SELECT *, if(NOTES_HE
 # User/Drugs/front_end/Medical_Users/section_medical_users.php
 SECTION_MEDICAL_USERS__STMT_SELCT_GENERAL_NOTES = 'SELECT * FROM notes WHERE ref_tableName=? and ref_id=? and context=? order by heading DESC'
 
+# User/Drugs/front_end/Natural_contents/section_natural_content.php: the general note above the table (decision
+# record 0002, E14.2), selected as the Medical uses notes
+SECTION_NATURAL_CONTENT__STMT_SELCT_GENERAL_NOTES = 'SELECT * FROM notes WHERE ref_tableName=? and ref_id=? and context=? order by heading DESC'
+
 # User/Drugs/front_end/Natural_contents/section_natural_content.php
 SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CNSTRENGTH = ' SELECT strength FROM `drug___single_drug` where id=?'
 

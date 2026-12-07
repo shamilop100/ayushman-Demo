@@ -744,6 +744,26 @@ def test_regional_wikipedias_count_for_names_only(env):
 
 # ---- decision record 0002, E14 writing rules (ticket 07) --------------------------------------
 
+def test_e14_2_natural_contents_general_note_at_the_gate(env):
+    """E14.2: natural contents (the file's or the admin's) need the Natural contents general note; the admin's counts."""
+    doc = well_sourced(manjista_as('Testnatural', 'Testia naturalii'))
+    code, out = env.check_cli(env.write('testia-naturalii.json', doc), env.state)
+    assert code == 0, out
+    bad = dict(doc, natural_content_notes=[], searched=doc['searched'] + [{'section': 'natural_content_notes', 'note': 'Nothing.'}])
+    code, out = env.check_cli(env.write('testia-naturalii.json', bad), env.state)
+    assert code == 1 and 'natural_content_notes: ' in out and 'E14.2' in out, out
+
+    # an existing Drug: the admin's natural contents need the note too, and the admin's note counts
+    ash = dict(ashwagandha(), natural_content_notes=[])
+    ash['searched'] = ash['searched'] + [{'section': 'natural_content_notes', 'note': 'Nothing.'}]
+    sections = dict(env.sections, natural_content='filled')
+    code, out = env.check_cli(env.write('withania-somnifera.json', ash), env.state_file('ncn.json', sections))
+    assert code == 1 and 'E14.2' in out, out
+    sections = dict(sections, natural_content_notes='filled')
+    code, out = env.check_cli(env.write('withania-somnifera.json', ash), env.state_file('ncn2.json', sections))
+    assert code == 0, out
+
+
 def test_e14_writing_rules_at_the_gate(env):
     """E14.1 description elements, E14.3 the Medical uses general note, E14.4 AYUSH terms in cells, E14.8 invented
     categories, E14.13 "Not retrieved" rows: each fails the gate with its rule named."""

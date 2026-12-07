@@ -107,6 +107,8 @@ def drug_page(request):
 
     parts_used = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_PARTS_USED, [drug_id])
     natural_content = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_DRUG___NATURAL_CONTENT, [drug_id])
+    natural_notes = db.rows(sql.SECTION_NATURAL_CONTENT__STMT_SELCT_GENERAL_NOTES,
+                            ['drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'])
     medical_uses = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_DRUG___MEDICAL_USES, [drug_id])
     experimental = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_EXP, [text_id])
     clinical = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_DRUG___CLINICAL_PHARMACOLOGY, [drug_id])
@@ -124,7 +126,7 @@ def drug_page(request):
         row_single_drug=db.one(sql.DRUGS__ROW_SINGLE_DRUG, [text_id]) or {},
         parts_used=parts_used, experimental=experimental, clinical=clinical, basic=basic, kinetics=kinetics,
         dosage_form=dosage_form, food_form=food_form, legal_status=legal_status,
-        n_parts_used=count(parts_used), n_natural_content=count(natural_content),
+        n_parts_used=count(parts_used), n_natural_content=count(natural_content) + count(natural_notes),
         n_medical_uses=count(medical_uses), n_experimental=count(experimental), n_clinical=count(clinical),
         n_basic=count(basic), n_kinetics=count(kinetics), n_dynamics=count(dynamics),
         n_vigilance=count(vigilance_count), n_dosage_form=count(dosage_form), n_food_form=count(food_form),
@@ -138,12 +140,14 @@ def drug_page(request):
     context['general_notes'] = db.rows(sql.SECTION_GENERAL_DRUGS__STMT_SELCT_GENERAL_NOTES,
                                        ['drug___single_drug', drug_id, 'SINGLE DRUG NOTES'])
 
-    # Natural Contents
+    # Natural Contents: the general note above the table (E14.2) shows the section even with no rows
     if context['n_natural_content'] != 0:
+        context['natural_notes'] = natural_notes
         context['natural_strength'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CNSTRENGTH, [drug_id])
         context['natural_nutrients'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_CN, [drug_id])
         context['natural_phyto'] = db.rows(sql.SECTION_NATURAL_CONTENT__QUERY_SELECT_NATURAL_, [drug_id])
-        context['n_natural_content'] = count(context['natural_nutrients']) + count(context['natural_phyto'])
+        context['n_natural_content'] = (count(context['natural_nutrients']) + count(context['natural_phyto'])
+                                        + count(natural_notes))
 
     # Medical Uses
     if context['n_medical_uses'] != 0:

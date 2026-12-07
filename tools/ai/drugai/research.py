@@ -555,6 +555,18 @@ def legal_status_problems(doc):
     return problems
 
 
+def natural_content_note_problems(doc, admin_has_note=False, admin_has_rows=False):
+    """[(path, message)]: decision record 0002, E14.2: a Drug with natural contents (this file's or, for a Drug the
+    demo already has, the admin's) has a Natural contents general note (the admin's counts)."""
+    has_rows = admin_has_rows or php.truthy(doc['natural_content'])
+    if admin_has_note or not has_rows or has_text(doc['natural_content_notes']):
+        return []
+    return [('natural_content_notes', 'the Drug has natural contents but no Natural contents general note: write a '
+                                      'short note on what the signature compounds are and how content varies with '
+                                      'species, origin and processing, heading "General note" (decision record 0002, '
+                                      'E14.2)')]
+
+
 def medical_uses_note_problems(doc, admin_has_note=False, admin_has_uses=False):
     """[(path, message)]: decision record 0002, E14.3: a Drug with medical uses (this file's or, for a Drug the demo
     already has, the admin's) has a Medical uses general note (the admin's counts)."""

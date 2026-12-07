@@ -339,14 +339,16 @@ def test_general_details(copies, save_servers):
 
 
 def test_description_popup(copies, save_servers):
-    """notes_modal.php: add and edit a description of the General, Parts Used and Medical Uses sections."""
+    """notes_modal.php: add and edit a description of the General, Parts Used and Medical Uses sections, and the
+    Natural contents general note (decision record 0002, E14.2: back to #natural)."""
     path = BACK_END + 'notes_modal.php'
     with copies.cursor() as cur:
         cur.execute("SELECT id FROM notes WHERE ref_tableName='drug___single_drug' LIMIT 1")
         note_id = cur.fetchone()['id']
     for table, context in itertools.chain([('drug___single_drug', 'SINGLE DRUG NOTES'),
                                            ('drug___part_used', 'PARTS USED NOTES ADDITIONAL'),
-                                           ('drug___medical_uses', 'MEDICAL USES NOTES'), ('other', 'X')]):
+                                           ('drug___medical_uses', 'MEDICAL USES NOTES'),
+                                           ('drug___natural_content', 'NATURAL CONTENT NOTES'), ('other', 'X')]):
         form = dict(note_form(), ref_table_name=table, context=context, ref_id=DRUG)
         compare(copies, save_servers, path, dict(form, Add_note_detailes_generalDrug=''), files={})
         compare(copies, save_servers, path, dict(form, Add_note_detailes_generalDrug=''),

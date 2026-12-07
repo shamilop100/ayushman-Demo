@@ -404,6 +404,9 @@ def write_structured(con, w, drug_id, doc, reliability, moved=None):
                 for value in medical_use_reliability(r):
                     w.insert('efficency_set_map', {'ref_id': row_id, 'efficency_id': reliability[value],
                                                    'ref_tableName': 'drug___medical_uses', 'context': 'MEDICAL USERS'})
+    for nt in php.values(doc['natural_content_notes']):
+        # the Natural contents general note (decision record 0002, E14.2): ref_id is the Drug id, as Medical uses notes
+        w.insert('notes', note_columns(nt, 'drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'))
     for nt in php.values(doc['medical_uses_notes']):
         # drug-level medical-use narrative: ref_id is the Drug id (section_medical_users.php)
         w.insert('notes', note_columns(nt, 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'))
@@ -438,6 +441,7 @@ def existing_content(con, drug_id):
         return php.intval(scalar(con, sql, [drug_id])) > 0
     has = {
         'description': count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = %s"),
+        'natural_content_notes': count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___natural_content' AND context = 'NATURAL CONTENT NOTES' AND ref_id = %s"),
         'medical_uses_notes': count("SELECT COUNT(*) FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = %s"),
     }
     for key, section in structured_sections().items():
@@ -596,6 +600,7 @@ def remove_placeholders(con, w, drug_id):
     the Recorder, so undo restores it). Returns what was removed, as short descriptions."""
     what = []
     for n in query(con, "SELECT * FROM notes WHERE ref_id = %s AND ((ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES')"
+                        " OR (ref_tableName = 'drug___natural_content' AND context = 'NATURAL CONTENT NOTES')"
                         " OR (ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES')) ORDER BY id", [drug_id]):
         _clean_note(w, n, what)
     contexts = section_note_contexts()
@@ -628,6 +633,10 @@ def remove_placeholders(con, w, drug_id):
     return what
 
 
+# Notes that hang off the Drug itself (ref_id = drug id) though their ref_tableName names a section table.
+DRUG_LEVEL_NOTES = (('drug___natural_content', 'NATURAL CONTENT NOTES'), ('drug___medical_uses', 'MEDICAL USES NOTES'))
+
+
 def _owned_row(con, table, row_id, drug_id):
     """The row, if it exists and belongs to this Drug (a section row, a name, or a note of the Drug or of one of its rows)."""
     if table not in TABLES or not regex.fullmatch(r'drug___[a-z_]+|notes', table):
@@ -640,7 +649,7 @@ def _owned_row(con, table, row_id, drug_id):
         return row if php.intval(row['drug_id']) == drug_id else None
     if table == 'notes':
         ref = php.strval(row['ref_tableName'])
-        if ref in ('drug___single_drug',) or (ref == 'drug___medical_uses' and row['context'] == 'MEDICAL USES NOTES'):
+        if ref in ('drug___single_drug',) or (ref, row['context']) in DRUG_LEVEL_NOTES:
             return row if php.intval(row['ref_id']) == drug_id else None
         if ref in demo_read.SECTION_TABLES:
             owner = query(con, 'SELECT single_drug_id FROM `%s` WHERE id = %%s' % ref, [row['ref_id']])
@@ -998,6 +1007,7 @@ def foreign_rows(con, batch_id, drug_id=None):
         owner = 'Drug %d' % owned
         checks.append((owner, 'drug___single_drug_names', 'SELECT id FROM drug___single_drug_names WHERE drug_id = %s', owned))
         checks.append((owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___single_drug' AND ref_id = %s", owned))
+        checks.append((owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___natural_content' AND context = 'NATURAL CONTENT NOTES' AND ref_id = %s", owned))
         checks.append((owner, 'notes', "SELECT id FROM notes WHERE ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES' AND ref_id = %s", owned))
         checks.append((owner, 'logs', "SELECT id FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = %s", owned))
         for table in DRUG_SECTION_TABLES:

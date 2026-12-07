@@ -47,6 +47,11 @@ $result_parts_used = $query_select_parts_used->get_result();
     $result_drug___natural_content = $query_drug___natural_content->get_result();
     
       $numberofrows_result_natural_content = $result_drug___natural_content->num_rows;
+      // decision record 0002, E14.2: the Natural contents general note shows the section too
+      $query_natural_notes = $con->prepare("SELECT id FROM notes WHERE ref_tableName='drug___natural_content' AND context='NATURAL CONTENT NOTES' AND ref_id=?");
+      $query_natural_notes->bind_param("i", $singleDrug_id);
+      $query_natural_notes->execute();
+      $numberofrows_result_natural_content += $query_natural_notes->get_result()->num_rows;
     
     // query for selecting the natural content end
 

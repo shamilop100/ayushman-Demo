@@ -11,8 +11,8 @@ FORMAT_VERSION = 1
 NAME_LANGUAGES = (0, 2, 3, 4, 5, 6)
 
 # Section keys of a Drug JSON document, in schema order.
-SECTIONS = ('description', 'parts_used', 'natural_content', 'medical_uses', 'medical_uses_notes',
-            'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
+SECTIONS = ('description', 'parts_used', 'natural_content', 'natural_content_notes', 'medical_uses',
+            'medical_uses_notes', 'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
             'pharmacodynamics', 'pharmacovigilance', 'dosage_forms', 'food_forms', 'important_formulations',
             'lab_values', 'legal_status')
 
@@ -331,6 +331,7 @@ def assemble(raw):
         'description': notes_for(raw['notes'], 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'),
         'parts_used': parts_used(raw),
         'natural_content': natural_content(raw),
+        'natural_content_notes': notes_for(raw['notes'], 'drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'),
         'medical_uses': medical_uses(raw),
         'medical_uses_notes': notes_for(raw['notes'], 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'),
         'experimental_pharmacology': heading_rows(raw, 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', 'main_heading', False),

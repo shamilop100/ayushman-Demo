@@ -23,7 +23,8 @@ from drugai.paths import DEMO_DIR
 
 EXAMPLE_DRUG_NAME = 'Manjista'
 
-SHORT = {'description': 'desc', 'parts_used': 'parts', 'natural_content': 'nat', 'medical_uses': 'med',
+SHORT = {'description': 'desc', 'parts_used': 'parts', 'natural_content': 'nat', 'natural_content_notes': 'natN',
+         'medical_uses': 'med',
          'medical_uses_notes': 'medN', 'experimental_pharmacology': 'exp', 'basic_pharmacology': 'bas',
          'clinical_pharmacology': 'cli', 'pharmacokinetics': 'pk', 'pharmacodynamics': 'pd', 'pharmacovigilance': 'pv',
          'dosage_forms': 'dose', 'food_forms': 'food', 'important_formulations': 'form', 'lab_values': 'lab',

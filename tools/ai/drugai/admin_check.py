@@ -60,6 +60,7 @@ def db_refs(raw):
         for i, row_id in enumerate(by_language.get(lang, [])):
             refs['names.%d[%d]' % (lang, i)] = {'table': 'drug___single_drug_names', 'id': row_id}
     for key, ref_table, context in (('description', 'drug___single_drug', 'SINGLE DRUG NOTES'),
+                                    ('natural_content_notes', 'drug___natural_content', 'NATURAL CONTENT NOTES'),
                                     ('medical_uses_notes', 'drug___medical_uses', 'MEDICAL USES NOTES')):
         for i, note_id in enumerate(_note_ids(raw, ref_table, drug_id, context)):
             refs['%s[%d]' % (key, i)] = {'table': 'notes', 'id': note_id}

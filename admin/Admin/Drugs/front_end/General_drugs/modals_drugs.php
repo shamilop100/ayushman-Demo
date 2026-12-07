@@ -258,6 +258,7 @@ echo generate_names_modal('modalAddMalayalam_Names','Malayalam Names','6');
 
  <!--	drug   add Notes / Description   of medical uses-->
 <?php echo create_modal_code("modalAdd_description_medical_uses",$singleDrug_id,"drug___medical_uses","MEDICAL USES NOTES"); ?>
+<?php echo create_modal_code("modalAdd_description_natural_content",$singleDrug_id,"drug___natural_content","NATURAL CONTENT NOTES"); ?>
 
 <!--	drug   add Notes / Description medical uses- end  -->
 

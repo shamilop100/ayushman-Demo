@@ -28,6 +28,13 @@ reads PHP's session files in `.php-sessions/` (`web/legacy/session.py`) until th
   `modal_pharmacodynamics.php`, `ajax_for_editing_notes.php`, `backend_Pharmacodynamics.php`), so the comparison tests
   still compare like with like; tests in `tests/web/test_drug_page_pharmacodynamics_tables.py` and
   `test_drugs_save_parity.py::test_pharmacodynamics_table_columns`.
+- Natural contents has a general note above its table (decision record 0002, E14.2), stored like the Medical uses
+  notes: a `notes` row with `ref_tableName` `drug___natural_content`, `ref_id` the Drug's id and context
+  `NATURAL CONTENT NOTES`. The Admin adds it with the generic "Add Description" pop-up (`create_modal_code` in
+  `modals_drugs.php`; `notes_modal.php` returns to `#natural`), edits and deletes it as the Medical uses notes; the
+  public page shows it, and shows the section when the Drug has only the note. Changed in the PHP files too
+  (`User/` and `Admin/` `Natural_contents/section_natural_content.php`, `modals_drugs.php`, `notes_modal.php`,
+  `sql_querys_drugs.php`); tests in `tests/web/test_drug_page_natural_content_note.py`.
 
 ## The converter (from the Drug Admin pages on)
 

@@ -102,6 +102,7 @@ def notes_doc():
         note_row('drug___single_drug', 1, 'SINGLE DRUG NOTES', 'Habitat', '<p>Hills.</p>',
                  {'photo': '../images/General/a.png', 'photo_tag': 'plant'}),
         note_row('drug___medical_uses', 1, 'MEDICAL USES NOTES', 'Unani', '<p>Unani note.</p>'),
+        note_row('drug___natural_content', 1, 'NATURAL CONTENT NOTES', 'General note', '<p>Anthraquinones.</p>'),
         # other Drug / other context: must not leak in
         note_row('drug___single_drug', 2, 'SINGLE DRUG NOTES', 'Other', '<p>Other drug.</p>'),
         note_row('drug___medical_uses', 1, 'MEDICAL USERS', 'Note', '<p>row note</p>'),
@@ -122,6 +123,14 @@ def test_medical_uses_notes_with_ref_id_drug_id(notes_doc):
     same([
         {'heading': 'Unani', 'html': '<p>Unani note.</p>', 'photo': '', 'photo_tag': '', 'evidence': '', 'sources': []},
     ], notes_doc['medical_uses_notes'])
+
+
+def test_natural_content_notes_with_ref_id_drug_id(notes_doc):
+    """Decision record 0002, E14.2: the Natural contents general note hangs off the Drug, as Medical uses notes."""
+    same([
+        {'heading': 'General note', 'html': '<p>Anthraquinones.</p>', 'photo': '', 'photo_tag': '', 'evidence': '',
+         'sources': []},
+    ], notes_doc['natural_content_notes'])
 
 
 # ---- structured rows: parts used, natural content, medical uses -----------
@@ -154,6 +163,8 @@ def structured_raw():
         note_row('drug___medical_uses', 10, 'MEDICAL USERS', 'Note', '<p>MU.</p>'),
         # MEDICAL USES NOTES with ref_id 10 is a drug-level note of Drug 10, not of medical use 10
         note_row('drug___medical_uses', 10, 'MEDICAL USES NOTES', 'Unani', '<p>not mine</p>'),
+        # likewise NATURAL CONTENT NOTES with ref_id 7 is Drug 7's general note, not natural content row 7's
+        note_row('drug___natural_content', 7, 'NATURAL CONTENT NOTES', 'General note', '<p>not mine</p>'),
     ]
     return raw
 
@@ -395,8 +406,8 @@ def test_names_language_filled_when_it_has_a_name():
 def test_sections_filled_when_they_have_a_row_or_note_in_schema_order():
     status = export.section_status(export.assemble(full_raw()))
     same({
-        'description': 'filled', 'parts_used': 'empty', 'natural_content': 'empty', 'medical_uses': 'filled',
-        'medical_uses_notes': 'empty', 'experimental_pharmacology': 'empty', 'basic_pharmacology': 'empty',
+        'description': 'filled', 'parts_used': 'empty', 'natural_content': 'empty', 'natural_content_notes': 'empty',
+        'medical_uses': 'filled', 'medical_uses_notes': 'empty', 'experimental_pharmacology': 'empty', 'basic_pharmacology': 'empty',
         'clinical_pharmacology': 'empty', 'pharmacokinetics': 'empty', 'pharmacodynamics': 'empty',
         'pharmacovigilance': 'filled', 'dosage_forms': 'filled', 'food_forms': 'filled',
         'important_formulations': 'filled', 'lab_values': 'filled', 'legal_status': 'filled',
@@ -408,7 +419,8 @@ def test_state_entry_names_object_empty_sections_listed():
     entry = {k: v for k, v in entry.items() if k != 'sections'}
     same({'id': 1, 'drug_name': 'Manjista', 'scientific_name': 'Rubia cordifolia',
           'names': {'0': 'filled', '1': 'filled', '2': 'filled', '3': 'empty', '4': 'empty', '5': 'empty', '6': 'filled'},
-          'empty_sections': ['parts_used', 'natural_content', 'medical_uses_notes', 'experimental_pharmacology',
+          'empty_sections': ['parts_used', 'natural_content', 'natural_content_notes', 'medical_uses_notes',
+                             'experimental_pharmacology',
                              'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics', 'pharmacodynamics'],
           'filled_headings': {'pharmacovigilance': [0]},   # only Side Effects (index 0) has a row
           # decision record 0002: placeholders (E1), the admin rows' keys and names (E2), the admin's phytochemicals (E4)

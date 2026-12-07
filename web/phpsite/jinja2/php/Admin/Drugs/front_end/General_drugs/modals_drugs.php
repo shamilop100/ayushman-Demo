@@ -160,7 +160,7 @@
  
 
  <!--	drug   add Notes / Description   of medical uses-->
-{{ create_modal_code('modalAdd_description_medical_uses', php.singleDrug_id, 'drug___medical_uses', 'MEDICAL USES NOTES') }}
+{{ create_modal_code('modalAdd_description_medical_uses', php.singleDrug_id, 'drug___medical_uses', 'MEDICAL USES NOTES') }}{{ create_modal_code('modalAdd_description_natural_content', php.singleDrug_id, 'drug___natural_content', 'NATURAL CONTENT NOTES') }}
 <!--	drug   add Notes / Description medical uses- end  -->
 
 

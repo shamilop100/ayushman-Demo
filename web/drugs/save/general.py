@@ -60,7 +60,8 @@ def general(save):
         return save.redirect('../front_end/')
 
 
-SECTION_ANCHORS = {'drug___single_drug': '#general', 'drug___part_used': '#parts', 'drug___medical_uses': '#medical'}
+SECTION_ANCHORS = {'drug___single_drug': '#general', 'drug___part_used': '#parts', 'drug___medical_uses': '#medical',
+                   'drug___natural_content': '#natural'}   # the Natural contents general note (0002, E14.2)
 
 
 def _anchor(ref_table):

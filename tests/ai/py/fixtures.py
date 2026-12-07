@@ -38,11 +38,11 @@ def allowlisted(doc):
     for lang, names in doc['names'].items():
         for name in names:
             name['sources'] = [{'url': 'https://www.wikidata.org/wiki/Q1', 'label': 'Wikidata'}]
-    for key in ('description', 'medical_uses_notes'):
+    for key in ('description', 'natural_content_notes', 'medical_uses_notes'):
         for note in doc[key]:
             note['sources'] = cite(note['sources'])
     for key in DRUG_SECTIONS:
-        if key in ('description', 'medical_uses_notes'):
+        if key in ('description', 'natural_content_notes', 'medical_uses_notes'):
             continue
         for row in doc[key]:
             if row['sources']:
@@ -62,7 +62,7 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(followed_through(generic(worded(labelled(allowlisted(undemo(doc)))))))
+    return searched_for_empty(natural_noted(followed_through(generic(worded(labelled(allowlisted(undemo(doc))))))))
 
 
 def undemo(doc):
@@ -82,6 +82,19 @@ def undemo(doc):
             return {k: fix(x) for k, x in v.items()}
         return v
     return fix(copy.deepcopy(doc))
+
+
+def natural_noted(doc):
+    """Decision record 0002, E14.2: a Natural contents general note whenever natural contents has rows (the demo
+    Manjista has none)."""
+    doc = copy.deepcopy(doc)
+    if doc['natural_content'] and not doc['natural_content_notes']:
+        doc['natural_content_notes'] = [{
+            'heading': 'General note',
+            'html': '<p>The signature compounds are anthraquinones; their content varies with origin and processing.</p>',
+            'photo': '', 'photo_tag': '', 'evidence': '',
+            'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/natural-note/', 'label': 'PubMed'}]}]
+    return doc
 
 
 def followed_through(doc):

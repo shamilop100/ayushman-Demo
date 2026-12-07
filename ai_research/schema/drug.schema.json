@@ -5,7 +5,7 @@
   "description": "One Drug (a herb) with every section of the demo admin. Written by tools/ai/export_drugs.py and by the research/validator agents; to be read by the importer (tools/ai/import_drugs.py, ticket 02). Blanks are allowed everywhere: \"\" for text, [] for lists, null for numbers. A blank is never an error (GLOSSARY: Blank field). Every key listed under `required` must be present, even when blank. Every claim (a section row or a note) carries `sources`; every claim also carries `evidence`.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "drug", "names", "description", "parts_used", "natural_content", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status"],
+  "required": ["schema_version", "drug", "names", "description", "parts_used", "natural_content", "natural_content_notes", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status"],
   "properties": {
     "schema_version": {"type": "integer", "enum": [1]},
 
@@ -84,6 +84,11 @@
           "notes": {"$ref": "#/definitions/notes"}
         }
       }
+    },
+
+    "natural_content_notes": {
+      "description": "Decision record 0002, E14.2: the Natural contents general note, shown above the natural contents table (what the signature compounds are, how content varies with species, origin and processing): notes with context NATURAL CONTENT NOTES, ref drug___natural_content, ref_id = drug id. Required by the checker whenever the Drug has natural contents (an existing Drug's admin note counts). Abbreviations may stand here after the full name once (E14.12), never in the table's cells.",
+      "$ref": "#/definitions/notes"
     },
 
     "medical_uses": {
@@ -270,7 +275,7 @@
         "additionalProperties": false,
         "required": ["section", "note"],
         "properties": {
-          "section": {"enum": ["description", "description.habit", "description.stem", "description.leaves", "description.flowers", "description.fruit", "description.seed", "description.distribution", "description.part_used", "parts_used", "natural_content", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status", "pregnancy_category", "breast_feeding_category", "basic_pharmacology.0", "basic_pharmacology.1", "basic_pharmacology.2", "basic_pharmacology.3", "pharmacokinetics.0", "pharmacokinetics.1", "pharmacokinetics.2", "pharmacokinetics.3", "pharmacokinetics.4", "pharmacokinetics.5", "pharmacokinetics.6", "pharmacokinetics.7", "pharmacokinetics.8", "pharmacokinetics.9", "pharmacodynamics.0", "pharmacodynamics.1", "pharmacodynamics.2", "pharmacodynamics.3", "pharmacodynamics.4", "pharmacodynamics.5", "pharmacodynamics.6", "pharmacodynamics.7", "pharmacodynamics.8", "pharmacodynamics.9", "pharmacodynamics.10", "pharmacodynamics.11", "pharmacodynamics.12", "pharmacovigilance.0", "pharmacovigilance.1", "pharmacovigilance.2", "pharmacovigilance.3", "pharmacovigilance.4", "pharmacovigilance.5", "pharmacovigilance.6", "pharmacovigilance.7", "pharmacovigilance.8", "pharmacovigilance.9"]},
+          "section": {"enum": ["description", "description.habit", "description.stem", "description.leaves", "description.flowers", "description.fruit", "description.seed", "description.distribution", "description.part_used", "parts_used", "natural_content", "natural_content_notes", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status", "pregnancy_category", "breast_feeding_category", "basic_pharmacology.0", "basic_pharmacology.1", "basic_pharmacology.2", "basic_pharmacology.3", "pharmacokinetics.0", "pharmacokinetics.1", "pharmacokinetics.2", "pharmacokinetics.3", "pharmacokinetics.4", "pharmacokinetics.5", "pharmacokinetics.6", "pharmacokinetics.7", "pharmacokinetics.8", "pharmacokinetics.9", "pharmacodynamics.0", "pharmacodynamics.1", "pharmacodynamics.2", "pharmacodynamics.3", "pharmacodynamics.4", "pharmacodynamics.5", "pharmacodynamics.6", "pharmacodynamics.7", "pharmacodynamics.8", "pharmacodynamics.9", "pharmacodynamics.10", "pharmacodynamics.11", "pharmacodynamics.12", "pharmacovigilance.0", "pharmacovigilance.1", "pharmacovigilance.2", "pharmacovigilance.3", "pharmacovigilance.4", "pharmacovigilance.5", "pharmacovigilance.6", "pharmacovigilance.7", "pharmacovigilance.8", "pharmacovigilance.9"]},
           "note": {"type": "string"}
         }
       }

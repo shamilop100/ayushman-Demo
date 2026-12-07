@@ -75,6 +75,8 @@ if($ref_table_name=="drug___single_drug"){
 	$Anchor_id="#parts";
 }elseif($ref_table_name=="drug___medical_uses"){
 	$Anchor_id="#medical";
+}elseif($ref_table_name=="drug___natural_content"){
+	$Anchor_id="#natural";
 }else{
 
 }
@@ -279,6 +281,8 @@ if($ref_table_name=="drug___single_drug"){
 	$Anchor_id="#parts";
 }elseif($ref_table_name=="drug___medical_uses"){
 	$Anchor_id="#medical";
+}elseif($ref_table_name=="drug___natural_content"){
+	$Anchor_id="#natural";
 }else{
 
 }

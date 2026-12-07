@@ -400,6 +400,26 @@ def test_e14_3_medical_uses_general_note_is_required_with_medical_uses():
         "the admin's medical uses need the note too"
 
 
+def test_e14_2_natural_contents_general_note_is_required_with_natural_contents():
+    d = doc()
+    assert d['natural_content'] and research.natural_content_note_problems(d) == []
+    d['natural_content_notes'] = [note('General note', '<p> </p>')]
+    assert paths(research.natural_content_note_problems(d)) == ['natural_content_notes']
+    assert research.natural_content_note_problems(d, admin_has_note=True) == [], "the admin's note counts"
+    d['natural_content'] = []
+    assert research.natural_content_note_problems(d) == [], 'no natural contents, no note needed'
+    assert paths(research.natural_content_note_problems(d, admin_has_rows=True)) == ['natural_content_notes'], \
+        "the admin's natural contents need the note too"
+
+
+def test_e14_2_the_natural_contents_note_is_not_a_table_cell():
+    """E14.12 forbids abbreviations in table cells only; the general note may use one after the full name."""
+    from drugai import wording
+    d = doc()
+    d['natural_content_notes'] = [note('General note', '<p>Glycyrrhizin (GZ) is the signature compound.</p>')]
+    assert [p for p, _ in wording.abbreviation_problems(d, wording.load()) if p.startswith('natural_content_notes')] == []
+
+
 def test_e14_4_ayush_terms_only_in_medical_use_and_dosage_form_notes():
     from drugai import wording
     lists = wording.load()

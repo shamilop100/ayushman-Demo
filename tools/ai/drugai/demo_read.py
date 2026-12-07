@@ -33,6 +33,7 @@ def load_raw(con, drug_id, parts):
         'rows': {},
         'notes': db.select(con,
                            "SELECT * FROM notes WHERE ref_id = %s AND ((ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES')"
+                           " OR (ref_tableName = 'drug___natural_content' AND context = 'NATURAL CONTENT NOTES')"
                            " OR (ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES')) ORDER BY id", [drug_id]),
     }
     for table in SECTION_TABLES:
@@ -42,7 +43,7 @@ def load_raw(con, drug_id, parts):
             continue
         ids = [r['id'] for r in rows]
         raw['notes'] += db.select(con, 'SELECT * FROM notes WHERE ref_tableName = %%s AND ref_id IN (%s)'
-                                       " AND context <> 'MEDICAL USES NOTES' ORDER BY id" % marks(ids), [table] + ids)
+                                        " AND context NOT IN ('MEDICAL USES NOTES', 'NATURAL CONTENT NOTES') ORDER BY id" % marks(ids), [table] + ids)
         if table == 'drug___medical_uses':
             for e in db.select(con, 'SELECT m.ref_id, s.efficency_indicator FROM efficency_set_map m JOIN efficency_set s ON s.id = m.efficency_id'
                                     ' WHERE m.ref_tableName = %%s AND m.context = %%s AND m.ref_id IN (%s) ORDER BY m.id' % marks(ids),

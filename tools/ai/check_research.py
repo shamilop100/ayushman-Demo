@@ -198,6 +198,12 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
                       'or add {"section": "%s", "note": "<what you searched and why nothing qualified>"} to searched'
                       % (section, section))
 
+    # E14.2: natural contents need the Natural contents general note (an existing Drug's admin note counts)
+    admin_natural_note = existing is not None and existing['sections'].get('natural_content_notes') == 'filled'
+    admin_natural = existing is not None and existing['sections'].get('natural_content') == 'filled'
+    for path, message in research.natural_content_note_problems(doc, admin_natural_note, admin_natural):
+        errors.append('%s: %s' % (path, message))
+
     # E14.3: medical uses need the Medical uses general note (an existing Drug's admin note counts)
     admin_note = existing is not None and existing['sections'].get('medical_uses_notes') == 'filled'
     admin_uses = existing is not None and existing['sections'].get('medical_uses') == 'filled'

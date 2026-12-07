@@ -42,7 +42,7 @@ def load(path=None):
 # The drug block (taxonomy) and names are not content either.
 NOT_CONTENT = ('evidence', 'photo', 'formulation', 'name_of_product', 'company_name', 'brand_name', 'company',
                'sources', 'notes', 'additional_notes')
-NOTES_ONLY_SECTIONS = ('description', 'medical_uses_notes')
+NOTES_ONLY_SECTIONS = ('description', 'natural_content_notes', 'medical_uses_notes')
 
 
 def cell_text(value):

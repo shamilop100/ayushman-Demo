@@ -14,7 +14,7 @@ from .export import SECTIONS
 from .paths import DEMO_DIR
 
 # Sections that are lists of standalone notes rather than table rows.
-NOTE_SECTIONS = ('description', 'medical_uses_notes')
+NOTE_SECTIONS = ('description', 'natural_content_notes', 'medical_uses_notes')
 # Sections whose rows a product page may support (ticket 22 round 2; decision record 0001, D6).
 PRODUCT_SECTIONS = ('dosage_forms', 'food_forms')
 # D6: no company or brand names on the site. Every dosage form row is a generic product with no company.

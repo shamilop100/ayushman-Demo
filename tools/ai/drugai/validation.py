@@ -33,6 +33,9 @@ CORE = {
     'legal_status': ('authority', 'legal_status'),
 }
 HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')
+# decision record 0002, E14.6: a table row's phytochemical says what it describes (as the "Whole drug:" start of a note
+# did) and the gate requires it, so it is core: never blanked, its row goes when it is unsupported
+CORE['pharmacodynamics'] = HEADING_CORE + ('phytochemical',)
 # a dosage form keeps its dose or its route: with both blanked the row goes
 CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
 NOT_JUDGED = ('brand_name', 'company')  # D6: fixed values, never judged

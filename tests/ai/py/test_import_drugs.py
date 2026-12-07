@@ -992,9 +992,58 @@ def test_repair_stored_values(ctx, cleanup, ck):
     ck.done()
 
 
+# ---- decision record 0002, E14.6: pharmacodynamics tables (ticket 04) -------------------------
+
+def pd_table_row(index_sort, sub_heading, **columns):
+    who = [{'url': 'https://www.who.int/monograph', 'label': 'WHO monograph'}]
+    return dict({'heading': '', 'sub_heading': sub_heading, 'index_sort': index_sort, 'evidence': 'evidence-based',
+                 'sources': copy.deepcopy(who),
+                 'notes': [{'heading': '', 'html': '<p>Two case reports.</p>', 'photo': '', 'photo_tag': '',
+                            'evidence': 'evidence-based', 'sources': []}]}, **columns)
+
+
+def test_pharmacodynamics_table_columns(ctx, cleanup, ck):
+    doc = manjista_as('Testtable', 'Testia tablii')
+    doc['pharmacodynamics'] = [
+        pd_table_row(0, ''),
+        pd_table_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
+        pd_table_row(6, 'Warfarin', phytochemical='Whole drug', mechanism='Inhibits platelet aggregation',
+                     severity='Moderate'),
+        pd_table_row(7, 'Grapefruit juice', phytochemical='Whole drug', mechanism='Inhibits intestinal metabolism',
+                     severity='Not stated'),
+    ]
+    d = cleanup.fixture_dir({'testia-tablii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('table copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testtable (Testia tablii)'])[0]['id'])
+    ck.same('each table row stores its own columns; the other headings have none', [
+        {'index_sort': 0, 'sub_heading': '', 'phytochemical': None, 'effect': None, 'mechanism': None, 'severity': None},
+        {'index_sort': 1, 'sub_heading': 'Liver', 'phytochemical': 'Purpurin', 'effect': 'Lowers serum transaminases',
+         'mechanism': None, 'severity': None},
+        {'index_sort': 6, 'sub_heading': 'Warfarin', 'phytochemical': 'Whole drug', 'effect': None,
+         'mechanism': 'Inhibits platelet aggregation', 'severity': 'Moderate'},
+        {'index_sort': 7, 'sub_heading': 'Grapefruit juice', 'phytochemical': 'Whole drug', 'effect': None,
+         'mechanism': 'Inhibits intestinal metabolism', 'severity': 'Not stated'}],
+        ctx.rows('SELECT index_sort, sub_heading, phytochemical, effect, mechanism, severity FROM drug___pharmacodynamics'
+                 ' WHERE single_drug_id = %s ORDER BY id', [drug_id]))
+    ck.same('the source becomes the note link (the Evidence column)', ['https://www.who.int/monograph'] * 4,
+            col(ctx.rows("SELECT n.link FROM notes n JOIN drug___pharmacodynamics p ON p.id = n.ref_id"
+                         " WHERE n.ref_tableName = 'drug___pharmacodynamics' AND p.single_drug_id = %s ORDER BY n.id",
+                         [drug_id]), 'link'))
+    exported = export_drug(drug_id)['pharmacodynamics']
+    ck.same('the export gives the columns back on the table rows only', [
+        {}, {'phytochemical': 'Purpurin', 'effect': 'Lowers serum transaminases'},
+        {'phytochemical': 'Whole drug', 'mechanism': 'Inhibits platelet aggregation', 'severity': 'Moderate'},
+        {'phytochemical': 'Whole drug', 'mechanism': 'Inhibits intestinal metabolism', 'severity': 'Not stated'}],
+        [{k: r[k] for k in ('phytochemical', 'effect', 'mechanism', 'severity') if k in r} for r in exported])
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column), plus 19 for decision record
-    # 0002, E1 (7 Dec): stored as the Admin stores it
-    assert TOTAL['checks'] == 200, 'expected 200 checks; this run made %d' % TOTAL['checks']
+    # 0002, E1 (7 Dec): stored as the Admin stores it, plus 4 for E14.6 (pharmacodynamics tables)
+    assert TOTAL['checks'] == 204, 'expected 204 checks; this run made %d' % TOTAL['checks']

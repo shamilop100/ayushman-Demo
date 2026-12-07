@@ -10,7 +10,8 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
-from .export import HEADING_SECTIONS, SECTIONS, has_heading
+from .export import (HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, SECTIONS, SEVERITIES, all_table_columns, has_heading,
+                     table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -31,7 +32,6 @@ HEADING_TARGETS = {
 }
 
 
-# Ticket 22 round 2: what an empty target's searched note must name (searched in full, every time).
 # Decision record 0002, E14.1: the description covers the whole plant. Each element is a description note with one of
 # its headings (any case) and some text, or a `searched` line "description.<element>". A description with no notes at
 # all is one target, "description", like any empty section.
@@ -65,6 +65,7 @@ def description_elements_present(doc):
             if php.strtolower(php.trim(php.strval(nt['heading']))) in _ELEMENT_BY_HEADING and has_text([nt])}
 
 
+# Ticket 22 round 2: what an empty target's searched note must name (searched in full, every time).
 REQUIRED_SEARCHES = {
     'clinical_pharmacology': ('ClinicalTrials.gov', 'CTRI', 'PubMed'),
     'pregnancy_category': ('WHO',),
@@ -241,7 +242,8 @@ SUBJECT = regex.compile(r"(?:Whole drug|[\p{L}\p{N}][\p{L}\p{N} ,'-]{0,79}):\s")
 
 
 def pharmacology_block_problems(doc):
-    """Pharmacology notes that do not start with what they describe, and rows without their item: (path, message)."""
+    """Pharmacology notes that do not start with what they describe, and rows without their item: (path, message).
+    A table row (decision record 0002, E14.6) names what it describes in its phytochemical column instead."""
     problems = []
     for key in SUBJECT_SECTIONS:
         for i, row in enumerate(php.values(doc[key])):
@@ -250,11 +252,44 @@ def pharmacology_block_problems(doc):
             if named and php.trim(row['sub_heading']) == '':
                 what = 'interacting drug or food' if key == 'pharmacodynamics' else 'item (side effect, contraindication, ...)'
                 problems.append((path, 'give the %s in sub_heading, one per row' % what))
+            if 'phytochemical' in table_columns(key, row.get(HEADING_SECTIONS[key]['field'])):
+                continue  # pharmacodynamics_table_problems asks for the column
             for j, note in enumerate(php.values(row['notes'])):
                 text = php.trim(php.html_entity_decode(php.strip_tags(note['html'])))
                 if text != '' and not SUBJECT.match(text):
                     problems.append(('%s.notes[%d]' % (path, j), 'start the note with what it describes: "Whole drug:" or '
                                      '"<phytochemical>:", e.g. "Whole drug: ..." or "Cyperene: ..."'))
+    return problems
+
+
+TABLE_LABELS = {'phytochemical': 'Phytochemical (Compound)', 'effect': 'Effect', 'mechanism': 'Mechanism',
+                'severity': 'Severity'}
+
+
+def pharmacodynamics_table_problems(doc):
+    """Decision record 0002, E14.6: Site of therapeutic action (1), Drug (6) and Food interactions (7) are tables. Their
+    rows name what they describe in `phytochemical` ("Whole drug" or the compound), Severity is one of the fixed values,
+    and no other heading has these columns: (path, message)."""
+    problems = []
+    every = all_table_columns('pharmacodynamics')
+    for i, row in enumerate(php.values(doc['pharmacodynamics'])):
+        path = 'pharmacodynamics[%d]' % i
+        index = php.intval(row['index_sort'])
+        own = table_columns('pharmacodynamics', index)
+        for col in every:
+            value = php.trim(php.strval(row.get(col)))
+            if col not in own:
+                if value != '':
+                    where = ('heading %d has no %s column' % (index, TABLE_LABELS[col]) if own else
+                             'heading %d (%s) stays heading + notes' % (index, PHARMACODYNAMICS_HEADINGS[index]
+                                                                         if index < len(PHARMACODYNAMICS_HEADINGS) else '?'))
+                    problems.append(('%s.%s' % (path, col), '%s: write it in the note (decision record 0002, E14.6)' % where))
+            elif col == 'phytochemical' and value == '':
+                problems.append(('%s.%s' % (path, col), 'name what the row describes: "Whole drug" or the phytochemical '
+                                                        '(decision record 0002, E14.6)'))
+            elif col == 'severity' and value != '' and value not in SEVERITIES:
+                problems.append(('%s.%s' % (path, col), 'Severity is one of %s, got "%s"; other wording goes in the note '
+                                                        '(decision record 0002, E14.6)' % (', '.join(SEVERITIES), value)))
     return problems
 
 
@@ -281,6 +316,13 @@ def interaction_label_problems(doc):
             if regex.search(r'(?:possible|potential)\s+interaction', text, regex.IGNORECASE) or ANIMAL_LAB_WORDS.search(text):
                 problems.append((path, 'an interaction based on animal or lab data must carry the exact label "%s" '
                                        '(decision record 0001, D1)' % ANIMAL_LAB_LABEL))
+        # decision record 0002, E14.6: a Mechanism cell resting on animal or lab data needs the label in a note
+        mechanism = php.strval(row.get('mechanism'))
+        labelled = any(ANIMAL_LAB_LABEL in php.html_entity_decode(php.strip_tags(nt['html']))
+                       for nt in php.values(row['notes']))
+        if ANIMAL_LAB_WORDS.search(mechanism) and not labelled:
+            problems.append(('pharmacodynamics[%d].mechanism' % i, 'an interaction based on animal or lab data must carry '
+                             'the exact label "%s" in its note (decision record 0001, D1)' % ANIMAL_LAB_LABEL))
     return problems
 
 

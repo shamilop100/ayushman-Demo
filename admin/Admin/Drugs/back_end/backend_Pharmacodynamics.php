@@ -8,6 +8,25 @@ echo $single_drug_id=$_SESSION['drug_id'];
 
 include("../../function_logs.php");
 
+// Decision record 0002, E14.6: Site Therapeutic Action (1), Drug Interactions (6) and Food Interaction (7) are tables
+// with their own columns, filled from the form's pd_* fields; every other heading stores NULL in them. Severity is
+// one of the fixed values (anything else NULL). Same as web/drugs/save/pharmacology.py.
+function pd_table_values($index)
+{
+    $columns = array('1'=>array('phytochemical','effect'), '6'=>array('phytochemical','mechanism','severity'),
+                     '7'=>array('phytochemical','mechanism','severity'));
+    $values = array('phytochemical'=>null, 'effect'=>null, 'mechanism'=>null, 'severity'=>null);
+    if(isset($columns[$index])){
+        foreach($columns[$index] as $column){
+            $values[$column] = isset($_POST['pd_'.$column]) ? $_POST['pd_'.$column] : null;
+        }
+    }
+    if(!in_array($values['severity'], array('Mild','Moderate','Severe','Not stated'), true)){
+        $values['severity'] = null;
+    }
+    return $values;
+}
+
 
 
 
@@ -48,8 +67,9 @@ if(isset($_POST['btn_add_Pharmacodynamics'])){
     $Sub_heading_experimental_prm=$_POST['Sub_heading_experimental_prm'];
     
 
-    $stmt_main_heading = $con->prepare("INSERT INTO drug___pharmacodynamics (	main_heading,single_drug_id,index_sort,sub_heading) VALUES (?,?,?,?)");
-    $stmt_main_heading->bind_param("siis", $main_heading,$single_drug_id,$main_heading_index,$Sub_heading_experimental_prm);
+    $pd = pd_table_values($main_heading_index);
+    $stmt_main_heading = $con->prepare("INSERT INTO drug___pharmacodynamics (	main_heading,single_drug_id,index_sort,sub_heading,phytochemical,effect,mechanism,severity) VALUES (?,?,?,?,?,?,?,?)");
+    $stmt_main_heading->bind_param("siisssss", $main_heading,$single_drug_id,$main_heading_index,$Sub_heading_experimental_prm,$pd['phytochemical'],$pd['effect'],$pd['mechanism'],$pd['severity']);
    
         
         
@@ -170,11 +190,16 @@ if(isset($_POST['edit_Pharmacodynamics'])){
      $Sub_heading_experimental_prm=$_POST['Sub_heading_experimental_prm'];
    
     // 1 . update  in to drug___pharmacodynamics
-    $stmt_update_exper = $con->prepare("UPDATE drug___pharmacodynamics SET 	main_heading = ?,index_sort=? , sub_heading=? WHERE id = ?");
-    $stmt_update_exper->bind_param("sisi",$main_heading ,$main_heading_index,$Sub_heading_experimental_prm,$edit_id);
+    $stmt_update_exper = $con->prepare("UPDATE drug___pharmacodynamics SET 	main_heading = ?,index_sort=? , sub_heading=?, phytochemical=?, effect=?, mechanism=?, severity=? WHERE id = ?");
+    $stmt_update_exper->bind_param("sisssssi",$main_heading ,$main_heading_index,$Sub_heading_experimental_prm,$pd_phytochemical,$pd_effect,$pd_mechanism,$pd_severity,$edit_id);
   
     
     $main_heading_index=$_POST['main_heading'];
+    $pd = pd_table_values($main_heading_index);
+    $pd_phytochemical=$pd['phytochemical'];
+    $pd_effect=$pd['effect'];
+    $pd_mechanism=$pd['mechanism'];
+    $pd_severity=$pd['severity'];
     if($main_heading_index==0){
         $main_heading="Mechanism of Action";
     } else if($main_heading_index==1){

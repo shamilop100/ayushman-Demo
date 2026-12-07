@@ -136,6 +136,24 @@ def experimental(save):
         return back_to_drug(save, '#exp')
 
 
+# Decision record 0002, E14.6: Site Therapeutic Action (1), Drug Interactions (6) and Food Interaction (7) are tables
+# with their own columns, filled from the form's pd_* fields; every other heading stores NULL in them. Severity is one
+# of the fixed values (anything else NULL). Keys are the posted heading as PHP's array keys match it.
+DYNAMICS_SAVED_COLUMNS = {'1': ('phytochemical', 'effect'), '6': ('phytochemical', 'mechanism', 'severity'),
+                          '7': ('phytochemical', 'mechanism', 'severity')}
+DYNAMICS_COLUMNS = ('phytochemical', 'effect', 'mechanism', 'severity')
+SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
+
+
+def _dynamics_table_values(save, index):
+    """``pd_table_values()`` of backend_Pharmacodynamics.php: the four column values, in DYNAMICS_COLUMNS order."""
+    own = DYNAMICS_SAVED_COLUMNS.get(index if isinstance(index, str) else '', ())
+    values = {c: save.post('pd_' + c) if c in own else None for c in DYNAMICS_COLUMNS}
+    if values['severity'] not in SEVERITIES:
+        values['severity'] = None
+    return [values[c] for c in DYNAMICS_COLUMNS]
+
+
 def _pharmaco(save, kind):
     """backend_Pharmacodynamics.php, backend_Pharmacokinetics.php and backend_Pharmacovigilance.php: the same file
     with other headings, table, a sub-heading field (not in Kinetics) and different missing audit rows."""
@@ -147,7 +165,11 @@ def _pharmaco(save, kind):
     if save.posted('btn_add_' + kind):
         index = p('main_heading')
         heading = php_heading(index, k['headings'], k['last'])
-        if sub_field:
+        if k.get('table_columns'):
+            row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading,phytochemical,effect,'
+                             'mechanism,severity) VALUES (?,?,?,?,?,?,?,?)' % table, 'siisssss', heading, save.drug_id,
+                             index, p(sub_field), *_dynamics_table_values(save, index))
+        elif sub_field:
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading) VALUES (?,?,?,?)'
                              % table, 'siis', heading, save.drug_id, index, p(sub_field))
         else:
@@ -162,7 +184,11 @@ def _pharmaco(save, kind):
     if save.posted('edit_' + kind):
         edit_id, index = p('edit_id'), p('main_heading')
         heading = php_heading(index, k['headings'], k['last'])
-        if sub_field:
+        if k.get('table_columns'):
+            execute('UPDATE %s SET main_heading = ?,index_sort=? , sub_heading=?, phytochemical=?, effect=?, '
+                    'mechanism=?, severity=? WHERE id = ?' % table, 'sisssssi',
+                    heading, index, p(sub_field), *_dynamics_table_values(save, index), edit_id)
+        elif sub_field:
             execute('UPDATE %s SET main_heading = ?,index_sort=? , sub_heading=? WHERE id = ?' % table, 'sisi',
                     heading, index, p(sub_field), edit_id)
         else:
@@ -190,7 +216,7 @@ PHARMACO = {
     'Pharmacodynamics': dict(table='drug___pharmacodynamics', context='PHARMACODYNAMICS', folder='Pharmacodynamics',
                              section='PHARMACO DYNAMICS', anchor='#dynamics', headings=DYNAMICS_HEADINGS,
                              last='Duration of Use', sub_heading='Sub_heading_experimental_prm',
-                             edit_row_log=False, edit_note_log=False, delete_row_log=False),
+                             edit_row_log=False, edit_note_log=False, delete_row_log=False, table_columns=True),
     'Pharmacokinetics': dict(table='drug___pharmacokinetics', context='PHARMACOKINETICS', folder='Pharmacokinetics',
                              section='PHARMACO KINETICS', anchor='#kinetics', headings=KINETICS_HEADINGS,
                              last='Plasma Half Life(t 1/2)', sub_heading=None,

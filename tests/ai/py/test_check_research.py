@@ -259,7 +259,7 @@ def test_pharmacology_blocks_say_what_they_describe(env):
                                     'animal/lab study only</p>', 'photo': '', 'photo_tag': '',
             'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/70/', 'label': 'PubMed'}]}
     doc['pharmacodynamics'].append({'heading': '', 'sub_heading': 'Warfarin', 'index_sort': 6, 'evidence': 'evidence-based',
-                                    'sources': [], 'notes': [note]})
+                                    'sources': [], 'notes': [note], 'phytochemical': 'Cyperene'})
     code, out = env.check_cli(env.write('testia-blockii.json', doc), env.state)
     assert code == 0, 'labelled blocks and a named interacting drug pass\n' + out
 
@@ -293,14 +293,18 @@ def test_animal_lab_interactions_carry_the_label(env):
     doc = well_sourced(manjista_as('Testlabel', 'Testia labelii'))
     label = 'Possible interaction, based on animal/lab study only'
 
-    def interaction(html, index=6):
+    def interaction(html, index=6, **columns):
         return {'heading': '', 'sub_heading': 'Anticoagulants', 'index_sort': index, 'evidence': 'evidence-based', 'sources': [],
                 'notes': [{'heading': '', 'html': html, 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
-                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/71/', 'label': 'PubMed'}]}]}
+                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/71/', 'label': 'PubMed'}]}],
+                'phytochemical': 'Whole drug', **columns}
     ok = copy.deepcopy(doc)
     ok['pharmacodynamics'] += [interaction('<p>Whole drug: Mechanism: inhibited platelet aggregation in rats. %s</p>' % label),
                                interaction('<p>Whole drug: Mechanism: raises the INR (case report).</p>'),
-                               interaction('<p>Whole drug: Mechanism: AChE inhibition in vitro. %s</p>' % label, 7)]
+                               interaction('<p>Whole drug: Mechanism: AChE inhibition in vitro. %s</p>' % label, 7),
+                               # decision record 0002, E14.6: the mechanism in its own column, the label in the note
+                               interaction('<p>%s</p>' % label, mechanism='Inhibited platelet aggregation in rats',
+                                           severity='Not stated')]
     code, out = env.check_cli(env.write('testia-labelii.json', ok), env.state)
     assert code == 0, 'labelled animal/lab interactions and a human one pass\n' + out
 
@@ -308,11 +312,14 @@ def test_animal_lab_interactions_carry_the_label(env):
     bad = copy.deepcopy(doc)
     bad['pharmacodynamics'] += [interaction('<p>Whole drug: Mechanism: inhibited platelet aggregation in rats.</p>'),
                                 interaction('<p>Whole drug: Potential interaction (animal data): antiplatelet.</p>'),
-                                interaction('<p>Whole drug: AChE inhibition. Possible interaction based on lab study.</p>', 7)]
+                                interaction('<p>Whole drug: AChE inhibition. Possible interaction based on lab study.</p>', 7),
+                                interaction('<p>Two reports.</p>', mechanism='Inhibited platelet aggregation in rats')]
     code, out = env.check_cli(env.write('testia-labelii.json', bad), env.state)
     assert code == 1, 'animal/lab interactions without the exact label fail\n' + out
     for i in range(n, n + 3):
         assert 'pharmacodynamics[%d].notes[0]: an interaction based on animal or lab data' % i in out, (i, out)
+    assert 'pharmacodynamics[%d].mechanism: an interaction based on animal or lab data' % (n + 3) in out, \
+        'a Mechanism cell resting on animal data needs the label in the note (E14.6)\n' + out
     other = copy.deepcopy(doc)
     other['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: inhibited platelet aggregation in rats.</p>'
     code, out = env.check_cli(env.write('testia-labelii.json', other), env.state)
@@ -478,11 +485,12 @@ def test_existing_drug_fixed_heading_section_partly_filled(env):
                          for t in ('pregnancy_category', 'breast_feeding_category')]
     ash_h['pharmacovigilance'] = []   # pharmacovigilance is partly filled in state3 too: tested below
     pd_row = dict(ash_h['pharmacodynamics'][0], sub_heading='Warfarin')   # an interaction row names its drug (ticket 20)
-    ash_h['pharmacodynamics'] = [dict(copy.deepcopy(pd_row), index_sort=6), dict(copy.deepcopy(pd_row), index_sort=0)]
+    ash_h['pharmacodynamics'] = [dict(copy.deepcopy(pd_row), index_sort=6, phytochemical='Whole drug'),
+                                 dict(copy.deepcopy(pd_row), index_sort=0)]
     code, out = env.check_cli(env.write('withania-somnifera.json', ash_h), state3)
     assert code == 1, 'a row at a heading the demo already has fails\n' + out
     assert 'pharmacodynamics[1]' in out and 'pharmacodynamics[0]' not in out, 'names only that row\n' + out
-    ash_h['pharmacodynamics'] = [dict(copy.deepcopy(pd_row), index_sort=6)]
+    ash_h['pharmacodynamics'] = [dict(copy.deepcopy(pd_row), index_sort=6, phytochemical='Whole drug')]
     # decision record 0002, E6.4: every other empty heading (of the sections it may research) says what was searched
     ash_h['searched'] = heading_lines(ash_h, [k for k, v in sections3.items() if v == 'empty'],
                                       {'pharmacodynamics': [0], 'pharmacovigilance': [2]})
@@ -629,7 +637,8 @@ def test_one_name_per_cell(env):
     bad['medical_uses'][1]['diseases'] = 'Diarrhoea and dysentery'
     bad['pharmacovigilance'][0]['sub_heading'] = 'Nausea/headache'
     bad['pharmacodynamics'].append({'heading': '', 'sub_heading': 'Warfarin + aspirin', 'index_sort': 6, 'evidence': 'evidence-based',
-                                    'sources': [], 'notes': copy.deepcopy(bad['pharmacodynamics'][0]['notes'])})
+                                    'sources': [], 'notes': copy.deepcopy(bad['pharmacodynamics'][0]['notes']),
+                                    'phytochemical': 'Whole drug'})
     bad['important_formulations'] = [{'formulation': 'Manjishthadi kwatha and churna', 'parts_used': 'Root',
                                       'system_of_medicine': 'Ayurveda', 'dosage_form_under': '', 'dosage_form_som': '',
                                       'evidence': 'traditional-use',

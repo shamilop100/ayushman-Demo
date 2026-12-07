@@ -240,6 +240,11 @@ CREATE TABLE drug___pharmacodynamics (
   main_heading   TEXT DEFAULT NULL,                          -- inferred
   index_sort     INT DEFAULT NULL,                           -- inferred
   sub_heading    TEXT DEFAULT NULL,                          -- inferred
+  -- decision record 0002, E14.6 (also added by ai_import.sql): columns of the tables at index_sort 1, 6 and 7
+  phytochemical  VARCHAR(255) DEFAULT NULL,                  -- Compound (1) / Phytochemical (6, 7)
+  effect         TEXT DEFAULT NULL,                          -- Effect (1)
+  mechanism      TEXT DEFAULT NULL,                          -- Mechanism (6, 7)
+  severity       VARCHAR(20) DEFAULT NULL,                   -- Severity (6, 7): Mild, Moderate, Severe, Not stated
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

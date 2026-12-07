@@ -35,6 +35,32 @@ PHARMACODYNAMICS_HEADINGS = ('Mechanism of Action', 'Site Therapeutic Action', '
                              'Dose-Response Relationship', 'Physiological Effects', 'Relative Efficiency and Potency',
                              'Drug Interactions', 'Food Interaction', 'Duration of Action', 'Time of Peak Action',
                              'Frequency of Administration', 'Factors Modifying the Drug Action', 'Duration of Use')
+# Decision record 0002, E14.6: the fixed headings shown as tables, and each one's own columns (JSON key = database
+# column, all nullable). The first column is sub_heading, Notes the note, Evidence the row's sources (never stored).
+# Every other heading stays heading + notes and has none of these columns.
+TABLE_COLUMNS = {
+    'pharmacodynamics': {
+        1: ('phytochemical', 'effect'),                    # Site of therapeutic action: Site, Compound, Effect
+        6: ('phytochemical', 'mechanism', 'severity'),     # Drug interactions: Interacting drug, Phytochemical, ...
+        7: ('phytochemical', 'mechanism', 'severity'),     # Food interactions: Food, Phytochemical, ...
+    },
+}
+SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
+
+
+def table_columns(section, index):
+    """The E14.6 columns of a row at this fixed heading ((), when the heading is not a table)."""
+    return TABLE_COLUMNS.get(section, {}).get(php.intval(index), ())
+
+
+def all_table_columns(section):
+    """Every E14.6 column a section's table headings have, in first-seen order."""
+    out = []
+    for cols in TABLE_COLUMNS.get(section, {}).values():
+        out += [c for c in cols if c not in out]
+    return tuple(out)
+
+
 PHARMACOVIGILANCE_HEADINGS = ('Side Effects', 'Other Adverse Drug Reaction(ADR)', 'Toxicity / Over dose',
                               'Contraindicated in (Diseases or Symptoms)', 'Contraindicated with (Other Medicine)',
                               'Precautions /Warning (in Diseases)', 'Precautions /Warning (with Other Medicines)',
@@ -223,8 +249,10 @@ def heading_rows(raw, table, context, heading_column, sorted_):
 
 
 def pharmacodynamics(raw):
-    return section(raw, 'drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r: {
-        'heading': s(r['main_heading']), 'sub_heading': s(r['sub_heading']), 'index_sort': to_int(r['index_sort'])})
+    """A row at a table heading (decision record 0002, E14.6) also carries that table's columns."""
+    return section(raw, 'drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r: dict({
+        'heading': s(r['main_heading']), 'sub_heading': s(r['sub_heading']), 'index_sort': to_int(r['index_sort'])},
+        **{c: s(r.get(c)) for c in table_columns('pharmacodynamics', r['index_sort'])}))
 
 
 def pharmacovigilance(raw):

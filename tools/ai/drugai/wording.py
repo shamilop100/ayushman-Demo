@@ -22,12 +22,13 @@ def wording_path():
     return os.path.join(DEMO_DIR, 'ai_research', 'wording.json')
 
 
-LISTS = ('banned', 'banned_alone', 'one_name_exceptions', 'ayush_terms', 'invented_categories', 'not_retrieved')
+LISTS = ('banned', 'banned_alone', 'one_name_exceptions', 'ayush_terms', 'invented_categories', 'not_retrieved',
+         'abbreviations_allowed')
 
 
 def load(path=None):
     """The wording lists: {'banned': [...], 'banned_alone': [...], 'one_name_exceptions': [...], 'ayush_terms': [...],
-    'invented_categories': [...], 'not_retrieved': [...]}."""
+    'invented_categories': [...], 'not_retrieved': [...], 'abbreviations_allowed': [...]}."""
     path = path or wording_path()
     try:
         with open(path, encoding='utf-8') as f:
@@ -153,6 +154,39 @@ def not_retrieved_problems(doc, lists):
                            '(ai_research/wording.json; E14.13)',
                            lambda path: LEGAL_STATUS_CELL.fullmatch(path) is None)
 
+
+# Decision record 0002, E14.12: table cells give full names ("glycyrrhizin", not "GZ"); an abbreviation goes only in a
+# note, after the full name once. An abbreviation is a word with two or more capital letters and no small one ("GZ",
+# "INR", "COX-2", "CYP3A4"); `abbreviations_allowed` lists the ones the owner accepts in cells.
+ABBREVIATION = regex.compile(r'(?<![\p{L}\p{N}-])(?=(?:[\p{N}-]*\p{Lu}){2})[\p{Lu}\p{N}-]+(?![\p{L}\p{N}-])')
+
+
+def table_cells(doc):
+    """The cells of the E14.6 tables, as (path, text): the first column (sub_heading) and the table columns of every
+    row at a table heading."""
+    from .export import HEADING_SECTIONS, TABLE_COLUMNS, table_columns
+    cells = []
+    for key in TABLE_COLUMNS:
+        for i, row in enumerate(php.values(doc[key])):
+            own = table_columns(key, row.get(HEADING_SECTIONS[key]['field']))
+            if not own:
+                continue
+            for field in ('sub_heading',) + own:
+                cells.append(('%s[%d].%s' % (key, i, field), cell_text(php.strval(row.get(field)))))
+    return cells
+
+
+def abbreviation_problems(doc, lists):
+    """Decision record 0002, E14.12: an abbreviation in a table cell (notes may use one, after the full name)."""
+    allowed = {php.strtolower(php.trim(w)) for w in word_list(lists, 'abbreviations_allowed')}
+    problems = []
+    for path, text in table_cells(doc):
+        found = [m.group(0) for m in ABBREVIATION.finditer(text) if php.strtolower(m.group(0)) not in allowed]
+        if found:
+            problems.append((path, '"%s" is an abbreviation: write the full name in a table cell; the abbreviation may '
+                                   'follow it once in the note (ai_research/wording.json, abbreviations_allowed; E14.12)'
+                             % found[0]))
+    return problems
 
 
 # Name-type cells: one name each (section => the field; pharmacodynamics only on interaction rows).

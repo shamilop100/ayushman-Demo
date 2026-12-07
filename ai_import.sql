@@ -6,6 +6,8 @@
 --                                    'repaired': a --repair batch changed the Drug's AI rows (decision record 0002, E1)
 --   ai_import_row                    every row a batch inserted; --undo deletes exactly these
 --   ai_import_replaced               every demo placeholder a batch removed (decision record 0002); --undo restores them
+--   drug___pharmacodynamics          phytochemical, effect, mechanism, severity: the table columns of Site Therapeutic
+--                                    Action (1) and Drug / Food Interactions (6, 7) (decision record 0002, E14.6)
 --
 -- Safe to run more than once: adds only what is missing, never drops or changes data.
 -- Run by setup.ps1 after seed.sql. To patch an existing demo database without resetting it:
@@ -81,3 +83,18 @@ CREATE TABLE IF NOT EXISTS ai_import_replaced (
   PRIMARY KEY (id),
   KEY idx_ai_import_replaced_batch (batch_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- decision record 0002, E14.6: Site Therapeutic Action (index_sort 1), Drug Interactions (6) and Food Interaction (7) are
+-- tables. sub_heading stays the first column (Site, Interacting drug, Food) and the note stays Notes; Evidence is the
+-- row's source (the note's link), never stored. Nullable: existing rows and the other headings keep NULL.
+--   phytochemical  Compound (1) / Phytochemical (6, 7): "Whole drug" or the compound
+--   effect         Effect (1)
+--   mechanism      Mechanism (6, 7)
+--   severity       Severity (6, 7): Mild, Moderate, Severe or Not stated
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___pharmacodynamics' AND column_name = 'phytochemical') = 0,
+                 'ALTER TABLE drug___pharmacodynamics ADD COLUMN phytochemical VARCHAR(255) NULL, ADD COLUMN effect TEXT NULL, ADD COLUMN mechanism TEXT NULL, ADD COLUMN severity VARCHAR(20) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;

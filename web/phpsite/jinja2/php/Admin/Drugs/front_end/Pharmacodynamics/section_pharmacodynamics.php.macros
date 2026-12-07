@@ -7,18 +7,28 @@
                 <table class="table table-bordered ">
                 <thead class="text-success" bgcolor="#e0ffe0">
 	                    <td width="10%" align="center"><b>SLNO</b></td>
-	                    <th width="70%"><b>{{ php.row_select_exp['main_heading'] }}</b></th>
-	                    <th width="10%"><b> Notes</b></th>
+	                    <th width="30%"><b>{{ php.row_select_exp['main_heading'] }}</b></th>
+	                    {% if truthy(eq(php.index_sort_value, 1)) %}	                    <th><b>Compound</b></th>
+	                    <th><b>Effect</b></th>
+	                    {% else %}	                    <th><b>Phytochemical</b></th>
+	                    <th><b>Mechanism</b></th>
+	                    <th><b>Severity</b></th>
+	                    {% endif %}	                    <th width="10%"><b> Notes</b></th>
 	                    <th width="10%">Action</th>
 	                </thead>
                     <tbody>
                     {% do php.assign('render_started', true) %}{% endif %}					   
                     <tr>
 	                    <td width="10%" align="center">{{ post_inc(php, 'n') }}</td>
-	                    <td width="70%"><b>
+	                    <td width="30%"><b>
 	                            <font color="black">{{ php.row_select_exp['sub_heading'] }}</font>
 	                        </b></td>
-	                    <td width="10%"><a onclick="open_notes_modal({{ php.row_select_exp['id'] }},'notes');"><i
+	                    {% if truthy(eq(php.index_sort_value, 1)) %}	                    <td>{{ php.row_select_exp['phytochemical'] }}</td>
+	                    <td>{{ php.row_select_exp['effect'] }}</td>
+	                    {% else %}	                    <td>{{ php.row_select_exp['phytochemical'] }}</td>
+	                    <td>{{ php.row_select_exp['mechanism'] }}</td>
+	                    <td>{{ php.row_select_exp['severity'] }}</td>
+	                    {% endif %}	                    <td width="10%"><a onclick="open_notes_modal({{ php.row_select_exp['id'] }},'notes');"><i
 	                                class="fa fa-sticky-note-o" aria-hidden="true"
 	                                style='color:blue; cursor: pointer; font-size:15px;'></i>
 	                        </a>

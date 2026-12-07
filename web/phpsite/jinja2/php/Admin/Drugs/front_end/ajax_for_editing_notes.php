@@ -239,6 +239,45 @@
 
         </div>
     </div>
+<!-- decision record 0002, E14.6: the table columns of Site Therapeutic Action (1), Drug Interactions (6) and
+     Food Interaction (7); saved only for those headings. Evidence is the link of the note. -->
+<div class="well" style="background-color: #f9fcf9;">
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Compound / Phytochemical (Site, Drug and Food Interactions: "Whole drug" or the full name)</label>
+            <input type="text" name="pd_phytochemical" class="form-control" value="{{ php.row_ep['phytochemical'] }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Effect (Site Therapeutic Action)</label>
+            <input type="text" name="pd_effect" class="form-control" value="{{ php.row_ep['effect'] }}">
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Mechanism (Drug and Food Interactions)</label>
+            <input type="text" name="pd_mechanism" class="form-control" value="{{ php.row_ep['mechanism'] }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Severity (Drug and Food Interactions)</label>
+            <select class="form-control" name="pd_severity">
+                        <option value="{{ php.row_ep['severity'] }}">{{ php.row_ep['severity'] }}</option>
+                        <option value="">Not set</option>
+                        <option value="Mild">Mild</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Severe">Severe</option>
+                        <option value="Not stated">Not stated</option>
+            </select>
+        </div>
+    </div>
+</div>
+</div>
     {% include resolve('modal_edit_without_form.php', 'Admin/Drugs/front_end') %}    {{ generate_names_modal(php.row_ep['heading'], php.row_ep['notes'], php.row_ep['link'], php.row_ep['link_word'], php.row_ep['photo'], php.row_ep['photo_tag'], php.row_ep['ref_id'], php.row_ep['id']) }}
 
     <button type="submit" name="edit_Pharmacodynamics" class="btn btn-success pull-right"><i

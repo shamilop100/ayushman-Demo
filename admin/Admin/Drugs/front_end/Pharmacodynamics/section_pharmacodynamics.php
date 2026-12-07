@@ -140,7 +140,15 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
                 <table class="table table-bordered ">
                 <thead class="text-success" bgcolor="#e0ffe0">
 	                    <td width="10%" align="center"><b>SLNO</b></td>
-	                    <th width="70%"><b><?php echo $row_select_exp['main_heading']; ?></b></th>
+	                    <th width="30%"><b><?php echo $row_select_exp['main_heading']; ?></b></th>
+	                    <?php if($index_sort_value==1){ ?>
+	                    <th><b>Compound</b></th>
+	                    <th><b>Effect</b></th>
+	                    <?php } else { ?>
+	                    <th><b>Phytochemical</b></th>
+	                    <th><b>Mechanism</b></th>
+	                    <th><b>Severity</b></th>
+	                    <?php } ?>
 	                    <th width="10%"><b> Notes</b></th>
 	                    <th width="10%">Action</th>
 	                </thead>
@@ -153,9 +161,17 @@ while($row_select_exp = $result_select_exp->fetch_assoc())
 					   
                     <tr>
 	                    <td width="10%" align="center"><?php echo $n++ ?></td>
-	                    <td width="70%"><b>
+	                    <td width="30%"><b>
 	                            <font color="black"><?php echo $row_select_exp['sub_heading']; ?></font>
 	                        </b></td>
+	                    <?php if($index_sort_value==1){ ?>
+	                    <td><?php echo $row_select_exp['phytochemical']; ?></td>
+	                    <td><?php echo $row_select_exp['effect']; ?></td>
+	                    <?php } else { ?>
+	                    <td><?php echo $row_select_exp['phytochemical']; ?></td>
+	                    <td><?php echo $row_select_exp['mechanism']; ?></td>
+	                    <td><?php echo $row_select_exp['severity']; ?></td>
+	                    <?php } ?>
 	                    <td width="10%"><a onclick="open_notes_modal(<?php echo $row_select_exp['id']; ?>,'notes');"><i
 	                                class="fa fa-sticky-note-o" aria-hidden="true"
 	                                style='color:blue; cursor: pointer; font-size:15px;'></i>

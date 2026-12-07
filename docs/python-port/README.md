@@ -20,6 +20,14 @@ reads PHP's session files in `.php-sessions/` (`web/legacy/session.py`) until th
   notes pop-up must be a notes table (PHP put it into the SQL); queries PHP built by pasting request values use
   placeholders; the public Drug page leaves out any section, table or heading with no rows to show, and a blank
   Natural contents "Strength" line (decision record 0002, E14.7; `tests/web/test_drug_page_empty_tables.py`).
+- Site Therapeutic Action, Drug Interactions and Food Interaction are tables with their own columns (decision record
+  0002, E14.6): `drug___pharmacodynamics` gains `phytochemical`, `effect`, `mechanism`, `severity` (`ai_import.sql`,
+  `schema.sql`); the public page shows Site/Compound/Effect or Interacting drug (Food)/Phytochemical/Mechanism/Severity,
+  then Evidence (the note's link) and Notes; the Admin add and edit forms fill them and the Admin list shows them.
+  Changed in the PHP files too (`User/` and `Admin/` `Pharmacodynamics/section_pharmacodynamics.php`,
+  `modal_pharmacodynamics.php`, `ajax_for_editing_notes.php`, `backend_Pharmacodynamics.php`), so the comparison tests
+  still compare like with like; tests in `tests/web/test_drug_page_pharmacodynamics_tables.py` and
+  `test_drugs_save_parity.py::test_pharmacodynamics_table_columns`.
 
 ## The converter (from the Drug Admin pages on)
 

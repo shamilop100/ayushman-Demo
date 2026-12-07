@@ -437,3 +437,46 @@ def test_admin_page_token_works_for_deletes(copies, save_servers):
     response = fetch(save_servers.django, BACK_END + 'backend_legal_status.php?del_id=%d' % row['id'],
                      [('csrfmiddlewaretoken', token)], cookies={'csrftoken': cookie})
     assert response.status == 302
+
+
+# ---- decision record 0002, E14.6: the Pharmacodynamics table columns (ticket 04) ---------------------------------
+
+PD_COLUMNS = {'pd_phytochemical': 'Whole drug', 'pd_effect': 'Lowers serum transaminases',
+              'pd_mechanism': 'Inhibits platelet aggregation', 'pd_severity': 'Moderate'}
+
+
+def last_dynamics_row(copies):
+    with copies.cursor() as cur:
+        cur.execute('SELECT index_sort, sub_heading, phytochemical, effect, mechanism, severity FROM `%s`.'
+                    'drug___pharmacodynamics ORDER BY id DESC LIMIT 1' % PARITY_PY_DB)
+        return cur.fetchone()
+
+
+def test_pharmacodynamics_table_columns(copies, save_servers):
+    """Each table heading stores its own columns, the other headings none; Severity only as a fixed value."""
+    path = BACK_END + 'backend_Pharmacodynamics.php'
+    cases = [
+        ('6', PD_COLUMNS, {'phytochemical': 'Whole drug', 'effect': None, 'mechanism': 'Inhibits platelet aggregation',
+                           'severity': 'Moderate'}),
+        ('1', PD_COLUMNS, {'phytochemical': 'Whole drug', 'effect': 'Lowers serum transaminases', 'mechanism': None,
+                           'severity': None}),
+        ('7', dict(PD_COLUMNS, pd_severity='Avoid'), {'phytochemical': 'Whole drug', 'effect': None,
+                                                      'mechanism': 'Inhibits platelet aggregation', 'severity': None}),
+        ('11', PD_COLUMNS, {'phytochemical': None, 'effect': None, 'mechanism': None, 'severity': None}),
+    ]
+    for heading, columns, stored in cases:
+        form = dict(note_form(), main_heading=heading, Sub_heading_experimental_prm='Warfarin', btn_add_Pharmacodynamics='',
+                    **columns)
+        compare(copies, save_servers, path, form, files={})
+        row = last_dynamics_row(copies)
+        assert {k: row[k] for k in stored} == stored, (heading, row)
+    # an edit moves an admin row to a table heading and fills its columns
+    row = a_row_with_note(copies, 'drug___pharmacodynamics', 'PHARMACODYNAMICS')
+    form = dict(note_form(), main_heading='6', Sub_heading_experimental_prm='Warfarin', edit_Pharmacodynamics='',
+                edit_id=row['id'], notes_id=row['note_id'], old_note_image=row['photo'] or '',
+                new_note_image=row['photo'] or '', **PD_COLUMNS)
+    compare(copies, save_servers, path, form, files={})
+    with copies.cursor() as cur:
+        cur.execute('SELECT phytochemical, severity FROM `%s`.drug___pharmacodynamics WHERE id = %%s' % PARITY_PY_DB,
+                    (row['id'],))
+        assert cur.fetchone() == {'phytochemical': 'Whole drug', 'severity': 'Moderate'}

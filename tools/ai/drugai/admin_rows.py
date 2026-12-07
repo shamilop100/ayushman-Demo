@@ -254,6 +254,21 @@ def admin_fixes(doc, banned_words=()):
         if _CLASSICAL_SUFFIX.search(disease) or any(regex.search(r'(?<!\w)%s(?!\w)' % regex.escape(w), low) for w in words):
             fixes.append(('medical_uses[%d]' % i, 'D8', '"%s": column 3 takes the modern term only; a classical term goes '
                           'in the note as "Classical term: ..."' % disease))
+    # E14.6: an admin row at a table heading with empty columns still has that content in the note (or none); the
+    # admins fill them (the pipeline never splits a row). A Severity outside the fixed values is listed too.
+    from .export import SEVERITIES, table_columns
+    for i, row in enumerate(php.values(clean['pharmacodynamics'])):
+        own = table_columns('pharmacodynamics', row.get('index_sort'))
+        if not own:
+            continue
+        empty = [c for c in own if php.trim(php.strval(row.get(c))) == '']
+        if empty:
+            fixes.append(('pharmacodynamics[%d]' % i, 'E14.6', '"%s": fill the empty table columns (%s) in the Admin, '
+                          'from the note or a source' % (php.strval(row.get('sub_heading')), ', '.join(empty))))
+        severity = php.trim(php.strval(row.get('severity')))
+        if 'severity' in own and severity != '' and severity not in SEVERITIES:
+            fixes.append(('pharmacodynamics[%d].severity' % i, 'E14.6', 'Severity "%s": one of %s, the rest in the note'
+                          % (severity, ', '.join(SEVERITIES))))
     count = sum(1 for row in php.values(clean['natural_content']) if php.intval(row.get('type')) == 1)
     if count > 10:
         fixes.append(('natural_content', 'D5', '%d Major Phyto Chemicals: at most 10, ranked by main medicinal effect' % count))

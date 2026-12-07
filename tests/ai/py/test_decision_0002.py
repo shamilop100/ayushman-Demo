@@ -452,3 +452,105 @@ def test_e14_13_not_retrieved_is_never_a_row():
     d = doc()
     d['legal_status'][0]['legal_status'] = 'Not retrieved'
     assert wording.not_retrieved_problems(d, lists) == []
+
+
+# ---- E14.6 pharmacodynamics tables (ticket 04) ---------------------------------------------
+
+def pd_row(index_sort, sub_heading, note_html='', **columns):
+    """A pharmacodynamics row on one source, with its E14.6 columns."""
+    row = {'heading': '', 'sub_heading': sub_heading, 'index_sort': index_sort, 'evidence': 'evidence-based',
+           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/12345678/', 'label': 'Interaction study'}],
+           'notes': [note('', note_html)] if note_html else []}
+    row.update(columns)
+    return row
+
+
+def test_e14_6_pharmacodynamics_table_columns():
+    d = doc()
+    d['pharmacodynamics'] += [
+        pd_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
+        pd_row(6, 'Warfarin', '<p>Two case reports.</p>', phytochemical='Whole drug',
+               mechanism='Inhibits platelet aggregation', severity='Moderate'),
+        pd_row(7, 'Grapefruit juice', phytochemical='Whole drug', mechanism='Inhibits intestinal metabolism',
+               severity='Not stated'),
+    ]
+    assert research.pharmacodynamics_table_problems(d) == []
+    assert research.pharmacology_block_problems(d) == [], 'a table row names its phytochemical in its column, not the note'
+    d['pharmacodynamics'][2]['severity'] = 'Moderate to severe'           # not a fixed value
+    d['pharmacodynamics'][3]['phytochemical'] = ''                          # a table row names what it describes
+    d['pharmacodynamics'][4]['effect'] = 'Lowers absorption'                # Effect is a Site column only
+    d['pharmacodynamics'][0]['mechanism'] = 'Inhibits COX-2'                # Mechanism of Action stays heading + notes
+    assert sorted(paths(research.pharmacodynamics_table_problems(d))) == [
+        'pharmacodynamics[0].mechanism', 'pharmacodynamics[2].severity', 'pharmacodynamics[3].phytochemical',
+        'pharmacodynamics[4].effect']
+
+
+def test_e14_6_and_e14_12_gate_on_a_file_with_pharmacodynamics_tables(tmp_path):
+    d = doc()
+    d['pharmacodynamics'] += [
+        pd_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
+        pd_row(6, 'Warfarin', '<p>Two case reports; the international normalised ratio (INR) rose.</p>',
+               phytochemical='Whole drug', mechanism='Inhibits platelet aggregation', severity='Moderate'),
+    ]
+    library = api_library_fixture(tmp_path)
+    path = write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 0, out
+    d['pharmacodynamics'][-1]['severity'] = 'Avoid or monitor'
+    d['pharmacodynamics'][-1]['phytochemical'] = 'GZ'                         # E14.12: "glycyrrhizin", not "GZ"
+    d['pharmacodynamics'][-2]['effect'] = 'Lowers ALT and AST'
+    write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 1
+    errors = [line for line in out.splitlines() if line.startswith('ERROR')]
+    assert len(errors) == 3, out
+    assert 'pharmacodynamics[3].severity' in out and 'E14.6' in out, out
+    assert 'pharmacodynamics[3].phytochemical' in out and '"GZ"' in out, out
+    assert 'pharmacodynamics[2].effect' in out and '"ALT"' in out and 'E14.12' in out, out
+
+
+def test_e14_12_abbreviations_only_in_notes():
+    from drugai import wording
+    lists = wording.load()
+    d = doc()
+    d['pharmacodynamics'] += [pd_row(6, 'MAO inhibitors', '<p>Monoamine oxidase (MAO) inhibitors.</p>',
+                                     phytochemical='Whole drug', mechanism='Raises serotonin', severity='Not stated')]
+    assert paths(wording.abbreviation_problems(d, lists)) == ['pharmacodynamics[2].sub_heading'], 'cells only, not notes'
+    d['pharmacodynamics'][2]['sub_heading'] = 'Monoamine oxidase inhibitors'
+    d['pharmacodynamics'][2]['mechanism'] = 'Inhibits CYP3A4'
+    assert paths(wording.abbreviation_problems(d, lists)) == ['pharmacodynamics[2].mechanism']
+    # the owner may allow a term written in capitals
+    assert wording.abbreviation_problems(d, dict(lists, abbreviations_allowed=['CYP3A4'])) == []
+    # rows that are not tables keep their sub_heading as it is (heading + notes)
+    d['pharmacodynamics'][0]['sub_heading'] = 'COX-2'
+    assert paths(wording.abbreviation_problems(d, dict(lists, abbreviations_allowed=['CYP3A4']))) == []
+
+
+def test_e14_6_admin_table_rows_are_listed_never_split():
+    d = doc()
+    d['pharmacodynamics'] += [
+        pd_row(6, 'Warfarin', '<p>Whole drug: Mechanism: inhibits platelet aggregation; Severity: moderate</p>'),
+        pd_row(7, 'Grapefruit juice', '<p>Avoid.</p>', phytochemical='Whole drug', mechanism='Not known',
+               severity='Avoid'),
+        pd_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
+    ]
+    fixes = [(path, rule) for path, rule, _ in admin_rows.admin_fixes(d) if rule == 'E14.6']
+    assert fixes == [('pharmacodynamics[2]', 'E14.6'), ('pharmacodynamics[3].severity', 'E14.6')], \
+        'a row with its columns in the note, and a Severity that is not a fixed value'
+
+
+def test_e14_6_a_table_rows_phytochemical_is_core():
+    """The validator cannot blank a table row's phytochemical (the gate requires it): unsupported, the row goes (E5)."""
+    d = doc()
+    d['pharmacodynamics'] += [pd_row(6, 'Warfarin', phytochemical='Whole drug', mechanism='Inhibits platelet aggregation',
+                                     severity='Moderate')]
+    claim = [c for c in claims(d) if c['path'] == 'pharmacodynamics[2]'][0]
+    assert 'phytochemical' in claim['core'] and 'mechanism' not in claim['core']
+
+
+def test_e14_6_admin_rows_with_empty_columns_are_listed():
+    d = doc()
+    d['pharmacodynamics'] += [pd_row(6, 'Warfarin', '<p>Severity: moderate</p>', phytochemical='Whole drug',
+                                     mechanism='Inhibits platelet aggregation')]
+    assert [(p, r) for p, r, _ in admin_rows.admin_fixes(d) if r == 'E14.6'] == [('pharmacodynamics[2]', 'E14.6')], \
+        'a partly filled row: its empty Severity is listed'

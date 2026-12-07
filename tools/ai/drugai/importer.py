@@ -19,7 +19,7 @@ from .db import text_row
 from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
                      PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, RELIABILITY_EVIDENCE,
                      RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE, heading_taken, lab_index, row_heading,
-                     system_code)
+                     system_code, table_columns)
 from .importer_names import normalise_name, normalise_scientific
 
 PLACEHOLDER = '../images/No_Image.png'
@@ -280,9 +280,11 @@ def structured_sections():
         'pharmacokinetics': ('drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r, part_id: {
             'main_heading': fixed_heading(r['heading'], PHARMACOKINETICS_HEADINGS, r['index_sort']),
             'index_sort': r['index_sort']}, None),
-        'pharmacodynamics': ('drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r, part_id: {
+        # decision record 0002, E14.6: a table heading's row also fills its own columns (the others stay NULL)
+        'pharmacodynamics': ('drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r, part_id: dict({
             'main_heading': fixed_heading(r['heading'], PHARMACODYNAMICS_HEADINGS, r['index_sort']),
-            'index_sort': r['index_sort'], 'sub_heading': r['sub_heading']}, None),
+            'index_sort': r['index_sort'], 'sub_heading': r['sub_heading']},
+            **{c: php.strval(r.get(c)) for c in table_columns('pharmacodynamics', r['index_sort'])}), None),
         # the heading is fixed by the index, exactly as backend_Pharmacovigilance.php stores it
         'pharmacovigilance': ('drug___pharmacovigilance', 'PHARMACOVIGILANCE', lambda r, part_id: {
             'main_heading': PHARMACOVIGILANCE_HEADINGS[php.intval(r['index'])], 'index_sort': r['index'],

@@ -101,17 +101,29 @@ while($row_select_exp = $result_select_pharmacodynamics->fetch_assoc())
 
  <?php 
     
+    // Decision record 0002, E14.6: Site Therapeutic Action (1), Drug Interactions (6) and Food Interaction (7) are
+    // tables with their own columns: [header => column], the first one the row's sub_heading; Evidence (the note's
+    // link) and Notes follow. Same page as web/drugs/jinja2/drugs/sections/_index_sort_blocks.html.
+    function pharmacodynamics_table_columns($index_sort_value)
+    {
+        if($index_sort_value==1){
+            return array('Site'=>'sub_heading','Compound'=>'phytochemical','Effect'=>'effect');
+        }
+        $first = $index_sort_value==6 ? 'Interacting drug' : 'Food';
+        return array($first=>'sub_heading','Phytochemical'=>'phytochemical','Mechanism'=>'mechanism','Severity'=>'severity');
+    }
+
     function pharmacodynamics_table($data,$index_sort_value)
     {
         // this fuction is to render table for the index_sort value passed in $index_sort from the data in array $data
         // 1. loop through the data ; if the title match with
         $render_started=False;
         $n=1;
+        $columns=pharmacodynamics_table_columns($index_sort_value);
         foreach($data as $row_select_exp){
             // check if the row.index_sort = $index_sort
             if($row_select_exp['index_sort']==$index_sort_value)
             {
-				?> <?php
                 if(!$render_started){
                 // render table
                 ?>
@@ -121,9 +133,10 @@ while($row_select_exp = $result_select_pharmacodynamics->fetch_assoc())
      </b></h4>
  <table class="table table-bordered data_table_">
      <thead class="text-success" bgcolor="#e0ffe0">
-         <td width="10%" align="center"><b>SLNO</b></td>
-         <th width="70%"><b><?php echo $row_select_exp['main_heading']; ?></b></th>
-         <th width="10%"><b> Notes</b></th>
+         <td width="5%" align="center"><b>SLNO</b></td>
+<?php foreach($columns as $header=>$key){ ?>         <th><b><?php echo $header; ?></b></th>
+<?php } ?>         <th><b>Evidence</b></th>
+         <th width="5%"><b> Notes</b></th>
 
      </thead>
      <tbody>
@@ -134,12 +147,14 @@ while($row_select_exp = $result_select_pharmacodynamics->fetch_assoc())
                     ?>
 
          <tr>
-             <td width="10%" align="center"><?php echo $n++ ?></td>
-             <td width="70%"><b>
-                     <font color="black"><?php echo $row_select_exp['sub_heading']; ?></font>
+             <td width="5%" align="center"><?php echo $n++ ?></td>
+<?php $first=True; foreach($columns as $header=>$key){ if($first){ $first=False; ?>             <td><b>
+                     <font color="black"><?php echo $row_select_exp[$key]; ?></font>
                  </b></td>
+<?php } else { ?>             <td><?php echo $row_select_exp[$key]; ?></td>
+<?php } } ?>             <td><?php if($row_select_exp['link']!=''){ ?><a href="<?php echo $row_select_exp['link']; ?>" target="_blank"><?php echo $row_select_exp['link_word']!='' ? $row_select_exp['link_word'] : $row_select_exp['link']; ?></a><?php } else { echo $row_select_exp['link_word']; } ?></td>
 
-             <td width="10%">
+             <td width="5%">
                <?php if( $row_select_exp['NOTE_EXIST'] ==1 ){ ?>
              <a onclick="open_notes_modal(<?php echo $row_select_exp['id']; ?>,'notes');"><i
                          class="fa fa-sticky-note-o" aria-hidden="true"

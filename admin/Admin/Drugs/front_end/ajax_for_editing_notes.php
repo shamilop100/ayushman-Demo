@@ -382,6 +382,45 @@ $query_select_Experimental_Pharmacology->execute();
 
         </div>
     </div>
+<!-- decision record 0002, E14.6: the table columns of Site Therapeutic Action (1), Drug Interactions (6) and
+     Food Interaction (7); saved only for those headings. Evidence is the link of the note. -->
+<div class="well" style="background-color: #f9fcf9;">
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Compound / Phytochemical (Site, Drug and Food Interactions: "Whole drug" or the full name)</label>
+            <input type="text" name="pd_phytochemical" class="form-control" value="<?php echo $row_ep['phytochemical']; ?>">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Effect (Site Therapeutic Action)</label>
+            <input type="text" name="pd_effect" class="form-control" value="<?php echo $row_ep['effect']; ?>">
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Mechanism (Drug and Food Interactions)</label>
+            <input type="text" name="pd_mechanism" class="form-control" value="<?php echo $row_ep['mechanism']; ?>">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Severity (Drug and Food Interactions)</label>
+            <select class="form-control" name="pd_severity">
+                        <option value="<?php echo $row_ep['severity']; ?>"><?php echo $row_ep['severity']; ?></option>
+                        <option value="">Not set</option>
+                        <option value="Mild">Mild</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Severe">Severe</option>
+                        <option value="Not stated">Not stated</option>
+            </select>
+        </div>
+    </div>
+</div>
+</div>
     <?php include 'modal_edit_without_form.php';  ?>
     <?php
 echo generate_names_modal($row_ep['heading'],$row_ep['notes'],$row_ep['link'],$row_ep['link_word'],$row_ep['photo'],$row_ep['photo_tag'],$row_ep['ref_id'],$row_ep['id']);

@@ -76,6 +76,17 @@ def _index_sort_rows(found, index_sort):
     return shown
 
 
+# Decision record 0002, E14.6: the Pharmacodynamics headings shown as tables with their own columns: index_sort =>
+# [(header, row key)], the first one the row's sub_heading; Evidence (the note's link) and Notes follow.
+DYNAMICS_TABLE_COLUMNS = {
+    1: [('Site', 'sub_heading'), ('Compound', 'phytochemical'), ('Effect', 'effect')],
+    6: [('Interacting drug', 'sub_heading'), ('Phytochemical', 'phytochemical'), ('Mechanism', 'mechanism'),
+        ('Severity', 'severity')],
+    7: [('Food', 'sub_heading'), ('Phytochemical', 'phytochemical'), ('Mechanism', 'mechanism'),
+        ('Severity', 'severity')],
+}
+
+
 def _index_sort_all(found, index_sort):
     """``pharmacodynamics_discription`` / ``pharmacovigilance_discription``: every row with this ``index_sort``."""
     return [row for row in found if php_eq(row['index_sort'], index_sort)]
@@ -145,17 +156,17 @@ def drug_page(request):
         context['n_medical_tables'] = count(context['medical_classical']) + count(context['medical_pharmacological'])
         context['n_medical_uses'] = context['n_medical_tables'] + count(context['medical_notes'])
 
-    # Pharmacodynamics: 1, 6 and 7 are tables, the others descriptions
+    # Pharmacodynamics: 1, 6 and 7 are tables with their own columns (E14.6), the others descriptions
     if context['n_dynamics'] != 0:
         available = [row['index_sort'] for row in dynamics]
         blocks = []
         for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
             if not any(php_eq(value, index_sort) for value in available):
                 continue
-            if index_sort in (1, 6, 7):
-                blocks.append(('table', _index_sort_rows(dynamics, index_sort)))
+            if index_sort in DYNAMICS_TABLE_COLUMNS:
+                blocks.append(('table', _index_sort_rows(dynamics, index_sort), DYNAMICS_TABLE_COLUMNS[index_sort]))
             else:
-                blocks.append(('description', _index_sort_all(dynamics, index_sort)))
+                blocks.append(('description', _index_sort_all(dynamics, index_sort), None))
         context['dynamics_blocks'] = blocks
         context['n_dynamics'] = count(blocks)
 
@@ -168,9 +179,9 @@ def drug_page(request):
             if not any(php_eq(value, index_sort) for value in available):
                 continue
             if index_sort in (0, 3, 4, 5, 6):
-                blocks.append(('table', _index_sort_rows(vigilance, index_sort)))
+                blocks.append(('table', _index_sort_rows(vigilance, index_sort), None))
             else:
-                blocks.append(('description', _index_sort_all(vigilance, index_sort)))
+                blocks.append(('description', _index_sort_all(vigilance, index_sort), None))
         context['vigilance_blocks'] = blocks
         context['n_vigilance'] = count(blocks)
 

@@ -1,6 +1,45 @@
 {#- The *_table and *_discription functions of section_pharmacodynamics.php and section_pharmacovigilance.php.
-    blocks: [(kind, rows)] from drugs.views. A table always ends with </tbody></table>, as in PHP. #}
-{% for kind, rows in blocks %}{% if kind == 'table' %}{% for row_select_exp in rows %}{% if loop.first %}
+    blocks: [(kind, rows, columns)] from drugs.views. A table always ends with </tbody></table>, as in PHP.
+    columns (decision record 0002, E14.6): [(header, row key)] of a table with its own columns, the first one the
+    row's sub_heading; Evidence (the note's link) and Notes follow. None: the PHP table (the heading and Notes). #}
+{% for kind, rows, columns in blocks %}{% if kind == 'table' and columns %}{% for row_select_exp in rows %}{% if loop.first %}
+                    <hr style="  border: 1px solid gray;">
+ <h4><b>
+         <font color="green">{{ row_select_exp.main_heading }}</font>
+     </b></h4>
+ <table class="table table-bordered data_table_">
+     <thead class="text-success" bgcolor="#e0ffe0">
+         <td width="5%" align="center"><b>SLNO</b></td>
+{% for header, key in columns %}         <th><b>{{ header }}</b></th>
+{% endfor %}         <th><b>Evidence</b></th>
+         <th width="5%"><b> Notes</b></th>
+
+     </thead>
+     <tbody>
+{% endif %}
+         <tr>
+             <td width="5%" align="center">{{ loop.index }}</td>
+{% for header, key in columns %}{% if loop.first %}             <td><b>
+                     <font color="black">{{ row_select_exp.get(key) or '' }}</font>
+                 </b></td>
+{% else %}             <td>{{ row_select_exp.get(key) or '' }}</td>
+{% endif %}{% endfor %}             <td>{% if ne(row_select_exp.link, "") and row_select_exp.link is not none %}<a href="{{ row_select_exp.link }}" target="_blank">{{ row_select_exp.link_word or row_select_exp.link }}</a>{% else %}{{ row_select_exp.link_word or '' }}{% endif %}</td>
+
+             <td width="5%">
+               {% if eq(row_select_exp.NOTE_EXIST, 1) %}
+             <a onclick="open_notes_modal({{ row_select_exp.id }},'notes');"><i
+                         class="fa fa-sticky-note-o" aria-hidden="true"
+                         style='color:blue; cursor: pointer; font-size:15px;'></i>
+                 </a>
+                    {% endif %}
+             </td>
+
+         </tr>
+{% endfor %}
+     </tbody>
+
+ </table>
+{% elif kind == 'table' %}{% for row_select_exp in rows %}{% if loop.first %}
                     <hr style="  border: 1px solid gray;">
  <h4><b>
          <font color="green">{{ row_select_exp.main_heading }}</font>

@@ -233,6 +233,28 @@ def ck():
     return Checks()
 
 
+@pytest.fixture
+def manjista_placeholder(ctx):
+    """One demo placeholder row on the demo Manjista (Drug 1), as seed.sql has it ("Demo disease B"), so a Manjista file
+    is 'filled' (decision record 0002, E1) whether the database is fresh from setup.ps1 or its Manjista was already
+    researched (batch 1346 replaced the seed's placeholders on 2026-12-03). The tests compare tables with the database
+    as it is with this row. Request it before `cleanup`: cleanup undoes the test's batches first (the row comes back),
+    then the row is removed here."""
+    part = ctx.rows('SELECT part_used_id FROM drug___medical_uses WHERE single_drug_id = 1 ORDER BY id LIMIT 1')
+    row_id = ctx.execute(
+        'INSERT INTO drug___medical_uses (single_drug_id, medical_use_Type, type, diseases, disease_condition, part_used_id,'
+        ' ROA, dosage_form, dosage, referene) VALUES (1, 0, 1, %s, %s, %s, %s, %s, %s, %s)',
+        ['Demo disease B', 'Demo condition two', part[0]['part_used_id'] if part else 0, 'Oral', 'Decoction',
+         '30 ml (demo)', 'Demo reference 2'])
+    start = ctx.start
+    ctx.start = ctx.snapshot()
+    try:
+        yield row_id
+    finally:
+        ctx.start = start
+        ctx.execute('DELETE FROM drug___medical_uses WHERE id = %s', [row_id])
+
+
 # ---- dry run: reports, writes nothing ------------------------------------------------------
 
 def test_dry_run(ctx, cleanup, ck):
@@ -318,7 +340,7 @@ def test_import_one_and_undo(ctx, cleanup, ck):
 
 # ---- a failure mid-Drug rolls back only that Drug ------------------------------------------
 
-def test_failure_mid_drug(ctx, cleanup, ck):
+def test_failure_mid_drug(ctx, manjista_placeholder, cleanup, ck):
     bad = manjista_as('Testbad', 'Testia brokenii')
     bad['names']['6'].append({'value': 'x' * 600, 'sources': [{'url': 'https://powo.science.kew.org/n', 'label': 'POWO'}]})   # > VARCHAR(500): fails after the Drug row
     d = cleanup.fixture_dir({
@@ -345,7 +367,7 @@ def test_failure_mid_drug(ctx, cleanup, ck):
 
 # ---- identity: exact match, same batch, synonym and common-name matches --------------------
 
-def test_identity(ctx, cleanup, ck):
+def test_identity(ctx, manjista_placeholder, cleanup, ck):
     dup_a = manjista_as('Testdup', 'Testia duplicatii')
     dup_a['drug']['synonyms'] = ['Testia aliasii']
     dup_b = manjista_as('Testdup two', 'Testia duplicatii L.')
@@ -672,7 +694,7 @@ def test_orphan_name(ctx, cleanup, ck):
 
 # ---- fill mode: a full Manjista file onto the demo's Manjista: only its demo placeholders go ----
 
-def test_fill_complete_manjista(ctx, cleanup, ck):
+def test_fill_complete_manjista(ctx, manjista_placeholder, cleanup, ck):
     """Decision record 0002: the demo Manjista's placeholders ("Demo disease B", "Placeholder mechanism of action
     (demo).", an example.invalid link ...) are removed (E1); every row of the file is a duplicate of an admin row, so
     nothing is added (E2); undo puts the placeholders back exactly."""
@@ -1170,8 +1192,7 @@ def test_pharmacovigilance_table_columns(ctx, cleanup, ck):
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
-    # 170 checks ported from PHP, plus 1 for ticket 20 (the labelled Reference column), plus 19 for decision record
-    # 0002, E1 (7 Dec): stored as the Admin stores it, plus 4 for E14.6 (pharmacodynamics tables), plus 6 for E14.2
-    # (the Natural contents general note), plus 6 for E14.5 (company values and their Admin fixes), plus 5 for E14.6
-    # (pharmacovigilance tables)
-    assert TOTAL['checks'] == 221, 'expected 221 checks; this run made %d' % TOTAL['checks']
+    # 170 checks ported from PHP plus those added since (ticket 20, decision record 0002 E1, E11, E14). Counted
+    # 2026-12-12 with every test running to its end: 223 (the earlier 221 was counted while
+    # test_fill_complete_manjista stopped before its 5 checks). A change here means a check was added or skipped.
+    assert TOTAL['checks'] == 223, 'expected 223 checks; this run made %d' % TOTAL['checks']

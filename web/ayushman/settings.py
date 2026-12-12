@@ -4,9 +4,10 @@ Reads ``demo/.env`` like the PHP site (``admin/env.php``) and the pipeline (``to
 run unless ``DB_NAME`` is exactly ``ayushman_demo``.
 
 Django never creates or changes tables: there are no migrations of our own, and the apps' contrib tables are not used
-(sessions are files in ``demo/.sessions``, not a table).
+(sessions are files, not a table).
 """
 import os
+import tempfile
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -55,12 +56,15 @@ SITE_MEDIA_DIR = WEB_DIR / 'media'
 SITE_STATIC_DIR = WEB_DIR / 'static'
 SITE_FILE_DIRS = [SITE_MEDIA_DIR, SITE_STATIC_DIR]
 
-# The login (web/accounts): Django's file sessions, no database table. A login ends after 8 hours without a request.
-SESSION_ENGINE = 'django.contrib.sessions.backends.file'
-SESSION_FILE_PATH = os.environ.get('AYUSHMAN_SESSION_DIR', str(DEMO_DIR / '.sessions'))
+# The login (web/accounts): Django's file sessions (no database table), retried when Windows locks a file
+# (legacy/session_store.py). The files are outside OneDrive, which locks files while it syncs them. A session is
+# written only when it changes, not on every request for a style or script; a login lasts 8 hours from then.
+SESSION_ENGINE = 'legacy.session_store'
+SESSION_FILE_PATH = os.environ.get('AYUSHMAN_SESSION_DIR') or os.path.join(
+    os.environ.get('LOCALAPPDATA') or tempfile.gettempdir(), 'ayushman-demo', 'sessions')
 os.makedirs(SESSION_FILE_PATH, exist_ok=True)
 SESSION_COOKIE_AGE = 8 * 60 * 60
-SESSION_SAVE_EVERY_REQUEST = True
+SESSION_SAVE_EVERY_REQUEST = False
 SESSION_COOKIE_HTTPONLY = True
 
 INSTALLED_APPS = [

@@ -1,6 +1,8 @@
 """Convert a PHP page of the AYUSHMAN site into a Jinja template that does the same (the Python port, decision Q9).
 
-    python tools/port/php2jinja.py admin/Admin/Drugs/front_end/add_drug.php [more.php ...]
+    set AYUSHMAN_PHP_ROOT=..\php-final     (a copy of the PHP site from the php-final git tag, see
+                                          docs/python-port/porting-an-area.md)
+    python tools/port/php2jinja.py ..\php-final\admin\Admin\Diseases\front_end [more files or folders ...]
 
 writes web/phpsite/jinja2/php/<path from admin/> for each file. The template runs with web/legacy/runtime.py:
 
@@ -19,7 +21,8 @@ import re
 import sys
 
 DEMO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ADMIN = os.path.join(DEMO, 'admin')
+# the PHP site's admin/ folder: PHP is no longer in the demo, so it comes from a copy of the php-final tag
+ADMIN = os.path.join(os.environ.get('AYUSHMAN_PHP_ROOT') or os.path.join(os.path.dirname(DEMO), 'php-final'), 'admin')
 OUT = os.path.join(DEMO, 'web', 'phpsite', 'jinja2', 'php')
 
 JINJA_KEYWORDS = {'and', 'or', 'not', 'in', 'is', 'if', 'else', 'for', 'true', 'false', 'none', 'True', 'False',

@@ -1,9 +1,8 @@
 """pytest setup for tests/web: web/ (the Django project), tools/ai (the demo database connection) and this folder on
 sys.path.
 
-The comparison tests start the PHP and Django sites and read the demo database; they need MySQL running (setup.ps1).
-Set AYUSHMAN_PARITY_ALL_DRUGS=1 to compare every Drug in the database, not only the three shown on the site: the test
-un-hides all Drugs while it runs and restores the hidden flags afterwards.
+The comparison tests (parity.py) start a PHP copy and Django and read the demo database; they need MySQL running
+(setup.ps1) and a PHP copy (AYUSHMAN_PHP_ROOT, see parity.py), and are skipped without one.
 """
 import os
 import sys

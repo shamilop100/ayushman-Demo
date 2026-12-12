@@ -41,19 +41,16 @@ Add-Type -Namespace Ayushman -Name Power -MemberDefinition @'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 function Get-Status($url) {
-    # status code and Location of one request, without following redirects (0 = no answer yet)
-    try {
-        $request = [Net.HttpWebRequest]::Create($url)
-        $request.AllowAutoRedirect = $false
-        $request.Timeout = 15000
-        $response = $request.GetResponse()
-    } catch [Net.WebException] {
-        $response = $_.Exception.Response
-        if (-not $response) { return @(0, '') }
-    }
-    $result = @([int]$response.StatusCode, [string]$response.Headers['Location'])
-    $response.Close()
-    return $result
+    # status code and Location of one request, without following redirects (0 = no answer yet).
+    # The host is looked up through Cloudflare's DNS (1.1.1.1): some internet providers' DNS
+    # never answers for new trycloudflare.com names, which made a working link look dead.
+    $name = ([Uri]$url).Host
+    $curlArgs = @('-s', '-o', 'NUL', '-m', '15', '-w', '%{http_code} %{redirect_url}')
+    $ip = Resolve-DnsName $name -Server 1.1.1.1 -Type A -DnsOnly -ErrorAction SilentlyContinue |
+        Where-Object IPAddress | Select-Object -First 1 -ExpandProperty IPAddress
+    if ($ip) { $curlArgs += @('--resolve', "${name}:443:$ip") }
+    $out = (& curl.exe @curlArgs $url) -split ' ', 2
+    return @([int]$out[0], [string]$out[1])
 }
 
 $site = $null; $tunnel = $null

@@ -11,7 +11,7 @@ from django.http import Http404
 from django.views.decorators.csrf import csrf_exempt
 
 from legacy import post_deletes, static_files
-from legacy.proxy import to_php
+from legacy.fallback import not_found
 from legacy.runtime import render_php, template_exists, template_name
 from legacy.session import ADMIN_ROLE_ID, session_check
 
@@ -83,7 +83,9 @@ def php_page(request, path):
     if script is None:
         if re.match(static_files.PATTERN, path):
             return static_files.asset(request, path)   # a photo, style or script in a ported folder
-        return to_php(request)
+        if not path.endswith('/') and find_script(path + '/') is not None:
+            return add_slash(request, path)   # a folder without its slash
+        return not_found()
     if script.lower().startswith('admin/'):
         denied = session_check(request, (ADMIN_ROLE_ID,), '/Admin/login.php')
         if denied is not None:
@@ -98,10 +100,9 @@ def php_page(request, path):
 
 
 def add_slash(request, path, *rest):
-    """``/Admin/Drugs`` -> 301 ``/Admin/Drugs/`` (when that folder exists), keeping the query, like Apache."""
-    from django.conf import settings
+    """``/Admin/Drugs`` -> 301 ``/Admin/Drugs/`` (when that folder has a page), keeping the query, like Apache."""
     from django.http import HttpResponsePermanentRedirect
-    if not (settings.PHP_DOCROOT / path).is_dir():
-        return to_php(request)
+    if find_script(path + '/') is None:
+        return not_found()
     query = request.META.get('QUERY_STRING', '')
     return HttpResponsePermanentRedirect(request.path + '/' + ('?' + query if query else ''))

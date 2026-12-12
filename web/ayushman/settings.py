@@ -47,9 +47,6 @@ CSRF_TRUSTED_ORIGINS = ['https://' + REVIEW_HOST] if REVIEW_HOST else []
 
 # What PHP's constant-values.php calls $ROOT_URI (it ends with "/" and pages add "/assets/...", as in PHP).
 ROOT_URI = ENV.get('APP_URL', 'http://localhost:8081/')
-# The PHP site behind Django (start.ps1), for the areas not ported yet.
-PHP_UPSTREAM = os.environ.get('AYUSHMAN_PHP_UPSTREAM', '127.0.0.1:8082')
-PHP_DOCROOT = DEMO_DIR / 'admin'
 # The site's files, at the same addresses as in PHP (legacy/static_files.py): uploaded photos
 # (web/media/Admin/Drugs/images/..., not in git) are looked up first, then styles, scripts, fonts and icons (web/static).
 SITE_MEDIA_DIR = WEB_DIR / 'media'

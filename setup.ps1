@@ -198,13 +198,10 @@ ANTHROPIC_API_KEY=$anthropic
     Write-Host "Admin site: ${AppUrl}Admin/"
     Write-Host "Status    : ${AppUrl}demo-status"
     Write-Host ''
-    Write-Host 'Demo logins (shown ONCE, not saved anywhere - re-run setup.ps1 to get new ones):' -ForegroundColor Yellow
+    Write-Host 'Demo logins (shown ONCE, not saved anywhere - to change one: .venv\Scripts\python web\manage.py set_password demo_admin):' -ForegroundColor Yellow
     Write-Host "  admin      demo_admin       $adminPlain"
     Write-Host "  subscriber demo_subscriber  $subPlain"
     Write-Host ''
-    if (-not (Get-Command php -ErrorAction SilentlyContinue) -and -not (Test-Path (Join-Path $here 'tools\php\php.exe'))) {
-        Write-Host 'PHP is not installed yet (portable PHP 7.4 goes in demo\tools\php).' -ForegroundColor Yellow
-    }
 }
 finally {
     Remove-Item Env:\MYSQL_PWD -ErrorAction SilentlyContinue

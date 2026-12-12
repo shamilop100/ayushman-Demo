@@ -1,6 +1,5 @@
 """Django's copy of ``admin/demo_guard.php``: every response says ``noindex``, and every full HTML page Django
-renders gets the robots meta tag and the red "DEMO - not production" banner. Responses passed through from PHP
-already have them (PHP's own guard ran)."""
+renders gets the robots meta tag and the red "DEMO - not production" banner."""
 import re
 
 META = '<meta name="robots" content="noindex,nofollow">'
@@ -34,7 +33,7 @@ class DemoGuardMiddleware:
     def __call__(self, request):
         response = self.get_response(request)
         response['X-Robots-Tag'] = 'noindex, nofollow'
-        if getattr(response, 'from_php', False) or getattr(response, 'streaming', False):
+        if getattr(response, 'streaming', False):
             return response
         if 'text/html' not in response.get('Content-Type', ''):
             return response

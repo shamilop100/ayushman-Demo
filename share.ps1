@@ -30,8 +30,8 @@ if (-not $Quick -and (-not $reviewHost -or -not (Test-Path $config))) {
 }
 $cloudflared = (Get-Command cloudflared -ErrorAction SilentlyContinue).Source
 if (-not $cloudflared) { $cloudflared = 'C:\Program Files (x86)\cloudflared\cloudflared.exe' }
-if (Get-NetTCPConnection -LocalPort 8081, 8082 -State Listen -ErrorAction SilentlyContinue) {
-    Write-Host 'The site is already running (port 8081/8082). Stop it first (Ctrl+C in its window), then run share.ps1.' -ForegroundColor Red
+if (Get-NetTCPConnection -LocalPort 8081 -State Listen -ErrorAction SilentlyContinue) {
+    Write-Host 'The site is already running (port 8081). Stop it first (Ctrl+C in its window), then run share.ps1.' -ForegroundColor Red
     exit 2
 }
 
@@ -56,7 +56,6 @@ function Get-Status($url) {
 $site = $null; $tunnel = $null
 try {
     [void][Ayushman.Power]::SetThreadExecutionState(0x80000001)   # ES_CONTINUOUS | ES_SYSTEM_REQUIRED: no sleep
-    $env:AYUSHMAN_SHARING = '1'
     if ($Quick) {
         # the quick tunnel first: its random address must be known before the site starts (pages print it)
         $tunnel = Start-Process $cloudflared -ArgumentList @('tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:8081') `
@@ -124,10 +123,10 @@ try {
     Write-Host $_.Exception.Message -ForegroundColor Red
 } finally {
     if ($tunnel -and -not $tunnel.HasExited) { Stop-Process -Id $tunnel.Id -Force -ErrorAction SilentlyContinue }
-    Get-NetTCPConnection -LocalPort 8081, 8082 -State Listen -ErrorAction SilentlyContinue |
+    Get-NetTCPConnection -LocalPort 8081 -State Listen -ErrorAction SilentlyContinue |
         ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }
     if ($site -and -not $site.HasExited) { Stop-Process -Id $site.Id -Force -ErrorAction SilentlyContinue }
-    Remove-Item Env:\AYUSHMAN_SHARING, Env:\AYUSHMAN_REVIEW_HOST -ErrorAction SilentlyContinue
+    Remove-Item Env:\AYUSHMAN_REVIEW_HOST -ErrorAction SilentlyContinue
     [void][Ayushman.Power]::SetThreadExecutionState(0x80000000)
     Write-Host 'Sharing stopped: the link no longer works.' -ForegroundColor Yellow
 }

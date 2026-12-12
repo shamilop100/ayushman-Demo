@@ -1,7 +1,7 @@
 """Step 4 of removing PHP: the site's files and the Drug photos are served from web/static and web/media, at the
 addresses they had in PHP, without reading admin/.
 
-Runs inside Django (no servers). PHP_DOCROOT points at an empty folder, so nothing can come from admin/.
+Runs inside Django (no servers). Django has no setting for admin/ any more, so nothing can come from there.
 """
 import io
 
@@ -20,8 +20,8 @@ from login import USER_AGENT, log_in  # noqa: E402
 
 
 @pytest.fixture
-def client(tmp_path):
-    with override_settings(ALLOWED_HOSTS=['localhost'], PHP_DOCROOT=tmp_path / 'no-admin'):
+def client():
+    with override_settings(ALLOWED_HOSTS=['localhost']):
         c = Client(HTTP_USER_AGENT=USER_AGENT)
         yield c
 

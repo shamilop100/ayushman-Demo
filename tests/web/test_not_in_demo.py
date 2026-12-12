@@ -41,3 +41,20 @@ def test_their_files_are_not_pages(client):
 
 def test_the_drug_area_is_not_caught(client):
     assert 'not in the demo' not in client.get('/user/drugs/front_end/index.php', HTTP_HOST='localhost').content.decode()
+
+
+@pytest.mark.parametrize('path, location', [
+    ('/user/drugs', '/user/drugs/'), ('/user/drugs/Search', '/user/drugs/Search/'),
+    ('/User/Drugs/front_end?x=1', '/User/Drugs/front_end/?x=1'), ('/Admin/Drugs', '/Admin/Drugs/'),
+    ('/Admin/Drugs/front_end', '/Admin/Drugs/front_end/'),
+])
+def test_a_folder_without_its_slash_is_redirected(client, path, location):
+    response = client.get(path, HTTP_HOST='localhost')
+    assert response.status_code == 301 and response['Location'] == location, path
+
+
+@pytest.mark.parametrize('path', ['/nothing-here', '/user/nothing.php', '/Admin/ajax_for_admin.php',
+                                  '/Admin/Drugs/front_end/no_such_page.php', '/Admin/Drugs/front_end/General_drugs'])
+def test_anything_else_is_not_found(client, path):
+    response = client.get(path, HTTP_HOST='localhost')
+    assert response.status_code == 404 and response.content == b'Not found', path

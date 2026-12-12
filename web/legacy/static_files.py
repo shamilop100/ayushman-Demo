@@ -17,8 +17,6 @@ from pathlib import Path
 from django.conf import settings
 from django.http import FileResponse, HttpResponseNotFound, HttpResponsePermanentRedirect
 
-from .proxy import to_php
-
 # extension -> Content-Type (not taken from Windows' registry, which can be wrong, e.g. .js as text/plain)
 TYPES = {
     'css': 'text/css', 'js': 'application/javascript', 'map': 'application/json', 'json': 'application/json',
@@ -57,7 +55,7 @@ def find(path):
 
 def asset(request, path):
     if request.method not in ('GET', 'HEAD'):
-        return to_php(request)
+        return HttpResponseNotFound('Not found', content_type='text/plain; charset=UTF-8')
     raw_path = request.META.get('PATH_INFO') or request.path   # Django's request.path drops a leading '/'
     query = request.META.get('QUERY_STRING', '')
     if '//' in raw_path and not UNSAFE.search(_decoded(raw_path)):

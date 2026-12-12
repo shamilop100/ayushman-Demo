@@ -4,7 +4,7 @@ Reads ``demo/.env`` like the PHP site (``admin/env.php``) and the pipeline (``to
 run unless ``DB_NAME`` is exactly ``ayushman_demo``.
 
 Django never creates or changes tables: there are no migrations of our own, and the apps' contrib tables are not used
-(sessions are PHP's until the login pages are ported).
+(sessions are files in ``demo/.sessions``, not a table).
 """
 import os
 from pathlib import Path
@@ -46,14 +46,22 @@ CSRF_TRUSTED_ORIGINS = ['https://' + REVIEW_HOST] if REVIEW_HOST else []
 
 # What PHP's constant-values.php calls $ROOT_URI (it ends with "/" and pages add "/assets/...", as in PHP).
 ROOT_URI = ENV.get('APP_URL', 'http://localhost:8081/')
-# The PHP site behind Django (start.ps1) and where it keeps its session files.
+# The PHP site behind Django (start.ps1), for the areas not ported yet.
 PHP_UPSTREAM = os.environ.get('AYUSHMAN_PHP_UPSTREAM', '127.0.0.1:8082')
-PHP_SESSION_DIR = os.environ.get('AYUSHMAN_PHP_SESSION_DIR', str(DEMO_DIR / '.php-sessions'))
 # The PHP docroot: uploaded images are looked up here (modal_notes_view.php).
 PHP_DOCROOT = DEMO_DIR / 'admin'
 
+# The login (web/accounts): Django's file sessions, no database table. A login ends after 8 hours without a request.
+SESSION_ENGINE = 'django.contrib.sessions.backends.file'
+SESSION_FILE_PATH = os.environ.get('AYUSHMAN_SESSION_DIR', str(DEMO_DIR / '.sessions'))
+os.makedirs(SESSION_FILE_PATH, exist_ok=True)
+SESSION_COOKIE_AGE = 8 * 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_HTTPONLY = True
+
 INSTALLED_APPS = [
     'legacy',
+    'accounts',
     'drugs',
     'phpsite',
     'review',
@@ -61,6 +69,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'legacy.site_address.SiteAddressMiddleware',   # tunnel visitors: own address, no Admin (hosting Q7)
     'django.middleware.csrf.CsrfViewMiddleware',   # deletes need a token (Q18); PHP-style forms are exempt

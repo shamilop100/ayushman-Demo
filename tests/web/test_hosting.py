@@ -8,18 +8,17 @@ django.setup()
 
 from django.test import Client, override_settings  # noqa: E402
 
-from parity import USER_AGENT, SESSION_ID, php_session_file  # noqa: E402
+from login import USER_AGENT, log_in  # noqa: E402
 
 REVIEW = 'review.example.test'
 HOSTS = ['localhost', '127.0.0.1', REVIEW]
 
 
 @pytest.fixture
-def client(tmp_path):
-    php_session_file(tmp_path, roles=(2,))   # a subscriber, as the partner will be
-    with override_settings(REVIEW_HOST=REVIEW, ALLOWED_HOSTS=HOSTS, PHP_SESSION_DIR=str(tmp_path)):
+def client():
+    with override_settings(REVIEW_HOST=REVIEW, ALLOWED_HOSTS=HOSTS):
         c = Client(HTTP_USER_AGENT=USER_AGENT)
-        c.cookies['PHPSESSID'] = SESSION_ID
+        log_in(c, roles=(2,))   # a subscriber, as the partner will be
         yield c
 
 

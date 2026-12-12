@@ -16,6 +16,9 @@ for p in (os.path.join(DEMO, 'web'), os.path.join(DEMO, 'tools', 'ai'), HERE):
     if p not in sys.path:
         sys.path.insert(0, p)
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ayushman.settings')
+# test logins go to a throwaway folder, not the site's .sessions/
+import tempfile  # noqa: E402
+os.environ.setdefault('AYUSHMAN_SESSION_DIR', tempfile.mkdtemp(prefix='ayushman-test-sessions-'))
 
 
 @pytest.fixture(scope='session')

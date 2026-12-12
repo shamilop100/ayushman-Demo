@@ -18,7 +18,7 @@ from legacy.session import ADMIN_ROLE_ID, session_check
 # folders (from admin/) whose .php files are served by Django: the real folder name, matched in any letter case
 PORTED = ['Admin/Drugs/front_end']
 # single converted files outside those folders
-PORTED_FILES = ['Admin/index.php']
+PORTED_FILES = ['Admin/index.php', 'User/index.php']
 # addresses that are only a redirect in PHP: path -> script
 REDIRECTS = {'admin/drugs/index.php': 'Admin/Drugs/index.php', 'admin/drugs/': 'Admin/Drugs/index.php'}
 

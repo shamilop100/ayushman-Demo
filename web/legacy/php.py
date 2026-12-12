@@ -184,6 +184,30 @@ def php_unserialize_session(data):
     return values
 
 
+def php_serialize(value):
+    """PHP's ``serialize()`` of one value (lists become PHP arrays keyed 0, 1, ...)."""
+    if value is None:
+        return b'N;'
+    if isinstance(value, bool):
+        return b'b:%d;' % int(value)
+    if isinstance(value, int):
+        return b'i:%d;' % value
+    if isinstance(value, float):
+        return ('d:%s;' % repr(value)).encode()
+    if isinstance(value, dict):
+        body = b''.join(php_serialize(k) + php_serialize(v) for k, v in value.items())
+        return b'a:%d:{%s}' % (len(value), body)
+    if isinstance(value, (list, tuple)):
+        return php_serialize(dict(enumerate(value)))
+    text = php_str(value).encode('utf-8')
+    return b's:%d:"%s";' % (len(text), text)
+
+
+def php_serialize_session(values):
+    """Session variables in PHP's session format (``session.serialize_handler = php``)."""
+    return b''.join(name.encode('utf-8') + b'|' + php_serialize(value) for name, value in values.items())
+
+
 def php_array_values(value):
     """A PHP array (a dict after unserializing) as a list of its values."""
     if isinstance(value, dict):

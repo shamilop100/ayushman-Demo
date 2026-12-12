@@ -19,6 +19,13 @@ def rows(query, params=()):
         return [dict(zip(names, row)) for row in cursor.fetchall()]
 
 
+def execute(query, params=()):
+    """A statement without rows (UPDATE, INSERT...): the number of rows it changed."""
+    with connection.cursor() as cursor:
+        cursor.execute(_sql(query), list(params))
+        return cursor.rowcount
+
+
 def one(query, params=()):
     """The first row, or None (``mysqli_fetch_array`` of an empty result)."""
     found = rows(query, params)

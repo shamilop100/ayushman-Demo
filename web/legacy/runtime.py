@@ -7,7 +7,7 @@ converted file. This module supplies those calls and renders a converted page th
 - ``query(sql, params)`` runs one PHP query (``?`` placeholders, rows as dicts; ``first`` = ``mysqli_fetch_array``);
 - ``eq``/``ne``/``same``/``lt``/``cat``/``add``... are PHP 7's operators;
 - ``session_validation(roles)`` stops the page with a redirect to the login page (PHP sent the redirect and went on);
-- ``session_set`` writes ``$_SESSION`` back to the PHP session file (the PHP save handlers still read it);
+- ``session_set`` changes ``$_SESSION``, which is stored when the page ends (``legacy.session``);
 - ``header('Location: ...')`` and ``exit`` work as in PHP: the page so far is sent, with the header.
 
 The page is rendered with ``Template.generate`` so that ``exit`` keeps everything printed before it.
@@ -16,7 +16,6 @@ import decimal
 import itertools
 import posixpath
 import re
-import time
 
 from django.conf import settings
 from django.http import HttpResponse, HttpResponseRedirect
@@ -24,7 +23,8 @@ from jinja2.utils import Namespace
 
 from . import db
 from .php import _number, _to_number, php_bool, php_eq, php_intval, php_str
-from .session import ADMIN_ROLE_ID, STAFF_ROLE_ID, SUBSCRIBER_ROLE_ID, _session_file, php_session, session_check
+from .session import (ADMIN_ROLE_ID, STAFF_ROLE_ID, SUBSCRIBER_ROLE_ID, php_session, session_check,  # noqa: F401
+                      write_php_session)
 
 
 class PhpExit(Exception):
@@ -369,38 +369,6 @@ def request_globals(request):
     merged = dict(get)
     merged.update(post)
     return {'_GET': get, '_POST': post, '_REQUEST': merged, '_SERVER': {'REQUEST_METHOD': request.method}}
-
-
-def _php_serialize(value):
-    if value is None:
-        return b'N;'
-    if isinstance(value, bool):
-        return b'b:%d;' % int(value)
-    if isinstance(value, int):
-        return b'i:%d;' % value
-    if isinstance(value, float):
-        return ('d:%s;' % repr(value)).encode()
-    if isinstance(value, dict):
-        body = b''.join(_php_serialize(k) + _php_serialize(v) for k, v in value.items())
-        return b'a:%d:{%s}' % (len(value), body)
-    if isinstance(value, (list, tuple)):
-        return _php_serialize(dict(enumerate(value)))
-    text = php_str(value).encode('utf-8')
-    return b's:%d:"%s";' % (len(text), text)
-
-
-def write_php_session(request, values):
-    """Write the session back in PHP's format, so the PHP pages see what this page set."""
-    path = _session_file(request)
-    if path is None:
-        return
-    data = b''.join(name.encode('utf-8') + b'|' + _php_serialize(value) for name, value in values.items())
-    for attempt in range(5):
-        try:
-            path.write_bytes(data)
-            return
-        except PermissionError:
-            time.sleep(0.05 * (attempt + 1))
 
 
 class Runtime:

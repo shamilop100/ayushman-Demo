@@ -1,67 +1,48 @@
-"""The PHP login, read from Django while both run side by side.
+"""The login session, kept by Django (the PHP login pages are ported: ``web/accounts``).
 
-Until the login pages are ported (the last area), users log in on the PHP pages. PHP keeps the login in a session
-file (``<PHP_SESSION_DIR>/sess_<PHPSESSID>``). Django reads that file and applies the same check as PHP's
-``session_validation()`` in ``admin/session_manager.php``:
+The pages still read and write ``$_SESSION`` with PHP's names and types (``login_id``, ``uer_id``, ``USER_ROLES``,
+``CLIENT_IP``, ``USER_AGENT``, ``drug_id``...). Django's session (file sessions in ``.sessions/``, no database
+table) keeps them as one value, ``php``: the variables in PHP's session format, so ints stay ints and PHP arrays
+stay PHP arrays (``legacy.php.php_serialize_session``).
+
+``session_check`` applies the check of PHP's ``session_validation()`` (``admin/session_manager.php``):
 
 1. ``USER_ROLES`` must contain one of the page's roles (1 = ADMIN, 2 = SUBSCRIBER);
-2. ``CLIENT_IP`` and ``USER_AGENT`` must match this request (Django's proxy sends PHP the real client address in
-   ``X-Forwarded-For`` and drops client-supplied forwarding headers, so ``CLIENT_IP`` cannot be faked).
+2. ``CLIENT_IP`` and ``USER_AGENT`` must match this request.
 
-On a role, IP or browser mismatch PHP destroys the session; so does this. Unlike PHP, a failed check always stops the
+On a role, IP or browser mismatch PHP destroyed the session; so does this. Unlike PHP, a failed check always stops the
 page (decision Q18): the view returns the redirect instead of rendering.
 """
-import re
-import time
-from pathlib import Path
-
-from django.conf import settings
 from django.http import HttpResponseRedirect
 
-from .php import php_array_values, php_unserialize_session
+from .php import php_array_values, php_serialize_session, php_unserialize_session
 
 ADMIN_ROLE_ID = 1
 SUBSCRIBER_ROLE_ID = 2
 STAFF_ROLE_ID = 3
 
-SESSION_ID = re.compile(r'^[A-Za-z0-9,-]{1,128}$')
-
-
-def _session_file(request):
-    session_id = request.COOKIES.get('PHPSESSID', '')
-    if not SESSION_ID.match(session_id):
-        return None
-    return Path(settings.PHP_SESSION_DIR) / ('sess_' + session_id)
+KEY = 'php'
 
 
 def php_session(request):
-    """The PHP session variables of this request, or None when there is no readable session."""
-    path = _session_file(request)
-    if path is None:
-        return None
-    for attempt in range(5):  # PHP locks the file while a PHP request uses it
-        try:
-            data = path.read_bytes()
-            break
-        except FileNotFoundError:
-            return None
-        except PermissionError:
-            time.sleep(0.05 * (attempt + 1))
-    else:
+    """The ``$_SESSION`` variables of this request, or None when there is no session."""
+    data = request.session.get(KEY)
+    if not data:
         return None
     try:
-        return php_unserialize_session(data)
+        return php_unserialize_session(data.encode('utf-8'))
     except (ValueError, IndexError):
         return None
 
 
-def _destroy(request):
-    path = _session_file(request)
-    if path is not None:
-        try:
-            path.unlink()
-        except OSError:
-            pass
+def write_php_session(request, values):
+    """Store ``$_SESSION`` (a dict of PHP values) for the next requests."""
+    request.session[KEY] = php_serialize_session(values).decode('utf-8')
+
+
+def destroy_session(request):
+    """PHP's ``session_destroy()``: the variables go, and the old session id stops working."""
+    request.session.flush()
 
 
 def client_ip(request):
@@ -69,21 +50,21 @@ def client_ip(request):
 
 
 def session_check(request, permitted_roles, login_url):
-    """None when the PHP session allows this page; otherwise the redirect to the login page."""
+    """None when the session allows this page; otherwise the redirect to the login page."""
     session = php_session(request)
     if session is None or 'USER_ROLES' not in session:
         return HttpResponseRedirect(login_url)
     roles = {str(role) for role in php_array_values(session['USER_ROLES'])}
     if not roles & {str(role) for role in permitted_roles}:
-        _destroy(request)
+        destroy_session(request)
         return HttpResponseRedirect(login_url)
     if 'CLIENT_IP' not in session:
-        _destroy(request)
+        destroy_session(request)
         return HttpResponseRedirect(login_url)
     same_ip = session.get('CLIENT_IP') == client_ip(request)
     same_agent = session.get('USER_AGENT') == request.META.get('HTTP_USER_AGENT')
     if not (same_ip and same_agent):
-        _destroy(request)
+        destroy_session(request)
         return HttpResponseRedirect(login_url)
     return None
 

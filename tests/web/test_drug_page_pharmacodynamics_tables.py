@@ -15,18 +15,17 @@ from django.db import connection, transaction  # noqa: E402
 from django.test import Client, override_settings  # noqa: E402
 
 from legacy import db  # noqa: E402
-from parity import SESSION_ID, USER_AGENT, php_session_file  # noqa: E402
+from login import USER_AGENT, log_in  # noqa: E402
 
 NO_IMAGE = '../images/No_Image.png'
 NAME = 'E14.6 test Drug'
 
 
 @pytest.fixture
-def client(tmp_path):
-    php_session_file(tmp_path, roles=(2,))
-    with override_settings(ALLOWED_HOSTS=['localhost'], PHP_SESSION_DIR=str(tmp_path)):
+def client():
+    with override_settings(ALLOWED_HOSTS=['localhost']):
         c = Client(HTTP_USER_AGENT=USER_AGENT)
-        c.cookies['PHPSESSID'] = SESSION_ID
+        log_in(c, roles=(2,))   # a subscriber, as the partner will be
         yield c
 
 

@@ -8,6 +8,6 @@ import re
 from django.urls import re_path
 
 
-def php_path(path, view, name=None):
+def php_path(path, view, kwargs=None, name=None):
     pattern = r'(?i)^' + re.escape(path.lstrip('/')) + r'$'
-    return re_path(pattern, view, name=name)
+    return re_path(pattern, view, kwargs, name=name)

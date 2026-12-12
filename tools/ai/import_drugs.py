@@ -12,7 +12,7 @@
                                                                     its code; one batch, undone with --undo
 
 Demo only (refuses any database but ayushman_demo), parameterised queries only.
-Needs the migration ai_import.sql (setup.ps1, or .venv\\Scripts\\python tools\\ai\\migrate.py).
+Needs the migration db\\ai_import.sql (setup.ps1, or .venv\\Scripts\\python tools\\ai\\migrate.py).
 Exit code 0 = done, 1 = error or at least one Drug failed / was invalid.
 """
 import os

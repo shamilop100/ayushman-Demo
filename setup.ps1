@@ -6,7 +6,7 @@
   - Creates database `ayushman_demo` and user `ayushman_demo` (random password),
     granting that user rights on ayushman_demo.* ONLY, and verifies that before
     any schema/seed SQL is run.
-  - Loads schema.sql and seed.sql (streamed, no SOURCE paths) in ONE mysql session,
+  - Loads db\schema.sql and db\seed.sql (streamed, no SOURCE paths) in ONE mysql session,
     with freshly generated random passwords for the demo admin and subscriber users
     (shown once, on screen).
   - Writes demo\.env (DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_URL, ANTHROPIC_API_KEY).
@@ -43,12 +43,13 @@ if ($DbHost -notin @('127.0.0.1', 'localhost', '::1')) {
 }
 
 $here       = Split-Path -Parent $MyInvocation.MyCommand.Path
-$schemaFile = Join-Path $here 'schema.sql'
-$seedFile   = Join-Path $here 'seed.sql'
-$ncCatFile  = Join-Path $here 'natural_content_categories.sql'
-$muNotesFile = Join-Path $here 'medical_uses_notes.sql'
-$aiImportFile = Join-Path $here 'ai_import.sql'
-$hiddenFile = Join-Path $here 'demo_hidden_drugs.sql'
+$db = Join-Path $here 'db'
+$schemaFile = Join-Path $db 'schema.sql'
+$seedFile   = Join-Path $db 'seed.sql'
+$ncCatFile  = Join-Path $db 'natural_content_categories.sql'
+$muNotesFile = Join-Path $db 'medical_uses_notes.sql'
+$aiImportFile = Join-Path $db 'ai_import.sql'
+$hiddenFile = Join-Path $db 'demo_hidden_drugs.sql'
 $envFile    = Join-Path $here '.env'
 foreach ($f in @($schemaFile, $seedFile, $ncCatFile, $muNotesFile, $aiImportFile, $hiddenFile)) {
     if (-not (Test-Path $f)) { Fail "Missing $f" }

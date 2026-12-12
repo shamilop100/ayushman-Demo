@@ -1,4 +1,4 @@
-"""Apply ai_import.sql to the existing demo database (no reset, no root password: runs as the demo user).
+"""Apply db/ai_import.sql to the existing demo database (no reset, no root password: runs as the demo user).
 Idempotent. ticket 18: ported from PHP; setup.ps1 runs the same file when it (re)creates the demo database.
 
   .venv\\Scripts\\python tools\\ai\\migrate.py
@@ -20,7 +20,7 @@ def main():
     except db.EnvError as e:
         cli.err('migrate: %s\n' % e)
         return 1
-    path = DEMO_DIR + '/ai_import.sql'
+    path = DEMO_DIR + '/db/ai_import.sql'
     try:
         with open(path, 'rb') as f:
             sql = f.read().decode('utf-8')

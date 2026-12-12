@@ -1,14 +1,26 @@
 # Python port of the AYUSHMAN site
 
-The PHP site (`admin/`) is being rewritten in Python (Django, `web/`), one area at a time. The decisions are in the
-project owner's grilling session of 2026-11-30 (Q1-Q24); the difference report against the client's snapshot is
-`mrk-10.1-diff.md`.
+The PHP site is being rewritten in Python (Django, `web/`), one area at a time. The decisions are in the project
+owner's grilling sessions of 2026-11-30 (Q1-Q24) and 2026-12-12 (removing PHP from the demo, Q1-Q23); the difference
+report against the client's snapshot is `mrk-10.1-diff.md`.
 
 ## How it runs
 
-`start.ps1` starts Django on http://localhost:8081 and PHP behind it on 127.0.0.1:8082. Django serves the ported
-pages and passes every other address to PHP (`web/legacy/proxy.py`). Users still log in on the PHP login page; Django
-reads PHP's session files in `.php-sessions/` (`web/legacy/session.py`) until the login pages are ported.
+The demo is Python only. `start.ps1` starts Django on http://localhost:8081; there is no PHP behind it. The Drugs
+area, the login pages (`web/accounts`), the user and Admin home pages and `/demo-status` are ported. The other areas
+(Diseases, Formulas, Supplements, Modalities, Dictionary, Settings) answer "not in the demo yet"
+(`web/legacy/not_in_demo.py`); an address no route takes is a folder without its slash (301) or 404
+(`web/legacy/fallback.py`).
+
+The PHP site left the demo on 2026-12-12. It is kept in the git tag `php-final` (pushed to GitHub), the portable
+PHP 7.4 is in `ayushman project\php74\`, and the client's original site in `ayushman project\admin\`. To port
+another area, see [porting-an-area.md](porting-an-area.md).
+
+Logins are Django sessions (file sessions in `%LOCALAPPDATA%\ayushman-demo\sessions`, outside OneDrive, written
+only when they change, retried when Windows locks a file: `web/legacy/session_store.py`). They hold `$_SESSION` in
+PHP's format (`web/legacy/session.py`), so the converted pages read `login_id`, `USER_ROLES`, `drug_id`... as before.
+Passwords are checked on the server; PHP's sha256 hashes are upgraded to PBKDF2 at login (`web/accounts/passwords.py`).
+A demo user's password is set with `.venv\Scripts\python web\manage.py set_password demo_admin`.
 
 ## Rules of the port
 
@@ -49,12 +61,13 @@ reads PHP's session files in `.php-sessions/` (`web/legacy/session.py`) until th
 ## The converter (from the Drug Admin pages on)
 
 The Admin and the remaining areas are about 90,000 lines, so they are converted mechanically:
-`tools/port/php2jinja.py <files or folders>` turns each PHP file into a Jinja template under
+`tools/port/php2jinja.py <files or folders>` (read from the PHP copy in `AYUSHMAN_PHP_ROOT`, default `..\php-final`)
+turns each PHP file into a Jinja template under
 `web/phpsite/jinja2/php/<same path>`, and `web/phpsite/views.py` serves it at the PHP address (folders listed in
 `PORTED`). The templates run with `web/legacy/runtime.py`: PHP's variables, operators, queries (`query()`, every
-pasted value a placeholder), `include`, `exit`, redirects and `$_SESSION` (written back to PHP's session file, which
-the PHP save handlers still read). Converted templates are not edited by hand: fix the converter or the runtime and
-convert again. A few files are hand-written instead (first line says so): the database connection, constants,
+pasted value a placeholder), `include`, `exit`, redirects and `$_SESSION`. Since PHP left the demo the converted
+Drug templates are the source and are edited by hand; templates of a newly converted area are not edited by hand
+until that area's comparison passes (fix the converter or the runtime and convert again). A few files are hand-written instead (first line says so): the database connection, constants,
 session manager, the notes pop-up, and save handlers that a page includes only for their functions
 (`--functions-only` converts just those functions).
 
@@ -63,18 +76,17 @@ that declares functions ends the page when included twice (PHP's "Cannot redecla
 
 ## Files, the Admin home page and small Admin addresses
 
-- Styles, scripts, fonts and images are sent by Django from `admin/` (`web/legacy/static_files.py`), answering as
-  PHP's router did (redirect for `//`, 404 for blocked or missing files). A production web server should send them
-  directly.
+- Styles, scripts, fonts and images are in `web/static/` and the uploaded Drug photos in `web/media/` (not in git),
+  each at its PHP path, so the addresses are unchanged (`/assets/css/x.css` is `web/static/assets/css/x.css`).
+  `web/legacy/static_files.py` sends them as PHP's router did (redirect for `//`, 404 for blocked or missing files);
+  the Drug save handlers write photos to `web/media/Admin/Drugs/images/<section>/`. A production web server should
+  send them directly.
 - `Admin/index.php` (the Admin home page) is converted like the Drug Admin pages (`PORTED_FILES`).
 - `Admin/set_session_ajax.php` (remembers which item an edit page is open on) is Python
   (`web/phpsite/admin_views.py`) and needs an admin login (PHP checked none).
 - Files that PHP only includes (the public Drug page's 15 section files, two helper files of the Drug save
   handlers) answer 404 when opened on their own; PHP printed a broken fragment.
 - `/Admin/Drugs` without its slash is redirected to `/Admin/Drugs/` by Django, as by PHP's router.
-
-What still goes to PHP from the Drug pages: the login and logout pages, the user home page (`User/index.php`) and
-the links to the other areas.
 
 ## Save handlers (from the Drug Admin on)
 
@@ -100,27 +112,26 @@ image; the pharmacology and Parts Used add forms refuse a non-image photo after 
 
 ## Proof: comparison tests
 
-`tests/web/test_*_parity.py` start PHP and Django side by side on free ports, log both in with a prepared PHP
-session, and require the same page from both (ignoring whitespace, comments, attribute order and PHP's own notices).
+While PHP was in the demo, every ported Drug page, pop-up and save handler was compared with PHP (27 of 27 Drugs,
+451 pop-ups, 48 save cases identical). Those tests were retired on 2026-12-12, because PHP's Drug pages no longer
+change with Django's; they are in the `php-final` tag (`tests/web/test_drugs_*parity.py`) as examples.
 
-The save handlers are compared on two copies of the demo database (`test_drugs_save_parity.py`): PHP writes to
-`ayushman_demo_parity_php`, Django to `ayushman_demo_parity_py`, both refilled from `ayushman_demo` before every case;
-the rows of every written table, the audit log, the session, new photos and deleted photos must match. The copies
-are created once with the MySQL root password (`tools/port/setup_parity_dbs.ps1`, run in your own PowerShell window);
-`admin/env.php` and `web/ayushman/settings.py` accept only those two names in place of `ayushman_demo`. Uploads go to
-the real `admin/Admin/Drugs/images` folders and are removed after each case. Never send PHP a case that deletes an
-existing photo: PHP's delete is real.
+The harness is kept for the next areas: `tests/web/parity.py` starts a PHP copy (`AYUSHMAN_PHP_ROOT`) and Django side
+by side on free ports, both logged in, and compares pages ignoring whitespace, comments, attribute order and PHP's own
+notices. `SaveServers` compares save handlers on two copies of the demo database: PHP writes to
+`ayushman_demo_parity_php`, Django to `ayushman_demo_parity_py` (created once with the MySQL root password by
+`tools/port/setup_parity_dbs.ps1`, run in your own PowerShell window). Without a PHP copy these tests are skipped.
 
-    .venv\Scripts\python.exe -m pytest tests/web
-    $env:AYUSHMAN_PARITY_ALL_DRUGS = '1'; .venv\Scripts\python.exe -m pytest tests/web   # every Drug, not only the 3 shown
+    .venv\Scripts\python.exe -m pytest
 
 ## Status
 
 | Area | Public pages | Admin pages |
 |---|---|---|
 | Drugs | done: list, Drug page (15 sections), search menu and 18 search pages, notes pop-up; 27 of 27 Drugs identical | done: list, edit page of all 27 Drugs, 451 edit/notes pop-ups (11 kinds); all 16 save handlers (back_end/), 48 comparison cases; deletes as POST + CSRF; Admin home page, files and set_session_ajax in Python |
-| Diseases, Formulas, Supplements, Modalities, Dictionary | to do (their tables are not in the demo database) | to do |
-| Settings and logins | to do | to do |
+| Logins, home pages, /demo-status | done (2026-12-12) | done (2026-12-12) |
+| Diseases, Formulas, Supplements, Modalities, Dictionary | to do, from the `php-final` tag (their tables are not in the demo database) | to do |
+| Settings | to do (until then: `manage.py set_password`) | to do |
 
 Kept on purpose, because the pages must stay identical for now (each a later fix):
 - The Dosage Forms table shows the Drug name under "Part Used".

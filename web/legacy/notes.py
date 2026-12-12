@@ -9,13 +9,13 @@ stays identical for every real request; an unknown table returns the empty modal
 import re
 from urllib.parse import quote
 
-from django.conf import settings
 from django.db import DatabaseError
 from django.shortcuts import render
 from django.views.decorators.csrf import csrf_exempt
 
 from . import db
 from .php import php_intval
+from .static_files import find
 
 # The tables the pages ask for, and the Admin/<folder> their uploaded photos are in ("dictionary" falls into PHP's
 # else branch, Diseases).
@@ -30,7 +30,7 @@ def notes_popup_img_src(fold, photo):
     base = current_root_uri().rstrip('/') + '/Admin/'
     placeholder = base + 'Drugs/images/No_Image.png'
     rel = LEADING_DOTS.sub('', ('' if photo is None else str(photo)).strip()).lstrip('/')
-    if rel == '' or '..' in rel or '\0' in rel or not (settings.PHP_DOCROOT / 'Admin' / fold / rel).is_file():
+    if rel == '' or '..' in rel or '\0' in rel or find('/Admin/%s/%s' % (fold, rel)) is None:
         return placeholder
     return base + fold + '/' + '/'.join(quote(part, safe='') for part in rel.split('/'))
 

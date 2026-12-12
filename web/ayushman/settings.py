@@ -48,8 +48,12 @@ CSRF_TRUSTED_ORIGINS = ['https://' + REVIEW_HOST] if REVIEW_HOST else []
 ROOT_URI = ENV.get('APP_URL', 'http://localhost:8081/')
 # The PHP site behind Django (start.ps1), for the areas not ported yet.
 PHP_UPSTREAM = os.environ.get('AYUSHMAN_PHP_UPSTREAM', '127.0.0.1:8082')
-# The PHP docroot: uploaded images are looked up here (modal_notes_view.php).
 PHP_DOCROOT = DEMO_DIR / 'admin'
+# The site's files, at the same addresses as in PHP (legacy/static_files.py): uploaded photos
+# (web/media/Admin/Drugs/images/..., not in git) are looked up first, then styles, scripts, fonts and icons (web/static).
+SITE_MEDIA_DIR = WEB_DIR / 'media'
+SITE_STATIC_DIR = WEB_DIR / 'static'
+SITE_FILE_DIRS = [SITE_MEDIA_DIR, SITE_STATIC_DIR]
 
 # The login (web/accounts): Django's file sessions, no database table. A login ends after 8 hours without a request.
 SESSION_ENGINE = 'django.contrib.sessions.backends.file'

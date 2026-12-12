@@ -20,3 +20,7 @@ __pycache__/
 # decision record 0002, E8: the client's reference pages (owner-supplied PDFs), never in git
 ai_research/reference/
 .sessions/
+# uploaded Drug photos (web/media keeps only its folders)
+web/media/**
+!web/media/**/
+!web/media/**/.gitkeep

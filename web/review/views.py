@@ -11,7 +11,7 @@ import markdown
 from django.conf import settings
 from django.shortcuts import render
 
-DEMO = Path(settings.PHP_DOCROOT).parent
+DEMO = Path(settings.DEMO_DIR)
 DOCUMENTS = [
     ('comparison', 'Round 4 compared with the client''s pages', DEMO / 'ai_research/out/compare/reference-2026-12-03-round4.md'),
     ('decisions', 'Decision record 0002 (applied in round 4)', DEMO / 'ai_research/decisions/0002-reference-comparison.md'),

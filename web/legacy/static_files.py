@@ -1,9 +1,11 @@
-"""Styles, scripts, fonts and images of the site, served by Django from ``admin/`` (the PHP site's folder).
+"""Styles, scripts, fonts and images of the site, at the addresses they had in PHP.
 
-Until now these went through Django to PHP's built-in server. For an address ending in one of the ``TYPES`` below,
-Django now answers as PHP's router (``admin/router.php``) and server did: ``//`` in the path is a 301 to the path
-with single slashes; ``..``, backslash, ``:``, a trailing dot or space and dotfiles are 404 "Not found"; a missing
-file is 404; a real file inside ``admin/`` is sent. Addresses work in any letter case, as on Windows.
+The files are in ``web/media`` (uploaded photos, not in git) and ``web/static`` (everything else), each at its PHP
+path: ``/assets/css/x.css`` is ``web/static/assets/css/x.css``, ``/Admin/Drugs/images/General/1.png`` is
+``web/media/Admin/Drugs/images/General/1.png``. For an address ending in one of the ``TYPES`` below, Django answers as
+PHP's router (``admin/router.php``) and server did: ``//`` in the path is a 301 to the path with single slashes;
+``..``, backslash, ``:``, a trailing dot or space and dotfiles are 404 "Not found"; a missing file is 404; a real file
+is sent. Addresses work in any letter case, as on Windows.
 
 In production a web server should serve these files directly; this keeps the demo working with Django in front.
 """
@@ -22,7 +24,7 @@ TYPES = {
     'css': 'text/css', 'js': 'application/javascript', 'map': 'application/json', 'json': 'application/json',
     'svg': 'image/svg+xml', 'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'gif': 'image/gif',
     'webp': 'image/webp', 'ico': 'image/x-icon', 'bmp': 'image/bmp', 'woff': 'font/woff', 'woff2': 'font/woff2',
-    'ttf': 'font/ttf', 'otf': 'font/otf', 'eot': 'application/vnd.ms-fontobject',
+    'ttf': 'font/ttf', 'otf': 'font/otf', 'eot': 'application/vnd.ms-fontobject', 'txt': 'text/plain; charset=UTF-8',
 }
 PATTERN = r'(?i)^(?P<path>.+\.(%s))$' % '|'.join(TYPES)
 UNSAFE = re.compile(r'[\\:\0]|(^|/)\.\.(/|$)|[. ]+(/|$)|(^|/)\.')
@@ -38,18 +40,19 @@ def _decoded(path):
 
 
 def find(path):
-    """The file under ``admin/`` for a request path, or None."""
+    """The site file for a request path (``web/media`` first, then ``web/static``), or None."""
     path = _decoded(path)
     if UNSAFE.search(path) or '//' in path:
         return None
     extension = path.rpartition('.')[2].lower()
     if extension not in TYPES:
         return None
-    root = os.path.normcase(os.path.abspath(settings.PHP_DOCROOT))
-    target = os.path.normcase(os.path.abspath(os.path.join(root, path.lstrip('/'))))
-    if not target.startswith(root + os.sep) or not os.path.isfile(target):
-        return None
-    return Path(target)
+    for folder in settings.SITE_FILE_DIRS:
+        root = os.path.normcase(os.path.abspath(folder))
+        target = os.path.normcase(os.path.abspath(os.path.join(root, path.lstrip('/'))))
+        if target.startswith(root + os.sep) and os.path.isfile(target):
+            return Path(target)
+    return None
 
 
 def asset(request, path):

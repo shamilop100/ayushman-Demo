@@ -28,8 +28,10 @@ from legacy.phpfuncs import prepare_notes_with_link
 from legacy.runtime import write_php_session
 from legacy.session import ADMIN_ROLE_ID, php_session, session_check
 
-BACK_END = Path(settings.PHP_DOCROOT) / 'Admin' / 'Drugs' / 'back_end'   # PHP's working directory
-IMAGES = Path(settings.PHP_DOCROOT) / 'Admin' / 'Drugs' / 'images'
+# Photos are in web/media at their PHP addresses; rows store them relative to PHP's working directory
+# (Admin/Drugs/back_end/), e.g. ../images/General/1795...png.
+IMAGES = Path(settings.SITE_MEDIA_DIR) / 'Admin' / 'Drugs' / 'images'
+BACK_END = IMAGES.parent / 'back_end'   # only for resolving those paths; not a real folder
 NO_IMAGE = '../images/No_Image.png'
 IMAGE_EXTENSIONS = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'}
 

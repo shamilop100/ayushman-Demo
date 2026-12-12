@@ -153,10 +153,13 @@ try {
     Invoke-Mysql ((@("CREATE DATABASE IF NOT EXISTS ``$DbName`` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;") + $userStatements + 'FLUSH PRIVILEGES;') -join "`n") | Out-Null
 
     # 2) verify isolation BEFORE any schema/seed SQL runs as root:
-    #    for both host variants, every grant except USAGE must be on ayushman_demo.* only
+    #    for both host variants, every grant except USAGE must be on ayushman_demo.* or on one of the two test
+    #    copies tools\port\setup_parity_dbs.ps1 makes for the comparison tests (exact names; never production)
+    $allowedDbs = @($DbName, 'ayushman_demo_parity_php', 'ayushman_demo_parity_py')
     foreach ($h in @('localhost', '127.0.0.1')) {
         $offGrants = @(Invoke-Mysql "SHOW GRANTS FOR '$DbUser'@'$h';" -Scalar) |
-            Where-Object { $_ -notmatch '^GRANT USAGE ON \*\.\*' -and $_ -notmatch ('ON `' + [regex]::Escape($DbName) + '`\.\*') }
+            Where-Object { $grant = $_; $grant -notmatch '^GRANT USAGE ON \*\.\*' -and
+                -not ($allowedDbs | Where-Object { $grant -match ('ON `' + [regex]::Escape($_) + '`\.\*') }) }
         if ($offGrants) { throw "Isolation check failed for '$DbUser'@'$h': unexpected grants: $($offGrants -join '; ')" }
     }
 

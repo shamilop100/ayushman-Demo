@@ -96,14 +96,14 @@ class Recorder:
         self.replaced.append((table, php.intval(row['id']), 'updated', {c: row[c] for c in columns}))
 
     def insert(self, table, cols):
-        """INSERT one row (every value bound) and remember it. Returns the new id."""
+        """INSERT one row (every value bound) and remember it. Returns the new id (cols['id'] when it gives one)."""
         if table not in TABLES:
             raise ImportError_('importer may not write to %s' % table)
         names = '`' + '`, `'.join(cols.keys()) + '`'
         marks = ', '.join(['%s'] * len(cols))
         with self.con.cursor() as cur:
             cur.execute('INSERT INTO `%s` (%s) VALUES (%s)' % (table, names, marks), tuple(_bind(v) for v in cols.values()))
-            new_id = int(cur.lastrowid)
+            new_id = int(cols['id']) if cols.get('id') is not None else int(cur.lastrowid)
         self.inserted.append((table, new_id))
         return new_id
 
@@ -414,26 +414,24 @@ def write_structured(con, w, drug_id, doc, reliability, moved=None):
         w.insert('notes', note_columns(nt, 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'))
 
 
-def write_new_drug(con, w, doc, reliability, moved=None):
-    """Write one new Drug: core row, names, description, structured sections, audit log row. Returns the new id."""
+def write_new_drug(con, w, doc, reliability, moved=None, old_row=None):
+    """Write one new Drug: core row, names, description, structured sections, audit log row. Returns the new id.
+    old_row (--replace): the Drug row an earlier import made. The Drug is written again under its id, and every column
+    the file does not give (icon_Image, image_tag, demo_hidden: what an admin set) keeps its value."""
     drug = doc['drug']
-    drug_id = w.insert('drug___single_drug', {
-        'drug_Name': display_name(drug),
-        'icon_Image': PLACEHOLDER,
-        'origin': drug['origin'],
-        'family_Name': drug['family'],
-        'image_tag': '',
-        'strength': drug['strength'],
-        'ai_generated': 1,
-    })
+    cols = dict(old_row) if old_row else {'icon_Image': PLACEHOLDER, 'image_tag': ''}
+    cols.update({'drug_Name': display_name(drug), 'origin': drug['origin'], 'family_Name': drug['family'],
+                 'strength': drug['strength'], 'ai_generated': 1})
+    drug_id = w.insert('drug___single_drug', cols)
     for lang, name in names(doc):
         w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
     for nt in php.values(doc['description']):
         w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
     write_structured(con, w, drug_id, doc, reliability, moved)
     # audit: same shape as admin/Admin/function_logs.php writes, user ai-importer instead of a login
-    w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': 'AI import',
-                      'table_effected': 'drug___single_drug', 'id_of_table': drug_id})
+    w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES',
+                      'action': 'AI replace' if old_row else 'AI import', 'table_effected': 'drug___single_drug',
+                      'id_of_table': drug_id})
     return drug_id
 
 
@@ -717,14 +715,14 @@ def admin_fixes_for(con, drug_id):
     return ['%s [%s]: %s' % f for f in admin_rows.admin_fixes(export.assemble(raw), banned)]
 
 
-def write_fill(con, w, drug_id, doc, fill_names, reliability, moved=None):
+def write_fill(con, w, drug_id, doc, fill_names, reliability, moved=None, action='AI fill'):
     """Write a fill plan onto an existing Drug, with one audit log row."""
     for lang, name in fill_names:
         w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
     for nt in php.values(doc['description']):
         w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
     write_structured(con, w, drug_id, doc, reliability, moved)
-    w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': 'AI fill',
+    w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': action,
                       'table_effected': 'drug___single_drug', 'id_of_table': drug_id})
 
 
@@ -746,8 +744,35 @@ def _read_json(path):
         return None
 
 
-def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run):
-    """Import one Drug JSON file in its own transaction (a dry run always rolls back). index is updated."""
+def replace_target(con, drug_id):
+    """What --replace <drug_id> takes the place of: {'drug_id', 'batches': the batches whose import, fill or repair of
+    the Drug is not undone, newest first, 'old_row': None, or when one of them made the Drug itself, its
+    drug___single_drug row (write_new_drug writes it again under its id)}."""
+    entries = query(con, "SELECT batch_id, MAX(outcome = 'imported') AS made FROM ai_import_drug WHERE drug_id = %%s"
+                         ' AND undone_at IS NULL AND outcome IN (%s) GROUP BY batch_id ORDER BY batch_id DESC'
+                    % WRITTEN_OUTCOMES, [drug_id])
+    if not entries:
+        raise ImportError_('Drug %d has no AI import to replace: import its file without --replace' % drug_id)
+    rows = query(con, 'SELECT * FROM drug___single_drug WHERE id = %s', [drug_id])
+    made = any(php.intval(e['made']) for e in entries)
+    return {'drug_id': drug_id, 'batches': [php.intval(e['batch_id']) for e in entries],
+            'old_row': rows[0] if rows and made else None}
+
+
+def _names_other_drug(index, doc, drug_id):
+    """Whether an invalid file's scientific name, when it has one, is not a name of Drug drug_id."""
+    drug = doc.get('drug') if isinstance(doc, dict) else None
+    name = drug.get('scientific_name') if isinstance(drug, dict) else None
+    if not isinstance(name, str) or php.trim(name) == '':
+        return False   # cannot tell whose file it is: it is reported
+    key = normalise_scientific(name)
+    return index['scientific'].get(key, index['synonym'].get(key)) != drug_id
+
+
+def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run, replace=None):
+    """Import one Drug JSON file in its own transaction (a dry run always rolls back). index is updated.
+    replace (replace_target(), --replace): only the file of that Drug is imported (None for any other); in the same
+    transaction its earlier AI imports are undone first, and a Drug an import made is written again under its own id."""
     result = {'file': os.path.basename(path), 'scientific_name': '', 'display_name': '',
               'drug_id': None, 'outcome': 'invalid', 'message': '', 'placeholder': False,
               'replaced': [], 'maybe_rows': [], 'admin_fixes': [], 'admin_removed': [], 'no_source': []}
@@ -756,6 +781,8 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
         result['message'] = 'not readable JSON'
         return result
     errors = drug_schema.validate(doc, schema)
+    if errors and replace is not None and _names_other_drug(index, doc, replace['drug_id']):
+        return None   # --replace: an invalid file of another Drug (e.g. one in an older format) is left out too
     if errors:
         result['message'] = '; '.join(errors[:5]) + (' ...' if len(errors) > 5 else '')
         return result
@@ -775,6 +802,13 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
         result['message'] = '; '.join(['no scientific name'] + messages)
         return result
     ident, match_id, message = identity(index, doc)
+    old_row = None
+    if replace is not None:
+        if match_id is None or php.intval(match_id) != replace['drug_id']:
+            return None
+        result['drug_id'] = match_id
+        if ident == 'existing' and replace['old_row'] is not None:
+            ident, old_row = 'new', replace['old_row']   # the checks and the writing of a new Drug, under its old id
     if ident not in ('new', 'existing'):
         result['outcome'] = ident
         result['drug_id'] = match_id
@@ -801,12 +835,18 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
         existing = existing_drug(con, match_id)
         result['drug_id'] = match_id
         result['display_name'] = existing['name']  # an existing Drug keeps its name
-        result['admin_fixes'] = admin_fixes_for(con, match_id)  # decision record 0002, E3: reported, never changed
 
     w = Recorder(con)
     con.begin()
     try:
+        if replace is not None:
+            for b in replace['batches']:
+                undo_rows(con, b, match_id)   # refuses, as --undo does, when rows it did not add hang off them
+            messages.insert(0, 'replaces %s (undone for this Drug, which keeps id %d)'
+                            % (', '.join('batch %d' % b for b in replace['batches']), match_id))
         if ident == 'existing':
+            # decision record 0002, E3: reported, never changed (with --replace: the Drug without its earlier AI rows)
+            result['admin_fixes'] = admin_fixes_for(con, match_id)
             # decision record 0002: placeholders out first (E1), so what they held counts as empty for the plan (E2)
             result['replaced'] = remove_placeholders(con, w, match_id)
             # E11: the Admin check's removals next, so what they held counts as empty too (and an AI row on the same
@@ -839,13 +879,14 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
 
         if ident == 'new':
             moved = []
-            drug_id = write_new_drug(con, w, doc, reliability, moved)
+            drug_id = write_new_drug(con, w, doc, reliability, moved, old_row)
             result['outcome'] = 'imported'
-            result['placeholder'] = True
+            result['placeholder'] = old_row is None or existing_drug(con, drug_id)['placeholder']
         else:
             drug_id = match_id
             moved = []
-            write_fill(con, w, drug_id, doc, fill_names, reliability, moved)
+            write_fill(con, w, drug_id, doc, fill_names, reliability, moved,
+                       'AI fill' if replace is None else 'AI replace')
             result['outcome'] = 'filled'
             result['placeholder'] = existing['placeholder']
         w.track(batch_id, drug_id)
@@ -893,8 +934,10 @@ def restore_counters(con, saved):
             query(con, 'ALTER TABLE `%s` AUTO_INCREMENT = %d' % (table, php.intval(nxt)))
 
 
-def run(con, folder, dry_run):
-    """Import every Drug JSON file in folder as one batch: {'batch_id' (0 for a dry run), 'drugs': [results]}."""
+def run(con, folder, dry_run, replace=None):
+    """Import every Drug JSON file in folder as one batch: {'batch_id' (0 for a dry run), 'drugs': [results]}.
+    replace (a Drug id, --replace): only that Drug's file, taking the place of its earlier AI imports (import_file)."""
+    target = replace_target(con, replace) if replace is not None else None
     schema = drug_schema.load()
     batch_id = 0
     saved = counters(con) if dry_run else {}
@@ -908,7 +951,9 @@ def run(con, folder, dry_run):
     drugs = []
     try:
         for path in files(folder):
-            r = import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run)
+            r = import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run, target)
+            if r is None:
+                continue   # --replace: another Drug's file
             if not dry_run:
                 query(con, 'INSERT INTO ai_import_drug (batch_id, file, scientific_name, drug_id, outcome, message)'
                            ' VALUES (%s, %s, %s, %s, %s, %s)',
@@ -917,6 +962,10 @@ def run(con, folder, dry_run):
     finally:
         if dry_run:
             restore_counters(con, saved)
+    if target is not None and not drugs:
+        if batch_id:
+            query(con, 'DELETE FROM ai_import_batch WHERE id = %s', [batch_id])   # it holds nothing
+        raise ImportError_('no file in %s is Drug %d' % (folder, replace))
     return {'batch_id': batch_id, 'drugs': drugs}
 
 
@@ -1076,26 +1125,34 @@ def undo(con, batch_id, drug_id=None):
 
     con.begin()
     try:
-        foreign = foreign_rows(con, batch_id, drug_id)
-        if foreign:
-            raise ImportError_('not undoing %s: rows it did not add hang off what it would remove (an admin, another batch%s'
-                               ' added them). Remove or keep them deliberately first:\n  %s'
-                               % (what, '' if drug_id is None else ' or another Drug of this batch', '\n  '.join(foreign)))
-        deleted = 0
-        for r in rows_to_undo(con, batch_id, drug_id):
-            if r['table_name'] not in TABLES:
-                raise ImportError_('batch %d lists unexpected table %s' % (batch_id, r['table_name']))
-            with con.cursor() as cur:
-                deleted += cur.execute('DELETE FROM `%s` WHERE id = %%s' % r['table_name'], (r['row_id'],))
-        restore_replaced(con, batch_id, drug_id)
-        only = php.intval(drug_id)
-        query(con, 'UPDATE ai_import_drug SET undone_at = NOW() WHERE batch_id = %s AND undone_at IS NULL AND (%s = 0 OR drug_id = %s)',
-              [batch_id, only, only])
-        # the batch is undone once none of the Drugs it wrote is left
-        query(con, 'UPDATE ai_import_batch SET undone_at = NOW() WHERE id = %%s AND NOT EXISTS (SELECT 1 FROM ai_import_drug'
-                   ' WHERE batch_id = %%s AND outcome IN (%s) AND undone_at IS NULL)' % WRITTEN_OUTCOMES, [batch_id, batch_id])
+        deleted = undo_rows(con, batch_id, drug_id)
         con.commit()
         return deleted
     except Exception:
         con.rollback()
         raise
+
+
+def undo_rows(con, batch_id, drug_id=None):
+    """The work of undo(), inside the caller's transaction: refuses when rows the batch did not add hang off what it
+    would remove; deletes what it inserted, puts back what it replaced, marks it undone. Returns rows deleted."""
+    what = 'batch %d' % batch_id if drug_id is None else 'Drug %d of batch %d' % (drug_id, batch_id)
+    foreign = foreign_rows(con, batch_id, drug_id)
+    if foreign:
+        raise ImportError_('not undoing %s: rows it did not add hang off what it would remove (an admin, another batch%s'
+                           ' added them). Remove or keep them deliberately first:\n  %s'
+                           % (what, '' if drug_id is None else ' or another Drug of this batch', '\n  '.join(foreign)))
+    deleted = 0
+    for r in rows_to_undo(con, batch_id, drug_id):
+        if r['table_name'] not in TABLES:
+            raise ImportError_('batch %d lists unexpected table %s' % (batch_id, r['table_name']))
+        with con.cursor() as cur:
+            deleted += cur.execute('DELETE FROM `%s` WHERE id = %%s' % r['table_name'], (r['row_id'],))
+    restore_replaced(con, batch_id, drug_id)
+    only = php.intval(drug_id)
+    query(con, 'UPDATE ai_import_drug SET undone_at = NOW() WHERE batch_id = %s AND undone_at IS NULL AND (%s = 0 OR drug_id = %s)',
+          [batch_id, only, only])
+    # the batch is undone once none of the Drugs it wrote is left
+    query(con, 'UPDATE ai_import_batch SET undone_at = NOW() WHERE id = %%s AND NOT EXISTS (SELECT 1 FROM ai_import_drug'
+               ' WHERE batch_id = %%s AND outcome IN (%s) AND undone_at IS NULL)' % WRITTEN_OUTCOMES, [batch_id, batch_id])
+    return deleted

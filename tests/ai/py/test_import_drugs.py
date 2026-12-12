@@ -1189,10 +1189,129 @@ def test_pharmacovigilance_table_columns(ctx, cleanup, ck):
     ck.done()
 
 
+# ---- --replace <drug_id>: a rerun takes the place of the Drug's AI import and keeps its id -----
+
+def description_texts(drug_id):
+    return col(export_drug(drug_id)['description'], 'html')
+
+
+def test_replace_imported_drug(ctx, cleanup, ck):
+    old = manjista_as('Testreplace', 'Testia replaceii')
+    code, out, batch1 = cleanup.run([cleanup.fixture_dir({'testia-replaceii.json': old})])
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testreplace (Testia replaceii)'])[0]['id'])
+    ctx.execute('UPDATE drug___single_drug SET icon_Image = %s, image_tag = %s, demo_hidden = 1 WHERE id = %s',
+                ['../images/testreplace.png', 'Test tag', drug_id])   # an admin uploads the Drug's image and hides it
+
+    new = copy.deepcopy(old)
+    new['description'][0]['html'] = '<p>Rerun description.</p>'
+    other = manjista_as('Testother', 'Testia otherii')   # another Drug's file in the same folder is left out,
+    old_format = {'drug': {'scientific_name': 'Testia oldii'}}   # an invalid one too (the exit code stays 0)
+    folder = cleanup.fixture_dir({'testia-replaceii.json': new, 'testia-otherii.json': other, 'testia-oldii.json': old_format})
+
+    before = ctx.snapshot()
+    before_counters = ctx.counters()
+    code, out, _ = cleanup.run([folder, '--replace', drug_id, '--dry-run'])
+    ck.same('a dry-run replace exits 0', 0, code)
+    ck.check('it reports the Drug under its own id',
+             re.search(r'^imported \(1\)' + NL + r'  Testreplace \(Testia replaceii\) \[Drug %d\]' % drug_id, out, re.M) is not None, out)
+    ck.same('a dry-run replace changes nothing', [], changed_tables(before, ctx.snapshot()))
+    ck.same('and leaves every AUTO_INCREMENT counter as it was', before_counters, ctx.counters())
+
+    code, out, batch2 = cleanup.run([folder, '--replace', drug_id])
+    ck.same('replace exits 0', 0, code)
+    ck.check('the report says which import it replaced', 'replaces batch %d' % batch1 in out, out)
+    ck.same('the Drug keeps its id: one Drug of that name, the same id', [drug_id],
+            [int(r['id']) for r in ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testreplace (Testia replaceii)'])])
+    ck.same('the rerun content is on the Drug, the old content is gone', '<p>Rerun description.</p>', description_texts(drug_id)[0])
+    ck.same('the image the admin uploaded is kept, and the Drug stays hidden', ['../images/testreplace.png', 'Test tag', 1],
+            [v if k != 'demo_hidden' else int(v) for k, v in ctx.rows(
+                'SELECT icon_Image, image_tag, demo_hidden FROM drug___single_drug WHERE id = %s', [drug_id])[0].items()])
+    ck.same('the other file in the folder is not imported', [],
+            ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testother (Testia otherii)']))
+    ck.same('the new batch imported the Drug under its id; the old import is marked undone', [
+        [{'drug_id': drug_id, 'outcome': 'imported'}], True], [
+        [{'drug_id': int(r['drug_id']), 'outcome': r['outcome']} for r in ctx.rows('SELECT drug_id, outcome FROM ai_import_drug WHERE batch_id = %s', [batch2])],
+        ctx.rows('SELECT undone_at FROM ai_import_batch WHERE id = %s', [batch1])[0]['undone_at'] is not None])
+    ck.same('one audit log row, by ai-importer', ['AI replace'], col(ctx.rows(
+        "SELECT action FROM logs WHERE table_effected = 'drug___single_drug' AND id_of_table = %s", [drug_id]), 'action'))
+
+    code, out = import_cli(['--undo', batch2])
+    ck.same('undoing the replace exits 0', 0, code)
+    ck.same('undoing the replace removes the Drug, as undoing an import does', [],
+            ctx.rows('SELECT id FROM drug___single_drug WHERE id = %s', [drug_id]))
+    ck.same('import, replace and undo together restore every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def test_replace_filled_drug(ctx, cleanup, ck):
+    neem_before = export_drug(4)
+    code, out, batch1 = cleanup.run([cleanup.fixture_dir({'c-neem.json': neem_clinical_fill()})])
+    rerun = neem_clinical_fill()
+    rerun['clinical_pharmacology'][0]['notes'][0]['html'] = '<p>Rerun trial.</p>'
+    code, out, batch2 = cleanup.run([cleanup.fixture_dir({'c-neem.json': rerun}), '--replace', '4'])
+    ck.same('replacing a fill exits 0', 0, code)
+    ck.same('the new batch fills Neem again', ['filled'],
+            col(ctx.rows('SELECT outcome FROM ai_import_drug WHERE batch_id = %s', [batch2]), 'outcome'))
+    clinical = export_drug(4)['clinical_pharmacology']
+    ck.same('Neem has the rerun row only, not the old one beside it', [['<p>Rerun trial.</p>']],
+            [col(r['notes'], 'html') for r in clinical])
+    code, out = import_cli(['--undo', batch2])
+    ck.same('undoing the replace exits 0', 0, code)
+    ck.same('Neem is back as it was before either fill', neem_before, export_drug(4))
+    ck.same('fill, replace and undo together restore every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def test_replace_refusals(ctx, cleanup, ck):
+    doc = manjista_as('Testrefuse', 'Testia refuseii')
+    folder = cleanup.fixture_dir({'testia-refuseii.json': doc})
+    batches = int(ctx.rows('SELECT COUNT(*) AS n FROM ai_import_batch')[0]['n'])
+    code, out = import_cli([folder, '--replace', '4'])
+    ck.same('a Drug with no AI import cannot be replaced', 1, code)
+    ck.check('says so', 'no AI import' in out, out)
+    ck.same('--replace needs a folder', 1, import_cli(['--replace', '4'])[0])
+    ck.same('--replace and --undo do not combine', 1, import_cli([folder, '--replace', '4', '--undo', '1'])[0])
+
+    code, out, batch1 = cleanup.run([folder])
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testrefuse (Testia refuseii)'])[0]['id'])
+    code, out = import_cli([cleanup.fixture_dir({'testia-otherii.json': manjista_as('Testother', 'Testia otherii')}),
+                            '--replace', drug_id])
+    ck.same('a folder with no file for the Drug is refused', 1, code)
+    ck.check('says so', 'no file' in out, out)
+    ck.same('and leaves no batch behind', batches + 1, int(ctx.rows('SELECT COUNT(*) AS n FROM ai_import_batch')[0]['n']))
+
+    # an admin row on the AI Drug blocks the replace, as it blocks an undo
+    admin_name = cleanup.admin_row('drug___single_drug_names', ctx.execute(
+        'INSERT INTO drug___single_drug_names (drug_id, language, name) VALUES (%s, 3, %s)', [drug_id, 'Admin name']))
+    before = ctx.snapshot()
+    code, out, _ = cleanup.run([folder, '--replace', drug_id])
+    ck.same('replace refuses while an admin row hangs off the Drug', 1, code)
+    ck.check('names the table', 'drug___single_drug_names' in out, out)
+    ck.same('the refused replace changes nothing', [], changed_tables(before, ctx.snapshot()))
+    ck.same('the old import is still live', None,
+            ctx.rows('SELECT undone_at FROM ai_import_drug WHERE batch_id = %s AND drug_id = %s', [batch1, drug_id])[0]['undone_at'])
+    ck.same('the refused replace is recorded under the Drug', [str(drug_id)], [str(r['drug_id']) for r in ctx.rows(
+        "SELECT drug_id FROM ai_import_drug WHERE batch_id = (SELECT MAX(id) FROM ai_import_batch) AND outcome = 'failed'")])
+    cleanup.delete_admin('drug___single_drug_names', admin_name)
+
+    # a rerun that writes nothing (here: no family left) is no replace: it exits 1 and the old import stays
+    thin = copy.deepcopy(doc)
+    thin['drug']['family'] = ''
+    code, out, _ = cleanup.run([cleanup.fixture_dir({'testia-refuseii.json': thin}), '--replace', drug_id])
+    ck.same('a replace that writes nothing exits 1', 1, code)
+    ck.check('says the Drug was not replaced', 'not replaced' in out, out)
+    ck.same('and the old import is still live', None,
+            ctx.rows('SELECT undone_at FROM ai_import_drug WHERE batch_id = %s AND drug_id = %s', [batch1, drug_id])[0]['undone_at'])
+    import_cli(['--undo', batch1])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
 def test_zz_check_count(ctx):
     """The PHP test ran 170 checks; this port runs the same ones (loops over sections included) plus 1 for ticket 20."""
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP plus those added since (ticket 20, decision record 0002 E1, E11, E14). Counted
     # 2026-12-12 with every test running to its end: 223 (the earlier 221 was counted while
-    # test_fill_complete_manjista stopped before its 5 checks). A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 223, 'expected 223 checks; this run made %d' % TOTAL['checks']
+    # test_fill_complete_manjista stopped before its 5 checks), plus 37 for --replace (ticket 12, 2026-12-12): 260.
+    # A change here means a check was added or skipped.
+    assert TOTAL['checks'] == 260, 'expected 260 checks; this run made %d' % TOTAL['checks']

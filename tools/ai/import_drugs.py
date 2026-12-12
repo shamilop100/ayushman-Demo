@@ -2,6 +2,14 @@
 
   .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> --dry-run   show what would be imported; changes nothing
   .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder>             import every <slug>.json in the folder as one batch
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> --replace <drug_id> [--dry-run]
+                                                                    import only that Drug's file in place of its
+                                                                    earlier AI imports, in one transaction: they are
+                                                                    undone for the Drug, which keeps its id (and the
+                                                                    image and hiding an admin gave it). Refused, as --undo is,
+                                                                    when an admin added rows to what they wrote.
+                                                                    Undoing the replace batch removes what it wrote;
+                                                                    it does not bring the earlier version back
   .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id>    remove exactly the rows that batch added
   .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> --drug <drug_id>
                                                                     only the rows that batch added for one Drug
@@ -26,7 +34,7 @@ from drugai import importer
 OUTCOMES = ('imported', 'filled', 'skipped-complete', 'skipped-existing', 'maybe-duplicate', 'not-enough-evidence',
             'invalid', 'failed')
 
-USAGE = ('Usage: .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> [--dry-run]\n'
+USAGE = ('Usage: .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> [--replace <drug_id>] [--dry-run]\n'
          '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> [--drug <drug_id>]\n'
          '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --repair [--drug <drug_id>] [--dry-run]\n')
 
@@ -49,7 +57,7 @@ def main(argv):
 
 
 def run(args):
-    undo = drug = folder = None
+    undo = drug = folder = replace = None
     dry_run = repair = False
     i = 0
     while i < len(args):
@@ -57,6 +65,9 @@ def run(args):
         nxt = args[i + 1] if i + 1 < len(args) else None
         if a == '--undo' and digits(nxt):
             undo = int(nxt)
+            i += 1
+        elif a == '--replace' and digits(nxt):
+            replace = int(nxt)
             i += 1
         elif a == '--drug' and digits(nxt):
             drug = int(nxt)
@@ -77,6 +88,8 @@ def run(args):
         raise Fail('give a folder, --undo <batch_id> or --repair\n' + USAGE)
     if drug is not None and undo is None and not repair:
         raise Fail('--drug works only with --undo <batch_id> or --repair\n' + USAGE)
+    if replace is not None and folder is None:
+        raise Fail('--replace <drug_id> needs the folder that holds its file\n' + USAGE)
     if dry_run and undo is not None:
         raise Fail('--dry-run cannot be combined with --undo')
     if folder is not None and not os.path.isdir(folder):
@@ -98,7 +111,7 @@ def run(args):
             return 0
         if repair:
             return print_repair(importer.repair_storage(con, dry_run, drug), dry_run)
-        report = importer.run(con, folder, dry_run)
+        report = importer.run(con, folder, dry_run, replace)
     except Fail:
         raise
     except Exception as e:
@@ -135,8 +148,14 @@ def run(args):
     cli.out('\nUsing the placeholder image No_Image.png (%d): upload a real image in the admin\n' % len(placeholder))
     for d in placeholder:
         cli.out('  %s [Drug %d]\n' % (d['display_name'], d['drug_id']))
+    replaced = 'imported' in by_outcome or 'filled' in by_outcome
+    if replace is not None and not replaced:
+        cli.out('\nDrug %d was not replaced: its earlier AI import stays as it is.\n' % replace)
+        return 1
     if not dry_run:
         cli.out('\nUndo this batch: .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo %d\n' % report['batch_id'])
+        if replace is not None:
+            cli.out('(it removes what this batch wrote; the version it replaced does not come back)\n')
     return 1 if ('failed' in by_outcome or 'invalid' in by_outcome) else 0
 
 

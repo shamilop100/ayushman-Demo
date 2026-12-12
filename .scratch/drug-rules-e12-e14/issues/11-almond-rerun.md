@@ -23,3 +23,6 @@ the comparison with `Almond_review.md`: `ai_research/out/compare/almond-2026-12-
 4's Drug 1182: `--undo 1346 --drug 1182`, then import the file. Open point for the owner: description stem and leaves
 are `searched` (POWO 403). Unrelated: 4 tests in `test_import_drugs.py` fail because the demo DB's Manjista no longer
 has placeholder rows (round 4 replaced them), so it is `skipped-complete` instead of `filled`.
+
+12 Dec 2026 (Claude Code): ticket 12 adds `--replace`: on approval, import the Almond file with
+`import_drugs.py <folder> --replace 1182 --dry-run`, then without `--dry-run`. Almond keeps id 1182 (and its URL).

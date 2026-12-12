@@ -159,3 +159,20 @@ def test_demo_status(client):
     assert client.get('/demo-status', HTTP_HOST='review.example.com').status_code == 404, 'closed to the tunnel'
     assert client.get('/Admin/login.php', HTTP_HOST='review.example.com').status_code == 404
     assert client.get('/user/login.php', HTTP_HOST='review.example.com').status_code == 200
+
+
+def test_set_password_command(client, rollback, monkeypatch):
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+    user = User()
+    answers = iter(['new secret', 'new secret'])
+    monkeypatch.setattr('getpass.getpass', lambda prompt='': next(answers))
+    call_command('set_password', LOGIN_ID)
+    assert user.stored_password().startswith(passwords.PREFIX)
+    assert log_in_with(client, 'user', password='new secret')['Location'] == './'
+    assert log_in_with(client, 'user')['Location'] == 'login.php', 'the old password no longer works'
+    answers = iter(['one', 'two'])
+    with pytest.raises(CommandError):
+        call_command('set_password', LOGIN_ID)
+    with pytest.raises(CommandError):
+        call_command('set_password', 'nobody-at-all')

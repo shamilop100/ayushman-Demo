@@ -2,7 +2,7 @@
 (decision Q15)."""
 from django.urls import include, re_path
 
-from legacy import static_files
+from legacy import not_in_demo, static_files
 from legacy.proxy import to_php
 
 urlpatterns = [
@@ -12,5 +12,6 @@ urlpatterns = [
     re_path('', include('phpsite.urls')),
     re_path('', include('review.urls')),
     re_path(static_files.PATTERN, static_files.asset),
+    re_path(not_in_demo.PATTERN, not_in_demo.not_in_demo),
     re_path(r'^.*$', to_php),
 ]

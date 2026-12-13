@@ -3,31 +3,35 @@
 Ticket 11. Almond (*Prunus dulcis*, a new Drug) and Liquorice (*Glycyrrhiza glabra*, the demo's Admin Drug 18
 "Yashtimadhu") were researched from scratch with the E15 pipeline: research, gate, validator, retry pass, second look,
 apply, Admin check. **Neither is imported.** Files: `out/research/<slug>.json`, `out/validated/<slug>.json` and its
-`.report.json` (`prunus-dulcis`, `glycyrrhiza-glabra`). The 7 Dec Almond files are in git at b11cc57.
+`.report.json` (`prunus-dulcis`, `glycyrrhiza-glabra`). The 7 Dec Almond files are in git at b11cc57. Liquorice was
+researched twice: the first run (commit 639fbf2) could not open the Ayurvedic Pharmacopoeia (point 1 below); this
+report gives the second run, after the API files were renamed.
 
 | | Claims | Kept | Blanked | Trimmed | Sources: supported / partly / unsupported / unreachable | "Not stated" written |
 |---|---|---|---|---|---|---|
 | Almond | 173 | 173 | 0 | 5 | 164 / 21 / 11 / 0 | 1 |
-| Liquorice | 267 | 264 | 3 | 21 | 245 / 92 / 16 / 0 | 25 |
+| Liquorice | 236 | 222 | 14 | 14 | 220 / 62 / 19 / 0 | 23 |
 
-Liquorice's three blanked claims are the Drug's own fields (the Admin's, not imported), the English name
-"Yashtimadhu" (the UPI gives it as Sanskrit) and the Hindi name "Jethimadh" (no language given on its source).
+Liquorice's 14 blanked claims: the Drug's own fields (the Admin's, not imported); six names whose second source
+gives no language (English Yashtimadhu, Sweetwood, Liquorice, Licorice; Sanskrit Yaṣṭī; Hindi Mulethi and Jethimadh:
+the API gives "Mulethi" as Hindi, but Hindi Wikipedia, cited for the Devanagari half, does not say मुलेठी is Hindi);
+and liquiritigenin, liquiritin and isoliquiritin with their notes (the review states no plant part for them).
 
 ## Rows per section
 
 | Section | Almond 7 Dec | Almond now | Liquorice |
 |---|---|---|---|
 | Description notes | 6 | 7 | 9 |
-| Parts used | 2 | 2 | 3 (root, stolon, rhizome) |
-| Natural content (+ general notes) | 16 (+1) | 16 (+2) | 9 (+1) |
-| Medical uses (+ general notes) | 11 (+2) | 11 (+2) | 16 (+1): 10 traditional (UPI), 6 clinical |
-| Experimental / basic / clinical pharmacology | 3 / 3 / 5 | 2 / 3 / 5 | 5 / 4 / 6 |
-| Pharmacokinetics | 3 | 2 | 8 |
-| Pharmacodynamics | 6 | 6 (4 preclinical findings) | 19 (12 drug interactions, 2 preclinical findings) |
-| Pharmacovigilance | 6 | 3 | 26 |
-| Dosage forms / food forms | 2 / 8 | 2 / 8 | 2 / 3 |
+| Parts used | 2 | 2 | 2 (root, stolon) |
+| Natural content (+ general notes) | 16 (+1) | 16 (+2) | 5 (+1) |
+| Medical uses (+ general notes) | 11 (+2) | 11 (+2) | 19 (+1): 15 traditional (7 API, 8 UPI), 4 clinical |
+| Experimental / basic / clinical pharmacology | 3 / 3 / 5 | 2 / 3 / 5 | 4 / 3 / 4 |
+| Pharmacokinetics | 3 | 2 | 3 |
+| Pharmacodynamics | 6 | 6 (4 preclinical findings) | 12 (8 drug interactions, 1 preclinical finding) |
+| Pharmacovigilance | 6 | 3 | 21 |
+| Dosage forms / food forms | 2 / 8 | 2 / 8 | 3 / 2 |
 | Important formulations | 8 | 8 (Unani) | 16 (8 Ayurveda from the AFI, 8 Unani from the UPI) |
-| Lab values | 8 | 10 | 4 |
+| Lab values | 8 | 10 | 8 (API and UPI) |
 | Legal status | 2 | 2 | 3 (IUCN Least Concern via GBIF, US FDA 21 CFR 184.1408, EMA herbal monograph) |
 
 ## Almond against the owner's answers on the 7 Dec run (E15)
@@ -53,32 +57,32 @@ Liquorice's three blanked claims are the Drug's own fields (the Admin's, not imp
 
 ## Liquorice
 
-- **Names:** English Liquorice root, Sweetwood, Licorice, Liquorice. Hindi "Mulethi - मुलेठी". Urdu "Mulethi - ملٹھی".
-  Tamil "Athimadhuram - அதிமதுரம்". Malayalam "Irattimadhuram - ഇരട്ടിമധുരം" (one word; the ticket wrote
-  ഇരട്ടി മധുരം). Sanskrit stays the Admin's.
+- **Names:** English "Liquorice root". Sanskrit "Madhuyaṣṭī - मधुयष्टी". Urdu "Mulethi - ملٹھی". Tamil
+  "Athimadhuram - அதிமதுரம்". Malayalam "Irattimadhuram - ഇരട്ടിമധുരം" (one word; the ticket wrote ഇരട്ടി മധുരം).
+  No Hindi name (blanked, above).
+- **Ayurvedic Pharmacopoeia (API Vol. I, Yashti):** 47 citations. Seven traditional uses (cough, hoarseness of voice,
+  emaciation, gout, wound, tonic, aphrodisiac) with the API dose 2-4 g, the powder dosage form, and the lab values
+  (ash, extractives, taste, microscopy), the four limits shared with the UPI.
 - **Description:** from *Flora of China* Vol. 10 (habit, stem, leaves, flowers, fruit, seed, distribution) and the UPI
   (the drug, part used).
-- **Interactions:** 12 rows, each stated by its source (EMA monograph, MSD/Merck Manual, MSKCC, PMC): antihypertensives,
-  diuretics, cardiac glycosides, corticosteroids, stimulant laxatives, midazolam, omeprazole, warfarin, cisplatin,
-  paclitaxel, estrogens, oral contraceptives.
+- **Interactions:** 8 rows, each stated by its source (EMA monograph, MSD Manual, MSKCC): diuretics, cardiac
+  glycosides, corticosteroids, stimulant laxatives, antihypertensives, cytochrome P450 3A4 substrates, warfarin,
+  monoamine oxidase inhibitors.
 - **Admin rows:** none to check (Drug 18 has only the two demo placeholder rows, which the import replaces).
 
 ## Points for the owner
 
-1. **Liquorice was researched without its Ayurvedic Pharmacopoeia monograph.** The API index
-   (`ai_research/library/api/index.json`) names the volumes `API-Vol-1.pdf` ... `API-Vol-5.pdf`, but the files in
-   `ai_research/library/api/` are now `API-PART1-Vol-1.pdf` ... `API-PART1-Vol-5.pdf`. The researcher recorded that it
-   could not read API Vol. I (Yashti, PDF pages 180-181). So Liquorice has no Ayurvedic uses, doses or lab values from
-   the API, which the brief takes first. Its 10 traditional uses, its dose (3-7 g) and its 4 lab values come from the
-   UPI. The 3 Dec runs (Ashoka, Manjista, Musta) did cite the API, so the files were renamed after them. Almond is not
-   in the API, so it is not affected. **Proposed:** rename the five PDFs back to the index's names (or change the
-   index to the new names), then research Liquorice again from scratch before it is imported.
+1. **Liquorice's first run lacked the Ayurvedic Pharmacopoeia (fixed).** The API index names the volumes
+   `API-Vol-1.pdf` ... `API-Vol-5.pdf`, but the files had become `API-PART1-Vol-1.pdf` ...; the researcher could not
+   open Yashti (Vol. I, PDF pages 180-181). On the owner's instruction the five files were renamed to the index's names
+   and Liquorice was researched again from scratch: this report. Almond is not in the API and was not rerun.
 2. **Empty Advice and Severity cells where the source does state one (Liquorice).** E15.2 allows "Not stated" only
-   when the source gives none. Eight precaution and contraindication rows have an empty advice cell although their
-   sources say "not recommended" or "should avoid" (e.g. hypertension, hypokalaemia, kidney disease). Six side effects
-   and two interactions have an empty severity although a source calls them "serious". The researcher left these cells
-   empty, and the validator only judges what is written. The public page shows them empty. Should the researcher map
-   "not recommended" / "should avoid" to Avoid, as the brief's "stricter value" rule suggests, and "serious" to Severe?
+   when the source gives none. The second run fills more: hypertension, cardiovascular disorders and pregnancy now say
+   Avoid. Still empty: Advice on kidney disease, liver disorders, hypokalaemia and breast-feeding (the EMA monograph:
+   "not recommended"), and Severity on hypertension, hypokalaemia, water retention and cardiac rhythm disorders as side
+   effects (the EMA monograph: "serious adverse events"). The validator only judges what the researcher wrote, so
+   nothing fills them, and the public page shows them empty. Should "not recommended" be Avoid (or Caution), and
+   "serious" be Severe?
 3. **Fixed in the pipeline during this run:** three Almond description notes (flowers, fruit, distribution) were
    first blanked. Each joins two paragraphs from two sources (Hooker for the form, the UPI for the months and places).
    The claim text ran the paragraphs together ("campanulate.Flowering"), so the second look counted one sentence and
@@ -90,7 +94,7 @@ Liquorice's three blanked claims are the Drug's own fields (the Admin's, not imp
 
 ```
 imported (1)   Almond (Prunus dulcis)   prunus-dulcis.json
-filled (1)     Yashtimadhu [Drug 18]   glycyrrhiza-glabra.json - filled: names 0, 3, 4, 5, 6 and every section;
+filled (1)     Yashtimadhu [Drug 18]   glycyrrhiza-glabra.json - filled: names 0, 2, 4, 5, 6 and every section;
                2 demo placeholder(s) replaced
 skipped / maybe-duplicate / not-enough-evidence / invalid / failed: 0
 Admin fixes: Drug 18 natural_content[0], [1]: demo placeholders (replaced by the importer)

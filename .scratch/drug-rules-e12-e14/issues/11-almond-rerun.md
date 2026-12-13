@@ -14,8 +14,8 @@ E2). The other Drugs follow only after that approval (a new ticket).
 
 - [x] Almond E12-E14 run (7 Dec) completed and reviewed by the owner: answers in 0002 E15
 - [x] Workflow task text updated for E15
-- [x] Almond and Liquorice each complete the whole pipeline (gate, validator, second look, Admin check); Liquorice ran
-  without its API monograph (file names, see the 13 Dec comment): its rerun is proposed before import
+- [x] Almond and Liquorice each complete the whole pipeline (gate, validator, second look, Admin check); Liquorice run
+  twice (the first without its API monograph, see the 13 Dec comments)
 - [x] Dry-run report for both shown to the owner; Almond compared with the 7 Dec run and the owner's review points
 - [ ] Imported only on approval (Almond new Drug; Liquorice fill of Drug 18; undo with `--undo <batch> --drug <id>`)
 - [ ] Public pages checked: description, notes, pharmacology tables, preclinical findings, lab values, formulations,
@@ -53,3 +53,12 @@ filled, nothing invalid. Report for the owner: `ai_research/out/compare/almond-l
 points there: the API PDFs no longer match the API index's file names, so Liquorice was researched without its API
 monograph (proposed: fix the names, rerun Liquorice before import); empty Advice / Severity cells where the source
 states "not recommended" or "serious". Not imported.
+
+13 Dec 2026 (Claude Code), later: on the owner's instruction the five API PDFs in `ai_research/library/api/` were
+renamed from `API-PART1-Vol-N.pdf` to the index's `API-Vol-N.pdf`, and Liquorice was researched again from scratch
+(first run kept in git at 639fbf2). Liquorice now: 236 claims, 222 kept, 14 blanked; 47 API citations (7 Ayurvedic
+uses with the API dose 2-4 g, powder dosage form, 8 lab values, Sanskrit name). Dry run: Almond imported, Drug 18
+filled (names 0, 2, 4, 5, 6 and every section), nothing invalid. Report updated:
+`ai_research/out/compare/almond-liquorice-2026-12-13-e15.md`. Open for the owner: empty Advice / Severity cells where
+the EMA monograph says "not recommended" or "serious"; no Hindi name (its Devanagari source gives no language).
+Not imported.

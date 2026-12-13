@@ -338,7 +338,7 @@ left six points for the owner. These are the answers. Each applies to every Drug
      Drug; **Minor** only when such a source states it is minor; otherwise **Unclassified**. Never from the name or
      popularity.
    - Whether the formulation is **named after the Drug** or **contains it as an ingredient** is recorded separately
-     from the classification (the AFI index's `main: true` means "named after", nothing more).
+     from the classification (the AFI index's `named_after: true`, called `main` until 13 Dec 2026).
    - Every Main or Minor classification stores its source and citation.
    - A formulation is never dropped because its classification is unknown. Order: Main, then Unclassified, then
      Minor. E14.9's limit of 8 per system stays.

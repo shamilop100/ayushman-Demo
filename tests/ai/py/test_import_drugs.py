@@ -305,7 +305,7 @@ def test_dry_run(ctx, cleanup, ck):
 def test_import_one_and_undo(ctx, cleanup, ck):
     doc = manjista_as('Testmadder', 'Testia importii')
     doc['drug']['synonyms'] = ['Testia oldname']
-    # a description note with two sources: the first becomes the note's link, the rest a References line
+    # a description note with two sources: the first becomes the note's link, the rest go to ai_note_source (ticket 13)
     doc['description'].append({'heading': 'Habitat', 'html': '<p>Grows on hills.</p>', 'photo': '', 'photo_tag': '',
                                'evidence': 'evidence-based', 'sources': [
                                    {'url': 'https://powo.science.kew.org/a', 'label': 'POWO'},
@@ -336,7 +336,7 @@ def test_import_one_and_undo(ctx, cleanup, ck):
         ck.same('names in every language, Testmadder added to language 0', [['0', 'Testmadder']] + expected, got)
 
         # description: SINGLE DRUG NOTES on the Drug, same text as Manjista's, link from the first source
-        notes = ctx.rows("SELECT heading, notes, link, link_word, photo, photo_tag FROM notes"
+        notes = ctx.rows("SELECT id, heading, notes, link, link_word, photo, photo_tag FROM notes"
                          " WHERE ref_tableName = 'drug___single_drug' AND context = 'SINGLE DRUG NOTES' AND ref_id = %s ORDER BY id",
                          [dr['id']])
         ck.same('one note per description entry', len(doc['description']), len(notes))
@@ -345,10 +345,12 @@ def test_import_one_and_undo(ctx, cleanup, ck):
                 [notes[0]['heading'], notes[0]['notes'], notes[0]['link'], notes[0]['link_word']])
         last = notes[-1]
         ck.same('blank photo -> placeholder', '../images/No_Image.png', last['photo'])
-        ck.same('first source -> link, further sources -> References line', [
-            'https://powo.science.kew.org/a', 'POWO',
-            '<p>Grows on hills.</p><p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
+        ck.same('first source -> link; the note text is the file\'s, with no References line', [
+            'https://powo.science.kew.org/a', 'POWO', '<p>Grows on hills.</p>',
         ], [last['link'], last['link_word'], last['notes']])
+        ck.same('further sources -> ai_note_source, in order from position 2', [
+            {'position': 2, 'url': 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label': 'PMC study'},
+        ], ctx.rows('SELECT position, url, label FROM ai_note_source WHERE note_id = %s ORDER BY position', [last['id']]))
 
     import_out = out
     if drug:
@@ -544,9 +546,9 @@ def test_section_rules(ctx, cleanup, ck):
     blank_note = {'heading': '', 'html': '', 'photo': '', 'photo_tag': '', 'evidence': '', 'sources': []}
     ck.same('a row without notes gets one blank note (the pages INNER JOIN notes)', [blank_note], got['important_formulations'][0]['notes'])
     mu = got['medical_uses'][0]
-    ck.same('row without a reference column: first source -> its note link, further sources -> References line', [
-        [{'url': 'https://pubchem.ncbi.nlm.nih.gov/a', 'label': 'PubChem'}],
-        '<p>References: <a href="https://www.ncbi.nlm.nih.gov/pmc/b" target="_blank">PMC study</a></p>',
+    ck.same('row without a reference column: first source -> its note link, further sources -> ai_note_source', [
+        [{'url': 'https://pubchem.ncbi.nlm.nih.gov/a', 'label': 'PubChem'},
+         {'url': 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label': 'PMC study'}], '',
     ], [got['natural_content'][0]['notes'][0]['sources'], got['natural_content'][0]['notes'][0]['html']])
     ck.same('traditional-use claim keeps one Reliability "Traditional use" (no duplicates)', [['Traditional use'], 'traditional-use'], [mu['efficacy'], mu['evidence']])
     ck.same('new part is created and used', 'Rhizome', mu['part'])
@@ -557,10 +559,10 @@ def test_section_rules(ctx, cleanup, ck):
     ck.same('blank pharmacology heading -> admin heading for its index; a written heading is kept', [
         [3, 'Dose-Response Relationship'], [4, 'Kept as written'], [3, 'Routes Of Administration'], [9, 'Plasma Half Life(t 1/2)'],
     ], [[r['index_sort'], r['heading']] for r in got['pharmacodynamics'] + got['basic_pharmacology'] + got['pharmacokinetics']])
-    ck.same('first source -> referene, further sources -> References line in the note', [
+    ck.same('first source -> referene, further sources -> the note\'s sources (ai_note_source)', [
         [{'url': '', 'label': 'Classical · Ayurveda · Charaka Samhita'}],
-        '<p>References: <a href="https://pubmed.ncbi.nlm.nih.gov/1/" target="_blank">PMC</a></p>',
-    ], [mu['sources'], mu['notes'][0]['html']])
+        [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}], '',
+    ], [mu['sources'], mu['notes'][0]['sources'], mu['notes'][0]['html']])
     ck.same('ticket 20: the evidence level and system reach the admin Reference column as written',
             ['Classical · Ayurveda · Charaka Samhita'],
             [r['referene'] for r in ctx.rows('SELECT referene FROM drug___medical_uses WHERE single_drug_id = %s', [extra_id])])
@@ -1346,6 +1348,7 @@ def test_zz_check_count(ctx):
     print('\nimport_drugs checks run: %d' % TOTAL['checks'])
     # 170 checks ported from PHP plus those added since (ticket 20, decision record 0002 E1, E11, E14). Counted
     # 2026-12-12 with every test running to its end: 223 (the earlier 221 was counted while
-    # test_fill_complete_manjista stopped before its 5 checks), plus 37 for --replace (ticket 12, 2026-12-12): 260.
+    # test_fill_complete_manjista stopped before its 5 checks), plus 37 for --replace (ticket 12, 2026-12-12): 260,
+    # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261.
     # A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 260, 'expected 260 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 261, 'expected 261 checks; this run made %d' % TOTAL['checks']

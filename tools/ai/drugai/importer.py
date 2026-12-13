@@ -32,7 +32,7 @@ TABLES = ('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'dr
           'efficency_set_map', 'drug___part_used', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
           'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status',
           'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
-          'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance')
+          'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance', 'ai_note_source')
 
 # Tables whose AUTO_INCREMENT counter a dry run uses up and then restores.
 COUNTED_TABLES = TABLES + ('ai_import_row', 'ai_import_replaced')
@@ -193,25 +193,13 @@ def names(doc):
 
 # ---- columns -------------------------------------------------------------------------------
 
-def source_html(s):
-    """A source as one line item: a link when it has a url, else its label."""
-    label = s['label'] if s['label'] != '' else s['url']
-    if s['url'] != '':
-        return '<a href="%s" target="_blank">%s</a>' % (php.htmlspecialchars(s['url']), php.htmlspecialchars(label))
-    return php.htmlspecialchars(label)
-
-
-def note_columns(note, ref_table, ref_id, context, extra_sources=()):
-    """notes columns for one note: first source -> link / link_word; further sources and extra_sources as a References line."""
-    sources = list(php.values(note['sources']))
-    first = sources.pop(0) if sources else {'url': '', 'label': ''}
-    references = sources + list(extra_sources)
-    html = note['html']
-    if references:
-        html += '<p>References: %s</p>' % ', '.join(source_html(s) for s in references)
+def note_columns(note, ref_table, ref_id, context):
+    """notes columns for one note: its first source -> link / link_word (where the Admin keeps it)."""
+    sources = php.values(note['sources'])
+    first = sources[0] if sources else {'url': '', 'label': ''}
     return {
         'heading': note['heading'],
-        'notes': html,
+        'notes': note['html'],
         'link': first['url'],
         'link_word': first['label'],
         'photo': note['photo'] if note['photo'] != '' else PLACEHOLDER,
@@ -220,6 +208,16 @@ def note_columns(note, ref_table, ref_id, context, extra_sources=()):
         'ref_id': ref_id,
         'context': context,
     }
+
+
+def write_note(w, note, ref_table, ref_id, context, extra_sources=()):
+    """Insert one note, then its further sources and extra_sources (the row's sources a reference column did not take)
+    in ai_note_source, in order from position 2 (ticket 13: the NOTES pop-up shows them as "Sources (N)"). Returns
+    the note's id."""
+    note_id = w.insert('notes', note_columns(note, ref_table, ref_id, context))
+    for position, source in enumerate(list(php.values(note['sources']))[1:] + list(extra_sources), start=2):
+        w.insert('ai_note_source', {'note_id': note_id, 'position': position, 'url': source['url'], 'label': source['label']})
+    return note_id
 
 
 def blank_note():
@@ -398,20 +396,20 @@ def write_structured(con, w, drug_id, doc, reliability, moved=None):
                 # no reference column: the row's first source becomes its first note's link (architecture §3)
                 notes[0]['sources'] = [extra.pop(0)]
             for i, nt in enumerate(notes):
-                w.insert('notes', note_columns(nt, table, row_id, context, extra if i == 0 else ()))
+                write_note(w, nt, table, row_id, context, extra if i == 0 else ())
             if key == 'parts_used':
                 for nt in php.values(r['additional_notes']):
-                    w.insert('notes', note_columns(nt, table, row_id, 'PARTS USED NOTES ADDITIONAL'))
+                    write_note(w, nt, table, row_id, 'PARTS USED NOTES ADDITIONAL')
             if key == 'medical_uses':
                 for value in medical_use_reliability(r):
                     w.insert('efficency_set_map', {'ref_id': row_id, 'efficency_id': reliability[value],
                                                    'ref_tableName': 'drug___medical_uses', 'context': 'MEDICAL USERS'})
     for nt in php.values(doc['natural_content_notes']):
         # the Natural contents general note (decision record 0002, E14.2): ref_id is the Drug id, as Medical uses notes
-        w.insert('notes', note_columns(nt, 'drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'))
+        write_note(w, nt, 'drug___natural_content', drug_id, 'NATURAL CONTENT NOTES')
     for nt in php.values(doc['medical_uses_notes']):
         # drug-level medical-use narrative: ref_id is the Drug id (section_medical_users.php)
-        w.insert('notes', note_columns(nt, 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'))
+        write_note(w, nt, 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES')
 
 
 def write_new_drug(con, w, doc, reliability, moved=None, old_row=None):
@@ -426,7 +424,7 @@ def write_new_drug(con, w, doc, reliability, moved=None, old_row=None):
     for lang, name in names(doc):
         w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
     for nt in php.values(doc['description']):
-        w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
+        write_note(w, nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES')
     write_structured(con, w, drug_id, doc, reliability, moved)
     # audit: same shape as admin/Admin/function_logs.php writes, user ai-importer instead of a login
     w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES',
@@ -720,7 +718,7 @@ def write_fill(con, w, drug_id, doc, fill_names, reliability, moved=None, action
     for lang, name in fill_names:
         w.insert('drug___single_drug_names', {'drug_id': drug_id, 'language': lang, 'name': name})
     for nt in php.values(doc['description']):
-        w.insert('notes', note_columns(nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'))
+        write_note(w, nt, 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES')
     write_structured(con, w, drug_id, doc, reliability, moved)
     w.insert('logs', {'user_name': 'ai-importer', 'module': 'DRUGS', 'section': 'GENERAL DETAILES', 'action': action,
                       'table_effected': 'drug___single_drug', 'id_of_table': drug_id})

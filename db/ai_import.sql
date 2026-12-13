@@ -118,3 +118,16 @@ SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_sc
 PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;
 DEALLOCATE PREPARE ai_stmt;
+
+-- ticket 13: a note's further sources (the first stays the note's link / link_word, where the Admin keeps it). The
+-- importer writes one row per source after the first, in order (position 2, 3, ...), records each in ai_import_row,
+-- and undo removes them. The NOTES pop-up shows them under the note as "Sources (N)". Drug notes (table notes) only.
+CREATE TABLE IF NOT EXISTS ai_note_source (
+  id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  note_id  INT UNSIGNED NOT NULL,
+  position SMALLINT UNSIGNED NOT NULL,
+  url      VARCHAR(2048) NOT NULL DEFAULT '',
+  label    VARCHAR(1024) NOT NULL DEFAULT '',
+  PRIMARY KEY (id),
+  KEY idx_ai_note_source_note (note_id, position)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

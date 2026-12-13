@@ -1,0 +1,18 @@
+{#- Ticket 13: the sources under a note in the NOTES pop-up (note.sources from legacy.notes.note_sources): nothing when
+    it has none, "Source: ..." for one, a collapsed "Sources (N)" list for more. autoescape is off: escape with |e. #}
+{%- macro one(source) -%}
+{%- if source.url != '' -%}<a href="{{ source.url|e }}" target="_blank" rel="noopener">{{ source.label|e }}</a>
+{%- else -%}{{ source.label|e }}{%- endif -%}
+{%- endmacro -%}
+{%- if note.sources|length == 1 %}
+            <p class="note-sources" style="color: #777; font-size: 12px; margin-top: 10px;">Source: {{ one(note.sources[0]) }}</p>
+{%- elif note.sources|length > 1 %}
+            <details class="note-sources" style="color: #777; font-size: 12px; margin-top: 10px;">
+                <summary style="cursor: pointer;">Sources ({{ note.sources|length }})</summary>
+                <ol style="margin: 5px 0 0 0; padding-left: 20px;">
+{%- for source in note.sources %}
+                    <li>{{ one(source) }}</li>
+{%- endfor %}
+                </ol>
+            </details>
+{%- endif %}

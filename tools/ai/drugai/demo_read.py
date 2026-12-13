@@ -49,4 +49,22 @@ def load_raw(con, drug_id, parts):
                                     ' WHERE m.ref_tableName = %%s AND m.context = %%s AND m.ref_id IN (%s) ORDER BY m.id' % marks(ids),
                                ['drug___medical_uses', 'MEDICAL USERS'] + ids):
                 raw['efficacy'].setdefault(php.intval(e['ref_id']), []).append(e['efficency_indicator'])
+    further_sources(con, raw['notes'])
     return raw
+
+
+def further_sources(con, notes):
+    """Ticket 13: give each notes row its further sources from ai_note_source, in order, as n['further_sources']
+    ([{'url', 'label'}]; the first source is the note's link / link_word). A database without the table gives none."""
+    for n in notes:
+        n['further_sources'] = []
+    ids = [n['id'] for n in notes]
+    if not ids or not db.select(con, "SELECT table_name FROM information_schema.tables"
+                                     " WHERE table_schema = DATABASE() AND table_name = 'ai_note_source'"):
+        return
+    by_note = {}
+    for r in db.select(con, 'SELECT note_id, url, label FROM ai_note_source WHERE note_id IN (%s) ORDER BY note_id, position, id'
+                            % marks(ids), ids):
+        by_note.setdefault(php.intval(r['note_id']), []).append({'url': r['url'], 'label': r['label']})
+    for n in notes:
+        n['further_sources'] = by_note.get(php.intval(n['id']), [])

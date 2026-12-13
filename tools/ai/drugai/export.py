@@ -142,15 +142,19 @@ def photo(p):
 
 
 def note(n):
-    """notes row -> note object; link + link_word become the first source."""
+    """notes row -> note object; link + link_word become the first source, then its further sources (ai_note_source,
+    given as n['further_sources'] by demo_read, ticket 13)."""
     url, label = s(n['link']), s(n['link_word'])
+    sources = [{'url': url, 'label': label}] if url != '' or label != '' else []
+    sources += [{'url': s(f['url']), 'label': s(f['label'])} for f in n.get('further_sources', [])
+                if s(f['url']) != '' or s(f['label']) != '']
     return {
         'heading': s(n['heading']),
         'html': s(n['notes']),
         'photo': photo(n['photo']),
         'photo_tag': s(n['photo_tag']),
         'evidence': '',
-        'sources': [{'url': url, 'label': label}] if url != '' or label != '' else [],
+        'sources': sources,
     }
 
 

@@ -255,6 +255,37 @@ def manjista_placeholder(ctx):
         ctx.execute('DELETE FROM drug___medical_uses WHERE id = %s', [row_id])
 
 
+@pytest.fixture
+def manjista_researched(ctx):
+    """The demo Manjista (Drug 1) with real rows, as a researched Drug has them: the example file
+    (`ai_research/examples/manjista.json`) imported onto it. seed.sql's Manjista holds only demo placeholders, which
+    this fill replaces (E1); on a database whose Manjista was already researched (batch 1346, 2026-12-03) the file adds
+    nothing. A later import counts this batch's rows as admin rows, so the tests see a Manjista whose admin rows match
+    the file, whether the database is fresh from setup.ps1 or not. Request it before `manjista_placeholder` and
+    `cleanup`: its batch is undone last."""
+    d = tempfile.mkdtemp(prefix='ai_import_test_')
+    path = os.path.join(d, 'rubia-cordifolia.json')
+    try:
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            json.dump(allowlisted(load_manjista()), f, indent=4, ensure_ascii=False)
+        code, out = import_cli([d])
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+        os.rmdir(d)
+    assert code == 0, out
+    batch = batch_id_from(out)
+    start = ctx.start
+    ctx.start = ctx.snapshot()
+    try:
+        yield batch
+    finally:
+        ctx.start = start
+        if batch and ctx.rows('SELECT id FROM ai_import_batch WHERE id = %s AND undone_at IS NULL', [batch]):
+            code, out = import_cli(['--undo', batch])
+            assert code == 0, 'could not undo the researched Manjista (batch %d): %s' % (batch, out)
+
+
 # ---- dry run: reports, writes nothing ------------------------------------------------------
 
 def test_dry_run(ctx, cleanup, ck):
@@ -694,7 +725,7 @@ def test_orphan_name(ctx, cleanup, ck):
 
 # ---- fill mode: a full Manjista file onto the demo's Manjista: only its demo placeholders go ----
 
-def test_fill_complete_manjista(ctx, manjista_placeholder, cleanup, ck):
+def test_fill_complete_manjista(ctx, manjista_researched, manjista_placeholder, cleanup, ck):
     """Decision record 0002: the demo Manjista's placeholders ("Demo disease B", "Placeholder mechanism of action
     (demo).", an example.invalid link ...) are removed (E1); every row of the file is a duplicate of an admin row, so
     nothing is added (E2); undo puts the placeholders back exactly."""
@@ -865,7 +896,7 @@ def test_safety(ctx, cleanup, ck):
 
 # ---- decision record 0002, E11: the Admin check's actions, applied and undone -------------------
 
-def test_admin_check_actions(ctx, cleanup, ck):
+def test_admin_check_actions(ctx, manjista_researched, cleanup, ck):
     fill = allowlisted(load_manjista())
     fill['lab_values'] = []   # else the AI copy of the removed lab row would take its place (E11: no longer a duplicate)
     before = export_drug(1)
@@ -1125,12 +1156,15 @@ def test_company_values(ctx, cleanup, ck):
                 'company_name'))
     import_cli(['--undo', batch])
     ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
-    # the demo Manjista's admin dosage form names a company: reported, never changed
+    # an admin dosage form on the demo Manjista that names a company: reported, never changed
+    cleanup.admin_row('drug___dosage_form', ctx.execute(
+        'INSERT INTO drug___dosage_form (single_drug_id, part_used, brand_name, company, dosage_form, roa, dosage)'
+        ' VALUES (1, %s, %s, %s, %s, %s, %s)', ['Root', 'Root powder', 'Consumer product', 'Powder', 'Oral', '3gm']))
     manjista_before = export_drug(1)
     d = cleanup.fixture_dir({'rubia-cordifolia.json': allowlisted(load_manjista())})
     code, out, _ = cleanup.run([d, '--dry-run'])
     ck.check('an admin company that is not Generic or Proprietary is listed in Admin fixes',
-             'dosage_forms[0].company [E14.5]: company "Consumer product"' in out, out)
+             re.search(r'dosage_forms\[\d+\]\.company \[E14\.5\]: company "Consumer product"', out), out)
     ck.same('and the admin row is left as it is', manjista_before['dosage_forms'], export_drug(1)['dosage_forms'])
     ck.done()
 

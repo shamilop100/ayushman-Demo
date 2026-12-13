@@ -20,6 +20,10 @@
 - The row still needs a source the validator has opened. The source must report the animal/lab finding (e.g. antiplatelet effect, AChE inhibition); the AI must not invent the mechanism.
 - **This is an exception to "never extrapolate"** for interaction tables only. It does **not** allow animal data in Medical uses.
 - Musta example: anticoagulants/antiplatelets, AChE inhibitors and anticholinergic drugs are all shown, each with the label.
+- **Narrowed by decision record 0002, E15.4 (13 Dec 2026):** the animal/lab study must itself state the interaction
+  with that drug or drug class (e.g. bleeding time with warfarin in rats). A drug class inferred from a mechanism
+  (AChE inhibition → "AChE inhibitors", "Anticholinergic drugs") is never an interaction row; the finding goes in the
+  Preclinical pharmacological findings table (ticket 17). The Musta example above predates this.
 
 ---
 

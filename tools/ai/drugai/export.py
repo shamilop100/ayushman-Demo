@@ -22,7 +22,7 @@ SECTIONS = ('description', 'parts_used', 'natural_content', 'natural_content_not
 HEADING_SECTIONS = {
     'basic_pharmacology': {'field': 'index_sort', 'count': 4},
     'pharmacokinetics': {'field': 'index_sort', 'count': 10},
-    'pharmacodynamics': {'field': 'index_sort', 'count': 13},
+    'pharmacodynamics': {'field': 'index_sort', 'count': 14},
     'pharmacovigilance': {'field': 'index', 'count': 10},
 }
 
@@ -34,7 +34,10 @@ PHARMACOKINETICS_HEADINGS = ('Absorption', 'Bio Availability', 'Distribution', '
 PHARMACODYNAMICS_HEADINGS = ('Mechanism of Action', 'Site Therapeutic Action', 'Onset of Action',
                              'Dose-Response Relationship', 'Physiological Effects', 'Relative Efficiency and Potency',
                              'Drug Interactions', 'Food Interaction', 'Duration of Action', 'Time of Peak Action',
-                             'Frequency of Administration', 'Factors Modifying the Drug Action', 'Duration of Use')
+                             'Frequency of Administration', 'Factors Modifying the Drug Action', 'Duration of Use',
+                             'Preclinical Pharmacological Findings')
+# Decision record 0002, E15.4 (ticket 17): what an animal or laboratory study found, apart from the drug interactions
+PRECLINICAL_FINDINGS = 13
 # Decision record 0002, E14.6: the fixed headings shown as tables, and each one's own columns (JSON key = database
 # column, all nullable). The first column is sub_heading, Notes the note, Evidence the row's sources (never stored).
 # Every other heading stays heading + notes and has none of these columns.
@@ -43,6 +46,8 @@ TABLE_COLUMNS = {
         1: ('phytochemical', 'effect'),                    # Site of therapeutic action: Site, Compound, Effect
         6: ('phytochemical', 'mechanism', 'severity'),     # Drug interactions: Interacting drug, Phytochemical, ...
         7: ('phytochemical', 'mechanism', 'severity'),     # Food interactions: Food, Phytochemical, ...
+        # E15.4: Finding, Phytochemical or preparation, Model (in vitro, the animal and species), Effect
+        PRECLINICAL_FINDINGS: ('phytochemical', 'model', 'effect'),
     },
     # ticket 05: Item, Phytochemical or whole drug, Severity (and Advice), Evidence, Notes; Pregnancy and Breast-feeding:
     # Classification system, Category, Trimester (Pregnancy only), Advice, Exposure / preparation, Evidence, Notes.

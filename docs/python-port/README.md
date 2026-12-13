@@ -50,6 +50,12 @@ A demo user's password is set with `.venv\Scripts\python web\manage.py set_passw
   because the converter turns a PHP function into a macro, which returns no value. Tests in
   `tests/web/test_drug_page_pharmacovigilance_tables.py` and
   `test_drugs_save_parity.py::test_pharmacovigilance_table_columns`.
+- Preclinical Pharmacological Findings (decision record 0002, E15.4, ticket 17) is a new Pharmacodynamics heading,
+  `index_sort` 13, built like the tables above: `drug___pharmacodynamics` gains `model` (`ai_import.sql`, `schema.sql`);
+  the public page shows Finding (`sub_heading`)/Phytochemical or preparation/Model/Effect, then Evidence and Notes,
+  after the other headings; the Admin add and edit forms offer the heading and the Model field (saved only for 13,
+  with Phytochemical and Effect) and the Admin list shows the columns. Tests in
+  `tests/web/test_drug_page_pharmacodynamics_tables.py`.
 - Natural contents has a general note above its table (decision record 0002, E14.2), stored like the Medical uses
   notes: a `notes` row with `ref_tableName` `drug___natural_content`, `ref_id` the Drug's id and context
   `NATURAL CONTENT NOTES`. The Admin adds it with the generic "Add Description" pop-up (`create_modal_code` in

@@ -84,6 +84,9 @@ DYNAMICS_TABLE_COLUMNS = {
         ('Severity', 'severity')],
     7: [('Food', 'sub_heading'), ('Phytochemical', 'phytochemical'), ('Mechanism', 'mechanism'),
         ('Severity', 'severity')],
+    # decision record 0002, E15.4 (ticket 17): what an animal or laboratory study found, apart from the interactions
+    13: [('Finding', 'sub_heading'), ('Phytochemical or preparation', 'phytochemical'), ('Model', 'model'),
+         ('Effect', 'effect')],
 }
 # The same for Pharmacovigilance (decision record 0002, E14.6, ticket 05): Side Effects (0), Other ADR (1),
 # Contraindicated in / with (3, 4), Precautions in diseases / with other medicines (5, 6), Pregnancy (7) and Breast
@@ -173,11 +176,12 @@ def drug_page(request):
         context['n_medical_tables'] = count(context['medical_classical']) + count(context['medical_pharmacological'])
         context['n_medical_uses'] = context['n_medical_tables'] + count(context['medical_notes'])
 
-    # Pharmacodynamics: 1, 6 and 7 are tables with their own columns (E14.6), the others descriptions
+    # Pharmacodynamics: 1, 6 and 7 are tables with their own columns (E14.6), and so is 13, Preclinical
+    # Pharmacological Findings (E15.4); the others descriptions
     if context['n_dynamics'] != 0:
         available = [row['index_sort'] for row in dynamics]
         blocks = []
-        for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+        for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
             if not any(php_eq(value, index_sort) for value in available):
                 continue
             if index_sort in DYNAMICS_TABLE_COLUMNS:

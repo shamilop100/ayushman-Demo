@@ -245,6 +245,8 @@ CREATE TABLE drug___pharmacodynamics (
   effect         TEXT DEFAULT NULL,                          -- Effect (1)
   mechanism      TEXT DEFAULT NULL,                          -- Mechanism (6, 7)
   severity       VARCHAR(20) DEFAULT NULL,                   -- Severity (6, 7): Mild, Moderate, Severe, Not stated
+  -- decision record 0002, E15.4 (also added by ai_import.sql): the Model column of index_sort 13
+  model          VARCHAR(255) DEFAULT NULL,                  -- Model (13, Preclinical Pharmacological Findings)
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

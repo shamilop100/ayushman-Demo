@@ -210,6 +210,7 @@
                         <option value="10">Frequency of Administration</option>
                         <option value="11">Factors Modifying the Drug Action</option>
                         <option value="12">Duration of Use</option>
+                        <option value="13">Preclinical Pharmacological Findings</option>
 
 
                     </select>
@@ -240,18 +241,19 @@
         </div>
     </div>
 <!-- decision record 0002, E14.6: the table columns of Site Therapeutic Action (1), Drug Interactions (6) and
-     Food Interaction (7); saved only for those headings. Evidence is the link of the note. -->
+     Food Interaction (7), and E15.4: Preclinical Pharmacological Findings (13); saved only for those headings.
+     Evidence is the link of the note. -->
 <div class="well" style="background-color: #f9fcf9;">
 <div class="row">
     <div class="col-md-6">
         <div><br>
-            <label>Compound / Phytochemical (Site, Drug and Food Interactions: "Whole drug" or the full name)</label>
+            <label>Compound / Phytochemical (Site, Drug and Food Interactions: "Whole drug" or the full name; Preclinical Findings: the phytochemical or preparation)</label>
             <input type="text" name="pd_phytochemical" class="form-control" value="{{ php.row_ep['phytochemical'] }}">
         </div>
     </div>
     <div class="col-md-6">
         <div><br>
-            <label>Effect (Site Therapeutic Action)</label>
+            <label>Effect (Site Therapeutic Action, Preclinical Findings)</label>
             <input type="text" name="pd_effect" class="form-control" value="{{ php.row_ep['effect'] }}">
         </div>
     </div>
@@ -274,6 +276,14 @@
                         <option value="Severe">Severe</option>
                         <option value="Not stated">Not stated</option>
             </select>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Model (Preclinical Findings: in vitro, or the animal and species)</label>
+            <input type="text" name="pd_model" class="form-control" value="{{ php.row_ep['model'] }}">
         </div>
     </div>
 </div>

@@ -15,7 +15,9 @@ BASIC_HEADINGS = ['General Details', 'Therapeutic Category', 'Dosage']
 DYNAMICS_HEADINGS = ['Mechanism of Action', 'Site Therapeutic Action', 'Onset of Action', 'Dose-Response Relationship',
                      'Physiological Effects', 'Relative Efficiency and Potency', 'Drug Interactions',
                      'Food Interaction', 'Duration of Action', 'Time of Peak Action', 'Frequency of Administration',
-                     'Factors Modifying the Drug Action']
+                     'Factors Modifying the Drug Action', 'Duration of Use',
+                     # decision record 0002, E15.4 (ticket 17); any other number still stores 'Duration of Use'
+                     'Preclinical Pharmacological Findings']
 KINETICS_HEADINGS = ['Absorption', 'Bio Availability', 'Distribution', 'Plasma Protien Binding', 'Biotransformation',
                      'Effect of First Pass Metabolism', 'Localization/Storage', 'Excertion', 'Drug Clearence']
 VIGILANCE_HEADINGS = ['Side Effects', 'Other Adverse Drug Reaction(ADR)', 'Toxicity / Over dose',
@@ -139,14 +141,15 @@ def experimental(save):
 # Decision record 0002, E14.6: Site Therapeutic Action (1), Drug Interactions (6) and Food Interaction (7) are tables
 # with their own columns, filled from the form's pd_* fields; every other heading stores NULL in them. Severity is one
 # of the fixed values (anything else NULL). Keys are the posted heading as PHP's array keys match it.
+# E15.4 (ticket 17): Preclinical Pharmacological Findings (13): Phytochemical or preparation, Model, Effect.
 DYNAMICS_SAVED_COLUMNS = {'1': ('phytochemical', 'effect'), '6': ('phytochemical', 'mechanism', 'severity'),
-                          '7': ('phytochemical', 'mechanism', 'severity')}
-DYNAMICS_COLUMNS = ('phytochemical', 'effect', 'mechanism', 'severity')
+                          '7': ('phytochemical', 'mechanism', 'severity'), '13': ('phytochemical', 'model', 'effect')}
+DYNAMICS_COLUMNS = ('phytochemical', 'effect', 'mechanism', 'severity', 'model')
 SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
 
 
 def _dynamics_table_values(save, index):
-    """``pd_table_values()`` of backend_Pharmacodynamics.php: the four column values, in DYNAMICS_COLUMNS order."""
+    """``pd_table_values()`` of backend_Pharmacodynamics.php: the column values, in DYNAMICS_COLUMNS order."""
     own = DYNAMICS_SAVED_COLUMNS.get(index if isinstance(index, str) else '', ())
     values = {c: save.post('pd_' + c) if c in own else None for c in DYNAMICS_COLUMNS}
     if values['severity'] not in SEVERITIES:
@@ -191,7 +194,8 @@ def _pharmaco(save, kind):
         heading = php_heading(index, k['headings'], k['last'])
         if k.get('table_columns') == 'dynamics':
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading,phytochemical,effect,'
-                             'mechanism,severity) VALUES (?,?,?,?,?,?,?,?)' % table, 'siisssss', heading, save.drug_id,
+                             'mechanism,severity,model) VALUES (?,?,?,?,?,?,?,?,?)' % table, 'siissssss', heading,
+                             save.drug_id,
                              index, p(sub_field), *_dynamics_table_values(save, index))
         elif k.get('table_columns') == 'vigilance':
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading,phytochemical,severity,'
@@ -214,7 +218,7 @@ def _pharmaco(save, kind):
         heading = php_heading(index, k['headings'], k['last'])
         if k.get('table_columns') == 'dynamics':
             execute('UPDATE %s SET main_heading = ?,index_sort=? , sub_heading=?, phytochemical=?, effect=?, '
-                    'mechanism=?, severity=? WHERE id = ?' % table, 'sisssssi',
+                    'mechanism=?, severity=?, model=? WHERE id = ?' % table, 'sissssssi',
                     heading, index, p(sub_field), *_dynamics_table_values(save, index), edit_id)
         elif k.get('table_columns') == 'vigilance':
             execute('UPDATE %s SET main_heading = ?,index_sort=?,sub_heading=?, phytochemical=?, severity=?, advice=?, '

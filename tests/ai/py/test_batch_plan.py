@@ -90,7 +90,7 @@ def test_a_good_list(root):
     assert by['rubia-cordifolia']['task'] == 'Manjista | Rubia cordifolia'
     assert by['rubia-cordifolia']['existing'] == {
         'id': 1, 'drug_name': 'Manjista', 'empty_sections': ['description', 'parts_used'], 'empty_languages': ['2'],
-        'empty_headings': {'pharmacodynamics': [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12]},
+        'empty_headings': {'pharmacodynamics': [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]},
         # decision record 0002 (E2, E4): an older state entry has no admin keys
         'admin_keys': [], 'admin_names': [], 'admin_phyto_count': 0}
     # decision record 0002, E8: no reference page in ai_research/reference/ for this test list

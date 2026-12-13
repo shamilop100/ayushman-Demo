@@ -12,8 +12,8 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
-from .export import (ADVICE, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, SECTIONS,
-                     SEVERITIES, all_table_columns, has_heading, table_columns)
+from .export import (ADVICE, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
+                     PRECLINICAL_FINDINGS, SECTIONS, SEVERITIES, all_table_columns, has_heading, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -269,7 +269,7 @@ def pharmacology_block_problems(doc):
 
 TABLE_LABELS = {'phytochemical': 'Phytochemical (Compound)', 'effect': 'Effect', 'mechanism': 'Mechanism',
                 'severity': 'Severity', 'advice': 'Advice', 'category': 'Category', 'trimester': 'Trimester',
-                'exposure': 'Exposure / preparation'}
+                'exposure': 'Exposure / preparation', 'model': 'Model'}
 TABLE_HEADINGS = {'pharmacodynamics': PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance': PHARMACOVIGILANCE_HEADINGS}
 # Advice and Severity wording is never a category (E14.8): the source's category, or no row (D2)
 NOT_A_CATEGORY = {php.strtolower(v) for v in ADVICE + SEVERITIES}
@@ -306,6 +306,9 @@ def table_problems(doc, key):
             elif col == 'phytochemical' and value == '':
                 problems.append((cell, 'name what the row describes: "Whole drug" or the phytochemical '
                                        '(decision record 0002, E14.6)'))
+            elif col == 'model' and value == '':
+                problems.append((cell, 'name the model the study used: in vitro (the cells or tissue), or the animal '
+                                       'and species (decision record 0002, E15.4)'))
             elif col == 'category' and value == '':
                 problems.append((cell, 'give the category the source states; with none, leave the heading empty and '
                                        'write a searched line (decision record 0001, D2; 0002, E14.6)'))
@@ -328,6 +331,41 @@ def table_problems(doc, key):
 def pharmacodynamics_table_problems(doc):
     """Decision record 0002, E14.6: Site of therapeutic action (1), Drug (6) and Food interactions (7) are tables."""
     return table_problems(doc, 'pharmacodynamics')
+
+
+# Decision record 0002, E15.4: a preclinical finding is what an animal or laboratory study found, never an interaction:
+# its first column is not a drug class, its note does not carry D1's interaction label, and its model is not a human
+# study (human cells in vitro are a laboratory model)
+DRUG_CLASS = regex.compile(r'(?<![\p{L}])(?:drugs?|medicines?|medications?|inhibitors|agonists|antagonists|blockers|'
+                           r'agents|interactions?)\s*$', regex.IGNORECASE)
+HUMAN_MODEL = regex.compile(r'(?<![\p{L}])(?:patients?|volunteers?|participants?)(?![\p{L}])', regex.IGNORECASE)
+
+
+def preclinical_finding_problems(doc):
+    """Decision record 0002, E15.4: Preclinical pharmacological findings (pharmacodynamics 13) are written as what the
+    study found ("Reduced brain acetylcholinesterase activity", in rats), never as an interaction with a drug class
+    inferred from it, and come from animal or laboratory studies: (path, message)."""
+    problems = []
+    for i, row in enumerate(php.values(doc['pharmacodynamics'])):
+        if php.intval(row['index_sort']) != PRECLINICAL_FINDINGS:
+            continue
+        path = 'pharmacodynamics[%d]' % i
+        finding = php.trim(php.strval(row['sub_heading']))
+        if finding == '':
+            problems.append((path + '.sub_heading', 'write the finding, what the study found, in sub_heading '
+                                                    '(decision record 0002, E15.4)'))
+        elif DRUG_CLASS.search(finding):
+            problems.append((path + '.sub_heading', '"%s" names a drug class: write what the study found (e.g. "Reduced '
+                             'brain acetylcholinesterase activity"); an interaction needs a source that states it '
+                             '(decision record 0002, E15.4)' % finding))
+        if HUMAN_MODEL.search(php.strval(row.get('model'))):
+            problems.append((path + '.model', 'a human study is not a preclinical finding: it goes under its own '
+                             'pharmacodynamics heading (decision record 0002, E15.4)'))
+        for j, nt in enumerate(php.values(row['notes'])):
+            if ANIMAL_LAB_LABEL in php.html_entity_decode(php.strip_tags(nt['html'])):
+                problems.append(('%s.notes[%d]' % (path, j), 'a preclinical finding is not an interaction: leave out '
+                                 '"%s" (decision record 0002, E15.4)' % ANIMAL_LAB_LABEL))
+    return problems
 
 
 def pharmacovigilance_table_problems(doc):

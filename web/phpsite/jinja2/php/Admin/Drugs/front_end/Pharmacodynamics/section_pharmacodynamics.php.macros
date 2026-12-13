@@ -10,6 +10,9 @@
 	                    <th width="30%"><b>{{ php.row_select_exp['main_heading'] }}</b></th>
 	                    {% if truthy(eq(php.index_sort_value, 1)) %}	                    <th><b>Compound</b></th>
 	                    <th><b>Effect</b></th>
+	                    {% elif truthy(eq(php.index_sort_value, 13)) %}	                    <th><b>Phytochemical or preparation</b></th>
+	                    <th><b>Model</b></th>
+	                    <th><b>Effect</b></th>
 	                    {% else %}	                    <th><b>Phytochemical</b></th>
 	                    <th><b>Mechanism</b></th>
 	                    <th><b>Severity</b></th>
@@ -24,6 +27,9 @@
 	                            <font color="black">{{ php.row_select_exp['sub_heading'] }}</font>
 	                        </b></td>
 	                    {% if truthy(eq(php.index_sort_value, 1)) %}	                    <td>{{ php.row_select_exp['phytochemical'] }}</td>
+	                    <td>{{ php.row_select_exp['effect'] }}</td>
+	                    {% elif truthy(eq(php.index_sort_value, 13)) %}	                    <td>{{ php.row_select_exp['phytochemical'] }}</td>
+	                    <td>{{ php.row_select_exp['model'] }}</td>
 	                    <td>{{ php.row_select_exp['effect'] }}</td>
 	                    {% else %}	                    <td>{{ php.row_select_exp['phytochemical'] }}</td>
 	                    <td>{{ php.row_select_exp['mechanism'] }}</td>

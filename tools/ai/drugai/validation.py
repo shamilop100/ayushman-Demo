@@ -36,7 +36,8 @@ CORE = {
 HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')
 # decision record 0002, E14.6: a table row's phytochemical says what it describes (as the "Whole drug:" start of a note
 # did) and the gate requires it, so it is core: never blanked, its row goes when it is unsupported
-CORE['pharmacodynamics'] = HEADING_CORE + ('phytochemical',)
+# decision record 0002, E15.4: a preclinical finding's model too (a finding without its model reads as human data)
+CORE['pharmacodynamics'] = HEADING_CORE + ('phytochemical', 'model')
 # the same for pharmacovigilance (ticket 05); at Pregnancy and Breast-feeding the category is what the row says (D2)
 CORE['pharmacovigilance'] = HEADING_CORE + ('phytochemical', 'category')
 # a dosage form keeps its dose or its route: with both blanked the row goes

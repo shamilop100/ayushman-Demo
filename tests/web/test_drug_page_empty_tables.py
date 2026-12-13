@@ -172,7 +172,7 @@ def test_medical_uses_with_notes_but_no_table_rows_shows_only_the_notes(client, 
 
 
 def test_pharmacodynamics_with_no_shown_heading_is_hidden(client, drug):
-    drug.add_pharmacodynamics(index_sort=13)   # the section shows index_sort 0-12 only
+    drug.add_pharmacodynamics(index_sort=14)   # the section shows index_sort 0-13 only
     text = page(client, drug)
     assert_section_hidden(text, 'dynamics', 'Pharmacodynamics')
 

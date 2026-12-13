@@ -521,7 +521,7 @@ def test_section_rules(ctx, cleanup, ck):
     extra['basic_pharmacology'] = [{'heading': '', 'index_sort': 3, 'evidence': '', 'sources': copy.deepcopy(who), 'notes': []}]
     extra['pharmacokinetics'] = [{'heading': '', 'index_sort': 9, 'evidence': '', 'sources': copy.deepcopy(who), 'notes': []}]
     bad_pd = manjista_as('Testpd', 'Testia pdii')
-    bad_pd['pharmacodynamics'][0]['index_sort'] = 13      # the page renders 0-12 only
+    bad_pd['pharmacodynamics'][0]['index_sort'] = 14      # the page renders 0-13 only
     bad_basic = manjista_as('Testbasic', 'Testia basicii')
     bad_basic['basic_pharmacology'][0]['index_sort'] = 4  # admin list is 0-3
     bad_lab = manjista_as('Testlab', 'Testia labii')
@@ -1097,6 +1097,43 @@ def test_pharmacodynamics_table_columns(ctx, cleanup, ck):
     ck.done()
 
 
+# ---- decision record 0002, E15.4: preclinical findings apart from drug interactions (ticket 17) ----------------
+
+def test_preclinical_findings(ctx, cleanup, ck):
+    doc = manjista_as('Testfinding', 'Testia findii')
+    doc['pharmacodynamics'] = [
+        pd_table_row(6, 'Warfarin', phytochemical='Whole drug', mechanism='Inhibits platelet aggregation',
+                     severity='Moderate'),
+        pd_table_row(13, 'Reduced brain acetylcholinesterase activity', phytochemical='Almond paste', model='Rats',
+                     effect='Improved memory in the elevated plus maze'),
+    ]
+    d = cleanup.fixture_dir({'testia-findii.json': doc})
+    code, out, _ = cleanup.run([d, '--dry-run'])
+    ck.check('the dry run would import it and writes nothing', code == 0 and re.search(r'^imported \(1\)', out, re.M)
+             is not None and changed_tables(ctx.start, ctx.snapshot()) == [], out)
+    code, out, batch = cleanup.run([d])
+    ck.same('the copy with a preclinical finding imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s',
+                           ['Testfinding (Testia findii)'])[0]['id'])
+    ck.same('the finding is its own heading with its own columns, apart from the interaction', [
+        {'index_sort': 6, 'main_heading': 'Drug Interactions', 'sub_heading': 'Warfarin', 'phytochemical': 'Whole drug',
+         'model': None, 'effect': None, 'mechanism': 'Inhibits platelet aggregation', 'severity': 'Moderate'},
+        {'index_sort': 13, 'main_heading': 'Preclinical Pharmacological Findings',
+         'sub_heading': 'Reduced brain acetylcholinesterase activity', 'phytochemical': 'Almond paste', 'model': 'Rats',
+         'effect': 'Improved memory in the elevated plus maze', 'mechanism': None, 'severity': None}],
+        ctx.rows('SELECT index_sort, main_heading, sub_heading, phytochemical, model, effect, mechanism, severity'
+                 ' FROM drug___pharmacodynamics WHERE single_drug_id = %s ORDER BY id', [drug_id]))
+    exported = export_drug(drug_id)['pharmacodynamics']
+    ck.same('the export gives the finding back with its columns', {
+        'sub_heading': 'Reduced brain acetylcholinesterase activity', 'index_sort': 13, 'phytochemical': 'Almond paste',
+        'model': 'Rats', 'effect': 'Improved memory in the elevated plus maze'},
+        {k: exported[1][k] for k in ('sub_heading', 'index_sort', 'phytochemical', 'model', 'effect')})
+    ck.check('and no Model on the interaction', 'model' not in exported[0], exported[0])
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
 NATURAL_NOTES_SQL = ("SELECT heading, notes FROM notes WHERE ref_tableName = 'drug___natural_content'"
                      " AND context = 'NATURAL CONTENT NOTES' AND ref_id = %s ORDER BY id")
 
@@ -1349,6 +1386,6 @@ def test_zz_check_count(ctx):
     # 170 checks ported from PHP plus those added since (ticket 20, decision record 0002 E1, E11, E14). Counted
     # 2026-12-12 with every test running to its end: 223 (the earlier 221 was counted while
     # test_fill_complete_manjista stopped before its 5 checks), plus 37 for --replace (ticket 12, 2026-12-12): 260,
-    # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261.
+    # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261, plus 6 for preclinical findings (ticket 17, 2026-12-13): 267.
     # A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 261, 'expected 261 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 267, 'expected 267 checks; this run made %d' % TOTAL['checks']

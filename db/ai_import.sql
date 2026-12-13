@@ -7,7 +7,8 @@
 --   ai_import_row                    every row a batch inserted; --undo deletes exactly these
 --   ai_import_replaced               every demo placeholder a batch removed (decision record 0002); --undo restores them
 --   drug___pharmacodynamics          phytochemical, effect, mechanism, severity: the table columns of Site Therapeutic
---                                    Action (1) and Drug / Food Interactions (6, 7) (decision record 0002, E14.6)
+--                                    Action (1) and Drug / Food Interactions (6, 7) (decision record 0002, E14.6);
+--                                    model: Preclinical Pharmacological Findings (13) (E15.4)
 --   drug___pharmacovigilance         phytochemical, severity, advice, category, trimester, exposure: the table columns of
 --                                    headings 0, 1, 3-6 and Pregnancy / Breast Feeding (7, 8) (decision record 0002, E14.6)
 --
@@ -96,6 +97,18 @@ CREATE TABLE IF NOT EXISTS ai_import_replaced (
 SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
                   AND table_name = 'drug___pharmacodynamics' AND column_name = 'phytochemical') = 0,
                  'ALTER TABLE drug___pharmacodynamics ADD COLUMN phytochemical VARCHAR(255) NULL, ADD COLUMN effect TEXT NULL, ADD COLUMN mechanism TEXT NULL, ADD COLUMN severity VARCHAR(20) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+-- decision record 0002, E15.4 (ticket 17): Preclinical Pharmacological Findings (index_sort 13) is a table too: Finding
+-- (sub_heading), Phytochemical or preparation (phytochemical), Model, Effect (effect), Evidence (the note's link) and
+-- Notes. Nullable: existing rows and the other headings keep NULL.
+--   model          Model (13): "In vitro" or the animal and species
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___pharmacodynamics' AND column_name = 'model') = 0,
+                 'ALTER TABLE drug___pharmacodynamics ADD COLUMN model VARCHAR(255) NULL',
                  'DO 0');
 PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;

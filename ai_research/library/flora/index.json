@@ -1,0 +1,82 @@
+{
+  "description": "The flora library (ticket 14, decision record 0002, E15.1): floras for the description and the part used. Flora of British India: J. D. Hooker, 7 volumes, 1872-1897, public domain, scanned by archive.org (PDF with an OCR text layer). printed_offset = printed page - PDF page, from archive.org's page-number map (one offset per volume). Flora of China volumes are added by the owner: put the PDF here and add its volume. The PDFs and their page-text caches (*.pages.json) are not in git. Lookup: tools/ai/flora_pages.py.",
+  "volumes": [
+    {
+      "id": "fbi-1",
+      "label": "Hooker, The Flora of British India, Vol. I (1875)",
+      "file": "fbi-vol-1.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin01hook",
+      "printed_offset": -14,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    },
+    {
+      "id": "fbi-2",
+      "label": "Hooker, The Flora of British India, Vol. II (1879)",
+      "file": "fbi-vol-2.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin02hook",
+      "printed_offset": -12,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    },
+    {
+      "id": "fbi-3",
+      "label": "Hooker, The Flora of British India, Vol. III (1882)",
+      "file": "fbi-vol-3.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin03hook",
+      "printed_offset": -8,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    },
+    {
+      "id": "fbi-4",
+      "label": "Hooker, The Flora of British India, Vol. IV (1885)",
+      "file": "fbi-vol-4.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin04hook",
+      "printed_offset": -6,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    },
+    {
+      "id": "fbi-5",
+      "label": "Hooker, The Flora of British India, Vol. V (1890)",
+      "file": "fbi-vol-5.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin05hook",
+      "printed_offset": -8,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    },
+    {
+      "id": "fbi-6",
+      "label": "Hooker, The Flora of British India, Vol. VI (1894)",
+      "file": "fbi-vol-6.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin06hook",
+      "printed_offset": -8,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    },
+    {
+      "id": "fbi-7",
+      "label": "Hooker, The Flora of British India, Vol. VII (1897)",
+      "file": "fbi-vol-7.pdf",
+      "downloaded_from": "https://archive.org/details/floraofbritishin07hook",
+      "printed_offset": -12,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
+    }
+  ]
+}

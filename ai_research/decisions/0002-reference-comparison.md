@@ -305,9 +305,14 @@ left six points for the owner. These are the answers. Each applies to every Drug
 **Rule:**
 1. **Sources: discover anywhere, cite only credible, publish only verified.** The researcher may find a page on any
    website. A source counts only when it is credible enough to be on the allowed list. A claim is published only
-   after the validator has checked it against its own source. **Flora sources join the allowed list** for the
-   description (E14.1): eFlora (efloras.org, Flora of China included) and similar national floras. They count for
-   the description and the part used, not for uses, doses or safety.
+   after the validator has checked it against its own source. **Floras join the sources** for the description
+   (E14.1). They count for the description and the part used, not for uses, doses or safety. No online flora can be
+   read automatically (13 Dec 2026: eFlora / Flora of China, POWO and its API, Flora of Israel refuse with 403;
+   Jepson shows a bot check; iPlant and Tropicos load their text by script), so the floras are a **local library**
+   like E13 (`ai_research/library/flora/`, git-ignored PDFs), cited as the book with the printed page: Hooker's
+   *Flora of British India* (7 volumes, 1872-1897, public domain, downloaded from archive.org) and the *Flora of
+   China* volumes the owner downloads for the Drugs' families. A lookup gives the researcher the pages that name
+   the Drug.
 2. **"Not stated" only after the source was read.** An empty Severity or Advice cell becomes "Not stated" only when
    the validator opened the row's source and read it, and the source gives no severity or advice. When the source
    could not be opened, the row follows E5 (unreachable), never "Not stated". Advice gets "Not stated" as a fourth

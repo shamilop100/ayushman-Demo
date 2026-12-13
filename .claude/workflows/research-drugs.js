@@ -81,10 +81,12 @@ function run(commands, label, phase) {
 }
 
 const afiPath = (d) => `ai_research/out/afi/${d.slug}.json`
+const floraPath = (d) => `ai_research/out/flora/${d.slug}.json`
 
 function researchTask(d) {
   const lines = [`Working directory: ${DEMO}`, `Drug: ${d.task}`, `Output path: ${d.paths.research}`]
   lines.push(`AFI formulations containing this Drug (decision record 0002, E14.9; brief, "The AFI"): ${afiPath(d)}`)
+  lines.push(`Flora pages that name this Drug, for the description and the part used (decision record 0002, E15.1; brief, "The floras"): ${floraPath(d)}`)
   if (d.existing) {
     const keys = d.existing.admin_keys || {}
     const names = d.existing.admin_names || {}
@@ -160,9 +162,11 @@ async function runDrug(d) {
   }
 
   if (d.next === 'research') {
-    // decision record 0002, E13 and E14.9: the AFI formulations containing this Drug, for the researcher (it cannot run scripts)
-    const afi = await run([`${PY} tools/ai/afi_formulations.py ${q(d.task)} --out ${q(afiPath(d))}`], `afi ${d.slug}`, 'Research')
-    if (!afi || !afi.ok) return stop('could not list the AFI formulations', afi ? afi.output : '')
+    // decision record 0002, E13 and E14.9: the AFI formulations containing this Drug; E15.1: the flora pages that name
+    // it. Both for the researcher, which cannot run scripts.
+    const lookups = await run([`${PY} tools/ai/afi_formulations.py ${q(d.task)} --out ${q(afiPath(d))}`,
+      `${PY} tools/ai/flora_pages.py ${q(d.task)} --out ${q(floraPath(d))}`], `library lookups ${d.slug}`, 'Research')
+    if (!lookups || !lookups.ok) return stop('could not list the AFI formulations or the flora pages', lookups ? lookups.output : '')
     const done = await agent(researchTask(d), { label: `research ${d.slug}`, phase: 'Research', agentType: 'drug-researcher' })
     if (done === null) return stop('research agent returned nothing')
   }

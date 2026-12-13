@@ -140,6 +140,7 @@ def two_books(tmp_path, monkeypatch):
     monkeypatch.setattr(lib, 'default_path', lambda: api)
     monkeypatch.setattr(lib, 'upi_path', lambda: upi)
     monkeypatch.setattr(lib, 'formulary_path', lambda: str(tmp_path / 'no-afi' / 'index.json'))
+    monkeypatch.setattr(lib, 'flora_path', lambda: str(tmp_path / 'no-flora' / 'index.json'))
     return tmp_path
 
 

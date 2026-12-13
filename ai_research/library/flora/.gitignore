@@ -1,0 +1,5 @@
+# Flora PDFs: large; Flora of British India from archive.org (public domain), Flora of China volumes added by the
+# owner (ticket 14, decision record 0002, E15.1); only index.json is committed
+*.pdf
+# page-text cache the lookup builds from each PDF
+*.pages.json

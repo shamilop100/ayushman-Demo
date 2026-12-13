@@ -36,8 +36,9 @@ def allowlist_path():
 
 def allowlist_load(path=None, library=None):
     """{'domains': domain => tier, 'url_prefixes': prefix => tier, 'names_only', 'vernacular_only', 'name_sources',
-    'section_only': domain => [section], 'never', 'library_volumes'}."""
+    'section_only': domain => [section], 'never', 'library_volumes', 'library_sections': volume id => [section]}."""
     path = path or allowlist_path()
+    library = library or lib.load()
     try:
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
@@ -57,7 +58,10 @@ def allowlist_load(path=None, library=None):
         'names_only': lst('names_only'),
         'vernacular_only': lst('vernacular_only'),
         'name_sources': lst('name_sources'),
-        'library_volumes': list((library or lib.load())['volumes'].keys()),
+        'library_volumes': list(library['volumes'].keys()),
+        # a volume that lists its sections counts only there (the floras: description and part used, E15.1)
+        'library_sections': {vid: list(v['sections']) for vid, v in library['volumes'].items()
+                             if isinstance(v.get('sections'), list)},
     }
 
 
@@ -93,14 +97,17 @@ def source_counts(source, evidence, allowlist, role, section=None):
     shop page) counts only for a dosage or food form row itself ('product'; decision record 0001, D6).
     A source without a url
     (a book) counts only for a traditional-use claim, unless it names a volume of the pharmacopoeia
-    library (`library`): that book counts for any claim. role: 'names' (names.*), 'taxonomy'
+    library (`library`): that book counts for any claim (a volume that lists its sections, a flora, only in those:
+    decision record 0002, E15.1). role: 'names' (names.*), 'taxonomy'
     (drug.sources), 'product' (a dosage_forms or food_forms row) or False (any other claim). section: the section
     the claim is in; a section-only domain or url prefix counts only there (GBIF, for the IUCN category: decision
     record 0002, E12; the clinical and secondary safety sources of E14.14, for safety and interactions). A domain on the never list (Scribd, the Egyptian Drug Authority: E14.14) never counts, not even as a
     product page."""
     url = php.trim(source['url'])
     if url == '' and source.get('library') is not None:
-        return php.strval(source['library']) in allowlist.get('library_volumes', [])
+        volume = php.strval(source['library'])
+        sections = allowlist.get('library_sections', {}).get(volume)
+        return volume in allowlist.get('library_volumes', []) and (sections is None or section in sections)
     if url == '':
         return php.trim(source['label']) != '' and evidence == 'traditional-use'
     parts = php.parse_url(url)
@@ -142,7 +149,11 @@ def clean_sources(sources, evidence, allowlist, role, path, log, section=None):
         if source_counts(src, evidence, allowlist, role, section):
             kept.append(src)
         else:
-            what = src['url'] if src['url'] != '' else '"%s" (no url; only counts for traditional-use, or as a volume of the library index)' % src['label']
+            sections = allowlist.get('library_sections', {}).get(php.strval(src.get('library')))
+            if src['url'] == '' and sections is not None:
+                what = '"%s" (a flora volume: counts only in %s)' % (src['label'], ', '.join(sections))
+            else:
+                what = src['url'] if src['url'] != '' else '"%s" (no url; only counts for traditional-use, or as a volume of the library index)' % src['label']
             log.append('%s: source %s does not count' % (path, what))
     return kept
 

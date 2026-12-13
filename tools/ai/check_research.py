@@ -23,11 +23,11 @@ a Medical uses general note when there are medical uses (E14.3); no AYUSH term i
 (E14.4), no invented category (E14.8), no "Not retrieved" row (E14.13), from the lists in ai_research/wording.json;
 the pharmacodynamics and pharmacovigilance table columns only on their headings, a phytochemical on every table row
 (at Pregnancy and Breast-feeding a category, with a source, never Advice or Severity wording: E14.8), Severity and Advice
-fixed values (E14.6), and no abbreviation in a table cell (E14.12); company "Generic" or "Proprietary" in dosage and
-food forms, with the dosage form's product name in its own column (E14.5); main-ingredient formulations first in each
-system, minor ones noted "Minor ingredient; role not described" or a sourced role (E14.9); a lab value with no
-pharmacopoeia source noted "Measured in one sample, <study>", never a limit, after its type's pharmacopoeia limits
-(E14.10).
+fixed values (E14.6); no abbreviation in any table cell but the accepted ones in ai_research/wording.json (E14.12,
+E15.3); company "Generic" or "Proprietary" in dosage and food forms, with the dosage form's product name in its own
+column (E14.5); main-ingredient formulations first in each system, minor ones noted "Minor ingredient; role not
+described" or a sourced role (E14.9); a lab value with no pharmacopoeia source noted "Measured in one sample, <study>",
+never a limit, after its type's pharmacopoeia limits (E14.10).
 For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
 list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
@@ -174,7 +174,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         # "Not retrieved" row (E14.13)
         problems += (wording.ayush_term_problems(doc, lists) + wording.invented_category_problems(doc, lists)
                      + wording.not_retrieved_problems(doc, lists))
-        # decision record 0002, E14.12: no abbreviations in table cells
+        # decision record 0002, E14.12: no abbreviations in table cells, but the accepted ones (E15.3)
         problems += wording.abbreviation_problems(doc, lists)
     except RuntimeError as e:
         errors.append(str(e))

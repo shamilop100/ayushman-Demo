@@ -62,7 +62,8 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(tabled(natural_noted(followed_through(measured(generic(worded(labelled(allowlisted(undemo(doc))))))))))
+    return searched_for_empty(tabled(natural_noted(followed_through(measured(generic(unabbreviated(worded(labelled(
+        allowlisted(undemo(doc)))))))))))
 
 
 def undemo(doc):
@@ -151,6 +152,16 @@ def worded(doc):
     for row in doc['natural_content']:
         if row['phyto_chemical'].startswith('Rubiarbonol'):
             row['phyto_chemical'] = 'Rubiarbonol A'
+    return doc
+
+
+def unabbreviated(doc):
+    """Decision record 0002, E14.12, on an admin-entered record: no abbreviation in a table cell, so Manjista's legal
+    status authority "CAMP" is written in full."""
+    doc = copy.deepcopy(doc)
+    for row in doc['legal_status']:
+        if row['authority'] == 'CAMP':
+            row['authority'] = 'Conservation Assessment and Management Prioritisation'
     return doc
 
 

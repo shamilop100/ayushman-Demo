@@ -140,6 +140,12 @@ def legal_row(status, authority, urls, note_urls=()):
 
 
 GBIF_IUCN = 'https://api.gbif.org/v1/species/7458904/iucnRedListCategory'
+# decision record 0002, E14.12: the lists and bodies are named in full in the table's cells
+IUCN = 'International Union for Conservation of Nature Red List'
+CITES = 'Convention on International Trade in Endangered Species'
+CAMP = 'Conservation Assessment and Management Prioritisation'
+FDA = 'Food and Drug Administration (United States)'
+FSSAI = 'Food Safety and Standards Authority of India'
 
 
 def test_legal_status_absence_is_a_searched_line_never_a_row(env):
@@ -147,12 +153,12 @@ def test_legal_status_absence_is_a_searched_line_never_a_row(env):
     with no readable source is a searched line, never a "Not retrieved" row."""
     legal = well_sourced(manjista_as('Testlegal', 'Testia legalii'))
     legal['legal_status'] = [
-        legal_row('Not listed', 'CITES', ['https://checklist.cites.org/#/en/search/scientific_name=Testia']),
-        legal_row('Not evaluated', 'IUCN Red List', [GBIF_IUCN]),
-        legal_row('Not retrieved', 'FSSAI', ['https://www.fssai.gov.in/a']),
-        legal_row('Unknown', 'CAMP', ['https://pubmed.ncbi.nlm.nih.gov/5/']),
-        legal_row('Appendix II', 'CITES', ['https://pubmed.ncbi.nlm.nih.gov/6/']),
-        legal_row('Vulnerable', 'CAMP', ['https://pubmed.ncbi.nlm.nih.gov/7/']),
+        legal_row('Not listed', CITES, ['https://checklist.cites.org/#/en/search/scientific_name=Testia']),
+        legal_row('Not evaluated', IUCN, [GBIF_IUCN]),
+        legal_row('Not retrieved', FSSAI, ['https://www.fssai.gov.in/a']),
+        legal_row('Unknown', CAMP, ['https://pubmed.ncbi.nlm.nih.gov/5/']),
+        legal_row('Appendix II', CITES, ['https://pubmed.ncbi.nlm.nih.gov/6/']),
+        legal_row('Vulnerable', CAMP, ['https://pubmed.ncbi.nlm.nih.gov/7/']),
     ]
     code, out = env.check_cli(env.write('testia-legalii.json', legal), env.state)
     assert code == 1, out
@@ -165,18 +171,24 @@ def test_legal_status_absence_is_a_searched_line_never_a_row(env):
 
 def test_legal_status_classifications_cite_their_official_readable_source(env):
     """decision record 0002, E12: the IUCN category via GBIF; FDA GRAS (eCFR), EMA/HMPC, FSSAI and Drugs and Cosmetics
-    Rules Schedule E(1) only when the official source states them; GBIF for the IUCN category only."""
+    Rules Schedule E(1) only when the official source states them; GBIF for the IUCN category only. Each is known by
+    its full name (E14.12) as well as by its abbreviation."""
     legal = well_sourced(manjista_as('Testlegal', 'Testia legalii'))
     legal['legal_status'] = [
-        legal_row('Near Threatened', 'IUCN Red List (category via GBIF)', [GBIF_IUCN]),
-        legal_row('Near Threatened', 'IUCN Red List', ['https://pubmed.ncbi.nlm.nih.gov/8/']),
-        legal_row('GRAS (21 CFR 182.20)', 'US FDA', ['https://www.ecfr.gov/current/title-21/section-182.20']),
-        legal_row('GRAS', 'US FDA', ['https://pubmed.ncbi.nlm.nih.gov/9/']),
-        legal_row('Community herbal monograph', 'EMA/HMPC', [], ['https://www.ema.europa.eu/en/medicines/herbal/x']),
+        legal_row('Near Threatened', IUCN + ' (category via the Global Biodiversity Information Facility)', [GBIF_IUCN]),
+        legal_row('Near Threatened', IUCN, ['https://pubmed.ncbi.nlm.nih.gov/8/']),
+        legal_row('Generally recognised as safe (Code of Federal Regulations, Title 21, 182.20)', FDA,
+                  ['https://www.ecfr.gov/current/title-21/section-182.20']),
+        legal_row('Generally recognised as safe', FDA, ['https://pubmed.ncbi.nlm.nih.gov/9/']),
+        legal_row('Community herbal monograph', 'European Medicines Agency, Committee on Herbal Medicinal Products', [],
+                  ['https://www.ema.europa.eu/en/medicines/herbal/x']),
         legal_row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://pubmed.ncbi.nlm.nih.gov/10/']),
         legal_row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://cdsco.gov.in/opencms/rules.pdf']),
-        legal_row('Appendix II', 'CITES', [GBIF_IUCN]),
-        legal_row('Permitted', 'FSSAI', ['https://www.fssai.gov.in/upload/x.pdf']),
+        legal_row('Appendix II', CITES, [GBIF_IUCN]),
+        legal_row('Permitted', FSSAI, ['https://www.fssai.gov.in/upload/x.pdf']),
+        legal_row('Community herbal monograph', 'European Medicines Agency', ['https://pubmed.ncbi.nlm.nih.gov/11/']),
+        legal_row('Permitted', FSSAI, ['https://pubmed.ncbi.nlm.nih.gov/12/']),
+        legal_row('Near Threatened', 'IUCN Red List', ['https://pubmed.ncbi.nlm.nih.gov/13/']),
     ]
     legal['medical_uses'][0]['sources'].append({'url': GBIF_IUCN, 'label': 'GBIF'})
     code, out = env.check_cli(env.write('testia-legalii.json', legal), env.state)
@@ -187,6 +199,9 @@ def test_legal_status_classifications_cite_their_official_readable_source(env):
     assert 'legal_status[3]' in out and 'ecfr.gov' in out, 'GRAS from a paper fails, naming eCFR\n' + out
     assert 'legal_status[5]' in out and 'cdsco.gov.in' in out, 'Schedule E(1) from a paper fails\n' + out
     assert 'legal_status[7]' in out, 'GBIF is no source for CITES\n' + out
+    assert 'legal_status[9]' in out and 'ema.europa.eu' in out, 'EMA/HMPC from a paper fails\n' + out
+    assert 'legal_status[10]' in out and 'fssai.gov.in' in out, 'FSSAI from a paper fails\n' + out
+    assert 'ERROR: legal_status[11]: IUCN' in out, 'the abbreviation is known too (E14.12 refuses it in the cell)\n' + out
     assert 'medical_uses[0]' in out and 'gbif.org' in out, 'GBIF is no source outside the IUCN category\n' + out
 
 
@@ -636,7 +651,7 @@ def test_one_name_per_cell(env):
     is one name: "," "+" "/" " and " are refused, except a comma between digits and the exceptions in wording.json."""
     doc = well_sourced(manjista_as('Testone', 'Testia onenameii'))
     doc['natural_content'][0]['phyto_chemical'] = '1,8-cineole'
-    doc['medical_uses'][1]['diseases'] = 'nausea AND vomiting'           # an exception, any case
+    doc['medical_uses'][1]['diseases'] = 'Nausea And Vomiting'           # an exception, any case
     code, out = env.check_cli(env.write('testia-onenameii.json', doc), env.state)
     assert code == 0, 'a comma between digits and a listed exception pass\n' + out
 

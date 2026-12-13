@@ -907,3 +907,56 @@ def test_e15_2_a_table_row_claim_names_the_columns_the_validator_answers_not_sta
     assert by_path['pharmacovigilance[0]']['not_stated_columns'] == ['severity']
     assert by_path['pharmacovigilance[1]']['not_stated_columns'] == ['severity', 'advice']
     assert 'not_stated_columns' not in by_path['pharmacovigilance[2]'], 'Toxicity stays heading + notes'
+
+
+# ---- E15.3 accepted abbreviations; E14.12 on every table cell (ticket 16) ----------------------
+
+def test_e15_3_accepted_abbreviations_pass_and_others_fail_in_a_medical_uses_cell(tmp_path):
+    """"UPI" and "LDL" may stay in table cells (wording.json, abbreviations_allowed); any other abbreviation in a
+    Medical uses cell still fails (E14.12)."""
+    d = doc()
+    d['medical_uses'][0]['diseases'] = 'LDL cholesterol lowering'
+    d['medical_uses'][0]['dosage'] = '7-11 kernels (UPI)'
+    library = api_library_fixture(tmp_path)
+    path = write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 0, out
+    d['medical_uses'][1]['diseases'] = 'BPH'
+    write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 1
+    errors = [line for line in out.splitlines() if line.startswith('ERROR')]
+    assert len(errors) == 1 and 'medical_uses[1].diseases' in out and '"BPH"' in out and 'E14.12' in out, out
+
+
+def test_e14_12_every_table_cell_is_checked_not_the_notes_or_names():
+    """E14.12 covers every cell of every table, not only the pharmacology tables (ticket 16); notes, and names such as
+    the product or the formulation, are not table cells checked for it."""
+    from drugai import wording
+    lists = wording.load()
+    d = doc()
+    d['parts_used'][0]['property_html'] = '<p>Red root, TLC positive.</p>'
+    d['natural_content'][0]['range_of_value'] = '0.4 per cent (HPLC)'
+    d['dosage_forms'][0]['form_used_inside'] = 'SR tablet'
+    d['food_forms'][0]['food_form_used'] = 'RTS beverage'
+    d['lab_values'][0]['test_name'] = 'TLC'
+    d['legal_status'][0]['authority'] = 'CAMP'
+    d['lab_values'][1]['notes'][0]['html'] = '<p>Thin-layer chromatography (TLC).</p>'      # a note
+    d['food_forms'][0]['name_of_product'] = 'ORS drink'                                       # a name
+    assert paths(wording.abbreviation_problems(d, lists)) == [
+        'parts_used[0].property_html', 'natural_content[0].range_of_value', 'dosage_forms[0].form_used_inside',
+        'food_forms[0].food_form_used', 'lab_values[0].test_name', 'legal_status[0].authority']
+
+def test_e14_12_a_roman_numeral_after_a_word_is_no_abbreviation():
+    """A volume, appendix or type number ("Vol. III", "Appendix II", "Type II") is no abbreviation; a word in capitals
+    made of the same letters, alone or first in the cell ("IV" for intravenous), still is."""
+    from drugai import wording
+    lists = wording.load()
+    d = doc()
+    d['medical_uses'][0]['diseases'] = 'Type II diabetes'
+    d['medical_uses'][0]['dosage'] = '3-6 g (Unani Pharmacopoeia of India, Part I, Vol. III)'
+    d['legal_status'][0]['legal_status'] = 'Appendix II'
+    assert wording.abbreviation_problems(d, lists) == []
+    d['medical_uses'][1]['roa'] = 'IV'
+    d['dosage_forms'][0]['dosage'] = 'XL tablet, once daily'
+    assert paths(wording.abbreviation_problems(d, lists)) == ['medical_uses[1].roa', 'dosage_forms[0].dosage']

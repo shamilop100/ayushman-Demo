@@ -643,12 +643,16 @@ ABSENCE = re.compile(r'^\s*((not\s+(yet\s+)?(listed|evaluated|assessed|included|
 
 # Decision record 0002, E12: a classification names its authority and is stated on that authority's own readable
 # source: (authority pattern, sites, what the error names). The IUCN category is read through GBIF (the Red List site
-# cannot be read); CITES may stand on any counting source that states a listing (a paper, the appendices PDF).
+# cannot be read); CITES may stand on any counting source that states a listing (a paper, the appendices PDF). Each
+# authority is known by its full name, as E14.12 has the cell write it, and by its abbreviation.
 OFFICIAL_SOURCES = (
-    (re.compile(r'\bIUCN\b', re.IGNORECASE), ('gbif.org',), 'IUCN Red List category via GBIF'),
-    (re.compile(r'\b(FDA|GRAS)\b|21\s*CFR', re.IGNORECASE), ('ecfr.gov',), 'US FDA GRAS (eCFR, 21 CFR 182/184)'),
-    (re.compile(r'\b(EMA|HMPC)\b', re.IGNORECASE), ('ema.europa.eu',), 'EMA/HMPC'),
-    (re.compile(r'\bFSSAI\b', re.IGNORECASE), ('fssai.gov.in',), 'FSSAI'),
+    (re.compile(r'\bIUCN\b|International\s+Union\s+for\s+(the\s+)?Conservation\s+of\s+Nature', re.IGNORECASE),
+     ('gbif.org',), 'IUCN Red List category via GBIF'),
+    (re.compile(r'\b(FDA|GRAS)\b|21\s*CFR|Food\s+and\s+Drug\s+Administration|Generally\s+recogni[sz]ed\s+as\s+safe',
+                re.IGNORECASE), ('ecfr.gov',), 'US FDA GRAS (eCFR, 21 CFR 182/184)'),
+    (re.compile(r'\b(EMA|HMPC)\b|European\s+Medicines\s+Agency|Committee\s+on\s+Herbal\s+Medicinal\s+Products',
+                re.IGNORECASE), ('ema.europa.eu',), 'EMA/HMPC'),
+    (re.compile(r'\bFSSAI\b|Food\s+Safety\s+and\s+Standards\s+Authority', re.IGNORECASE), ('fssai.gov.in',), 'FSSAI'),
     (re.compile(r'Drugs\s+(and|&)\s+Cosmetics|Schedule\s+E\s*\(?1\)?', re.IGNORECASE), ('cdsco.gov.in',),
      'Drugs and Cosmetics Rules (CDSCO)'),
 )

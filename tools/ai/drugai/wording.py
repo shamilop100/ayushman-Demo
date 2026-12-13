@@ -157,15 +157,35 @@ def not_retrieved_problems(doc, lists):
 
 # Decision record 0002, E14.12: table cells give full names ("glycyrrhizin", not "GZ"); an abbreviation goes only in a
 # note, after the full name once. An abbreviation is a word with two or more capital letters and no small one ("GZ",
-# "INR", "COX-2", "CYP3A4"); `abbreviations_allowed` lists the ones the owner accepts in cells.
+# "INR", "COX-2", "CYP3A4"); `abbreviations_allowed` lists the ones the owner accepts in cells (E15.3: "UPI", "LDL").
 ABBREVIATION = regex.compile(r'(?<![\p{L}\p{N}-])(?=(?:[\p{N}-]*\p{Lu}){2})[\p{Lu}\p{N}-]+(?![\p{L}\p{N}-])')
+# A Roman numeral (I to XXXIX) after a word ("Type II", "Vol. III", "Appendix II") is a number, no abbreviation
+ROMAN_NUMERAL = regex.compile(r'X{0,3}(?:IX|IV|V?I{0,3})')
+AFTER_A_WORD = regex.compile(r'\p{L}\.?\s+$')
+
+
+def abbreviations(text):
+    """The abbreviations in a cell's text, in order."""
+    return [m.group(0) for m in ABBREVIATION.finditer(text)
+            if not (ROMAN_NUMERAL.fullmatch(m.group(0)) and AFTER_A_WORD.search(text[:m.start()]))]
+
+
+# The sections shown as tables on the public page, one row per table row (names and notes are not cells)
+LIST_TABLES = ('parts_used', 'natural_content', 'medical_uses', 'dosage_forms', 'food_forms', 'important_formulations',
+               'lab_values', 'legal_status')
 
 
 def table_cells(doc):
-    """The cells of the E14.6 tables, as (path, text): the first column (sub_heading) and the table columns of every
-    row at a table heading."""
+    """The table cells, as (path, text): every content field of a row of the list tables (LIST_TABLES), and the
+    first column (sub_heading) and the columns of every row at an E14.6 table heading. Notes are not cells, nor are
+    the rows at a heading + notes heading."""
     from .export import HEADING_SECTIONS, TABLE_COLUMNS, table_columns
     cells = []
+    for key in LIST_TABLES:
+        for i, row in enumerate(php.values(doc[key])):
+            for field, value in row.items():
+                if field not in NOT_CONTENT and isinstance(value, str):
+                    cells.append(('%s[%d].%s' % (key, i, field), cell_text(value)))
     for key in TABLE_COLUMNS:
         for i, row in enumerate(php.values(doc[key])):
             own = table_columns(key, row.get(HEADING_SECTIONS[key]['field']))
@@ -181,7 +201,7 @@ def abbreviation_problems(doc, lists):
     allowed = {php.strtolower(php.trim(w)) for w in word_list(lists, 'abbreviations_allowed')}
     problems = []
     for path, text in table_cells(doc):
-        found = [m.group(0) for m in ABBREVIATION.finditer(text) if php.strtolower(m.group(0)) not in allowed]
+        found = [w for w in abbreviations(text) if php.strtolower(w) not in allowed]
         if found:
             problems.append((path, '"%s" is an abbreviation: write the full name in a table cell; the abbreviation may '
                                    'follow it once in the note (ai_research/wording.json, abbreviations_allowed; E14.12)'

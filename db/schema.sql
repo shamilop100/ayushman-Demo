@@ -52,6 +52,8 @@ CREATE TABLE login_user_role (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- AI import tracking (created by ai_import.sql). Dropped on reset: it describes rows that no longer exist.
+DROP TABLE IF EXISTS ai_import_replaced;
+DROP TABLE IF EXISTS ai_note_source;
 DROP TABLE IF EXISTS ai_import_row;
 DROP TABLE IF EXISTS ai_import_drug;
 DROP TABLE IF EXISTS ai_import_batch;

@@ -542,13 +542,13 @@ def test_e14_12_abbreviations_only_in_notes():
                                      phytochemical='Whole drug', mechanism='Raises serotonin', severity='Not stated')]
     assert paths(wording.abbreviation_problems(d, lists)) == ['pharmacodynamics[2].sub_heading'], 'cells only, not notes'
     d['pharmacodynamics'][2]['sub_heading'] = 'Monoamine oxidase inhibitors'
-    d['pharmacodynamics'][2]['mechanism'] = 'Inhibits CYP3A4'
+    d['pharmacodynamics'][2]['mechanism'] = 'Inhibits ACE'
     assert paths(wording.abbreviation_problems(d, lists)) == ['pharmacodynamics[2].mechanism']
     # the owner may allow a term written in capitals
-    assert wording.abbreviation_problems(d, dict(lists, abbreviations_allowed=['CYP3A4'])) == []
+    assert wording.abbreviation_problems(d, dict(lists, abbreviations_allowed=['ACE'])) == []
     # rows that are not tables keep their sub_heading as it is (heading + notes)
     d['pharmacodynamics'][0]['sub_heading'] = 'COX-2'
-    assert paths(wording.abbreviation_problems(d, dict(lists, abbreviations_allowed=['CYP3A4']))) == []
+    assert paths(wording.abbreviation_problems(d, dict(lists, abbreviations_allowed=['ACE']))) == []
 
 
 def test_e14_6_admin_table_rows_are_listed_never_split():

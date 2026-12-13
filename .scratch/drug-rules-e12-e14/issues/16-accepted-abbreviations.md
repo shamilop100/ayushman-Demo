@@ -39,3 +39,6 @@ For the owner:
   no longer form), UV; Amalaki LC-MS. Add any you accept; the rest are written in full on a rerun.
 - The Manjista example (`ai_research/examples/manjista.json`, the Admin's record) has the authority "CAMP"; the test
   fixtures write it in full ("Conservation Assessment and Management Prioritisation"). The Admin's row is unchanged.
+
+13 Dec 2026 (owner's answer): accept "API", "IUCN", "CFR" and "CYP3A4" (added to `abbreviations_allowed`); write BMI,
+RCT, UV and LC-MS in full; "RA-V" / "RA-VII" get the compound's full name (0002 E15.3).

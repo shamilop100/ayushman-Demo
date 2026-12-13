@@ -86,6 +86,10 @@
   ],
   "abbreviations_allowed": [
     "UPI",
-    "LDL"
+    "LDL",
+    "API",
+    "IUCN",
+    "CFR",
+    "CYP3A4"
   ]
 }

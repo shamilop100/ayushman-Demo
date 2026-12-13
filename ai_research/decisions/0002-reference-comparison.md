@@ -319,6 +319,9 @@ left six points for the owner. These are the answers. Each applies to every Drug
    value (Avoid, Caution, Monitor, Not stated); E14.6 listed only three.
 3. **Accepted abbreviations:** "UPI" and "LDL" may stay in table cells. They join `abbreviations_allowed` in
    `ai_research/wording.json`. The owner adds others the same way. E14.12 still holds for every other abbreviation.
+   Added 13 Dec 2026 after ticket 16: "API", "IUCN", "CFR" (the official short names of a source or authority) and
+   "CYP3A4" (an enzyme's name). BMI, RCT, UV and LC-MS are written in full; a compound such as "RA-VII" gets its
+   full name.
 4. **Preclinical findings are kept apart from drug interactions.** A drug-interactions row needs a source that
    states the interaction with that drug or drug class. A finding from an animal or laboratory study is kept, never
    thrown away, but goes in a new **Preclinical pharmacological findings** table, written as what the study found

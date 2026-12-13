@@ -155,8 +155,8 @@ def _dynamics_table_values(save, index):
 
 
 # The same for Pharmacovigilance (decision record 0002, E14.6, ticket 05): Side Effects (0), Other ADR (1), Contraindicated in / with (3, 4),
-# Precautions (5, 6), Pregnancy (7) and Breast Feeding (8), from the form's pv_* fields. Advice is Avoid, Caution or
-# Monitor (anything else NULL). Toxicity (2) and Elderly/Pediatric Use (9) store NULL in them.
+# Precautions (5, 6), Pregnancy (7) and Breast Feeding (8), from the form's pv_* fields. Advice is Avoid, Caution,
+# Monitor or Not stated (E15.2; anything else NULL). Toxicity (2) and Elderly/Pediatric Use (9) store NULL in them.
 _VIGILANCE_ITEM = ('phytochemical', 'severity')
 _VIGILANCE_ADVICE = ('phytochemical', 'severity', 'advice')
 VIGILANCE_SAVED_COLUMNS = {'0': _VIGILANCE_ITEM, '1': _VIGILANCE_ITEM, '3': _VIGILANCE_ADVICE, '4': _VIGILANCE_ADVICE,
@@ -164,7 +164,7 @@ VIGILANCE_SAVED_COLUMNS = {'0': _VIGILANCE_ITEM, '1': _VIGILANCE_ITEM, '3': _VIG
                            '7': ('category', 'trimester', 'advice', 'exposure'),
                            '8': ('category', 'advice', 'exposure')}
 VIGILANCE_COLUMNS = ('phytochemical', 'severity', 'advice', 'category', 'trimester', 'exposure')
-ADVICE = ('Avoid', 'Caution', 'Monitor')
+ADVICE = ('Avoid', 'Caution', 'Monitor', 'Not stated')
 
 
 def _vigilance_table_values(save, index):

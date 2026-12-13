@@ -805,3 +805,105 @@ def test_e14_12_a_classification_system_is_one_name_written_in_full():
         pv_row(0, 'Nausea and headache', phytochemical='Whole drug', severity='Mild'),
     ]
     assert paths(wording.one_name_problems(d, lists)) == ['pharmacovigilance[1].sub_heading']
+
+
+# ---- E15.2 "Not stated" only after the source was read ---------------------------------------------
+
+def test_e15_2_advice_has_not_stated_as_a_fourth_value(tmp_path):
+    d = doc()
+    d['pharmacovigilance'] = pv_tables()
+    d['pharmacovigilance'][3]['advice'] = 'Not stated'             # Contraindicated in
+    d['pharmacovigilance'][6]['advice'] = 'Not stated'             # Breast-feeding
+    assert research.pharmacovigilance_table_problems(d) == []
+    d['pharmacovigilance'][3]['advice'] = 'Unknown'
+    library = api_library_fixture(tmp_path)
+    path = write_json(tmp_path, 'testia-rulei.json', d)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
+    assert code == 1
+    assert 'pharmacovigilance[3].advice' in out and 'Avoid, Caution, Monitor, Not stated' in out, out
+    d['pharmacovigilance'][3]['advice'] = 'Avoid'
+    d['pharmacovigilance'][6]['category'] = 'Not stated'           # still Advice wording, not a category
+    assert paths(research.pharmacovigilance_table_problems(d)) == ['pharmacovigilance[6].category']
+
+
+def blank_pv_doc():
+    """Almond's two rows from the rerun: an empty Severity (Anaphylaxis) and an empty Advice (Almond allergy)."""
+    d = doc()
+    d['pharmacovigilance'] = [
+        pv_row(0, 'Anaphylaxis', phytochemical='Whole drug', severity=''),
+        pv_row(3, 'Almond allergy', phytochemical='Whole drug', severity='Severe', advice=''),
+    ]
+    return d
+
+
+def test_e15_2_an_empty_severity_or_advice_becomes_not_stated_when_the_read_source_states_none():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = blank_pv_doc()
+    validated, report = apply(d, verdicts(d, {'pharmacovigilance[0]': {'not_stated': ['severity']},
+                                              'pharmacovigilance[1]': {'not_stated': ['advice']}}), allowlist)
+    pv = validated['pharmacovigilance']
+    assert [(r['sub_heading'], r['severity'], r.get('advice')) for r in pv] == [
+        ('Anaphylaxis', 'Not stated', None), ('Almond allergy', 'Severe', 'Not stated')]
+    entry = next(c for c in report['claims'] if c['path'] == 'pharmacovigilance[0]')
+    assert entry['not_stated'] == ['severity'], entry
+
+
+def test_e15_2_never_not_stated_without_a_read_source_that_states_none():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = blank_pv_doc()
+
+    def cells(special):
+        validated, _ = apply(d, verdicts(d, special), allowlist)
+        return [(r['sub_heading'], r['severity'], r.get('advice')) for r in validated['pharmacovigilance']]
+    # the verdict does not say the page states none: the cell stays empty
+    assert cells({}) == [('Anaphylaxis', '', None), ('Almond allergy', 'Severe', '')]
+    # the source could not be opened: the row follows E5 (its only source goes, and the row with it)
+    assert cells({'pharmacovigilance[0]': {'verdict': 'unreachable', 'not_stated': ['severity']}}) == [
+        ('Almond allergy', 'Severe', '')]
+    # a column the row does not have (Side effects have no Advice), or a filled one, is never written
+    assert cells({'pharmacovigilance[0]': {'not_stated': ['severity', 'advice']},
+                  'pharmacovigilance[1]': {'not_stated': ['severity']}}) == [
+        ('Anaphylaxis', 'Not stated', None), ('Almond allergy', 'Severe', '')]
+
+
+def test_e15_2_every_source_of_the_row_must_state_none():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = blank_pv_doc()
+    other = 'https://www.msdmanuals.com/professional/special-subjects/dietary-supplements/almond'
+    d['pharmacovigilance'][0]['sources'].append({'url': other, 'label': 'MSD Manual'})
+    both = verdicts(d, {'pharmacovigilance[0]': {'not_stated': ['severity']}})
+    validated, _ = apply(d, both, allowlist)
+    assert validated['pharmacovigilance'][0]['severity'] == 'Not stated'
+    one = [dict(v, not_stated=[]) if v['source'] == other else v for v in both]
+    validated, _ = apply(d, one, allowlist)
+    assert validated['pharmacovigilance'][0]['severity'] == '', 'the other page may state a severity'
+    # the other page could not be read: it goes (E5), and the page that was read states none
+    gone = [dict(v, verdict='unreachable', not_stated=[]) if v['source'] == other else v for v in both]
+    validated, _ = apply(d, gone, allowlist)
+    row = validated['pharmacovigilance'][0]
+    assert row['severity'] == 'Not stated' and [s['url'] for s in row['sources']] == [MSKCC['url']]
+
+
+def test_e15_2_an_unsupported_severity_blanked_by_the_validator_becomes_not_stated_when_the_page_states_none():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = blank_pv_doc()
+    d['pharmacovigilance'][1]['severity'] = 'Severe'
+    validated, _ = apply(d, verdicts(d, {'pharmacovigilance[1]': {
+        'verdict': 'partly_supported', 'unsupported_fields': ['severity'], 'not_stated': ['severity', 'advice']}}),
+        allowlist)
+    row = validated['pharmacovigilance'][1]
+    assert (row['severity'], row['advice']) == ('Not stated', 'Not stated')
+    # the same for a drug interaction's Severity (pharmacodynamics, E14.6)
+    d['pharmacodynamics'] = [pd_row(6, 'Warfarin', '<p>Possible interaction, based on animal/lab study only.</p>',
+                                    phytochemical='Whole drug', mechanism='Antiplatelet effect', severity='')]
+    validated, _ = apply(d, verdicts(d, {'pharmacodynamics[0]': {'not_stated': ['severity']}}), allowlist)
+    assert validated['pharmacodynamics'][0]['severity'] == 'Not stated'
+
+
+def test_e15_2_a_table_row_claim_names_the_columns_the_validator_answers_not_stated_for():
+    d = blank_pv_doc()
+    d['pharmacovigilance'].append(pv_row(2, 'Acute toxicity', '<p>Whole drug: LD50 above 2 g/kg, oral, rats.</p>'))
+    by_path = {c['path']: c for c in claims(d)}
+    assert by_path['pharmacovigilance[0]']['not_stated_columns'] == ['severity']
+    assert by_path['pharmacovigilance[1]']['not_stated_columns'] == ['severity', 'advice']
+    assert 'not_stated_columns' not in by_path['pharmacovigilance[2]'], 'Toxicity stays heading + notes'

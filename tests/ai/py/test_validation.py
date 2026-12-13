@@ -374,3 +374,29 @@ def test_name_with_a_rejected_source_is_blanked(env):
     assert v['names']['2'] == [], 'one half unsupported: the name is blanked\n' + json.dumps(v['names']['2'], ensure_ascii=False)
     assert r['names.2[0]']['outcome'] == 'blanked' and 'not every source' in r['names.2[0]']['reason'], \
         'the report says why\n' + json.dumps(r['names.2[0]'], ensure_ascii=False)
+
+
+def test_apply_validation_writes_not_stated_only_where_the_read_source_states_none(env):
+    """Decision record 0002, E15.2: an empty Severity or Advice cell becomes "Not stated" when the verdict says the page
+    it read states none; the report and the summary line name the cells."""
+    doc = well_sourced(manjista_as('Testval', 'Testia validii'))
+    source = {'url': 'https://www.mskcc.org/cancer-care/integrative-medicine/herbs/testia', 'label': 'MSKCC About Herbs'}
+    doc['pharmacovigilance'] = [
+        {'index': 0, 'heading': '', 'sub_heading': 'Anaphylaxis', 'phytochemical': 'Whole drug', 'severity': '',
+         'evidence': 'evidence-based', 'sources': [dict(source)], 'notes': []},
+        {'index': 3, 'heading': '', 'sub_heading': 'Almond allergy', 'phytochemical': 'Whole drug', 'severity': 'Severe',
+         'advice': '', 'evidence': 'evidence-based', 'sources': [dict(source)], 'notes': []}]
+    verdicts = verdicts_for(doc)
+    for v in verdicts:
+        if v['path'] == 'pharmacovigilance[0]':
+            v['not_stated'] = ['severity']
+    r = env.write('testia-validii.json', doc)
+    vf = env.write('testia-validii.verdicts.json', {'file': 'testia-validii.json', 'verdicts': verdicts})
+    code, out, err = env.cli('apply_validation.py', [r, vf, '--out', env.validated])
+    assert code == 0, out + err
+    validated = read_json(os.path.join(env.validated, 'testia-validii.json'))
+    assert [(row['severity'], row.get('advice')) for row in validated['pharmacovigilance']] == [
+        ('Not stated', None), ('Severe', '')]
+    report = read_json(os.path.join(env.validated, 'testia-validii.report.json'))
+    assert report['summary']['not_stated'] == 1
+    assert 'Not stated (the source was read and states none): pharmacovigilance[0].severity' in out, out

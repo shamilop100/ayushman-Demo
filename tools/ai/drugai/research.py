@@ -321,7 +321,7 @@ def table_problems(doc, key):
             elif col == 'advice' and value != '' and value not in ADVICE:
                 problems.append((cell, 'Advice is one of %s, got "%s": "Avoid or monitor" takes the stricter value, '
                                        'the rest and regulatory wording ("Contraindicated") go in the note (decision '
-                                       'record 0002, E14.6)' % (', '.join(ADVICE), value)))
+                                       'record 0002, E14.6, E15.2)' % (', '.join(ADVICE), value)))
     return problems
 
 

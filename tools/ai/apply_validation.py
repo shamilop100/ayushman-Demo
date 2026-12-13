@@ -1,6 +1,8 @@
 """Apply the validator agent's verdicts to a research file. ticket 18: ported from PHP.
 Can only remove: unsupported or unreachable sources are dropped, a claim left without a supporting
-source is blanked; one supporting source is enough for every claim (ticket 19).
+source is blanked; one supporting source is enough for every claim (ticket 19). The one thing it writes: an
+empty Severity or Advice cell becomes "Not stated" when the validator read the row's source and it states none
+(decision record 0002, E15.2).
 A source without a verdict counts as unsupported. Several verdict files may be given (e.g. a retry
 pass): for the same claim and source, a later file's verdict wins.
 Writes <out>/<name>.json and <out>/<name>.report.json.
@@ -86,6 +88,10 @@ def run(research_file, verdict_files, out_dir, library_path):
     s = report['summary']
     cli.out('%s: %d claims, %d kept, %d blanked (sources: %d supported, %d unsupported, %d unreachable)\n' % (
         name, s['claims'], s['kept'], s['blanked'], s['supported'], s['unsupported'], s['unreachable']))
+    filled = ['%s.%s' % (c['path'], col) for c in report['claims'] if c['outcome'] == 'kept' for col in c.get('not_stated', [])]
+    if filled:
+        # decision record 0002, E15.2
+        cli.out('Not stated (the source was read and states none): %s\n' % ', '.join(filled))
     if report['ignored_verdicts']:
         cli.out('ignored verdicts (for sources the research file does not cite there): %s\n' % ', '.join(report['ignored_verdicts']))
     cli.out('Wrote %s.json and %s.report.json\n' % (base, base))

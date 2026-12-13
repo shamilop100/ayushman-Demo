@@ -49,6 +49,7 @@ class Drug:
         _insert('INSERT INTO notes (heading, notes, link, link_word, photo, photo_tag, ref_tableName, ref_id, context)'
                 ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 ['', notes, link, link_word, NO_IMAGE, '', 'drug___pharmacovigilance', row, 'PHARMACOVIGILANCE'])
+        return row
 
 
 @pytest.fixture
@@ -130,3 +131,37 @@ def test_toxicity_and_elderly_use_stay_heading_and_notes(client, drug):
     text = page(client, drug)
     assert 'Whole drug: LD50 above 2 g/kg, oral, rats.' in text and 'Whole drug: no data in children.' in text
     assert '>Phytochemical or whole drug<' not in text and '>Classification system<' not in text
+
+
+# ---- decision record 0002, E15.2: Advice has "Not stated" as a fourth value ---------------------------------------
+
+def advice_options(html):
+    select = html[html.index('name="pv_advice"'):]
+    return re.findall(r'<option value="([^"]*)">', select[:select.index('</select>')])
+
+
+def test_advice_not_stated_is_shown_on_the_public_page(client, drug):
+    drug.add(3, 'Contraindicated in (Diseases or Symptoms)', 'Almond allergy', phytochemical='Whole drug',
+             severity='Severe', advice='Not stated')
+    head, rows = table_after(page(client, drug), 'Contraindicated in (Diseases or Symptoms)')
+    assert rows == [['1', 'Almond allergy', 'Whole drug', 'Severe', 'Not stated', '', '']]
+
+
+def test_the_admin_forms_offer_and_save_advice_not_stated(client, drug):
+    row = drug.add(3, 'Contraindicated in (Diseases or Symptoms)', 'Almond allergy', phytochemical='Whole drug',
+                   severity='Severe', advice='Avoid')
+    log_in(client, roles=(1,), drug_id=str(drug.id))
+    add_form = client.get('/Admin/Drugs/front_end/add_drug.php?id=%d' % drug.id, HTTP_HOST='localhost')
+    assert add_form.status_code == 200
+    assert advice_options(add_form.content.decode('utf-8')) == ['', 'Avoid', 'Caution', 'Monitor', 'Not stated']
+    edit_form = client.post('/Admin/Drugs/front_end/ajax_for_editing_notes.php',
+                            {'id_of_table_editedmodalEdit_Pharmacovigilance': row}, HTTP_HOST='localhost')
+    assert advice_options(edit_form.content.decode('utf-8')) == ['Avoid', '', 'Avoid', 'Caution', 'Monitor', 'Not stated']
+    note_id = db.one('SELECT id FROM notes WHERE ref_id = ? AND ref_tableName = ?', [row, 'drug___pharmacovigilance'])['id']
+    saved = client.post('/Admin/Drugs/back_end/backend_Pharmacovigilance.php', {
+        'edit_Pharmacovigilance': '', 'edit_id': row, 'main_heading': '3', 'Sub_heading_pharmacov': 'Almond allergy',
+        'pv_phytochemical': 'Whole drug', 'pv_severity': 'Severe', 'pv_advice': 'Not stated', 'notes_id': note_id,
+        'note_heading': '', 'note_link': '', 'note_link_word': '', 'note_photo_tag': '',
+        'old_note_image': NO_IMAGE, 'new_note_image': NO_IMAGE}, HTTP_HOST='localhost')
+    assert saved.status_code == 302, saved.content[:300]
+    assert db.one('SELECT advice FROM drug___pharmacovigilance WHERE id = ?', [row])['advice'] == 'Not stated'

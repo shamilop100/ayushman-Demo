@@ -72,7 +72,7 @@ The researcher reads a Drug's monograph first and cites `{"url": "", "label": "A
 
 ## Validation (one Drug)
 
-The validator agent (`.claude/agents/drug-validator.md`, Sonnet since 2026-12-07, previously Opus; WebFetch, Read, Write and the read-only PubMed connector tools; brief `briefs/validator.md`) never sees the researcher's reasoning and never writes Drug content: it only judges each cited source against each claim (supported / unsupported / unreachable + reason). A script applies the verdicts and can only remove.
+The validator agent (`.claude/agents/drug-validator.md`, Sonnet since 2026-12-07, previously Opus; WebFetch, Read, Write and the read-only PubMed connector tools; brief `briefs/validator.md`) never sees the researcher's reasoning and never writes Drug content: it only judges each cited source against each claim (supported / unsupported / unreachable + reason). A script applies the verdicts and can only remove, with one exception: an empty Severity or Advice cell becomes "Not stated" (below).
 
 ```
 .venv\Scripts\python tools\ai\list_claims.py ai_research\out\research\vitex-negundo.json --out <claims.json>
@@ -83,6 +83,7 @@ The validator agent (`.claude/agents/drug-validator.md`, Sonnet since 2026-12-07
 - Writes `out/validated/<name>.json` and `out/validated/<name>.report.json` (per claim: kept or blanked, each source's verdict and reason; summary counts). A research target the validation emptied gets a `searched` line saying so.
 - Only sources marked supported stay; a claim left without one is blanked; a source without a verdict counts as unsupported; verdicts for claims the research file does not have are ignored and listed.
 - A source counts only if it is supported and on the allowlist. One counting source is enough for every claim, doses, pharmacovigilance and legal status included (ticket 19: Ayurveda is a developing science; this replaced ticket 17's two independent publications). A claim with no counting source is blanked.
+- "Not stated" (decision record 0002, E15.2): an empty Severity or Advice cell of a kept table row becomes "Not stated" only when every source that counts for the row was read (supported or partly supported) and its verdict lists the column in `not_stated` (the page states no severity or advice). An unreachable source never does: it goes, and the row follows E5. The report lists the cells under the claim's `not_stated` and in the summary; the script prints them.
 - The Drug's own fields are two claims on `drug.sources`: `drug` (name, common name, synonyms, origin) and `drug.family`. Without a supported source for the name, `drug.sources` and the family are blanked; without one for the family, only the family is.
 - `tests/planted/`: the Vitex negundo file with a planted false claim, a dead link and a single-source dosage, the validator's verdicts on it, and the result (historical: made under ticket 17's two-publication rule, so the single-source dosage no longer applies; all three removed).
 

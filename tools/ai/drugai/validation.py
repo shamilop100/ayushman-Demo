@@ -3,7 +3,8 @@
    one verdict per (claim, source).
  - apply(): applies those verdicts. It can only remove: a source counts only if it is supported
    AND on the allowlist; a claim left without one is blanked. One supporting source is enough for
-   every claim (ticket 19). A source without a verdict counts as unsupported.
+   every claim (ticket 19). A source without a verdict counts as unsupported. The one thing it writes is "Not
+   stated" in an empty Severity or Advice cell whose read source states none (decision record 0002, E15.2).
 """
 import copy
 import re
@@ -13,7 +14,7 @@ import regex
 from . import php
 from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
 from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS
-from .export import has_heading
+from .export import has_heading, table_columns
 from .research import (DESCRIPTION_ELEMENTS, HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE,
                        description_elements_present, description_target, evidence_level, heading_target)
 
@@ -41,6 +42,10 @@ CORE['pharmacovigilance'] = HEADING_CORE + ('phytochemical', 'category')
 # a dosage form keeps its dose or its route: with both blanked the row goes
 CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
 NOT_JUDGED = ('brand_name', 'company')  # D6: fixed values, never judged
+# Decision record 0002, E15.2: the table columns an empty cell of which becomes "Not stated" when the validator read the
+# row's source and it states none (the verdict lists them in "not_stated")
+NOT_STATED_COLUMNS = ('severity', 'advice')
+NOT_STATED = 'Not stated'
 
 LANGUAGES = {'0': 'Common (English)', '2': 'Sanskrit', '3': 'Hindi', '4': 'Urdu', '5': 'Tamil', '6': 'Malayalam'}
 
@@ -101,15 +106,27 @@ def row_core(key, row):
     return [f for f in core_fields(key) if f in row and php.trim(php.strval(row[f])) != '']
 
 
+def not_stated_columns(key, row):
+    """The Severity and Advice columns of a table row (decision record 0002, E14.6), which the validator answers
+    "not stated" for (E15.2)."""
+    if key not in HEADING_SECTIONS:
+        return []
+    own = table_columns(key, row.get(HEADING_SECTIONS[key]['field']))
+    return [c for c in NOT_STATED_COLUMNS if c in own]
+
+
 def claims(doc):
     """Every claim of a Drug JSON document, in document order: {path, text, evidence, sources}; a section row's
-    claim also lists its core fields (decision record 0002, E5)."""
+    claim also lists its core fields (decision record 0002, E5), and a table row's its Severity and Advice columns
+    (not_stated_columns, E15.2)."""
     out = []
 
-    def add(path, text, evidence, sources, core=None):
+    def add(path, text, evidence, sources, core=None, columns=None):
         c = {'path': path, 'text': text, 'evidence': evidence, 'sources': php.values(sources)}
         if core is not None:
             c['core'] = core
+        if columns:
+            c['not_stated_columns'] = columns
         out.append(c)
     d = doc['drug']
     # the Drug's own fields are two claims on the same sources: a page often states the name but not the family
@@ -127,7 +144,8 @@ def claims(doc):
             if key in NOTE_SECTIONS:
                 add('%s[%d]' % (key, r), '%s: %s' % (key, note_text(row)), row['evidence'], row['sources'])
                 continue
-            add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], row['sources'], row_core(key, row))
+            add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], row['sources'], row_core(key, row),
+                not_stated_columns(key, row))
             for notes_key in ('notes', 'additional_notes'):
                 for i, nt in enumerate(php.values(row.get(notes_key) or [])):
                     add('%s[%d].%s[%d]' % (key, r, notes_key, i), note_text(nt),
@@ -307,6 +325,8 @@ def apply(doc, verdicts, allowlist):
             'reason': (php.strval(v['reason']) if v.get('reason') is not None else '') if valid
             else 'invalid verdict ' + php.json_encode(v.get('verdict'), unescaped_slashes=False, unescaped_unicode=False),
         }
+        if entry['verdict'] in ('supported', 'partly_supported'):
+            entry['not_stated'] = [php.strval(f) for f in php.values(v.get('not_stated') or []) if isinstance(f, str)]
         if entry['verdict'] == 'partly_supported':
             entry = partly(doc, path, v, entry)
         judged.setdefault(path, {})[source] = entry
@@ -353,6 +373,20 @@ def apply(doc, verdicts, allowlist):
         report[path]['trimmed'] = phrases
         report[path]['reason'] = 'partly supported: unsupported phrases removed'
 
+    def fill_not_stated(key, row, path):
+        """E15.2: an empty Severity or Advice cell of a kept table row becomes "Not stated" when every source that
+        counts for the row was read (supported or partly supported) and its verdict says the page states none. An
+        unreachable source never counts, so it never produces "Not stated" (the row follows E5)."""
+        own = not_stated_columns(key, row)
+        read = [judged.get(path, {}).get(k) for k, ok in counts.get(path, {}).items() if ok]
+        filled = []
+        for col in own:
+            if php.trim(php.strval(row.get(col))) == '' and read and all(col in j.get('not_stated', []) for j in read):
+                row[col] = NOT_STATED
+                filled.append(col)
+        if filled:
+            report[path]['not_stated'] = filled
+
     def keep(sources, path):
         return [s for s in php.values(sources) if counts.get(path, {}).get(source_key(s))]
 
@@ -397,6 +431,8 @@ def apply(doc, verdicts, allowlist):
                     if key in CORE_ANY and all(php.trim(php.strval(row.get(f))) == '' for f in CORE_ANY[key]):
                         row['sources'] = []
                         report[row_path]['reason'] = 'partly supported, but neither %s is supported' % ' nor '.join(CORE_ANY[key])
+                if row['sources']:
+                    fill_not_stated(key, row, row_path)
             notes = 0
             rejected = 0
             for notes_key in ('notes', 'additional_notes'):
@@ -469,9 +505,11 @@ def apply(doc, verdicts, allowlist):
         del validated['leads']
 
     summary = {'claims': len(report), 'kept': 0, 'blanked': 0, 'trimmed': 0, 'supported': 0, 'partly_supported': 0,
-               'unsupported': 0, 'unreachable': 0}
+               'unsupported': 0, 'unreachable': 0, 'not_stated': 0}
     for entry in report.values():
         summary[entry['outcome']] += 1
+        if entry['outcome'] == 'kept' and entry.get('not_stated'):
+            summary['not_stated'] += len(entry['not_stated'])
         if entry['outcome'] == 'kept' and entry.get('trimmed'):
             summary['trimmed'] += 1
         for s in entry['sources']:

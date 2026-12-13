@@ -59,7 +59,9 @@ TABLE_COLUMNS = {
     },
 }
 SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
-ADVICE = ('Avoid', 'Caution', 'Monitor')
+# decision record 0002, E15.2: Advice has "Not stated" as a fourth value (E14.6 listed three); the validation writes it
+# into an empty Severity or Advice cell only when the validator read the row's source and it states none
+ADVICE = ('Avoid', 'Caution', 'Monitor', 'Not stated')
 
 
 def table_columns(section, index):

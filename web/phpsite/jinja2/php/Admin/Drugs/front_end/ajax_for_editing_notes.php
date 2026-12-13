@@ -382,6 +382,7 @@
                         <option value="Avoid">Avoid</option>
                         <option value="Caution">Caution</option>
                         <option value="Monitor">Monitor</option>
+                        <option value="Not stated">Not stated</option>
             </select>
         </div>
     </div>

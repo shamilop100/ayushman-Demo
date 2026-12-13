@@ -10,12 +10,13 @@ E2). The other Drugs follow only after that approval (a new ticket).
 
 **Blocked by:** 14, 15, 16, 17, 18, 19 (01-10 done)
 
-**Status:** ready-for-agent once 14-19 are done (then ready-for-human for the approval)
+**Status:** ready-for-human (the owner's review of the 13 Dec report and approval of the import)
 
 - [x] Almond E12-E14 run (7 Dec) completed and reviewed by the owner: answers in 0002 E15
-- [ ] Workflow task text updated for E15
-- [ ] Almond and Liquorice each complete the whole pipeline (gate, validator, second look, Admin check)
-- [ ] Dry-run report for both shown to the owner; Almond compared with the 7 Dec run and the owner's review points
+- [x] Workflow task text updated for E15
+- [x] Almond and Liquorice each complete the whole pipeline (gate, validator, second look, Admin check); Liquorice ran
+  without its API monograph (file names, see the 13 Dec comment): its rerun is proposed before import
+- [x] Dry-run report for both shown to the owner; Almond compared with the 7 Dec run and the owner's review points
 - [ ] Imported only on approval (Almond new Drug; Liquorice fill of Drug 18; undo with `--undo <batch> --drug <id>`)
 - [ ] Public pages checked: description, notes, pharmacology tables, preclinical findings, lab values, formulations,
   legal status
@@ -42,3 +43,13 @@ import tables). Earlier imports are gone: Almond 1182, Musta 1181 and the AI row
 Nirgundi. The owner chose to keep the fresh database (the 12 Dec backup in `..\demo-db-backups\` was not restored).
 Almond is therefore imported as a new Drug, not with `--replace 1182`; Musta and the four fills stay out until they
 are run again (a later ticket).
+
+13 Dec 2026 (Claude Code): the gate's fix prompt in the workflow now names E15.1-E15.5. `demo_drugs_state.json`
+exported again from the rebuilt database (Drug 18 unchanged). The 7 Dec Almond files were removed from `out/` (kept in
+git at b11cc57), and both Drugs were run from scratch. Almond: 173 claims, 173 kept. Liquorice: 267 claims, 264 kept,
+3 blanked. Pipeline fix: `note_text` joins paragraphs with a space, so the E5 second look sees a note of two paragraphs
+as two sentences (Almond's flowers, fruit and distribution notes had been blanked). Dry run: Almond imported, Drug 18
+filled, nothing invalid. Report for the owner: `ai_research/out/compare/almond-liquorice-2026-12-13-e15.md`. Open
+points there: the API PDFs no longer match the API index's file names, so Liquorice was researched without its API
+monograph (proposed: fix the names, rerun Liquorice before import); empty Advice / Severity cells where the source
+states "not recommended" or "serious". Not imported.

@@ -79,9 +79,14 @@ def row_text(key, row):
     return '%s: %s' % (key, '; '.join(parts))
 
 
+_BLOCK_END = re.compile(r'(</p\s*>|<br\s*/?>|</li\s*>)\s*', re.IGNORECASE)
+
+
 def note_text(nt):
-    """A note as plain text: "Heading: text"."""
-    return php.trim((nt['heading'] + ': ' if nt['heading'] != '' else '') + php.html_entity_decode(php.strip_tags(nt['html'])))
+    """A note as plain text: "Heading: text". Paragraphs and lines are joined by a space, so a sentence ending one
+    paragraph stays a sentence end (the E5 second look counts sentences)."""
+    html = _BLOCK_END.sub(r'\1 ', nt['html'])
+    return php.trim((nt['heading'] + ': ' if nt['heading'] != '' else '') + php.html_entity_decode(php.strip_tags(html)))
 
 
 def _genus(name):

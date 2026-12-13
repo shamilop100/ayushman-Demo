@@ -310,6 +310,19 @@ def test_e5_second_look_lists_whole_rejected_multi_sentence_notes():
     assert recheck_claims([note], later) == [], 'a later partly verdict wins'
 
 
+def test_e5_second_look_counts_sentences_across_paragraphs():
+    # Almond, 13 Dec 2026: "<p>... calyx campanulate.</p><p>Flowering takes place in March.</p>" (Hooker + UPI, each
+    # source one paragraph) became "campanulate.Flowering", one sentence, so the second look skipped it and it was blanked
+    from drugai.validation import recheck_claims
+    d = doc()
+    d['description'][0]['heading'] = 'Flowers'
+    d['description'][0]['html'] = '<p>Flowers peduncled; calyx campanulate.</p><p>Flowering takes place in March.</p>'
+    note = next(c for c in claims(d) if c['path'] == 'description[0]')
+    assert note['text'] == 'description: Flowers: Flowers peduncled; calyx campanulate. Flowering takes place in March.'
+    v = [{'path': note['path'], 'source': source_key(s), 'verdict': 'unsupported'} for s in note['sources']]
+    assert [c['path'] for c in recheck_claims([note], v)] == ['description[0]']
+
+
 def test_parts_used_is_an_e2_section():
     assert 'parts_used' in admin_rows.LIST_SECTIONS
     assert admin_rows.row_keys('parts_used', {'part': 'Root'}) == ['root']

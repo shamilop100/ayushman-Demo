@@ -1,0 +1,37 @@
+{
+  "drug": "Almond | Prunus dulcis",
+  "names": [
+    "Prunus dulcis",
+    "Prunus amygdalus",
+    "Prunus communis",
+    "Amygdalus communis"
+  ],
+  "count": 2,
+  "pages": [
+    {
+      "volume": "fbi-2",
+      "page": 325,
+      "printed_page": 313,
+      "matched_on": "Amygdalus communis",
+      "source": {
+        "url": "",
+        "label": "Hooker, The Flora of British India, Vol. II (1879), p. 313",
+        "page": 325,
+        "library": "fbi-2"
+      }
+    },
+    {
+      "volume": "fbi-2",
+      "page": 327,
+      "printed_page": 315,
+      "matched_on": "Prunus communis",
+      "source": {
+        "url": "",
+        "label": "Hooker, The Flora of British India, Vol. II (1879), p. 315",
+        "page": 327,
+        "library": "fbi-2"
+      }
+    }
+  ],
+  "missing": []
+}

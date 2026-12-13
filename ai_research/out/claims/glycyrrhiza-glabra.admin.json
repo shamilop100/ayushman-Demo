@@ -1,0 +1,84 @@
+{
+    "file": "glycyrrhiza-glabra.json",
+    "drug_id": 18,
+    "claims": [],
+    "doc": {
+        "schema_version": 1,
+        "drug": {
+            "display_name": "Yashtimadhu",
+            "common_name": "Yashtimadhu",
+            "scientific_name": "Glycyrrhiza glabra",
+            "synonyms": [],
+            "family": "Fabaceae",
+            "origin": "Plant",
+            "strength": "",
+            "sources": []
+        },
+        "names": {
+            "0": [],
+            "2": [],
+            "3": [],
+            "4": [],
+            "5": [],
+            "6": []
+        },
+        "description": [],
+        "parts_used": [],
+        "natural_content": [
+            {
+                "type": 1,
+                "category": "Flavonoid",
+                "sub_category": "",
+                "phyto_chemical": "Demo flavonoid compound",
+                "parts_used": "Leaf",
+                "range_of_value": "Demo value",
+                "evidence": "",
+                "sources": [],
+                "notes": [
+                    {
+                        "heading": "Note",
+                        "html": "<p>Demo note for natural content: Flavonoid.</p>",
+                        "photo": "",
+                        "photo_tag": "",
+                        "evidence": "",
+                        "sources": []
+                    }
+                ]
+            },
+            {
+                "type": 0,
+                "category": "Vitamins",
+                "sub_category": "",
+                "phyto_chemical": "Demo vitamins compound",
+                "parts_used": "Bark",
+                "range_of_value": "Demo value",
+                "evidence": "",
+                "sources": [],
+                "notes": [
+                    {
+                        "heading": "Note",
+                        "html": "<p>Demo note for natural content: Vitamins.</p>",
+                        "photo": "",
+                        "photo_tag": "",
+                        "evidence": "",
+                        "sources": []
+                    }
+                ]
+            }
+        ],
+        "natural_content_notes": [],
+        "medical_uses": [],
+        "medical_uses_notes": [],
+        "experimental_pharmacology": [],
+        "basic_pharmacology": [],
+        "clinical_pharmacology": [],
+        "pharmacokinetics": [],
+        "pharmacodynamics": [],
+        "pharmacovigilance": [],
+        "dosage_forms": [],
+        "food_forms": [],
+        "important_formulations": [],
+        "lab_values": [],
+        "legal_status": []
+    }
+}

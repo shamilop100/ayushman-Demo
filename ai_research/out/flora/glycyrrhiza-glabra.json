@@ -1,0 +1,22 @@
+{
+  "drug": "Yashtimadhu | Glycyrrhiza glabra",
+  "names": [
+    "Glycyrrhiza glabra"
+  ],
+  "count": 1,
+  "pages": [
+    {
+      "volume": "foc-10",
+      "page": 526,
+      "printed_page": 510,
+      "matched_on": "Glycyrrhiza glabra",
+      "source": {
+        "url": "",
+        "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
+        "page": 526,
+        "library": "foc-10"
+      }
+    }
+  ],
+  "missing": []
+}

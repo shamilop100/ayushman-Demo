@@ -16,49 +16,92 @@
                 "6": "filled"
             },
             "sections": {
-                "description": "filled",
+                "description": "empty",
                 "parts_used": "filled",
-                "natural_content": "filled",
+                "natural_content": "empty",
                 "natural_content_notes": "empty",
-                "medical_uses": "filled",
-                "medical_uses_notes": "filled",
-                "experimental_pharmacology": "filled",
-                "basic_pharmacology": "filled",
+                "medical_uses": "empty",
+                "medical_uses_notes": "empty",
+                "experimental_pharmacology": "empty",
+                "basic_pharmacology": "empty",
                 "clinical_pharmacology": "empty",
                 "pharmacokinetics": "empty",
                 "pharmacodynamics": "empty",
-                "pharmacovigilance": "filled",
-                "dosage_forms": "filled",
-                "food_forms": "filled",
+                "pharmacovigilance": "empty",
+                "dosage_forms": "empty",
+                "food_forms": "empty",
                 "important_formulations": "empty",
                 "lab_values": "filled",
-                "legal_status": "filled"
+                "legal_status": "empty"
             },
             "empty_sections": [
+                "description",
+                "natural_content",
                 "natural_content_notes",
+                "medical_uses",
+                "medical_uses_notes",
+                "experimental_pharmacology",
+                "basic_pharmacology",
                 "clinical_pharmacology",
                 "pharmacokinetics",
                 "pharmacodynamics",
-                "important_formulations"
+                "pharmacovigilance",
+                "dosage_forms",
+                "food_forms",
+                "important_formulations",
+                "legal_status"
             ],
-            "filled_headings": {
-                "basic_pharmacology": [
-                    1,
-                    2
-                ],
-                "pharmacovigilance": [
-                    0,
-                    2,
-                    5,
-                    7,
-                    8
-                ]
-            },
+            "filled_headings": [],
             "placeholders": [
                 {
-                    "path": "natural_content[1].notes[0]",
+                    "path": "description[0]",
                     "kind": "note",
-                    "text": "Demo note for natural content row 2."
+                    "text": "Placeholder narrative paragraph about Manjista (demo). This text is synthetic..."
+                },
+                {
+                    "path": "parts_used[0].property_html",
+                    "kind": "cell",
+                    "text": "Placeholder property text for the root (demo)."
+                },
+                {
+                    "path": "parts_used[0].notes[0]",
+                    "kind": "note",
+                    "text": "Placeholder note on parts used (demo)."
+                },
+                {
+                    "path": "parts_used[1].property_html",
+                    "kind": "cell",
+                    "text": "Placeholder property text for the stem (demo)."
+                },
+                {
+                    "path": "parts_used[1].notes[0]",
+                    "kind": "note",
+                    "text": "Placeholder note on parts used, row 2 (demo)."
+                },
+                {
+                    "path": "natural_content[0]",
+                    "kind": "row",
+                    "text": "Demo sugar compound A"
+                },
+                {
+                    "path": "natural_content[1]",
+                    "kind": "row",
+                    "text": "Demo mineral B"
+                },
+                {
+                    "path": "natural_content[2]",
+                    "kind": "row",
+                    "text": "Demo anthraquinone C"
+                },
+                {
+                    "path": "natural_content[3]",
+                    "kind": "row",
+                    "text": "Demo naphthoquinone D"
+                },
+                {
+                    "path": "medical_uses[0]",
+                    "kind": "row",
+                    "text": "Therapeutic action (demo) A"
                 },
                 {
                     "path": "medical_uses[1]",
@@ -71,9 +114,49 @@
                     "text": "Pharmacological action (demo) C"
                 },
                 {
-                    "path": "basic_pharmacology[1].notes[0].link",
-                    "kind": "link",
-                    "text": "https://example.invalid/demo-link-3"
+                    "path": "medical_uses[3]",
+                    "kind": "row",
+                    "text": "Demo sign or symptom D"
+                },
+                {
+                    "path": "medical_uses[4]",
+                    "kind": "row",
+                    "text": "Demo disease B"
+                },
+                {
+                    "path": "medical_uses_notes[0]",
+                    "kind": "note",
+                    "text": "Placeholder Unani note (demo)."
+                },
+                {
+                    "path": "medical_uses_notes[1]",
+                    "kind": "note",
+                    "text": "Placeholder practical-use note (demo)."
+                },
+                {
+                    "path": "medical_uses_notes[2]",
+                    "kind": "note",
+                    "text": "Placeholder Ayurveda note (demo)."
+                },
+                {
+                    "path": "experimental_pharmacology[0]",
+                    "kind": "row",
+                    "text": "Placeholder experimental finding with superscript text (demo)."
+                },
+                {
+                    "path": "experimental_pharmacology[1]",
+                    "kind": "row",
+                    "text": "Placeholder experimental finding (demo)."
+                },
+                {
+                    "path": "basic_pharmacology[0]",
+                    "kind": "row",
+                    "text": "Placeholder basic pharmacology text (demo)."
+                },
+                {
+                    "path": "basic_pharmacology[1]",
+                    "kind": "row",
+                    "text": "Placeholder dosage text (demo)."
                 },
                 {
                     "path": "pharmacodynamics[0]",
@@ -86,6 +169,36 @@
                     "text": "Placeholder dose-response text (demo)."
                 },
                 {
+                    "path": "pharmacovigilance[0]",
+                    "kind": "row",
+                    "text": "Placeholder side-effect text (demo)."
+                },
+                {
+                    "path": "pharmacovigilance[1]",
+                    "kind": "row",
+                    "text": "Placeholder toxicity text (demo)."
+                },
+                {
+                    "path": "pharmacovigilance[2]",
+                    "kind": "row",
+                    "text": "Placeholder precaution text (demo)."
+                },
+                {
+                    "path": "dosage_forms[0]",
+                    "kind": "row",
+                    "text": "Capsule / Demo Brand"
+                },
+                {
+                    "path": "food_forms[0]",
+                    "kind": "row",
+                    "text": "Herbal tea (demo) / Demo Herbal Tea"
+                },
+                {
+                    "path": "lab_values[0].reference_value",
+                    "kind": "cell",
+                    "text": "Not more than 10 % (demo)"
+                },
+                {
                     "path": "lab_values[0].notes[0]",
                     "kind": "note",
                     "text": "Demo lab-value note 1."
@@ -93,63 +206,72 @@
                 {
                     "path": "lab_values[1].reference_value",
                     "kind": "cell",
+                    "text": "Not more than 8 % (demo)"
+                },
+                {
+                    "path": "lab_values[1].notes[0]",
+                    "kind": "note",
+                    "text": "Demo lab-value note 2."
+                },
+                {
+                    "path": "lab_values[2].reference_value",
+                    "kind": "cell",
                     "text": "Demo reference value"
+                },
+                {
+                    "path": "lab_values[2].notes[0]",
+                    "kind": "note",
+                    "text": "Demo lab-value note 3."
+                },
+                {
+                    "path": "legal_status[0]",
+                    "kind": "row",
+                    "text": "Demo status A / CAMP"
+                },
+                {
+                    "path": "legal_status[1]",
+                    "kind": "row",
+                    "text": "Demo status B / IUCN"
+                },
+                {
+                    "path": "legal_status[2]",
+                    "kind": "row",
+                    "text": "Demo status C / CITES"
                 }
             ],
             "admin_keys": {
-                "natural_content": [
-                    "munijistin",
-                    "rubiarbonol a b c d e and f",
-                    "alizarin"
-                ],
-                "medical_uses": [
-                    "0|improve skin colour varnya"
-                ],
-                "dosage_forms": [
-                    "powder"
-                ],
-                "food_forms": [
-                    "stew desserts",
-                    "stew desserts"
-                ],
                 "lab_values": [
-                    "taste",
-                    "palisade ratio"
+                    "loss on drying",
+                    "total ash",
+                    "quantitative microscopy"
                 ],
-                "legal_status": [
-                    "camp"
+                "parts_used": [
+                    "root",
+                    "stem"
                 ]
             },
             "admin_names": {
                 "0": [
                     "indian madder",
-                    "common madder",
-                    "munjeet"
+                    "madder demo"
                 ],
                 "2": [
-                    "yojana valli",
-                    "thamra valli",
-                    "vastra ranjini",
-                    "manjishtta"
+                    "manjishtha"
                 ],
                 "3": [
-                    "manjith",
-                    "majith"
+                    "manjith"
                 ],
                 "4": [
-                    "majith",
-                    "fooh"
+                    "majeeth"
                 ],
                 "5": [
-                    "mancitti"
+                    "manjitti"
                 ],
                 "6": [
-                    "chovvallikodi",
-                    "shivallikodi",
-                    "manjatt"
+                    "manjetti"
                 ]
             },
-            "admin_phyto_count": 1,
+            "admin_phyto_count": 0,
             "schema_errors": []
         },
         {
@@ -209,11 +331,6 @@
                     "path": "natural_content[0]",
                     "kind": "row",
                     "text": "Demo proteins compound"
-                },
-                {
-                    "path": "natural_content[1]",
-                    "kind": "row",
-                    "text": "Demo micro nutrients compound"
                 }
             ],
             "admin_keys": {},
@@ -347,11 +464,6 @@
                     "path": "natural_content[0]",
                     "kind": "row",
                     "text": "Demo alkaloid compound"
-                },
-                {
-                    "path": "natural_content[1]",
-                    "kind": "row",
-                    "text": "Demo naphtho hydroquinone compound"
                 }
             ],
             "admin_keys": {},
@@ -492,6 +604,64 @@
                     "text": "Demo phenolic acids compound"
                 }
             ],
+            "admin_keys": {},
+            "admin_names": {},
+            "admin_phyto_count": 0,
+            "schema_errors": []
+        },
+        {
+            "id": 7,
+            "drug_name": "Amalaki",
+            "scientific_name": "Phyllanthus emblica",
+            "names": {
+                "0": "empty",
+                "1": "filled",
+                "2": "empty",
+                "3": "empty",
+                "4": "empty",
+                "5": "empty",
+                "6": "empty"
+            },
+            "sections": {
+                "description": "empty",
+                "parts_used": "empty",
+                "natural_content": "empty",
+                "natural_content_notes": "empty",
+                "medical_uses": "empty",
+                "medical_uses_notes": "empty",
+                "experimental_pharmacology": "empty",
+                "basic_pharmacology": "empty",
+                "clinical_pharmacology": "empty",
+                "pharmacokinetics": "empty",
+                "pharmacodynamics": "empty",
+                "pharmacovigilance": "empty",
+                "dosage_forms": "empty",
+                "food_forms": "empty",
+                "important_formulations": "empty",
+                "lab_values": "empty",
+                "legal_status": "empty"
+            },
+            "empty_sections": [
+                "description",
+                "parts_used",
+                "natural_content",
+                "natural_content_notes",
+                "medical_uses",
+                "medical_uses_notes",
+                "experimental_pharmacology",
+                "basic_pharmacology",
+                "clinical_pharmacology",
+                "pharmacokinetics",
+                "pharmacodynamics",
+                "pharmacovigilance",
+                "dosage_forms",
+                "food_forms",
+                "important_formulations",
+                "lab_values",
+                "legal_status"
+            ],
+            "filled_headings": [],
+            "placeholders": [],
             "admin_keys": {},
             "admin_names": {},
             "admin_phyto_count": 0,
@@ -685,11 +855,6 @@
             "placeholders": [
                 {
                     "path": "natural_content[0]",
-                    "kind": "row",
-                    "text": "Demo carbohydrates compound"
-                },
-                {
-                    "path": "natural_content[1]",
                     "kind": "row",
                     "text": "Demo protein compound"
                 }
@@ -1170,6 +1335,11 @@
                     "path": "natural_content[0]",
                     "kind": "row",
                     "text": "Demo flavone glycosides compound"
+                },
+                {
+                    "path": "natural_content[1]",
+                    "kind": "row",
+                    "text": "Demo triterpenoid compound"
                 }
             ],
             "admin_keys": {},

@@ -1,0 +1,23 @@
+{
+    "file": "glycyrrhiza-glabra.json",
+    "claims": [
+        {
+            "path": "description[4]",
+            "text": "description: Flowers: Racemes much and densely flowered; rachis densely brown scaly glandular punctate, white villous and tomentose; bracts lanceolate, about 2 mm, membranous. Calyx campanulate, 5-7 mm, 5-toothed, the upper 2 teeth mostly joined. Corolla purple or light purple, 9-12 mm; standard ovate or oblong; wings 8-9 mm; keel straight, 7-8 mm. Ovary glabrous. Flowering May-June.",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
+                    "page": 526,
+                    "library": "foc-10",
+                    "local": {
+                        "file": "C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo/ai_research/library/flora/foc-vol-10.pdf",
+                        "page": 526,
+                        "monograph_pages": null
+                    }
+                }
+            ]
+        }
+    ]
+}

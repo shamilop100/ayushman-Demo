@@ -1,0 +1,1730 @@
+{
+  "drug": "Yashtimadhu | Glycyrrhiza glabra",
+  "volume": "afi-1-a",
+  "count": 82,
+  "named_after_count": 2,
+  "formulations": [
+    {
+      "number": "8:44",
+      "name": "Madhuyaṣṭyādi Taila",
+      "reference": "Aṣṭāṅgahṛdaya, Cikitsāsthāna, Adhyāya 22 : 41-44",
+      "pages": [
+        434,
+        436
+      ],
+      "ingredient": "Madhuyaṣṭī",
+      "part": "Rt.",
+      "amount": "4.800 kg",
+      "position": 1,
+      "relationship": "Named after the Drug",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 434",
+        "page": 434,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:47",
+      "name": "Yaṣṭimadhuka Taila",
+      "reference": "Śārṅgadharasaṃhitā, Madhyamakhaṇḍa, Adhyāya 9: 155 1/2",
+      "pages": [
+        443,
+        444
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 2,
+      "relationship": "Named after the Drug",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 443",
+        "page": 443,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "1:4",
+      "name": "Aravindāsava",
+      "reference": "Bhaiṣajyaratnāvalī, Bālarogādhikāra : 185-189",
+      "pages": [
+        44,
+        46
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 22,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 46",
+        "page": 46,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "1:6",
+      "name": "Aśvagandhādyariṣṭa",
+      "reference": "Bhaiṣajyaratnāvalī, Mūrcchādhikāra: 13-19",
+      "pages": [
+        48,
+        50
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "480 g",
+      "position": 7,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 49",
+        "page": 49,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "1:9",
+      "name": "Kanakāsava",
+      "reference": "Bhaiṣajyaratnāvalī, Hikkāśvāsdhikāra: 98-102",
+      "pages": [
+        53,
+        54
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 3,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 53",
+        "page": 53,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "1:12",
+      "name": "Kumāryāsava",
+      "reference": "Śarṅgadharasaṃhitā, Madhyamakhaṇḍa, Adhyāya : 10; 18-27 1/2",
+      "pages": [
+        56,
+        59
+      ],
+      "ingredient": "Madhursā",
+      "part": "Rt.",
+      "amount": "24 g",
+      "position": 31,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 58",
+        "page": 58,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "1:18",
+      "name": "Daśamūlāriṣṭa",
+      "reference": "Śarṅgadharasaṃhitā, Madhyamakhaṇda, Adhyāya 10: 78-92",
+      "pages": [
+        66,
+        70
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 24,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 68",
+        "page": 68,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "3:12",
+      "name": "Jīrakādi Modaka",
+      "reference": "Bhaiṣajyaratnāvalī, Grahaṇīrogādhikāra: 250-260",
+      "pages": [
+        130,
+        133
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 27,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 132",
+        "page": 132,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "3:15",
+      "name": "Drākṣāvaleha",
+      "reference": "Aṣṭāṅgahṛdaya, Cikitsāsthāna, Adhyāya 16: 29-31",
+      "pages": [
+        136,
+        137
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 4,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 137",
+        "page": 137,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "3:20",
+      "name": "Brāhma Rasāyana",
+      "reference": "Aṣṭāṅgahṛdaya, Uttarasthāna, Adhyāya 39 : 15-23",
+      "pages": [
+        144,
+        147
+      ],
+      "ingredient": "Yaṣṭyāhvaya",
+      "part": "Rt.",
+      "amount": "192 g",
+      "position": 41,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 146",
+        "page": 146,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "3:25",
+      "name": "Laghu Ciñcādikā Lehya",
+      "reference": "Sahśrayoga, Lehaprakaraṇa: 9",
+      "pages": [
+        151,
+        153
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "24 g",
+      "position": 18,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 152",
+        "page": 152,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "3:27",
+      "name": "Śatāvarī Guḍa",
+      "reference": "Sahasrayoga, Lehaprakaraṇa; 7(3)",
+      "pages": [
+        154,
+        155
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 15,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 155",
+        "page": 155,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "3:28",
+      "name": "Śivā Guṭikā",
+      "reference": "Aṣṭāṅgasaṅgraha, Uttarasthāna, Adhyāya 49 : 193",
+      "pages": [
+        155,
+        159
+      ],
+      "ingredient": "Madhuyaṣṭī",
+      "part": "Rt.",
+      "amount": "Q.S.",
+      "position": 7,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 157",
+        "page": 157,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "4:8",
+      "name": "Trāyantyādi Kvātha Cūrṇa",
+      "reference": "Aṣṭāṅgahṛdaya, Cikitsāsthāna, Adhyāya 13 : 11-12 1/2",
+      "pages": [
+        173,
+        174
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 part",
+      "position": 7,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 174",
+        "page": 174,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "4:13",
+      "name": "Drākṣādi Kvātha Cūrṇa",
+      "reference": "Aṣṭāṅgahṛdaya, Cikitsāsthāna, Adhyāya 1 : 55-58",
+      "pages": [
+        179,
+        180
+      ],
+      "ingredient": "Madhūka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 3,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 179",
+        "page": 179,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "4:16",
+      "name": "Nyagrodhādi Kvātha Cūrṇa",
+      "reference": "Aṣtāṅgahṛdaya, Sūtrasthāna, Adhyāya 15: 42",
+      "pages": [
+        182,
+        183
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 20,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 183",
+        "page": 183,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:2",
+      "name": "Amṛtaprāśa Ghṛta",
+      "reference": "Aṣṭāṅgahṛdaya, Cikitsāsthāna, Adhyāya 3 : 93-97",
+      "pages": [
+        231,
+        234
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 12,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 232",
+        "page": 232,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:4",
+      "name": "Aśoka Ghṛta",
+      "reference": "BHAIṢAJYARATNĀVALĪ, STRĪROGĀDHIKĀRA: 17-20",
+      "pages": [
+        235,
+        237
+      ],
+      "ingredient": "Yaṣṭimadhuka",
+      "part": "Rt.",
+      "amount": "24 g",
+      "position": 19,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 236",
+        "page": 236,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:8",
+      "name": "Kāsīsādi Ghṛta",
+      "reference": "Śarṅgadharasaṃhitā, Madhyamakhaṇḍa, Adhyāya 9: 51-54 1/2",
+      "pages": [
+        242,
+        244
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 25,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 243",
+        "page": 243,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:11",
+      "name": "Jātyādi Ghṛta Synonym Vraṇa Śodhanādi Ghṛta",
+      "reference": "Aṣṭāngahṛdaya, Uttarasthāna, Adhyāya25 : 67",
+      "pages": [
+        246,
+        247
+      ],
+      "ingredient": "Madhūka",
+      "part": "Rt.",
+      "amount": "14.76 g",
+      "position": 12,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 247",
+        "page": 247,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:12",
+      "name": "Jīvantyādi Ghṛta",
+      "reference": "Aṣṭāṅgahṛdaya, Uttarasthāna, Adhyāya 13: 2-5 1/2",
+      "pages": [
+        248,
+        249
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 11,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 248",
+        "page": 248,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:14",
+      "name": "Triphalā Ghṛta",
+      "reference": "Bhaiṣajyaratnāvali, Netrarogādhikāra : 181-186",
+      "pages": [
+        251,
+        252
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 8,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 251",
+        "page": 251,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:15",
+      "name": "Traikaṇṭaka Ghṛta",
+      "reference": "Sahasrayoga, Ghṛtaprakaraṇa; : 22",
+      "pages": [
+        252,
+        254
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "9.140 g",
+      "position": 6,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 253",
+        "page": 253,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:21",
+      "name": "Dhātryādi Ghṛta",
+      "reference": "Sahasrayoga, Ghṛtaprakaraṇa: 7",
+      "pages": [
+        262,
+        263
+      ],
+      "ingredient": "Yaṣṭyāhvaya",
+      "part": "Rt.",
+      "amount": "24 g",
+      "position": 9,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 263",
+        "page": 263,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:28",
+      "name": "Paṭolādi Ghṛta",
+      "reference": "Aṣṭāngahṛdaya, Uttarasthāna, Adhyāya 13: 6-9 1/2",
+      "pages": [
+        272,
+        274
+      ],
+      "ingredient": "Yaṣṭyāhva",
+      "part": "Rt.",
+      "amount": "24 g",
+      "position": 18,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 273",
+        "page": 273,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:30",
+      "name": "Phala Ghṛta",
+      "reference": "Aṣṭāngahṛdaya, Uttarasthāna, Adhyāya 34 : 63-67.",
+      "pages": [
+        275,
+        277
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 11,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 276",
+        "page": 276,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:31",
+      "name": "Bṛhat Phala Ghṛta",
+      "reference": "Śārṅgadharasaṃhitā, Madhyamakhaṇḍa, Adhyāya 9 : 79-84, 86 1/2",
+      "pages": [
+        277,
+        279
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 4,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 278",
+        "page": 278,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:34",
+      "name": "Mahātiktaka Ghṛta",
+      "reference": "Bhaiṣajyaratnāvalī, Kuṣṭhādhikāra : 118-124 1/2",
+      "pages": [
+        283,
+        285
+      ],
+      "ingredient": "Yaṣṭyāhvaya",
+      "part": "Rt.",
+      "amount": "6 g",
+      "position": 31,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 284",
+        "page": 284,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:35",
+      "name": "Mahā Triphalādya Ghṛta",
+      "reference": "Bhaiṣajyaratnāvalī, Netrarogādhikāra: 173-180",
+      "pages": [
+        285,
+        287
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "8.72 g",
+      "position": 15,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 286",
+        "page": 286,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:40",
+      "name": "Vastyāmayāntaka Ghṛta",
+      "reference": "Sahasrayoga, Ghṛtaprakaraṇa : 21",
+      "pages": [
+        294,
+        297
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "144 g",
+      "position": 22,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 295",
+        "page": 295,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "6:44",
+      "name": "Sukumāra Ghṛta",
+      "reference": "Sahasrayoga, Ghṛtaprakaraṇa: 4",
+      "pages": [
+        301,
+        303
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 30,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 302",
+        "page": 302,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "7:9",
+      "name": "Candanādi Cūrṇa",
+      "reference": "Bhaiṣajyaratnāvalī, Śukramehādhikāra : 22-24",
+      "pages": [
+        316,
+        317
+      ],
+      "ingredient": "Yaṣṭikā",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 12,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 317",
+        "page": 317,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "7:16",
+      "name": "Drākṣādi Cūrṇa",
+      "reference": "Vaidyayogaratnāvalī, Page 64-65",
+      "pages": [
+        324,
+        325
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 4,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 324",
+        "page": 324,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "7:21",
+      "name": "Nyagrodhādi Cūrṇa",
+      "reference": "Yogaratnākara, Pramehacikitsā: Page 567",
+      "pages": [
+        332,
+        334
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 14,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 333",
+        "page": 333,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "7:23",
+      "name": "Puṣyānuga Cūrṇa",
+      "reference": "Bhaiṣajyaratnāvalī, Strīrogādhikāra: 46-49",
+      "pages": [
+        335,
+        337
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 25,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 336",
+        "page": 336,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "7:35",
+      "name": "Sudarśana Cūrṇa",
+      "reference": "Bhaisajyaratnavalī, Jvarādhikāra : 308-317",
+      "pages": [
+        349,
+        351
+      ],
+      "ingredient": "Madhuyaṣṭī",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 21,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 350",
+        "page": 350,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:1",
+      "name": "Aṇu Taila",
+      "reference": "Aṣṭāṅgahṛdaya, Sūtrasthāna, Adhyāya 20: 37-38",
+      "pages": [
+        365,
+        366
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "28 g",
+      "position": 10,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 365",
+        "page": 365,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:2",
+      "name": "Arimedādi Taila",
+      "reference": "Aṣṭāṅgahṛdaya, Uttarasthāna, Adhyāya 22: 90 - 96",
+      "pages": [
+        366,
+        369
+      ],
+      "ingredient": "Yaṣṭyāhvā",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 13,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 367",
+        "page": 367,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:3",
+      "name": "Asanabilvādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa: 45",
+      "pages": [
+        369,
+        370
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "38.4 g",
+      "position": 7,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 369",
+        "page": 369,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:4",
+      "name": "Kanaka Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Kṣudrarogādhikāra: 59 - 60",
+      "pages": [
+        370,
+        371
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "768 g",
+      "position": 1,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 370",
+        "page": 370,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:5",
+      "name": "Kayyonnyādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa : 48",
+      "pages": [
+        371,
+        371
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 6,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 371",
+        "page": 371,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:8",
+      "name": "Kuṅkumādi Taila",
+      "reference": "Yogaratnākara, Kṣudrarogādhikāra: Page 740",
+      "pages": [
+        374,
+        376
+      ],
+      "ingredient": "Madhu",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 9,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 375",
+        "page": 375,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:14",
+      "name": "Candanādi Taila",
+      "reference": "Yogaratnākara, Rājayakṣmācikitsā: Page 325",
+      "pages": [
+        383,
+        385
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "6 g",
+      "position": 5,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 383",
+        "page": 383,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:15",
+      "name": "Candanabalālākṣādi Taila",
+      "reference": "Yogaratnākara, Jvarādhikāra: Page205",
+      "pages": [
+        385,
+        387
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "16 g",
+      "position": 9,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 385",
+        "page": 385,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:17",
+      "name": "Jātyādi Taila",
+      "reference": "Śārṅgadharasaṃhitā, Madhyamakhaṇḍa, Adhyāya 9: 168-171 1/2",
+      "pages": [
+        388,
+        389
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "10.66 g",
+      "position": 6,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 388",
+        "page": 388,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:19",
+      "name": "Tuṅgadrumādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa: 43",
+      "pages": [
+        390,
+        391
+      ],
+      "ingredient": "Yaṣṭīmadhuka",
+      "part": "Rt.",
+      "amount": "32 g",
+      "position": 4,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 390",
+        "page": 390,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:21",
+      "name": "Triphalādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa : 44",
+      "pages": [
+        392,
+        394
+      ],
+      "ingredient": "Yaṣṭyāhvā",
+      "part": "Rt.",
+      "amount": "8 g",
+      "position": 16,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 393",
+        "page": 393,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:22",
+      "name": "Dhānvantara Taila",
+      "reference": "Vaidyayogaratnāvali, Tailaprakaraṇa; Page 244",
+      "pages": [
+        394,
+        397
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "6 g",
+      "position": 40,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 396",
+        "page": 396,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:26",
+      "name": "Nīlibhṛṅgādi Taila",
+      "reference": "Sahasrayoga; Tailaprakaraṇa: 38",
+      "pages": [
+        402,
+        403
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "32 g",
+      "position": 10,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 403",
+        "page": 403,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:29",
+      "name": "Pippalyādi Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Arśorogādhikāra: 115-118",
+      "pages": [
+        405,
+        406
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "8.7 g",
+      "position": 2,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 405",
+        "page": 405,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:31",
+      "name": "Prameha Mihira Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Pramehādhikāra: 86-94",
+      "pages": [
+        408,
+        411
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 13,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 410",
+        "page": 410,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:32",
+      "name": "Prasāriṇī Taila",
+      "reference": "Śārṅgadharasaṃhitā, Madhyamakhaṇḍa, Adhyāya 9: 119-123 1/2",
+      "pages": [
+        411,
+        413
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "32 g",
+      "position": 7,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 412",
+        "page": 412,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:33",
+      "name": "Balā Taila",
+      "reference": "Aṣṭāṅgahṛdaya, Cikitsāsthāna, Adhyāya 21 : 72-80",
+      "pages": [
+        413,
+        416
+      ],
+      "ingredient": "Yaṣṭyāhvā",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 23,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 414",
+        "page": 414,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:35",
+      "name": "Balādhātryādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa: 57",
+      "pages": [
+        417,
+        420
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "1/2 Part 15.7 g",
+      "position": 7,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 418",
+        "page": 418,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:36",
+      "name": "Balāśvagandhalākṣādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa: 13",
+      "pages": [
+        420,
+        422
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 11,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 421",
+        "page": 421,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:37",
+      "name": "Balāhaṭhādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa : 54",
+      "pages": [
+        422,
+        423
+      ],
+      "ingredient": "Yāṣṭī",
+      "part": "Rt.",
+      "amount": "128 g (drugs from 8 to 10 in equal proportion)",
+      "position": 10,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 423",
+        "page": 423,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:39",
+      "name": "Bṛhatmāṣa Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Vātavyādhyadhikāra : 241-245",
+      "pages": [
+        426,
+        428
+      ],
+      "ingredient": "Madhuyaṣṭī",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 40,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 428",
+        "page": 428,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:40",
+      "name": "Bṛhat Saindhavādya Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Amavātādhikāra : 157-162",
+      "pages": [
+        428,
+        430
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "24 g",
+      "position": 14,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 429",
+        "page": 429,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:41",
+      "name": "Bhṛngāmalakādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa : 56",
+      "pages": [
+        430,
+        431
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 5,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 430",
+        "page": 430,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:42",
+      "name": "Bhṛṅgarāja Taila",
+      "reference": "Bhaiṣajyaranāvalī, Kṣudrarogādhikāra: 91-96",
+      "pages": [
+        431,
+        432
+      ],
+      "ingredient": "Madhu yaṣṭī",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 13,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 432",
+        "page": 432,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:43",
+      "name": "Mañjiṣṭhādi Taila",
+      "reference": "Sahasrayoga, Tailaprakaraṇa: 50",
+      "pages": [
+        432,
+        434
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "",
+      "position": 15,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 433",
+        "page": 433,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:45",
+      "name": "Mahā Nārāyaṇa Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Vatavyādhyadhikāra : 151-162",
+      "pages": [
+        436,
+        439
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 38,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 438",
+        "page": 438,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:54",
+      "name": "Vāsācandanādi Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Kāsādhikāra: 185-191",
+      "pages": [
+        449,
+        451
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 17,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 450",
+        "page": 450,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:55",
+      "name": "Viṣatinduka Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Vataraktādhikāra:: 76 - 78",
+      "pages": [
+        451,
+        453
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "43 g",
+      "position": 14,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 452",
+        "page": 452,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "8:58",
+      "name": "Ṣaḍbindu Taila",
+      "reference": "Bhaiṣajyaratnāvalī, Śirorogādhikāra : 49- 51",
+      "pages": [
+        455,
+        456
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "19 g",
+      "position": 12,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 456",
+        "page": 456,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "11:2",
+      "name": "Kaccūrādi Cūrṇa",
+      "reference": "Sahasrayoga, Cūrṇaprakaraṇa: 62",
+      "pages": [
+        482,
+        484
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 4,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 483",
+        "page": 483,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "11:6",
+      "name": "Dasānga Lepa",
+      "reference": "Bhaiṣajyaratnāvalī, Visarpādhikāra: 16",
+      "pages": [
+        487,
+        488
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 2,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 487",
+        "page": 487,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "11:8",
+      "name": "Rāsnādi Cūrṇa",
+      "reference": "Sahasrayoga, Cūrṇaprakaraṇa : 61",
+      "pages": [
+        489,
+        490
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 11,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 489",
+        "page": 489,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "12:3",
+      "name": "Elādi Guṭikā",
+      "reference": "Bhaiṣajyaratnāvalī, Raktapittādhikāra: 32-35",
+      "pages": [
+        499,
+        501
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "48 g",
+      "position": 6,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 500",
+        "page": 500,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "12:4",
+      "name": "Kastūryādi (vāyu) Guṭikā",
+      "reference": "Sahasrayoga, Guṭikāprakaraṇa: 8",
+      "pages": [
+        501,
+        503
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 22,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 502",
+        "page": 502,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "12:6",
+      "name": "Khadirādi Guṭikā",
+      "reference": "Carakasaṃhitā, Cikitsāsthāna, Adhyāya 26 : 206-214",
+      "pages": [
+        504,
+        507
+      ],
+      "ingredient": "Yaṣṭyāhvā",
+      "part": "Rt.",
+      "amount": "12 g",
+      "position": 11,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 506",
+        "page": 506,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "12:19",
+      "name": "Marma Guṭikā",
+      "reference": "Sahasrayoga, Guṭikāprakaraṇa: 53",
+      "pages": [
+        524,
+        527
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "192 g",
+      "position": 12,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 525",
+        "page": 525,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "12:21",
+      "name": "Mānasamitra Vaṭaka",
+      "reference": "Sahasrayoga, Guṭikāprakaraṇa : 68",
+      "pages": [
+        528,
+        532
+      ],
+      "ingredient": "Yaṣṭyāhvaya",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 54,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 531",
+        "page": 531,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "12:23",
+      "name": "Mṛtasañjīvanī Guṭīkā",
+      "reference": "Sahasrayoga, Guṭikāprakaraṇa : 66",
+      "pages": [
+        533,
+        535
+      ],
+      "ingredient": "Yaṣṭī",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 1,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 534",
+        "page": 534,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "13:1",
+      "name": "Elanīr Kuzambu",
+      "reference": "Sahasrayoga, Ūrdhvāṅgarogacikitsā ,Netraroga: 52",
+      "pages": [
+        552,
+        553
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "144 g",
+      "position": 5,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 552",
+        "page": 552,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "13:4",
+      "name": "Tāmrādi Guṭikā",
+      "reference": "Sahasrayoga, Ūrdhvāṅgarogacikitsā (Netraroga): 51",
+      "pages": [
+        554,
+        555
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "14 Parts",
+      "position": 2,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 555",
+        "page": 555,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "13:6",
+      "name": "Muktādi Mahāñjana",
+      "reference": "Bhaiṣajyaratnāvali, Netrarogādhikāra: 242-243",
+      "pages": [
+        556,
+        558
+      ],
+      "ingredient": "Klītaka",
+      "part": "Rt.",
+      "amount": "1 g",
+      "position": 22,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 557",
+        "page": 557,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "13:8",
+      "name": "Vimala Vartti",
+      "reference": "Sahasrayoga, Ūrdhvāṅgarogacikitsā (Netraroga) : 71",
+      "pages": [
+        559,
+        559
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 1,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 559",
+        "page": 559,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "20:21",
+      "name": "Navaratnarājamṛgānka Rasa",
+      "reference": "Yogaratnākara, Rājayakṣmācikitsā: Page 330",
+      "pages": [
+        685,
+        688
+      ],
+      "ingredient": "Madhu",
+      "part": "Rt.",
+      "amount": "Q.S. for bh¡vana 7 days",
+      "position": 42,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 687",
+        "page": 687,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "21:2",
+      "name": "Dhātrī Lauha",
+      "reference": "Bhaiṣajyaratnāvalī, Śūlarogādhikāra : 142-147",
+      "pages": [
+        743,
+        744
+      ],
+      "ingredient": "Yaṣṭimadhu raja",
+      "part": "Rt.",
+      "amount": "96 g",
+      "position": 3,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 743",
+        "page": 743,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "21:11",
+      "name": "Saptāmṛta Lauha",
+      "reference": "Bhaiṣajyaratnāvalī, Śūlarogādhikāra : 83-84",
+      "pages": [
+        754,
+        755
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 1,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 754",
+        "page": 754,
+        "library": "afi-1-a"
+      }
+    },
+    {
+      "number": "21:12",
+      "name": "Sarvajvarahara Lauha",
+      "reference": "Bhaiṣajyaratnāvalī, Jvarādhikāra: 971-974",
+      "pages": [
+        755,
+        756
+      ],
+      "ingredient": "Madhuka",
+      "part": "Rt.",
+      "amount": "1 Part",
+      "position": 19,
+      "relationship": "Contains it as an ingredient",
+      "classification": "Unclassified",
+      "source": {
+        "url": "",
+        "label": "Ayurvedic Formulary of India, Part I, p. 756",
+        "page": 756,
+        "library": "afi-1-a"
+      }
+    }
+  ]
+}

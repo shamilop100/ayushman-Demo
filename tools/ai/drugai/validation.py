@@ -14,7 +14,7 @@ import regex
 from . import php
 from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
 from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS, UNCLASSIFIED
-from .export import has_heading, table_columns
+from .export import has_heading, stated_classification, table_columns
 from .research import (DESCRIPTION_ELEMENTS, HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE,
                        description_elements_present, description_target, evidence_level, heading_target)
 
@@ -42,7 +42,8 @@ CORE['pharmacodynamics'] = HEADING_CORE + ('phytochemical', 'model')
 CORE['pharmacovigilance'] = HEADING_CORE + ('phytochemical', 'category')
 # a dosage form keeps its dose or its route: with both blanked the row goes
 CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
-NOT_JUDGED = ('brand_name', 'company')  # D6: fixed values, never judged
+# D6: fixed values, never judged; E15.6: a formulation's relationship too (made from the Drug's names)
+NOT_JUDGED = ('brand_name', 'company', 'relationship')
 # Decision record 0002, E15.2: the table columns an empty cell of which becomes "Not stated" when the validator read the
 # row's source and it states none (the verdict lists them in "not_stated")
 NOT_STATED_COLUMNS = ('severity', 'advice')
@@ -435,6 +436,10 @@ def apply(doc, verdicts, allowlist):
                 if fields:
                     for f in fields:
                         row[f] = ''
+                    if 'classification' in fields:
+                        # E15.6: an unsupported classification is Unclassified, with no source
+                        row['classification'] = UNCLASSIFIED
+                        row['classification_source'] = []
                     report[row_path]['trimmed'] = fields
                     report[row_path]['reason'] = 'partly supported: %s blanked' % ', '.join(fields)
                     if key in CORE_ANY and all(php.trim(php.strval(row.get(f))) == '' for f in CORE_ANY[key]):
@@ -467,9 +472,10 @@ def apply(doc, verdicts, allowlist):
             path = row_path + '.classification'
             if path in report:
                 # E15.6: a Main or Minor no counting source states: the formulation stays, Unclassified
-                row['classification_source'] = keep(original['classification_source'], path)
-                if not row['classification_source']:
-                    row['classification'] = UNCLASSIFIED
+                row['classification_source'] = keep(row['classification_source'], path)
+                row['classification'] = stated_classification(row['classification'], row['classification_source'])
+                if row['classification'] == UNCLASSIFIED:
+                    row['classification_source'] = []
                     report[path]['outcome'] = 'blanked'
                     report[path]['reason'] = 'no supported source: the formulation stays, %s' % UNCLASSIFIED
 

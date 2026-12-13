@@ -319,7 +319,7 @@ def test_animal_lab_interactions_carry_the_label(env):
                                interaction('<p>Whole drug: Mechanism: AChE inhibition in vitro. %s</p>' % label, 7),
                                # decision record 0002, E14.6: the mechanism in its own column, the label in the note
                                interaction('<p>%s</p>' % label, mechanism='Inhibited platelet aggregation in rats',
-                                           severity='Not stated')]
+                                           severity='')]   # E15.2: "Not stated" is the validator's
     code, out = env.check_cli(env.write('testia-labelii.json', ok), env.state)
     assert code == 0, 'labelled animal/lab interactions and a human one pass\n' + out
 

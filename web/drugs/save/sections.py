@@ -4,7 +4,7 @@
 Where PHP's audit log line checked a variable that is never set in that branch, PHP wrote no audit row; the port
 keeps that (marked "PHP wrote no audit row here"), because the comparison tests require the same rows.
 """
-from legacy.php import php_eq
+from legacy.php import php_eq, php_str
 
 from .common import (add_photo, back_to_drug, delete_notes, edit_photo, execute, find_or_add_part,
                      has_image_extension, insert_note, is_real_image, logs, save_handler, update_note)
@@ -77,7 +77,18 @@ def food_form_used(save):
 # Decision record 0002, E15.6 (ticket 19): a formulation's classification and, apart from it, its relationship to the
 # Drug. Only these values are stored (anything else NULL: not set); the classification source only for Main or Minor.
 FORMULATION_CLASSIFICATIONS = ('Main', 'Unclassified', 'Minor')
+FORMULATION_UNCLASSIFIED = 'Unclassified'
 FORMULATION_RELATIONSHIPS = ('Named after the Drug', 'Contains it as an ingredient')
+NO_CLASSIFICATION_SOURCE = ('%s needs the source that states it (decision record 0002, E15.6): enter the '
+                            'classification source, or choose Unclassified. Nothing was saved.')
+
+
+def stated_classification(classification, source):
+    """E15.6: a formulation's classification as it may stand: Main or Minor only with a stated source (the stored
+    "Label (url)" text), otherwise Unclassified."""
+    if classification in FORMULATION_CLASSIFICATIONS and php_str(source).strip() != '':
+        return classification
+    return FORMULATION_UNCLASSIFIED
 
 
 def _formulation_classification(save):
@@ -86,14 +97,29 @@ def _formulation_classification(save):
     classification = classification if classification in FORMULATION_CLASSIFICATIONS else None
     source = (save.post('important_formulation_classification_source') or '').strip()
     relationship = save.post('important_formulation_relationship')
-    return (classification, source if source and classification in ('Main', 'Minor') else None,
+    stated = stated_classification(classification, source) != FORMULATION_UNCLASSIFIED
+    return (classification, source if stated else None,
             relationship if relationship in FORMULATION_RELATIONSHIPS else None)
+
+
+def _classification_refused(save):
+    """E15.6: the message refusing a Main or Minor posted without the source that states it, or None."""
+    classification = save.post('important_formulation_classification')
+    source = save.post('important_formulation_classification_source')
+    stated = stated_classification(classification, source)
+    if classification in FORMULATION_CLASSIFICATIONS and stated != classification:
+        return NO_CLASSIFICATION_SOURCE % classification
+    return None
 
 
 @save_handler
 def important_formulations(save):
-    """backen_important_formulations.php"""
+    """backen_important_formulations.php; a Main or Minor without its source is refused, nothing saved (E15.6)."""
     p = save.post
+    refused = _classification_refused(save)
+    if refused:   # only the add and edit forms send a classification
+        save.echo(refused)
+        return None
     if save.posted('btn_Add_important_formulations'):
         row_id = execute('INSERT INTO drug___important_formulations (single_drug_id,formulation,parts_used,'
                          'system_of_medicine,dosage_form_under,dosage_form_som,refrence,classification,'

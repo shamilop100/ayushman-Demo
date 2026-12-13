@@ -47,3 +47,8 @@ each note into its own row, so a second note would show the formulation twice.
 
 For the owner: the page shows every formulation; the limit of 8 per system is checked on research files only (Admin
 rows are never hidden). Say if the page should also stop at 8.
+
+**13 Dec 2026, review (Claude Code):** The Admin add and edit forms now refuse a Main or Minor without a
+classification source (E15.6 requires one): the page says so and nothing is saved. The public page shows an Admin Main
+or Minor that has no source as Unclassified, and lists it with the Unclassified ones; display only, the row is never
+changed and stays on the Admin fixes report (E3). The AFI index's key is now `named_after` (was `main`).

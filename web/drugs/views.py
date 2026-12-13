@@ -8,6 +8,7 @@ PHP counted a section's rows in its own table (``n_*``) but showed the rows of a
 notes, parts, ...), so a section could print its heading and no rows; here each ``n_*`` counts the rows shown.
 """
 import re
+from itertools import groupby
 
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
@@ -18,17 +19,19 @@ from legacy.php import php_eq, php_intval, php_str
 from legacy.session import user_page
 
 from . import sql
+from .save import sections
 
 NAME_LANGUAGES = range(7)  # 0 common, 1 scientific, 2 Sanskrit, 3 Hindi, 4 Urdu, 5 Tamil, 6 Malayalam
 
 
 def _label_and_url(reference):
-    """A stored "Label (url)" reference as (label, url); a bare link is its own label, other text has no url."""
+    """A stored "Label (url)" reference as (label, url); a bare link is its own label, other text has no url. The same
+    patterns as the pipeline's ``export.ref_sources``."""
     text = php_str(reference).strip()
-    found = re.fullmatch(r'(.*?\S)\s+\((https?://\S+)\)', text)
+    found = re.fullmatch(r'(.*?\S)\s+\((https?://\S+)\)', text, re.ASCII)
     if found:
         return found.group(1), found.group(2)
-    if re.match(r'https?://', text):
+    if re.match(r'^https?://', text, re.ASCII | re.IGNORECASE):
         return text, text
     return (text, '') if text else None
 
@@ -222,15 +225,18 @@ def drug_page(request):
 
     # Important Formulations: each links to the formula with that exact name. Decision record 0002, E15.6 (ticket 19):
     # each system's Main ones first, then Unclassified (also a row no one classified yet), then Minor (the query's
-    # order); Main or Minor shows the source that states it
+    # order); Main or Minor shows the source that states it. An Admin Main or Minor without a source is shown, and
+    # listed, as Unclassified (display only: the row stays as it is, on the Admin fixes report, E3)
     if context['n_formulations'] != 0:
         for row in formulations:
             found = db.one(sql.SECTION_IMPORTANT_FORMULATIONS__FORMULA_ID, [php_str(row['formulation'])])
             row['FORMULA_ID'] = found['id'] if found else None
-            row['CLASSIFICATION'] = row['classification'] if row['classification'] in ('Main', 'Minor') else 'Unclassified'
+            row['CLASSIFICATION'] = sections.stated_classification(row['classification'], row['classification_source'])
             row['CLASSIFICATION_SOURCE'] = (_label_and_url(row['classification_source'])
-                                            if row['CLASSIFICATION'] != 'Unclassified' else None)
-        context['formulations'] = formulations
+                                            if row['CLASSIFICATION'] != sections.FORMULATION_UNCLASSIFIED else None)
+        rank = sections.FORMULATION_CLASSIFICATIONS.index
+        context['formulations'] = [row for _, rows in groupby(formulations, key=lambda r: r['system_of_medicine'])
+                                   for row in sorted(rows, key=lambda r: rank(r['CLASSIFICATION']))]
 
     # Lab Values
     if context['n_lab_values'] != 0:

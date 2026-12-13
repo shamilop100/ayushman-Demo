@@ -27,13 +27,14 @@ fixed values (E14.6); no abbreviation in any table cell but the accepted ones in
 E15.3); company "Generic" or "Proprietary" in dosage and food forms, with the dosage form's product name in its own
 column (E14.5); every formulation Main, Minor or Unclassified, Main or Minor only with the classification_source
 that states it, with its relationship (Named after the Drug, Contains it as an ingredient), Main then Unclassified then
-Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source noted "Measured in one sample, <study>",
-never a limit, after its type's pharmacopoeia limits (E14.10).
+Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source
+noted "Measured in one sample, <study>", never a limit, after its type's pharmacopoeia limits (E14.10); in a research
+file, Severity and Advice left empty rather than "Not stated", which only the validator writes (E15.2).
 For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
 list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
 --validated: the file is the validator's output; the researcher's follow-through checks (E6.1, E6.2, E8) are skipped,
-since validation may have removed the rows they look for.
+since validation may have removed the rows they look for, and so is E15.2 (the validator writes "Not stated").
 
   .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject] [--validated]
 """
@@ -162,7 +163,8 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
                 + research.food_in_dosage_problems(doc) + research.formulation_problems(doc)
                 + research.lab_value_problems(doc))
     if not validated:
-        problems += research.human_study_problems(doc)
+        # E15.2: "Not stated" only from the validator, after it read the source
+        problems += research.human_study_problems(doc) + research.not_stated_problems(doc)
         slug = key.replace(' ', '-')
         problems += research.lead_problems(doc, slug != '' and os.path.isfile(os.path.join(reference_dir, slug + '.pdf')))
     for path, message in problems:

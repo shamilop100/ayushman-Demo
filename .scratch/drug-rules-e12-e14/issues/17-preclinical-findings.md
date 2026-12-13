@@ -51,3 +51,9 @@ Choices the owner may want to revisit:
   as findings under the new brief (the brief's example is this study).
 - Existing Admin interaction rows that rest on an inferred class are not detected or moved (E3, E14.6); no Admin row is
   at heading 13 today.
+
+**13 Dec 2026, review (Claude Code):** Two points the checklist above does not say. The schema item reads
+`preclinical_findings`, but E15.4's table is pharmacodynamics heading 13 with a `model` field: there is no top-level
+`preclinical_findings` key (see the first choice above). And a drug class inferred from a mechanism on a heading-6 row
+(Drug interactions) is caught by the validator, not the gate: the gate cannot see whether a source states an
+interaction, so the validator brief makes such a row unsupported and the validation removes it.

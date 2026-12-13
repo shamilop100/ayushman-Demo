@@ -236,12 +236,12 @@ def formulation_fix(row):
     """Decision record 0002, E15.6: what an Admin formulation (a Drug JSON row) lacks, or None: a classification (Main or
     Minor only with a source that states it, otherwise Unclassified) and a relationship (Named after the Drug, or
     Contains it as an ingredient)."""
-    from .export import CLASSIFICATIONS, RELATIONSHIPS, UNCLASSIFIED
+    from .export import CLASSIFICATIONS, RELATIONSHIPS, UNCLASSIFIED, stated_classification
     classification = php.trim(php.strval(row.get('classification')))
     missing = []
     if classification not in CLASSIFICATIONS:
         missing.append('the classification (%s; Main or Minor only with a source that states it)' % ', '.join(CLASSIFICATIONS))
-    elif classification != UNCLASSIFIED and not php.values(row.get('classification_source') or []):
+    elif stated_classification(classification, row.get('classification_source')) != classification:
         missing.append('the source that states %s (or %s)' % (classification, UNCLASSIFIED))
     if php.trim(php.strval(row.get('relationship'))) not in RELATIONSHIPS:
         missing.append('the relationship (%s)' % ' or '.join(RELATIONSHIPS))

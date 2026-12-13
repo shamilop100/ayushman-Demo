@@ -195,8 +195,7 @@ def _pharmaco(save, kind):
         if k.get('table_columns') == 'dynamics':
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading,phytochemical,effect,'
                              'mechanism,severity,model) VALUES (?,?,?,?,?,?,?,?,?)' % table, 'siissssss', heading,
-                             save.drug_id,
-                             index, p(sub_field), *_dynamics_table_values(save, index))
+                             save.drug_id, index, p(sub_field), *_dynamics_table_values(save, index))
         elif k.get('table_columns') == 'vigilance':
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading,phytochemical,severity,'
                              'advice,category,trimester,exposure) VALUES (?,?,?,?,?,?,?,?,?,?)' % table, 'siisssssss',

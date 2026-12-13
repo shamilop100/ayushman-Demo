@@ -226,7 +226,8 @@ def tabled(doc):
         index = int(row['index'])
         columns = {}
         if index in (0, 1, 3, 4, 5, 6):
-            columns = {'phytochemical': 'Whole drug', 'severity': 'Not stated'}
+            # a severity the source states (E15.2: "Not stated" only from the validator, after it read the source)
+            columns = {'phytochemical': 'Whole drug', 'severity': 'Mild'}
             if index >= 3:
                 columns['advice'] = 'Caution'
         elif index in (7, 8):

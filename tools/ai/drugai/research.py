@@ -14,7 +14,7 @@ from . import php
 from .clean import source_counts, url_on
 from .export import (ADVICE, CLASSIFICATIONS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
                      PRECLINICAL_FINDINGS, RELATIONSHIPS, SECTIONS, SEVERITIES, UNCLASSIFIED, all_table_columns,
-                     has_heading, table_columns)
+                     has_heading, stated_classification, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -274,6 +274,8 @@ TABLE_LABELS = {'phytochemical': 'Phytochemical (Compound)', 'effect': 'Effect',
 TABLE_HEADINGS = {'pharmacodynamics': PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance': PHARMACOVIGILANCE_HEADINGS}
 # Advice and Severity wording is never a category (E14.8): the source's category, or no row (D2)
 NOT_A_CATEGORY = {php.strtolower(v) for v in ADVICE + SEVERITIES}
+# E15.2: the Severity and Advice value only the validation writes
+NOT_STATED = 'Not stated'
 
 
 def _sourced(row):
@@ -375,6 +377,20 @@ def pharmacovigilance_table_problems(doc):
     return table_problems(doc, 'pharmacovigilance')
 
 
+def not_stated_problems(doc):
+    """Decision record 0002, E15.2: a research file leaves a Severity or Advice its source does not state empty; only
+    the validation writes "Not stated", once the validator read the row's source and it states none: (path, message)."""
+    problems = []
+    for key in ('pharmacodynamics', 'pharmacovigilance'):
+        for i, row in enumerate(php.values(doc[key])):
+            for col in ('severity', 'advice'):
+                if php.trim(php.strval(row.get(col))) == NOT_STATED:
+                    problems.append(('%s[%d].%s' % (key, i, col), 'leave it empty: the validator writes "%s" once it '
+                                     'read the row\'s source and the source states none (decision record 0002, E15.2)'
+                                     % NOT_STATED))
+    return problems
+
+
 # Decision record 0001, D1: an interaction found only in animal or lab (in vitro) studies may be shown, with this
 # exact label in its note (the Notes column of the interaction table).
 ANIMAL_LAB_LABEL = 'Possible interaction, based on animal/lab study only'
@@ -459,7 +475,7 @@ def formulation_problems(doc):
             problems.append((path + '.classification', 'write %s: Main or Minor only when a source states it, '
                              'otherwise %s, never from the name or popularity (decision record 0002, E15.6)'
                              % (', '.join(CLASSIFICATIONS), UNCLASSIFIED)))
-        elif classification != UNCLASSIFIED and not sources:
+        elif stated_classification(classification, sources) != classification:
             problems.append((path + '.classification_source', '%s needs the source that states it in '
                              'classification_source; with none the formulation is %s (decision record 0002, E15.6)'
                              % (classification, UNCLASSIFIED)))

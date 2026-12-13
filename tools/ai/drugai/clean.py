@@ -10,7 +10,7 @@ import re
 
 from . import library as lib
 from . import php
-from .export import SECTIONS, UNCLASSIFIED
+from .export import SECTIONS, stated_classification
 from .paths import DEMO_DIR
 
 # Sections that are lists of standalone notes rather than table rows.
@@ -282,9 +282,10 @@ def clean_document(doc, allowlist):
                 # decision record 0002, E15.6: Main or Minor only on a counting source, else the formulation is Unclassified
                 row['classification_source'] = clean_sources(row['classification_source'], row['evidence'], allowlist,
                                                              False, path + '.classification_source', log, key)
-                if not row['classification_source'] and row.get('classification') != UNCLASSIFIED:
-                    row['classification'] = UNCLASSIFIED
-                    log.append('%s.classification: %s (no counting source states it)' % (path, UNCLASSIFIED))
+                stated = stated_classification(row.get('classification'), row['classification_source'])
+                if stated != row.get('classification'):
+                    row['classification'] = stated
+                    log.append('%s.classification: %s (no counting source states it)' % (path, stated))
             row_cited = bool(row['sources'])
             notes_cited = False
             for notes_key in ('notes', 'additional_notes'):

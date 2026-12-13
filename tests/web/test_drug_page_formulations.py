@@ -104,6 +104,21 @@ def test_main_then_unclassified_then_minor_in_each_system(client, drug):
         in page(client, drug)
 
 
+def test_an_admin_main_or_minor_without_a_source_shows_as_unclassified(client, drug):
+    drug.add('Chandanadi taila', classification='Minor', relationship=INGREDIENT)
+    drug.add('Mahatiktaka ghrita', classification='Unclassified', relationship=INGREDIENT)
+    drug.add('Admin churna', classification='Main', relationship=INGREDIENT, classification_source='  ')
+    drug.add('Manjishthadi kwatha', classification='Main', relationship=NAMED_AFTER, classification_source=SOURCE)
+    _, rows = formulations_table(page(client, drug))
+    assert [(r[1], r[5]) for r in rows] == [
+        ('Manjishthadi kwatha', 'Main Review of Manjishtha formulations'), ('Admin churna', 'Unclassified'),
+        ('Mahatiktaka ghrita', 'Unclassified'), ('Chandanadi taila', 'Unclassified')], \
+        'Main or Minor only with a stated source, else shown (and listed) as Unclassified'
+    stored = db.one('SELECT classification FROM drug___important_formulations WHERE formulation = ?'
+                    ' AND single_drug_id = ?', ['Admin churna', drug.id])
+    assert stored['classification'] == 'Main', 'display only: the Admin row is never changed'
+
+
 def formulation_row(drug):
     return db.one('SELECT * FROM drug___important_formulations WHERE single_drug_id = ?', [drug.id])
 
@@ -152,6 +167,33 @@ def test_the_admin_forms_set_the_classification_and_relationship(client, drug):
     table = admin[start:admin.index('</table>', start)]
     assert '<b>Classification</b>' in table and '<td>Unclassified</td>' in table and '<td>%s</td>' % INGREDIENT in table, \
         'the Admin list shows the columns'
+
+
+def test_the_admin_form_refuses_main_or_minor_without_a_source(client, drug):
+    log_in(client, roles=(1,), drug_id=str(drug.id))
+    fields = {'important_formulation_name': 'Manjishthadi kwatha', 'important_formulation_part_used': 'Root',
+              'important_formulation_sy_medicine': '0', 'important_formulation_do_form_under': '',
+              'important_formulation_do_form_SOM': '', 'important_formulation_referenece': '',
+              'important_formulation_classification_source': ' ', 'important_formulation_relationship': NAMED_AFTER,
+              'note_heading': '', 'note_link': '', 'note_link_word': '', 'note_photo_tag': ''}
+    url = '/Admin/Drugs/back_end/backen_important_formulations.php'
+    for classification in ('Main', 'Minor'):
+        added = client.post(url, dict(fields, btn_Add_important_formulations='',
+                                      important_formulation_classification=classification), HTTP_HOST='localhost')
+        assert added.status_code == 200 and 'needs the source that states it' in added.content.decode('utf-8'), \
+            added.content[:300]
+        assert formulation_row(drug) is None, 'nothing saved'
+
+    row_id = drug.add('Admin arishta', classification='Unclassified', relationship=INGREDIENT)
+    note_id = db.one('SELECT id FROM notes WHERE ref_id = ? AND ref_tableName = ?',
+                     [row_id, 'drug___important_formulations'])['id']
+    saved = client.post(url, dict(fields, edit_important_formulations='', important_formulations_id=row_id,
+                                  notes_id=note_id, old_note_image=NO_IMAGE, new_note_image=NO_IMAGE,
+                                  important_formulation_classification='Main'), HTTP_HOST='localhost')
+    assert saved.status_code == 200 and 'needs the source that states it' in saved.content.decode('utf-8')
+    row = formulation_row(drug)
+    assert (row['formulation'], row['classification'], row['relationship']) == \
+        ('Admin arishta', 'Unclassified', INGREDIENT), 'nothing saved'
 
 
 def test_an_unset_admin_choice_stores_null(client, drug):

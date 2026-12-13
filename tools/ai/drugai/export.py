@@ -101,10 +101,19 @@ SYSTEMS_OF_MEDICINE = ('Ayurveda', 'Homeopathy', 'Siddha', 'Unani', 'Allopathic'
 # like refrence); otherwise Unclassified. Never from the name or popularity.
 CLASSIFICATIONS = ('Main', 'Unclassified', 'Minor')
 UNCLASSIFIED = 'Unclassified'
-# ... and, apart from it, how the formulation holds the Drug (the AFI index's `main: true` is "named after", nothing more)
+# ... and, apart from it, how the formulation holds the Drug
 NAMED_AFTER = 'Named after the Drug'
 INGREDIENT = 'Contains it as an ingredient'
 RELATIONSHIPS = (NAMED_AFTER, INGREDIENT)
+
+
+def stated_classification(classification, sources):
+    """E15.6: a formulation's classification as it may stand: Main or Minor only with a stated source (sources, a list),
+    otherwise Unclassified."""
+    classification = php.trim(php.strval(classification))
+    if classification in CLASSIFICATIONS and classification != UNCLASSIFIED and php.values(sources or []):
+        return classification
+    return UNCLASSIFIED
 
 
 def lab_index(test_type):

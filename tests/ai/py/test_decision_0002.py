@@ -704,6 +704,28 @@ def test_e15_6_a_classification_its_source_does_not_state_becomes_unclassified()
     assert entry['outcome'] == 'blanked'
 
 
+def test_e15_6_a_partly_supported_row_never_blanks_its_relationship():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = classified_doc()
+    validated, report = apply(d, verdicts(d, {'important_formulations[0]': {
+        'verdict': 'partly_supported', 'unsupported_fields': ['relationship']}}), allowlist)
+    assert [row['relationship'] for row in validated['important_formulations']] in ([], [NAMED_AFTER]), \
+        'a fixed value made from the names, never judged: never blanked'
+    entry = next(c for c in report['claims'] if c['path'] == 'important_formulations[0]')
+    assert entry['sources'][0]['verdict'] == 'unsupported' and 'not applicable' in entry['sources'][0]['reason'], entry
+
+
+def test_e15_6_a_partly_supported_classification_becomes_unclassified_never_empty():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = classified_doc()
+    d['important_formulations'][0]['dosage_form_som'] = 'Kwatha'
+    validated, _ = apply(d, verdicts(d, {'important_formulations[0]': {
+        'verdict': 'partly_supported', 'unsupported_fields': ['classification', 'dosage_form_som']}}), allowlist)
+    row = validated['important_formulations'][0]
+    assert (row['formulation'], row['dosage_form_som'], row['classification'], row['classification_source']) == \
+        ('Manjishthadi kwatha', '', 'Unclassified', [])
+
+
 def test_e15_6_a_classification_source_that_does_not_count_leaves_it_unclassified():
     from drugai.clean import clean_document
     allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
@@ -788,16 +810,16 @@ def pv_row(index, sub_heading, note_html='', sourced=True, **columns):
 def pv_tables():
     return [
         pv_row(0, 'Nausea', phytochemical='Whole drug', severity='Mild'),
-        pv_row(1, 'Contact dermatitis', phytochemical='Whole drug', severity='Not stated'),
+        pv_row(1, 'Contact dermatitis', phytochemical='Whole drug', severity=''),   # E15.2: the validator's to fill
         pv_row(2, 'Acute toxicity', '<p>Whole drug: LD50 above 2 g/kg, oral, rats.</p>'),
-        pv_row(3, 'Kidney stones', phytochemical='Oxalic acid', severity='Not stated', advice='Avoid'),
+        pv_row(3, 'Kidney stones', phytochemical='Oxalic acid', severity='', advice='Avoid'),
         pv_row(4, 'Warfarin', '<p>Contraindicated (regulatory wording).</p>', phytochemical='Coumarin',
                severity='Severe', advice='Monitor'),
         pv_row(7, 'Therapeutic Goods Administration (Australia)', category='B2', trimester='All trimesters',
                advice='Caution', exposure='Medicinal doses of the root'),
         pv_row(8, 'LactMed', category='No data', advice='Caution', exposure='Dietary amounts'),
         pv_row(9, 'Children', '<p>Whole drug: no data in children.</p>'),
-        pv_row(5, 'Diabetes', phytochemical='Whole drug', severity='Not stated', advice='Monitor'),
+        pv_row(5, 'Diabetes', phytochemical='Whole drug', severity='', advice='Monitor'),
     ]
 
 
@@ -905,6 +927,35 @@ def test_e15_2_advice_has_not_stated_as_a_fourth_value(tmp_path):
     d['pharmacovigilance'][3]['advice'] = 'Avoid'
     d['pharmacovigilance'][6]['category'] = 'Not stated'           # still Advice wording, not a category
     assert paths(research.pharmacovigilance_table_problems(d)) == ['pharmacovigilance[6].category']
+
+
+def test_e15_2_a_research_file_leaves_severity_and_advice_empty_for_the_validator(tmp_path):
+    d = doc()
+    d['pharmacovigilance'] = pv_tables()
+    pv = d['pharmacovigilance']
+    pv[6]['advice'] = ''
+    pd = len(d['pharmacodynamics'])
+    d['pharmacodynamics'].append(pd_row(6, 'Warfarin', '<p>Possible interaction, based on animal/lab study only.</p>',
+                                        phytochemical='Whole drug', mechanism='Antiplatelet effect', severity=''))
+    library = api_library_fixture(tmp_path)
+    path = write_json(tmp_path, 'testia-rulei.json', d)
+
+    def gate(*flags):
+        return run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)]
+                          + list(flags))[:2]
+    code, out = gate()
+    assert code == 0, 'empty cells pass\n' + out
+    pv[1]['severity'] = 'Not stated'
+    pv[6]['advice'] = 'Not stated'
+    d['pharmacodynamics'][pd]['severity'] = 'Not stated'
+    write_json(tmp_path, 'testia-rulei.json', d)
+    code, out = gate()
+    errors = [line for line in out.splitlines() if line.startswith('ERROR')]
+    assert code == 1 and len(errors) == 3, out
+    for cell in ('pharmacovigilance[1].severity', 'pharmacovigilance[6].advice', 'pharmacodynamics[%d].severity' % pd):
+        assert any(cell in e and 'leave it empty' in e and 'E15.2' in e for e in errors), (cell, out)
+    code, out = gate('--validated')
+    assert code == 0, 'the validator wrote them\n' + out
 
 
 def blank_pv_doc():

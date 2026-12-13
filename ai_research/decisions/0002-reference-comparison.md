@@ -341,7 +341,8 @@ left six points for the owner. These are the answers. Each applies to every Drug
      from the classification (the AFI index's `named_after: true`, called `main` until 13 Dec 2026).
    - Every Main or Minor classification stores its source and citation.
    - A formulation is never dropped because its classification is unknown. Order: Main, then Unclassified, then
-     Minor. E14.9's limit of 8 per system stays.
+     Minor. E14.9's limit of 8 per system stays. It applies to research files only: the public page shows every formulation, so no Admin row is hidden
+     (owner, 13 Dec 2026).
    - Applies to existing and future formulations: rows the AI imported are reclassified (undoable); Admin rows are
      never changed and go on the Admin fixes report (E3).
 7. **Rollout:** ticket 11 now runs **Almond and Liquorice** (*Glycyrrhiza glabra*, Yashtimadhu, Malayalam

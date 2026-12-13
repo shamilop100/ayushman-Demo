@@ -5,8 +5,7 @@ The Drug is given as the task line's "Common name | Scientific name" (or a bare 
 scientific name, the scientific names and the Sanskrit heading of the Drug's API monographs, and any `--name` given
 (a Sanskrit or common name as the AFI prints it, e.g. --name Mustaka). Formulations named after the Drug come first.
 The book states no formulation's place for a Drug, so every one is "Unclassified" (decision record 0002, E15.6: Main or
-Minor only when a source states it); "relationship" is "Named after the Drug" (the index's `main`: nothing more) or
-"Contains it as an ingredient".
+Minor only when a source states it); "relationship" is "Named after the Drug" or "Contains it as an ingredient".
 
   .venv\Scripts\python tools\ai\afi_formulations.py "Musta | Cyperus rotundus" [--name <Sanskrit name> ...]
       [--out ai_research\out\afi\cyperus-rotundus.json] [--afi <index.json>] [--api <index.json>]

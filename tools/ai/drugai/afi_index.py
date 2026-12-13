@@ -19,9 +19,7 @@ lower-case spelling a Drug is looked up by. Latin names are not in the e-book: `
 pharmacopoeia index (an API monograph's heading is the same Sanskrit name) and from the AFI index's own "names" list
 ({"ingredient", "scientific_name", "note"}), which the builder keeps.
 
-An ingredient is "main" for a formulation when the formulation is named after it (Mustakāriṣṭa: Mustaka). The book
-never states a role, so "main" means "named after" and nothing more: it is the formulation's relationship to the Drug,
-never its classification (decision record 0002, E15.6: Main or Minor only when a source states it).
+An ingredient is `named_after` when the formulation is named after it (Mustakāriṣṭa: Mustaka).
 """
 import json
 import re
@@ -158,8 +156,8 @@ def _reference(body):
 
 
 def ingredients(body, formulation_name, abbreviations, page_starts=()):
-    """The ingredients of one formulation's text: [{name, also, part, amount, page, main}] in the order of the book.
-    page_starts: [(offset in body, page)], to say on which page each ingredient is printed."""
+    """The ingredients of one formulation's text: [{name, also, part, amount, page, named_after}] in the order of the
+    book. page_starts: [(offset in body, page)], to say on which page each ingredient is printed."""
     first = ITEM.search(body)
     if not first:
         return []
@@ -188,7 +186,7 @@ def ingredients(body, formulation_name, abbreviations, page_starts=()):
                 out.append(item)
     stem = key(formulation_name)
     for item in out:
-        item['main'] = _named_after(stem, item['name'])
+        item['named_after'] = _named_after(stem, item['name'])
     return out
 
 

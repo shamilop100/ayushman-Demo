@@ -83,9 +83,10 @@ def test_the_list_of_a_sections_formulations_is_not_a_formulation():
 def test_ingredients_with_common_name_part_amount_and_page():
     first, second = parsed()[0], parsed()[1]
     assert first['ingredients'][:3] == [
-        {'name': 'Abhayā', 'also': ['Harītakī'], 'part': 'P.', 'amount': '4.800 kg', 'page': 4, 'main': True},
-        {'name': 'Mṛdvīkā', 'also': ['Drākṣā'], 'part': 'Dr.Fr.', 'amount': '2.400 kg', 'page': 4, 'main': False},
-        {'name': 'Viḍaṅga', 'also': [], 'part': 'Fr.', 'amount': '480 g', 'page': 4, 'main': False},
+        {'name': 'Abhayā', 'also': ['Harītakī'], 'part': 'P.', 'amount': '4.800 kg', 'page': 4, 'named_after': True},
+        {'name': 'Mṛdvīkā', 'also': ['Drākṣā'], 'part': 'Dr.Fr.', 'amount': '2.400 kg', 'page': 4,
+         'named_after': False},
+        {'name': 'Viḍaṅga', 'also': [], 'part': 'Fr.', 'amount': '480 g', 'page': 4, 'named_after': False},
     ]
     # a line that wraps keeps its amount; the list stops at "Dose"
     assert first['ingredients'][3]['name'] == 'Water for decoction'
@@ -95,10 +96,10 @@ def test_ingredients_with_common_name_part_amount_and_page():
     assert [(i['name'], i['page']) for i in second['ingredients']] == [('Mustaka', 4), ('Abhayā', 4), ('Viḍaṅga', 5)]
 
 
-def test_an_ingredient_is_main_when_the_formulation_is_named_after_it():
+def test_an_ingredient_is_named_after_when_the_formulation_is_named_after_it():
     first, second = parsed()[0], parsed()[1]
-    assert [i['name'] for i in first['ingredients'] if i['main']] == ['Abhayā']        # Abhayāriṣṭa
-    assert [i['name'] for i in second['ingredients'] if i['main']] == ['Mustaka']      # Mustakāriṣṭa
+    assert [i['name'] for i in first['ingredients'] if i['named_after']] == ['Abhayā']        # Abhayāriṣṭa
+    assert [i['name'] for i in second['ingredients'] if i['named_after']] == ['Mustaka']      # Mustakāriṣṭa
 
 
 def test_prakshepa_ingredients_are_listed_after_the_numbered_ones():
@@ -151,9 +152,8 @@ def api():
 
 def test_formulations_are_found_by_scientific_name_named_after_first():
     hits = lib.formulations_containing('Terminalia chebula', formulary(), api())
-    # Abhayāriṣṭa is named after Abhayā (the index's `main`: named after, nothing more, E15.6); Mustakāriṣṭa contains it
+    # Abhayāriṣṭa is named after Abhayā; Mustakāriṣṭa contains it
     assert [(h['number'], h['named_after']) for h in hits] == [('1:1', True), ('1:2', False)]
-    assert 'main' not in hits[0]
     assert hits[0]['volume'] == 'afi-1-a' and hits[0]['page'] == 4 and hits[0]['ingredient'] == 'Abhayā'
 
 
@@ -167,13 +167,14 @@ def test_the_pharmacopoeia_adds_the_drugs_synonyms_and_sanskrit_heading():
     # match it, but the AFI prints "Mustā" in Mustākaraṅjādi-type entries and the key of the API heading finds them
     f = formulary()
     f['formulations'][1]['ingredients'].append({'name': 'Mustā', 'also': [], 'part': 'Rz.', 'amount': '1 Part', 'page': 5,
-                                                'scientific_name': '', 'main': False})
+                                                'scientific_name': '', 'named_after': False})
     assert [h['number'] for h in lib.formulations_containing('Cyperus rotundus', f, api())] == ['1:2']
     assert lib.formulations_containing('Cyperus rotundus', f) == []   # without the pharmacopoeia, nothing names it
     # a botanical name the AFI's ingredient is filed under by another spelling
     g = formulary()
     g['formulations'][0]['ingredients'].append({'name': 'Dhātrī', 'also': ['Āmalakī'], 'part': 'P.', 'amount': '1 Part',
-                                                'page': 4, 'scientific_name': 'Emblica officinalis', 'main': False})
+                                                'page': 4, 'scientific_name': 'Emblica officinalis',
+                                                'named_after': False})
     assert [h['number'] for h in lib.formulations_containing('Phyllanthus emblica', g, api())] == ['1:1']
 
 

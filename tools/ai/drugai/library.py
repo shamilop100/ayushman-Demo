@@ -12,9 +12,9 @@ after the API's, so a Drug's API monograph comes first and the UPI's is found wh
 The Ayurvedic Formulary of India (ticket 10, decision record 0002, E13) is indexed by ingredient instead of by monograph:
 ai_research/library/afi/index.json {"volumes": [...], "names": [{ingredient, scientific_name, note}],
 "formulations": [{number, name, synonyms, reference, volume, pages, ingredients: [{name, also, part, amount, page,
-scientific_name, main}]}]}. load_formulary() loads it, formulations_containing() answers "formulations containing this
-Drug". An ingredient's `main` is true when the formulation is named after it, and means nothing more (decision record
-0002, E15.6): the lookup gives it as `named_after`, the formulation's relationship to the Drug, never a classification. Its volume is cited like any other (`library` = its id), so load() lists it among the volumes too.
+scientific_name, named_after}]}]}. load_formulary() loads it, formulations_containing() answers "formulations
+containing this Drug". Its volume is cited like any other (`library` = its id), so load() lists it among the volumes
+too.
 
 The floras (ticket 14, decision record 0002, E15.1): Hooker's Flora of British India and the Flora of China volumes,
 for the description and the part used only. No online flora can be read automatically, so they are local PDFs too:
@@ -213,10 +213,10 @@ def sanskrit_key(name):
 
 
 def formulations_containing(name, formulary, library=None):
-    """The formulations containing a Drug, those named after it first, each in the book's order (the order to choose
-    from under E14.9's limit of 8; named after is no classification, decision record 0002, E15.6). `name` is a scientific name or a Sanskrit or common name. With the API `library`, the Drug's monographs add
-    their synonyms and their heading ("Asvagandha (Rt.)": the Sanskrit name the AFI prints), so "Phyllanthus emblica"
-    finds the Āmalakī formulations the AFI names by a botanical name of another spelling.
+    """The formulations containing a Drug, those named after it first, each in the book's order. `name` is a
+    scientific name or a Sanskrit or common name. With the API `library`, the Drug's monographs add their synonyms
+    and their heading ("Asvagandha (Rt.)": the Sanskrit name the AFI prints), so "Phyllanthus emblica" finds the
+    Āmalakī formulations the AFI names by a botanical name of another spelling.
     Each hit: {number, name, reference, volume, volume_label, pages, page (where the ingredient is printed), ingredient,
     part, amount, position, named_after, matched_on}."""
     latin = {name_key(name)}
@@ -243,7 +243,7 @@ def formulations_containing(name, formulary, library=None):
                 'number': f['number'], 'name': f['name'], 'reference': f.get('reference', ''),
                 'volume': volume['id'], 'volume_label': volume['label'], 'pages': f['pages'], 'page': ing['page'],
                 'ingredient': ing['name'], 'part': ing.get('part', ''), 'amount': ing.get('amount', ''),
-                'position': position, 'named_after': bool(ing.get('main')), 'matched_on': via,
+                'position': position, 'named_after': bool(ing.get('named_after')), 'matched_on': via,
             })
             break   # a formulation counts once, at its first matching ingredient
     return [h for h in hits if h['named_after']] + [h for h in hits if not h['named_after']]

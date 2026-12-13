@@ -3,3 +3,6 @@
 *.pdf
 # page-text cache the lookup builds from each PDF
 *.pages.json
+# downloads in progress and cache files being written
+*.part
+*.tmp

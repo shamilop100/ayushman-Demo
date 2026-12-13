@@ -15,7 +15,7 @@ Volumes: Hooker's *Flora of British India* (7 vols, public domain, archive.org; 
 
 **Blocked by:** None (can start immediately). Flora of China: the owner's downloads (the lookup works without them).
 
-**Status:** in progress: done except the spot check on the real volumes (the PDFs are downloading)
+**Status:** done
 
 - [x] `ai_research/library/flora/` with `.gitignore` and `index.json` (volumes: id, label, file, downloaded_from,
   printed page offset, sections)
@@ -24,7 +24,7 @@ Volumes: Hooker's *Flora of British India* (7 vols, public domain, archive.org; 
 - [x] Gate: a flora volume counts in `description` and `parts_used`, and is refused elsewhere
 - [x] `research-drugs.js` runs the lookup; research brief and drug-researcher agent read the file
 - [x] Tests: the lookup on page text (no PDF needed), the gate
-- [ ] Spot check on the real volumes: Almond (*Prunus amygdalus* / *Amygdalus communis*, FBI Vol. 2, p. 313)
+- [x] Spot check on the real volumes: Almond (*Prunus amygdalus* / *Amygdalus communis*, FBI Vol. 2, p. 313)
 
 ## Comments
 
@@ -43,3 +43,10 @@ with `sections` counts only there; a flora cited elsewhere (a use, a name) is re
 only in description, parts_used". Briefs: research ("The floras"), validator (a flora source has no monograph pages).
 Tests: `tests/ai/py/test_flora_library.py`. Printed-page offsets from archive.org's page-number maps (one per
 volume: -14, -12, -8, -6, -8, -8, -12).
+
+13 Dec 2026 (Claude Code), spot check on the real volumes: FBI Vol. II has 808 PDF pages (as archive.org's map);
+Almond is found on PDF page 325 = printed page 313 (by its synonym *Amygdalus communis*; the heading reads
+"P. AMTGDALTJS" in the OCR). A second hit, printed page 315, is Hooker's *Prunus communis*, the plum: the UPI gives
+*Prunus communis* as an almond synonym, Hooker uses it for another species. The brief tells the researcher to use a
+page only when it carries the Drug's own treatment, and the validator checks the species. Reading a volume's text
+layer takes about 4 minutes once (then cached); the caches of the 7 volumes are being built.

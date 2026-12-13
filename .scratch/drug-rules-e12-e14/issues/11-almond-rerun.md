@@ -1,19 +1,24 @@
-# 11: Almond full rerun, dry run, owner review
+# 11: Almond and Liquorice full run, dry run, owner review
 
-**Needs from 0002:** all of E1-E14; the E12-E14 rollout line.
+**Needs from 0002:** all of E1-E15; the E12-E14 rollout line and E15.7.
 
-**What to build:** Almond is researched again from scratch under E12-E14 (workflow task text updated for the new
-rules), validated, dry-run imported and shown to the owner. Import only after the owner approves. The other Drugs
-follow only after that approval (a new ticket).
+**What to build:** Almond (*Prunus dulcis*, not in the demo since the 13 Dec reset) and Liquorice (*Glycyrrhiza glabra*, the demo's Admin Drug 18
+"Yashtimadhu", Malayalam ഇരട്ടി മധുരം) are researched from scratch under E12-E15 (workflow task text updated for the
+new rules), validated, dry-run imported and shown to the owner. List: `ai_research/drugs/almond-liquorice-e15.txt`.
+Import only after the owner approves: Almond as a new Drug, Liquorice as a fill of Drug 18 (Admin rows untouched,
+E2). The other Drugs follow only after that approval (a new ticket).
 
-**Blocked by:** 01, 02, 03, 04, 05, 06, 07, 08, 09, 10
+**Blocked by:** 14, 15, 16, 17, 18, 19 (01-10 done)
 
-**Status:** ready-for-human (waiting for the owner's approval to import)
+**Status:** ready-for-agent once 14-19 are done (then ready-for-human for the approval)
 
-- [x] Almond rerun completes the whole pipeline (gate, validator, second look, Admin check)
-- [x] Dry-run report shown to the owner, compared with the owner's Almond review points
-- [ ] Imported only on approval (undo one Drug with `--undo <batch> --drug <id>` if needed)
-- [ ] Public page checked: description, notes, pharmacology tables, lab values, formulations, legal status
+- [x] Almond E12-E14 run (7 Dec) completed and reviewed by the owner: answers in 0002 E15
+- [ ] Workflow task text updated for E15
+- [ ] Almond and Liquorice each complete the whole pipeline (gate, validator, second look, Admin check)
+- [ ] Dry-run report for both shown to the owner; Almond compared with the 7 Dec run and the owner's review points
+- [ ] Imported only on approval (Almond new Drug; Liquorice fill of Drug 18; undo with `--undo <batch> --drug <id>`)
+- [ ] Public pages checked: description, notes, pharmacology tables, preclinical findings, lab values, formulations,
+  legal status
 
 ## Comments
 
@@ -26,3 +31,14 @@ has placeholder rows (round 4 replaced them), so it is `skipped-complete` instea
 
 12 Dec 2026 (Claude Code): ticket 12 adds `--replace`: on approval, import the Almond file with
 `import_drugs.py <folder> --replace 1182 --dry-run`, then without `--dry-run`. Almond keeps id 1182 (and its URL).
+
+13 Dec 2026 (Claude Code): the owner answered the 7 Dec report's points (0002 E15): flora sources allowed (14),
+"Not stated" only after the source was read (15), "UPI" and "LDL" accepted (16), preclinical findings apart from
+drug interactions (17), material and regulatory scope (18), Main / Minor / Unclassified formulations (19). Liquorice
+added to this run. The 7 Dec Almond file is not imported: Almond is run again after 14-19.
+
+13 Dec 2026 (Claude Code): the owner ran `setup.ps1`, which rebuilt `ayushman_demo` from `db/` (25 seed Drugs, empty
+import tables). Earlier imports are gone: Almond 1182, Musta 1181 and the AI rows of Ashoka, Manjista, Amalaki and
+Nirgundi. The owner chose to keep the fresh database (the 12 Dec backup in `..\demo-db-backups\` was not restored).
+Almond is therefore imported as a new Drug, not with `--replace 1182`; Musta and the four fills stay out until they
+are run again (a later ticket).

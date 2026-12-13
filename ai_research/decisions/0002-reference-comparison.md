@@ -297,6 +297,51 @@ Tests check behaviour at the seams the pipeline already has, no new ones:
 - Moving existing Admin pharmacology rows into the new columns (the owner's team does this in the Admin).
 - Reruns of Drugs other than Almond until the owner approves Almond.
 
+## E15. The owner's answers on the Almond rerun (added 13 Dec 2026)
+
+**Why:** the Almond rerun under E12-E14 (ticket 11, report `ai_research/out/compare/almond-2026-12-07-e12-e14.md`)
+left six points for the owner. These are the answers. Each applies to every Drug from now on.
+
+**Rule:**
+1. **Sources: discover anywhere, cite only credible, publish only verified.** The researcher may find a page on any
+   website. A source counts only when it is credible enough to be on the allowed list. A claim is published only
+   after the validator has checked it against its own source. **Flora sources join the allowed list** for the
+   description (E14.1): eFlora (efloras.org, Flora of China included) and similar national floras. They count for
+   the description and the part used, not for uses, doses or safety.
+2. **"Not stated" only after the source was read.** An empty Severity or Advice cell becomes "Not stated" only when
+   the validator opened the row's source and read it, and the source gives no severity or advice. When the source
+   could not be opened, the row follows E5 (unreachable), never "Not stated". Advice gets "Not stated" as a fourth
+   value (Avoid, Caution, Monitor, Not stated); E14.6 listed only three.
+3. **Accepted abbreviations:** "UPI" and "LDL" may stay in table cells. They join `abbreviations_allowed` in
+   `ai_research/wording.json`. The owner adds others the same way. E14.12 still holds for every other abbreviation.
+4. **Preclinical findings are kept apart from drug interactions.** A drug-interactions row needs a source that
+   states the interaction with that drug or drug class. A finding from an animal or laboratory study is kept, never
+   thrown away, but goes in a new **Preclinical pharmacological findings** table, written as what the study found
+   (e.g. "Almond paste reduced acetylcholinesterase activity in rats"), never as an interaction. A drug class
+   inferred from such a mechanism is never put in the drug-interactions table.
+5. **Material and regulatory scope.** The researcher and the validator check each claim against the source on:
+   the exact plant species; the plant part (kernel, leaf, bark ...); the material type (sweet almond, bitter
+   almond); the preparation (oil, extract, powder ...); the intended use and the scope of a regulation. A row whose
+   source is about another part, material or preparation may stay as context, with its note naming what the source
+   covers, and is never presented as evidence for the Drug's own part. Example: the US FDA GRAS row for bitter
+   almond essential oil (21 CFR 182.20) stays, noted as covering bitter almond oil, not the sweet almond kernel.
+6. **Main, Minor or Unclassified formulations** (replaces E14.9's "main = named after the Drug"):
+   - **Main** only when an authoritative source states that the formulation is a principal or main one for this
+     Drug; **Minor** only when such a source states it is minor; otherwise **Unclassified**. Never from the name or
+     popularity.
+   - Whether the formulation is **named after the Drug** or **contains it as an ingredient** is recorded separately
+     from the classification (the AFI index's `main: true` means "named after", nothing more).
+   - Every Main or Minor classification stores its source and citation.
+   - A formulation is never dropped because its classification is unknown. Order: Main, then Unclassified, then
+     Minor. E14.9's limit of 8 per system stays.
+   - Applies to existing and future formulations: rows the AI imported are reclassified (undoable); Admin rows are
+     never changed and go on the Admin fixes report (E3).
+7. **Rollout:** ticket 11 now runs **Almond and Liquorice** (*Glycyrrhiza glabra*, Yashtimadhu, Malayalam
+   ഇരട്ടി മധുരം; Admin Drug 18 in the demo), both from scratch, after the tickets for points 1-6. Both are
+   dry-run imported and shown to the owner; imported only on approval. The other Drugs still wait for that approval.
+   The demo database was rebuilt by `setup.ps1` on 13 Dec 2026 and the owner kept it: Almond is imported as a new
+   Drug, and Musta and the Ashoka, Manjista, Amalaki and Nirgundi fills are no longer in the demo.
+
 ---
 
 ## Changes to apply (for Claude Code)
@@ -317,6 +362,7 @@ Tests check behaviour at the seams the pipeline already has, no new ones:
 | E12 | Brief, `sources.json`, validator brief, gate | GBIF for IUCN; CITES only when stated; further classifications |
 | E13 | Library loader and index builders, brief | UPI index by herb; AFI index by ingredient |
 | E14 | Site (database, Admin form, public page), schema, brief, validator brief, gate, importer, `sources.json` | Points 1-15 |
+| E15 (13 Dec) | `sources.json`, briefs, validator brief, `apply_validation.py`, `wording.json`, gate, site (new table, formulation columns), schema, importer | Points 1-7 (tickets 14-19, then 11) |
 
 **Rollout for E12-E14 (7 Dec 2026):** storage repair → site change → pipeline change → UPI/AFI library (after the
 owner's downloads) → full rerun of **Almond only** → dry run → owner review. The other Drugs follow only after the

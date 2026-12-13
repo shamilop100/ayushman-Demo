@@ -145,5 +145,7 @@ def test_committed_index_lists_the_flora_of_british_india_and_the_default_librar
     assert [v['id'] for v in fbi] == ['fbi-%d' % n for n in range(1, 8)]
     assert all(v['sections'] == ['description', 'parts_used'] for v in flora['volumes'].values())
     assert all(v['downloaded_from'].startswith('https://archive.org/details/floraofbritishin0') for v in fbi)
+    # the owner's download for Liquorice (Fabaceae): Glycyrrhiza glabra on printed page 510
+    assert flora['volumes']['foc-10']['file'] == 'foc-vol-10.pdf' and flora['volumes']['foc-10']['printed_offset'] == -16
     library = lib.load()
     assert all(library['volumes'][vid]['sections'] == ['description', 'parts_used'] for vid in flora['volumes'])

@@ -77,6 +77,17 @@
         "description",
         "parts_used"
       ]
+    },
+    {
+      "id": "foc-10",
+      "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010)",
+      "file": "foc-vol-10.pdf",
+      "downloaded_from": "https://archive.org/details/floraofchina0010unse",
+      "printed_offset": -16,
+      "sections": [
+        "description",
+        "parts_used"
+      ]
     }
   ]
 }

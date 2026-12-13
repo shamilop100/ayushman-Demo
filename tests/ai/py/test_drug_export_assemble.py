@@ -331,8 +331,21 @@ def test_food_forms(product_doc):
 def test_important_formulations_refrence_to_source(product_doc):
     same([{'formulation': 'Manjishthadi Kwath', 'parts_used': 'Root',
            'system_of_medicine': 'Ayurveda', 'dosage_form_under': 'Kwath', 'dosage_form_som': 'Decoction',
+           'classification': '', 'classification_source': [], 'relationship': '',
            'evidence': '', 'sources': [{'url': '', 'label': 'AFI Part I'}], 'notes': [n('Note', '<p>IF</p>')]}],
          product_doc['important_formulations'])
+
+
+def test_formulation_classification_columns():
+    """Decision record 0002, E15.6 (ticket 19): classification, its source ("Label (url)", like refrence) and the
+    relationship come back from their columns."""
+    raw = product_raw()
+    raw['rows']['drug___important_formulations'][0].update({
+        'classification': 'Main', 'classification_source': 'Review of Manjishtha formulations (https://pmc.ncbi.nlm.nih.gov/articles/PMC9/)',
+        'relationship': 'Named after the Drug'})
+    row = export.assemble(raw)['important_formulations'][0]
+    same(['Main', [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9/', 'label': 'Review of Manjishtha formulations'}],
+          'Named after the Drug'], [row['classification'], row['classification_source'], row['relationship']])
 
 
 def test_lab_values_refrence_value_to_reference_value(product_doc):

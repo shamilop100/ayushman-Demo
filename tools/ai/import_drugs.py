@@ -17,7 +17,10 @@
                                                                     store the AI rows already imported as the Admin
                                                                     stores them (decision record 0002, E1): lab
                                                                     index_sort from the type, system_of_medicine as
-                                                                    its code; one batch, undone with --undo
+                                                                    its code; formulations without a classification
+                                                                    Unclassified, with their relationship (E15.6);
+                                                                    one batch, undone with --undo. Lists the Admin
+                                                                    formulations the admins classify (E3)
 
 Demo only (refuses any database but ayushman_demo), parameterised queries only.
 Needs the migration db\\ai_import.sql (setup.ps1, or .venv\\Scripts\\python tools\\ai\\migrate.py).
@@ -160,17 +163,24 @@ def run(args):
 
 
 def print_repair(report, dry_run):
-    """The --repair report: each Drug's changed AI rows, and how to undo them."""
+    """The --repair report: each Drug's changed AI rows, how to undo them, and the Admin formulations the admins
+    classify (decision record 0002, E3, E15.6)."""
     if not report['drugs']:
         cli.out('Nothing to repair: every AI row is stored as the Admin stores it.\n')
-        return 0
-    cli.out('DRY RUN - nothing was written.\n' if dry_run else 'Batch %d (repair)\n' % report['batch_id'])
-    cli.out('\nAI rows stored again as the Admin stores them (decision record 0002, E1)\n')
-    for d in report['drugs']:
-        cli.out('  %s [Drug %d]\n' % (d['display_name'], d['drug_id']))
-        for line in d['changes']:
-            cli.out('    %s\n' % line)
-    if not dry_run:
+    else:
+        cli.out('DRY RUN - nothing was written.\n' if dry_run else 'Batch %d (repair)\n' % report['batch_id'])
+        cli.out('\nAI rows stored again as the Admin stores them (decision record 0002, E1, E15.6)\n')
+        for d in report['drugs']:
+            cli.out('  %s [Drug %d]\n' % (d['display_name'], d['drug_id']))
+            for line in d['changes']:
+                cli.out('    %s\n' % line)
+    if report.get('admin_fixes'):
+        cli.out('\nAdmin fixes (admin rows that break a decision rule; the pipeline never changes them)\n')
+        for d in report['admin_fixes']:
+            cli.out('  %s [Drug %d]\n' % (d['display_name'], d['drug_id']))
+            for line in d['lines']:
+                cli.out('    %s\n' % line)
+    if report['drugs'] and not dry_run:
         cli.out('\nUndo this repair: .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo %d\n' % report['batch_id'])
     return 0
 

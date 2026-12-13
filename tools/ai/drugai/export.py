@@ -96,6 +96,15 @@ LAB_TEST_ORDER = ('Physical Test', 'Chemical Test', 'Heavy Metal Test', 'Microsc
 # names them in web/drugs/jinja2/drugs/sections/important_formulations.html).
 SYSTEMS_OF_MEDICINE = ('Ayurveda', 'Homeopathy', 'Siddha', 'Unani', 'Allopathic', 'Traditional Chinese Medicine',
                        'Western Herbal Medicine')
+# Decision record 0002, E15.6 (ticket 19): a formulation's classification, in the page's order (Main, then
+# Unclassified, then Minor). Main or Minor only when a source states it, stored in classification_source ("Label (url)",
+# like refrence); otherwise Unclassified. Never from the name or popularity.
+CLASSIFICATIONS = ('Main', 'Unclassified', 'Minor')
+UNCLASSIFIED = 'Unclassified'
+# ... and, apart from it, how the formulation holds the Drug (the AFI index's `main: true` is "named after", nothing more)
+NAMED_AFTER = 'Named after the Drug'
+INGREDIENT = 'Contains it as an ingredient'
+RELATIONSHIPS = (NAMED_AFTER, INGREDIENT)
 
 
 def lab_index(test_type):
@@ -310,6 +319,10 @@ def important_formulations(raw):
         row = columns(r, {'formulation': 'formulation', 'parts_used': 'parts_used', 'system_of_medicine': 'system_of_medicine',
                           'dosage_form_under': 'dosage_form_under', 'dosage_form_som': 'dosage_form_som'})
         row['system_of_medicine'] = system_name(r['system_of_medicine'])   # stored as the Admin's code (0002, E1)
+        # E15.6 (ticket 19): nullable columns; a database not migrated yet has none
+        row['classification'] = s(r.get('classification'))
+        row['classification_source'] = ref_sources(r.get('classification_source'))
+        row['relationship'] = s(r.get('relationship'))
         return row
     return section(raw, 'drug___important_formulations', 'IMPORTANT FORMULATION', fields,
                    lambda r: ref_sources(r['refrence']))

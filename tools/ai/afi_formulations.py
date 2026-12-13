@@ -1,15 +1,19 @@
 r"""The formulations of the Ayurvedic Formulary of India (AFI) that contain a Drug (ticket 10, decision record 0002,
-E13 and E14.9): what the researcher reads for `important_formulations`, so it never reads the 756-page book.
+E13; E15.6, ticket 19): what the researcher reads for `important_formulations`, so it never reads the 756-page book.
 
 The Drug is given as the task line's "Common name | Scientific name" (or a bare scientific name); the lookup uses the
 scientific name, the scientific names and the Sanskrit heading of the Drug's API monographs, and any `--name` given
-(a Sanskrit or common name as the AFI prints it, e.g. --name Mustaka). Main-ingredient formulations come first.
+(a Sanskrit or common name as the AFI prints it, e.g. --name Mustaka). Formulations named after the Drug come first.
+The book states no formulation's place for a Drug, so every one is "Unclassified" (decision record 0002, E15.6: Main or
+Minor only when a source states it); "relationship" is "Named after the Drug" (the index's `main`: nothing more) or
+"Contains it as an ingredient".
 
   .venv\Scripts\python tools\ai\afi_formulations.py "Musta | Cyperus rotundus" [--name <Sanskrit name> ...]
       [--out ai_research\out\afi\cyperus-rotundus.json] [--afi <index.json>] [--api <index.json>]
 
-Writes JSON (to --out, else stdout): {"drug", "volume", "count", "formulations": [{"number", "name", "reference",
-"pages", "ingredient", "part", "amount", "position", "main", "source": {"url": "", "label", "page", "library"}}]}.
+Writes JSON (to --out, else stdout): {"drug", "volume", "count", "named_after_count", "formulations": [{"number",
+"name", "reference", "pages", "ingredient", "part", "amount", "position", "relationship", "classification",
+"source": {"url": "", "label", "page", "library"}}]}.
 `source` is the citation to copy: the label carries the printed page (the e-book's printed pages are its PDF pages)
 of the page the ingredient is listed on. Exit 1 only when the index cannot be read; no formulation is not an error.
 """
@@ -19,27 +23,28 @@ import sys
 
 from drugai import cli
 from drugai import library as lib
+from drugai.export import INGREDIENT, NAMED_AFTER, UNCLASSIFIED
 
 
 def lookup(drug, names, formulary, library):
-    """The JSON document for one Drug: every formulation containing it, main-ingredient ones first."""
+    """The JSON document for one Drug: every formulation containing it, those named after it first."""
     scientific = drug.split('|')[-1].strip()
     seen = {}
     for name in [scientific] + list(names):
         for hit in lib.formulations_containing(name, formulary, library):
             seen.setdefault(hit['number'] + '|' + hit['name'], hit)
     hits = list(seen.values())
-    hits = [h for h in hits if h['main']] + [h for h in hits if not h['main']]
+    hits = [h for h in hits if h['named_after']] + [h for h in hits if not h['named_after']]
     volumes = sorted(formulary['volumes'])
     return {
         'drug': drug,
         'volume': volumes[0] if len(volumes) == 1 else volumes,
         'count': len(hits),
-        'main_count': sum(1 for h in hits if h['main']),
+        'named_after_count': sum(1 for h in hits if h['named_after']),
         'formulations': [{
             'number': h['number'], 'name': h['name'], 'reference': h['reference'], 'pages': h['pages'],
             'ingredient': h['ingredient'], 'part': h['part'], 'amount': h['amount'], 'position': h['position'],
-            'main': h['main'],
+            'relationship': NAMED_AFTER if h['named_after'] else INGREDIENT, 'classification': UNCLASSIFIED,
             'source': {'url': '', 'label': '%s, p. %d' % (h['volume_label'], h['page']), 'page': h['page'],
                        'library': h['volume']},
         } for h in hits],
@@ -90,7 +95,7 @@ def main(argv):
         cli.err('afi_formulations: cannot write %s\n' % out)
         return 1
     doc = json.loads(text)
-    cli.out('Wrote %d formulations (%d main-ingredient) to %s\n' % (doc['count'], doc['main_count'], out))
+    cli.out('Wrote %d formulations (%d named after the Drug) to %s\n' % (doc['count'], doc['named_after_count'], out))
     return 0
 
 

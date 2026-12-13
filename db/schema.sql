@@ -308,6 +308,10 @@ CREATE TABLE drug___important_formulations (
   dosage_form_under VARCHAR(255) DEFAULT NULL,               -- inferred
   dosage_form_som   VARCHAR(255) DEFAULT NULL,               -- inferred
   refrence          VARCHAR(500) DEFAULT NULL,               -- inferred (typo is original)
+  -- decision record 0002, E15.6 (also added by ai_import.sql): Main, Minor or Unclassified, its source, and the relationship
+  classification    VARCHAR(20) DEFAULT NULL,                -- Main, Minor or Unclassified
+  classification_source VARCHAR(1000) DEFAULT NULL,          -- "Label (url)" of the source that states Main or Minor
+  relationship      VARCHAR(40) DEFAULT NULL,                -- Named after the Drug, or Contains it as an ingredient
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

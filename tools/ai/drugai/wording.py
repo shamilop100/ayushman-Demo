@@ -38,10 +38,11 @@ def load(path=None):
     return {k: [str(w) for w in data.get(k) or []] for k in LISTS}
 
 
-# Row fields that are not content: enums, file paths, and proper names (a formulation, product, brand or company).
-# The drug block (taxonomy) and names are not content either.
+# Row fields that are not content: enums (a formulation's classification and relationship too: decision record 0002,
+# E15.6), file paths, and proper names (a formulation, product, brand or company). The drug block (taxonomy) and names
+# are not content either.
 NOT_CONTENT = ('evidence', 'photo', 'formulation', 'name_of_product', 'company_name', 'brand_name', 'company',
-               'sources', 'notes', 'additional_notes')
+               'sources', 'notes', 'additional_notes', 'classification', 'relationship')
 NOTES_ONLY_SECTIONS = ('description', 'natural_content_notes', 'medical_uses_notes')
 
 

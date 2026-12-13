@@ -146,6 +146,41 @@
 
                                         </div>
                                     </div>
+                                    <!-- decision record 0002, E15.6 (ticket 19): Main or Minor only when a source states it (its
+                                         "Label (url)" below), otherwise Unclassified; and, apart from that, the relationship -->
+                                    <div class="well" style="background-color: #f9fcf9;">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div><br>
+                                                    <label>Classification (Main or Minor only when a source states it)</label>
+                                                    <select name="important_formulation_classification" class="form-control">
+                                                        <option value="">Not set</option>
+                                                        <option value="Main">Main</option>
+                                                        <option value="Unclassified">Unclassified</option>
+                                                        <option value="Minor">Minor</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div><br>
+                                                    <label>Relationship to the Drug</label>
+                                                    <select name="important_formulation_relationship" class="form-control">
+                                                        <option value="">Not set</option>
+                                                        <option value="Named after the Drug">Named after the Drug</option>
+                                                        <option value="Contains it as an ingredient">Contains it as an ingredient</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div><br>
+                                                    <label>Classification source (the source that states Main or Minor: "Label (url)")</label>
+                                                    <input type="text" name="important_formulation_classification_source" class="form-control">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <!---------------------	section 	for notes ---------------------------->
                                     {% include resolve('modal_without_form.php', 'Admin/Drugs/front_end/Important_Formulations') %}
                                     <!---------------------	section 	for notes  end---------------------------->

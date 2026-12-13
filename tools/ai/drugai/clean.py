@@ -10,7 +10,7 @@ import re
 
 from . import library as lib
 from . import php
-from .export import SECTIONS
+from .export import SECTIONS, UNCLASSIFIED
 from .paths import DEMO_DIR
 
 # Sections that are lists of standalone notes rather than table rows.
@@ -278,6 +278,13 @@ def clean_document(doc, allowlist):
                     for f in filled:
                         row[f] = ''
                     log.append('%s: %s blanked (a product page supports only that the form exists)' % (path, ', '.join(filled)))
+            if php.values(row.get('classification_source') or []):
+                # decision record 0002, E15.6: Main or Minor only on a counting source, else the formulation is Unclassified
+                row['classification_source'] = clean_sources(row['classification_source'], row['evidence'], allowlist,
+                                                             False, path + '.classification_source', log, key)
+                if not row['classification_source'] and row.get('classification') != UNCLASSIFIED:
+                    row['classification'] = UNCLASSIFIED
+                    log.append('%s.classification: %s (no counting source states it)' % (path, UNCLASSIFIED))
             row_cited = bool(row['sources'])
             notes_cited = False
             for notes_key in ('notes', 'additional_notes'):

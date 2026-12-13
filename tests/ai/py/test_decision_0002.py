@@ -581,7 +581,7 @@ def test_e14_6_admin_rows_with_empty_columns_are_listed():
         'a partly filled row: its empty Severity is listed'
 
 
-# ---- E14.5 company values; E14.9 formulations; E14.10 measured lab values ------------------------
+# ---- E14.5 company values; E14.10 measured lab values (E14.9 formulations: E15.6 below) ------------------------
 
 def test_e14_5_company_is_generic_or_proprietary():
     d = doc()
@@ -609,39 +609,120 @@ def test_e14_5_admin_rows_with_other_company_values_are_listed():
         ('dosage_forms[0].company', 'E14.5'), ('food_forms[0].company_name', 'E14.5')]
 
 
-def formulation(name, system='Ayurveda', note=None, note_sources=()):
+NAMED_AFTER = 'Named after the Drug'
+INGREDIENT = 'Contains it as an ingredient'
+# a source that states the formulation's place for this Drug (decision record 0002, E15.6)
+STATES_MAIN = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9/', 'label': 'Review of Manjishtha formulations, 2020'}
+
+
+def formulation(name, system='Ayurveda', note=None, note_sources=(), classification='Unclassified',
+                relationship=INGREDIENT, classification_source=()):
     notes = [] if note is None else [{'heading': '', 'html': '<p>%s</p>' % note, 'photo': '', 'photo_tag': '',
                                       'evidence': 'evidence-based', 'sources': list(note_sources)}]
     return {'formulation': name, 'parts_used': 'Root', 'system_of_medicine': system, 'dosage_form_under': '',
-            'dosage_form_som': '', 'evidence': 'traditional-use',
+            'dosage_form_som': '', 'classification': classification,
+            'classification_source': [dict(s) for s in classification_source], 'relationship': relationship,
+            'evidence': 'traditional-use',
             'sources': [{'url': '', 'label': 'Ayurvedic Formulary of India, Part I, p. 12'}], 'notes': notes}
 
 
-def test_e14_9_main_ingredient_formulations_first():
+# ---- E15.6 Main, Minor or Unclassified formulations (replaces E14.9's "main = named after the Drug") ----
+
+def test_e15_6_every_formulation_has_a_classification_and_a_relationship():
     d = doc()
-    minor = 'Minor ingredient; role not described'
-    d['important_formulations'] = [formulation('Manjishthadi kwatha'), formulation('Chandanadi taila', note=minor),
-                                   formulation('Majun ushba', 'Unani'), formulation('Itrifal', 'Unani', note=minor)]
-    assert research.formulation_problems(d) == [], 'main ones first in each system, minor ones after'
-    d['important_formulations'].insert(1, formulation('Mahatiktaka ghrita', note=minor))
-    d['important_formulations'].insert(1, d['important_formulations'].pop(2))
+    d['important_formulations'] = [formulation('Manjishthadi kwatha', relationship=NAMED_AFTER),
+                                   formulation('Chandanadi taila')]
     assert research.formulation_problems(d) == []
-    d['important_formulations'][1], d['important_formulations'][0] = d['important_formulations'][0], d['important_formulations'][1]
-    assert paths(research.formulation_problems(d)) == ['important_formulations[1]'], 'a main one after a minor one'
+    d['important_formulations'][0]['classification'] = ''
+    d['important_formulations'][1]['relationship'] = 'Main ingredient'
+    assert paths(research.formulation_problems(d)) == ['important_formulations[0].classification',
+                                                       'important_formulations[1].relationship']
+    del d['important_formulations'][0]['classification']
+    assert paths(research.formulation_problems(d))[0] == 'important_formulations[0].classification', \
+        'a file written before E15.6 has none'
 
 
-def test_e14_9_minor_ingredient_note():
+def test_e15_6_main_or_minor_only_with_a_source_that_states_it():
     d = doc()
-    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient')]
+    d['important_formulations'] = [formulation('Manjishthadi kwatha', classification='Main', relationship=NAMED_AFTER)]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[0].classification_source'], \
+        'never from the name: named after the Drug is no reason for Main'
+    d['important_formulations'][0]['classification_source'] = [dict(STATES_MAIN)]
+    assert research.formulation_problems(d) == []
+    d['important_formulations'] = [formulation('Chandanadi taila', classification='Minor')]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[0].classification_source']
+    d['important_formulations'] = [formulation('Chandanadi taila', classification_source=[STATES_MAIN])]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[0].classification_source'], \
+        'a source for an Unclassified formulation: Main or Minor as it states, or no source'
+
+
+def test_e15_6_order_main_then_unclassified_then_minor():
+    d = doc()
+    main = dict(classification='Main', classification_source=[STATES_MAIN])
+    minor = dict(classification='Minor', classification_source=[STATES_MAIN])
+    d['important_formulations'] = [formulation('Manjishthadi kwatha', **main), formulation('Mahatiktaka ghrita'),
+                                   formulation('Chandanadi taila', **minor), formulation('Itrifal', 'Unani'),
+                                   formulation('Majun ushba', 'Unani', **minor)]
+    assert research.formulation_problems(d) == [], 'Main, Unclassified, Minor in each system'
+    d['important_formulations'][1], d['important_formulations'][2] = d['important_formulations'][2], d['important_formulations'][1]
+    assert paths(research.formulation_problems(d)) == ['important_formulations[2]'], 'an Unclassified one after a Minor one'
+    d['important_formulations'][0], d['important_formulations'][2] = d['important_formulations'][2], d['important_formulations'][0]
+    assert 'important_formulations[2]' in paths(research.formulation_problems(d)), 'a Main one after others'
+
+
+def test_e15_6_the_classification_is_never_a_note():
+    d = doc()
+    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient; role not described')]
     assert paths(research.formulation_problems(d)) == ['important_formulations[0].notes[0]'], \
-        'write "Minor ingredient; role not described" or the role a source states'
-    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient; adds colour')]
-    assert paths(research.formulation_problems(d)) == ['important_formulations[0].notes[0]'], 'a stated role needs a source'
-    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient; adds colour', note_sources=[
-        {'url': '', 'label': 'Ayurvedic Formulary of India, Part I, p. 40'}])]
+        'E14.9\'s note is replaced by the classification'
+    d['important_formulations'] = [formulation('Chandanadi taila', note='Adds colour to the oil.')]
     assert research.formulation_problems(d) == []
-    d['important_formulations'] = [formulation('Chandanadi taila', note='Minor ingredient: role not described')]
-    assert research.formulation_problems(d) == [], 'a colon reads the same'
+
+
+def classified_doc():
+    d = doc()
+    d['important_formulations'] = [formulation('Manjishthadi kwatha', classification='Main', relationship=NAMED_AFTER,
+                                               classification_source=[STATES_MAIN])]
+    return d
+
+
+def test_e15_6_a_classification_its_source_does_not_state_becomes_unclassified():
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = classified_doc()
+    claim = next(c for c in claims(d) if c['path'] == 'important_formulations[0].classification')
+    assert claim['sources'] == [STATES_MAIN] and 'Main' in claim['text']
+    row_claim = next(c for c in claims(d) if c['path'] == 'important_formulations[0]')
+    assert 'classification' not in row_claim['text'], 'the row\'s own source is not asked about the classification'
+    validated, _ = apply(d, verdicts(d, {}), allowlist)
+    assert validated['important_formulations'][0]['classification'] == 'Main'
+    validated, report = apply(d, verdicts(d, {'important_formulations[0].classification': {'verdict': 'unsupported'}}),
+                              allowlist)
+    row = validated['important_formulations'][0]
+    assert (row['formulation'], row['classification'], row['classification_source']) == \
+        ('Manjishthadi kwatha', 'Unclassified', []), 'never dropped for its classification'
+    entry = next(c for c in report['claims'] if c['path'] == 'important_formulations[0].classification')
+    assert entry['outcome'] == 'blanked'
+
+
+def test_e15_6_a_classification_source_that_does_not_count_leaves_it_unclassified():
+    from drugai.clean import clean_document
+    allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
+    d = classified_doc()
+    d['important_formulations'][0]['classification_source'] = [{'url': 'https://www.example-shop.com/kwatha',
+                                                                'label': 'Shop'}]
+    clean, _, _, log = clean_document(d, allowlist)
+    assert clean['important_formulations'][0]['classification'] == 'Unclassified'
+    assert any(line.startswith('important_formulations[0].classification_source') for line in log), log
+
+
+def test_e15_6_admin_formulations_without_a_classification_are_listed():
+    d = classified_doc()
+    assert [f for f in admin_rows.admin_fixes(d) if f[1] == 'E15.6'] == []
+    d['important_formulations'] += [formulation('Chandanadi taila', classification='', relationship=''),
+                                    formulation('Itrifal', 'Unani', classification='Minor')]
+    assert [(p, r) for p, r, _ in admin_rows.admin_fixes(d) if r == 'E15.6'] == [
+        ('important_formulations[1]', 'E15.6'), ('important_formulations[2]', 'E15.6')], \
+        'no classification or relationship; a Minor with no source'
 
 
 API_LIMIT = {'url': '', 'label': 'Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 115', 'page': 115,

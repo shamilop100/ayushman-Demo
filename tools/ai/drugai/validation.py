@@ -13,7 +13,7 @@ import regex
 
 from . import php
 from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
-from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS
+from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS, UNCLASSIFIED
 from .export import has_heading, table_columns
 from .research import (DESCRIPTION_ELEMENTS, HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE,
                        description_elements_present, description_target, evidence_level, heading_target)
@@ -48,6 +48,10 @@ NOT_JUDGED = ('brand_name', 'company')  # D6: fixed values, never judged
 NOT_STATED_COLUMNS = ('severity', 'advice')
 NOT_STATED = 'Not stated'
 
+# Decision record 0002, E15.6 (ticket 19): a formulation's Main or Minor is a claim of its own, on its own source
+# (classification_source); the row's sources are not asked about it. Unsupported, the formulation stays, Unclassified.
+CLASSIFICATION_FIELDS = ('classification', 'classification_source')
+
 LANGUAGES = {'0': 'Common (English)', '2': 'Sanskrit', '3': 'Hindi', '4': 'Urdu', '5': 'Tamil', '6': 'Malayalam'}
 
 # Sections whose rows are a heading only: their content is in the notes, so a row goes when all its notes do.
@@ -65,7 +69,7 @@ def row_text(key, row):
     if key == 'pharmacovigilance':
         parts.append('heading: ' + PHARMACOVIGILANCE_HEADINGS[php.intval(row['index'])])
     for field, value in row.items():
-        if field in ('evidence', 'sources', 'notes', 'additional_notes', 'index'):
+        if field in ('evidence', 'sources', 'notes', 'additional_notes', 'index') + CLASSIFICATION_FIELDS:
             continue
         if php.is_array(value):
             value = ', '.join(php.strval(x) for x in php.values(value))
@@ -147,6 +151,10 @@ def claims(doc):
                 continue
             add('%s[%d]' % (key, r), row_text(key, row), row['evidence'], row['sources'], row_core(key, row),
                 not_stated_columns(key, row))
+            if php.values(row.get('classification_source') or []):
+                add('%s[%d].classification' % (key, r), 'classification of the formulation %s for %s: %s' % (
+                    row['formulation'], d['scientific_name'], row['classification']), row['evidence'],
+                    row['classification_source'])
             for notes_key in ('notes', 'additional_notes'):
                 for i, nt in enumerate(php.values(row.get(notes_key) or [])):
                     add('%s[%d].%s[%d]' % (key, r, notes_key, i), note_text(nt),
@@ -456,6 +464,14 @@ def apply(doc, verdicts, allowlist):
                         rejected += 1
             if notes > 0 and rejected == notes and key in NOTE_CONTENT_SECTIONS:
                 row['sources'] = []  # a row whose content is its notes goes with them
+            path = row_path + '.classification'
+            if path in report:
+                # E15.6: a Main or Minor no counting source states: the formulation stays, Unclassified
+                row['classification_source'] = keep(original['classification_source'], path)
+                if not row['classification_source']:
+                    row['classification'] = UNCLASSIFIED
+                    report[path]['outcome'] = 'blanked'
+                    report[path]['reason'] = 'no supported source: the formulation stays, %s' % UNCLASSIFIED
 
     # ticket 20: a medical use's evidence level is in its first source's label; if validation dropped that
     # source, the row goes (a later source is never relabelled)

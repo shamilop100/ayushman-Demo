@@ -1,6 +1,6 @@
 {#- Converted from admin/Admin/Drugs/front_end/Important_Formulations/section_Important_formulations.php by tools/port/php2jinja.py. Do not edit: convert again. #}
 <!-- php section -->
-{% do php.assign('query_select_important_formulations', none) %}{% do php.assign('query_select_important_formulations__rows', query(' SELECT *,(SELECT `drug_Name` FROM `drug___single_drug` WHERE id=drug___important_formulations.single_drug_id) NAME_DRUG FROM `drug___important_formulations`  INNER JOIN notes on notes.ref_id=drug___important_formulations.id  WHERE drug___important_formulations.single_drug_id=? AND notes.ref_tableName=\'drug___important_formulations\' AND notes.context=\'IMPORTANT FORMULATION\' order by drug___important_formulations.system_of_medicine,drug___important_formulations.id', [php.singleDrug_id], true)) %}{% do php.assign('result_important_formulations', php['query_select_important_formulations__rows']) %}
+{% do php.assign('query_select_important_formulations', none) %}{% do php.assign('query_select_important_formulations__rows', query(' SELECT *,(SELECT `drug_Name` FROM `drug___single_drug` WHERE id=drug___important_formulations.single_drug_id) NAME_DRUG FROM `drug___important_formulations`  INNER JOIN notes on notes.ref_id=drug___important_formulations.id  WHERE drug___important_formulations.single_drug_id=? AND notes.ref_tableName=\'drug___important_formulations\' AND notes.context=\'IMPORTANT FORMULATION\' order by drug___important_formulations.system_of_medicine,CASE drug___important_formulations.classification WHEN \'Main\' THEN 0 WHEN \'Minor\' THEN 2 ELSE 1 END,drug___important_formulations.id', [php.singleDrug_id], true)) %}{% do php.assign('result_important_formulations', php['query_select_important_formulations__rows']) %}
 <!-- php section end -->
 
 
@@ -23,6 +23,8 @@
                     <th><b>Common Name</b></th>
                     <th><b>Part Used</b></th>
                     <th><b>System of Medicine</b></th>
+                    <th><b>Classification</b></th>
+                    <th><b>Relationship</b></th>
                     <th><b>Dosage Form Under</b></th>
                     <th><b> Dosage Form SOM</b></th>
                     <th><b>Reference</b></th>
@@ -39,6 +41,8 @@
                         <td>{{ php.row_important_formulations['NAME_DRUG'] }}</td>
                         <td>{{ php.row_important_formulations['parts_used'] }}</td>
                         <td>{% if truthy(eq(php.row_important_formulations['system_of_medicine'], 0)) %}{{ '<font color="green">Ayurveda</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 1)) %}{{ '<font color="#6e613c">Homeopathy</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 2)) %}{{ '<font color="black">Siddha</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 3)) %}{{ '<font color="#39364d">Unani</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 4)) %}{{ '<font color="#919cbf">Allopathic</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 5)) %}{{ '<font color="#7dd49b">Traditional Chinese Medicine</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 6)) %}{{ '<font color="#0af25a">Western Herbal Medicine</font>' }}{% else %}{{ '<font color="#e08dce">Other</font>' }}{% endif %}</td>
+                        <td>{{ php.row_important_formulations['classification'] }}{% if php.row_important_formulations['classification_source'] %}<br><small>{{ php.row_important_formulations['classification_source'] }}</small>{% endif %}</td>
+                        <td>{{ php.row_important_formulations['relationship'] }}</td>
                         <td>{{ php.row_important_formulations['dosage_form_under'] }}</td>
                         <td>{{ php.row_important_formulations['dosage_form_som'] }}</td>
                         <td>{{ php.row_important_formulations['refrence'] }}</td>

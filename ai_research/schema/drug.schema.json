@@ -216,7 +216,7 @@
     },
 
     "important_formulations": {
-      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy (the importer stores the Admin's code, decision record 0002, E1); at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21). In each system main-ingredient formulations first; a minor-ingredient one after them, noted \"Minor ingredient; role not described\" or the role a source states (decision record 0002, E14.9).",
+      "description": "drug___important_formulations, notes: IMPORTANT FORMULATION. sources[0] maps to the refrence column (\"Label (url)\"). system_of_medicine is Ayurveda, Siddha, Unani or Homeopathy (the importer stores the Admin's code, decision record 0002, E1); at most 8 per system, rows in that order, sorted by importance; one formulation per row (ticket 21). Decision record 0002, E15.6 (replacing E14.9's main-ingredient rule and its minor-ingredient note): classification is Main or Minor only when classification_source states it for this Drug, otherwise Unclassified, never from the name or popularity; relationship says, apart from it, whether the formulation is named after the Drug or contains it as an ingredient; in each system Main first, then Unclassified, then Minor.",
       "type": "array",
       "items": {
         "type": "object",
@@ -228,6 +228,9 @@
           "system_of_medicine": {"type": "string"},
           "dosage_form_under": {"type": "string"},
           "dosage_form_som": {"type": "string"},
+          "classification": {"type": "string", "description": "Decision record 0002, E15.6: Main, Minor or Unclassified. Optional in the schema (files written before 13 Dec 2026 have none); required by the checker. Main or Minor only with classification_source; the importer stores a missing or unknown one as Unclassified."},
+          "classification_source": {"$ref": "#/definitions/sources"},
+          "relationship": {"type": "string", "description": "E15.6: \"Named after the Drug\" or \"Contains it as an ingredient\" (the AFI lookup's relationship). Optional in the schema; required by the checker. Never a reason for Main."},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"}

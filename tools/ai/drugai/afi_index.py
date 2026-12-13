@@ -19,8 +19,9 @@ lower-case spelling a Drug is looked up by. Latin names are not in the e-book: `
 pharmacopoeia index (an API monograph's heading is the same Sanskrit name) and from the AFI index's own "names" list
 ({"ingredient", "scientific_name", "note"}), which the builder keeps.
 
-An ingredient is "main" for a formulation when the formulation is named after it (Mustakāriṣṭa: Mustaka), the way the
-book names a formulation after its principal drug. The book never states a role, so "main" is only that.
+An ingredient is "main" for a formulation when the formulation is named after it (Mustakāriṣṭa: Mustaka). The book
+never states a role, so "main" means "named after" and nothing more: it is the formulation's relationship to the Drug,
+never its classification (decision record 0002, E15.6: Main or Minor only when a source states it).
 """
 import json
 import re
@@ -223,6 +224,12 @@ def _ingredient(text, abbreviations):
     if not name or not re.search(r'[A-Za-zāīūṛṣśṭḍṇṅñ]', name):
         return None
     return {'name': name, 'also': also, 'part': part, 'amount': amount}
+
+
+def named_after(formulation_name, drug_name):
+    """Is the formulation named after this name of a Drug ("Mustakarishta", "Musta")? The relationship of decision
+    record 0002, E15.6, never its classification. A name of more than one word is never a formulation's stem."""
+    return _named_after(key(formulation_name), drug_name)
 
 
 def _named_after(stem, ingredient_name):

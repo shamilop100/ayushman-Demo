@@ -85,7 +85,7 @@ const floraPath = (d) => `ai_research/out/flora/${d.slug}.json`
 
 function researchTask(d) {
   const lines = [`Working directory: ${DEMO}`, `Drug: ${d.task}`, `Output path: ${d.paths.research}`]
-  lines.push(`AFI formulations containing this Drug (decision record 0002, E14.9; brief, "The AFI"): ${afiPath(d)}`)
+  lines.push(`AFI formulations containing this Drug (decision record 0002, E15.6; brief, "The AFI"): ${afiPath(d)}`)
   lines.push(`Flora pages that name this Drug, for the description and the part used (decision record 0002, E15.1; brief, "The floras"): ${floraPath(d)}`)
   if (d.existing) {
     const keys = d.existing.admin_keys || {}
@@ -133,7 +133,7 @@ async function gate(d, allowFix) {
         `Decision record 0002, E14: give the description a note or a searched line ("description.<element>") for each of habit, stem, leaves, flowers, fruit, seed, distribution and part used; ` +
         `write the Natural contents general note and the Medical uses general note when those tables have rows; move an AYUSH term (wording.json ayush_terms) out of a Medical uses or Dosage forms cell into that row's note; ` +
         `set a dosage or food form company to "Generic" or "Proprietary" with the product name in its own column; remove an invented category and any "Not retrieved", "Left empty" or "Left blank" text (a searched line instead); ` +
-        `put main-ingredient formulations before minor-ingredient ones, each minor one noted "Minor ingredient; role not described" or with its sourced role; ` +
+        `give each formulation a classification (Main or Minor only with the classification_source that states it, else Unclassified) and a relationship ("Named after the Drug" or "Contains it as an ingredient"), Main then Unclassified then Minor in each system, and no "Minor ingredient" note (decision record 0002, E15.6); ` +
         `note a lab value without a pharmacopoeia source "Measured in one sample, <study>", never as a limit, after the pharmacopoeia limits of the same type; write full names, not abbreviations, in table cells. ` +
         `Never add a claim to make an error go away. ` +
         `Write the whole file back and reply with one line.`,
@@ -162,7 +162,7 @@ async function runDrug(d) {
   }
 
   if (d.next === 'research') {
-    // decision record 0002, E13 and E14.9: the AFI formulations containing this Drug; E15.1: the flora pages that name
+    // decision record 0002, E13 and E15.6: the AFI formulations containing this Drug; E15.1: the flora pages that name
     // it. Both for the researcher, which cannot run scripts.
     const lookups = await run([`${PY} tools/ai/afi_formulations.py ${q(d.task)} --out ${q(afiPath(d))}`,
       `${PY} tools/ai/flora_pages.py ${q(d.task)} --out ${q(floraPath(d))}`], `library lookups ${d.slug}`, 'Research')

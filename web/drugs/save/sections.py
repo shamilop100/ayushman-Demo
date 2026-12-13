@@ -74,17 +74,34 @@ def food_form_used(save):
                                      'FOOD FORM USED  NOTES', save.get('del_id'), '#food')
 
 
+# Decision record 0002, E15.6 (ticket 19): a formulation's classification and, apart from it, its relationship to the
+# Drug. Only these values are stored (anything else NULL: not set); the classification source only for Main or Minor.
+FORMULATION_CLASSIFICATIONS = ('Main', 'Unclassified', 'Minor')
+FORMULATION_RELATIONSHIPS = ('Named after the Drug', 'Contains it as an ingredient')
+
+
+def _formulation_classification(save):
+    """(classification, classification_source, relationship) from the Admin form."""
+    classification = save.post('important_formulation_classification')
+    classification = classification if classification in FORMULATION_CLASSIFICATIONS else None
+    source = (save.post('important_formulation_classification_source') or '').strip()
+    relationship = save.post('important_formulation_relationship')
+    return (classification, source if source and classification in ('Main', 'Minor') else None,
+            relationship if relationship in FORMULATION_RELATIONSHIPS else None)
+
+
 @save_handler
 def important_formulations(save):
     """backen_important_formulations.php"""
     p = save.post
     if save.posted('btn_Add_important_formulations'):
         row_id = execute('INSERT INTO drug___important_formulations (single_drug_id,formulation,parts_used,'
-                         'system_of_medicine,dosage_form_under,dosage_form_som,refrence) VALUES (?, ?,?, ?, ?, ? ,?)',
-                         'issssss', save.drug_id, p('important_formulation_name'),
+                         'system_of_medicine,dosage_form_under,dosage_form_som,refrence,classification,'
+                         'classification_source,relationship) VALUES (?, ?,?, ?, ?, ? ,?, ?, ?, ?)',
+                         'isssssssss', save.drug_id, p('important_formulation_name'),
                          p('important_formulation_part_used'), p('important_formulation_sy_medicine'),
                          p('important_formulation_do_form_under'), p('important_formulation_do_form_SOM'),
-                         p('important_formulation_referenece'))
+                         p('important_formulation_referenece'), *_formulation_classification(save))
         logs(save, 'DRUGS', 'IMPORTANT FORMULATIONS', 'ADD', 'drug___important_formulations', row_id)
         note_id = insert_note(save, row_id, 'drug___important_formulations', 'IMPORTANT FORMULATION',
                               add_photo(save, 'Important_Formulations'))
@@ -93,11 +110,12 @@ def important_formulations(save):
     if save.posted('edit_important_formulations'):
         photo = edit_photo(save, 'Important_Formulations')
         execute('UPDATE drug___important_formulations SET formulation = ?,parts_used = ?,system_of_medicine = ?,'
-                'dosage_form_under = ?,dosage_form_som=?,refrence=? WHERE id = ?', 'ssssssi',
+                'dosage_form_under = ?,dosage_form_som=?,refrence=?,classification=?,classification_source=?,'
+                'relationship=? WHERE id = ?', 'sssssssssi',
                 p('important_formulation_name'), p('important_formulation_part_used'),
                 p('important_formulation_sy_medicine'), p('important_formulation_do_form_under'),
                 p('important_formulation_do_form_SOM'), p('important_formulation_referenece'),
-                p('important_formulations_id'))
+                *_formulation_classification(save), p('important_formulations_id'))
         logs(save, 'DRUGS', 'IMPORTANT FORMULATIONS ', 'EDIT', 'drug___important_formulations',
              p('important_formulations_id'))
         update_note(save, photo)

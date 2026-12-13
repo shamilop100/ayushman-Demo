@@ -25,8 +25,9 @@ the pharmacodynamics and pharmacovigilance table columns only on their headings,
 (at Pregnancy and Breast-feeding a category, with a source, never Advice or Severity wording: E14.8), Severity and Advice
 fixed values (E14.6); no abbreviation in any table cell but the accepted ones in ai_research/wording.json (E14.12,
 E15.3); company "Generic" or "Proprietary" in dosage and food forms, with the dosage form's product name in its own
-column (E14.5); main-ingredient formulations first in each system, minor ones noted "Minor ingredient; role not
-described" or a sourced role (E14.9); a lab value with no pharmacopoeia source noted "Measured in one sample, <study>",
+column (E14.5); every formulation Main, Minor or Unclassified, Main or Minor only with the classification_source
+that states it, with its relationship (Named after the Drug, Contains it as an ingredient), Main then Unclassified then
+Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source noted "Measured in one sample, <study>",
 never a limit, after its type's pharmacopoeia limits (E14.10).
 For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
 list as not-enough-evidence.
@@ -156,7 +157,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         errors.append('%s: %s' % (path, message))
     # decision record 0002: classical sources (E6.3), isolated compounds (E7), food products (E9); the researcher's
     # follow-through (E6.1 human studies, E8 leads) only before validation, which may remove the rows they look for
-    # E14.9 main-ingredient formulations first, minor ones labelled; E14.10 measured lab values labelled
+    # E15.6 formulations Main, Unclassified, Minor (replacing E14.9); E14.10 measured lab values labelled
     problems = (research.classical_source_problems(doc) + research.isolated_compound_problems(doc)
                 + research.food_in_dosage_problems(doc) + research.formulation_problems(doc)
                 + research.lab_value_problems(doc))

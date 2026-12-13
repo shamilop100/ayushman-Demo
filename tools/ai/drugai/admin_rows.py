@@ -2,7 +2,7 @@
  - E1 placeholders: demo text ("Demo disease B", "Placeholder mechanism of action (demo).", an example.invalid
    link) counts as empty, cell by cell;
  - E2 duplicate keys: an AI row is added to an admin-filled list section only when no admin row has its key;
- - E3 Admin fixes: admin rows that break decision record 0001 (D2, D3, D5, D8) or 0002 (E14.5, E14.6), reported,
+ - E3 Admin fixes: admin rows that break decision record 0001 (D2, D3, D5, D8) or 0002 (E14.5, E14.6, E15.6), reported,
    never changed.
 Pure functions on Drug JSON documents (format v1), no database.
 """
@@ -232,6 +232,24 @@ OPTIONAL_TABLE_COLUMNS = ('trimester', 'exposure')
 _CLASSICAL_SUFFIX = regex.compile(r'\s-\s?\p{Lu}\p{Ll}+\s*$')   # "Improve skin colour -Varnya"
 
 
+def formulation_fix(row):
+    """Decision record 0002, E15.6: what an Admin formulation (a Drug JSON row) lacks, or None: a classification (Main or
+    Minor only with a source that states it, otherwise Unclassified) and a relationship (Named after the Drug, or
+    Contains it as an ingredient)."""
+    from .export import CLASSIFICATIONS, RELATIONSHIPS, UNCLASSIFIED
+    classification = php.trim(php.strval(row.get('classification')))
+    missing = []
+    if classification not in CLASSIFICATIONS:
+        missing.append('the classification (%s; Main or Minor only with a source that states it)' % ', '.join(CLASSIFICATIONS))
+    elif classification != UNCLASSIFIED and not php.values(row.get('classification_source') or []):
+        missing.append('the source that states %s (or %s)' % (classification, UNCLASSIFIED))
+    if php.trim(php.strval(row.get('relationship'))) not in RELATIONSHIPS:
+        missing.append('the relationship (%s)' % ' or '.join(RELATIONSHIPS))
+    if not missing:
+        return None
+    return '"%s": set %s in the Admin' % (php.strval(row.get('formulation')), ' and '.join(missing))
+
+
 def admin_fixes(doc, banned_words=()):
     """Admin rows that break decision record 0001 or 0002: [(path, rule, message)]. Never changed by the pipeline."""
     from .research import name_format_problems
@@ -281,6 +299,11 @@ def admin_fixes(doc, banned_words=()):
                 if col in own and value != '' and value not in values:
                     fixes.append(('%s[%d].%s' % (key, i, col), 'E14.6', '%s "%s": one of %s, the rest in the note'
                                   % (col.capitalize(), value, ', '.join(values))))
+    # E15.6 (ticket 19): the admins classify their formulations (the pipeline never does)
+    for i, row in enumerate(php.values(clean['important_formulations'])):
+        message = formulation_fix(row)
+        if message:
+            fixes.append(('important_formulations[%d]' % i, 'E15.6', message))
     count = sum(1 for row in php.values(clean['natural_content']) if php.intval(row.get('type')) == 1)
     if count > 10:
         fixes.append(('natural_content', 'D5', '%d Major Phyto Chemicals: at most 10, ranked by main medicinal effect' % count))

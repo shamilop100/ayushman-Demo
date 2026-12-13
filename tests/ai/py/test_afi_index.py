@@ -149,10 +149,11 @@ def api():
     return {'volumes': {}, 'monographs': API_MONOGRAPHS}
 
 
-def test_formulations_are_found_by_scientific_name_main_ingredient_first():
+def test_formulations_are_found_by_scientific_name_named_after_first():
     hits = lib.formulations_containing('Terminalia chebula', formulary(), api())
-    # Abhayāriṣṭa is named after Abhayā (main); Mustakāriṣṭa merely contains it
-    assert [(h['number'], h['main']) for h in hits] == [('1:1', True), ('1:2', False)]
+    # Abhayāriṣṭa is named after Abhayā (the index's `main`: named after, nothing more, E15.6); Mustakāriṣṭa contains it
+    assert [(h['number'], h['named_after']) for h in hits] == [('1:1', True), ('1:2', False)]
+    assert 'main' not in hits[0]
     assert hits[0]['volume'] == 'afi-1-a' and hits[0]['page'] == 4 and hits[0]['ingredient'] == 'Abhayā'
 
 
@@ -230,7 +231,7 @@ def test_committed_index_finds_a_herb_by_latin_and_by_sanskrit_name():
     by_latin = lib.formulations_containing('Cyperus rotundus', f, a)
     by_sanskrit = lib.formulations_containing('Mustaka', f)
     first = by_latin[0]
-    assert (first['number'], first['name'], first['main'], first['page']) == ('1:26', 'Mustakāriṣṭa', True, 81)
+    assert (first['number'], first['name'], first['named_after'], first['page']) == ('1:26', 'Mustakāriṣṭa', True, 81)
     assert first['number'] in [h['number'] for h in by_sanskrit]
     assert lib.formulations_containing('Prunus dulcis', f, a) == []   # the book has no Almond (ticket 10 comment)
 
@@ -242,14 +243,18 @@ def run_lookup(*args):
                           capture_output=True, text=True, encoding='utf-8')
 
 
-def test_lookup_script_gives_the_citation_to_copy_and_main_formulations_first(tmp_path):
+def test_lookup_script_gives_the_citation_to_copy_and_the_relationship_never_a_classification(tmp_path):
     out = tmp_path / 'afi' / 'cyperus-rotundus.json'
     p = run_lookup('Musta | Cyperus rotundus', '--out', str(out))
     assert p.returncode == 0, p.stderr
     doc = json.loads(out.read_text(encoding='utf-8'))
-    assert doc['volume'] == 'afi-1-a' and doc['count'] == len(doc['formulations']) and doc['main_count'] >= 1
-    mains = [x['main'] for x in doc['formulations']]
-    assert mains == sorted(mains, reverse=True)   # main-ingredient first (E14.9)
+    assert doc['volume'] == 'afi-1-a' and doc['count'] == len(doc['formulations']) and doc['named_after_count'] >= 1
+    relationships = [x['relationship'] for x in doc['formulations']]
+    assert set(relationships) == {'Named after the Drug', 'Contains it as an ingredient'}
+    assert relationships == sorted(relationships, key=lambda r: r != 'Named after the Drug'), 'named after it first'
+    # decision record 0002, E15.6: the book states no formulation's place for a Drug, so the lookup classifies none
+    assert {x['classification'] for x in doc['formulations']} == {'Unclassified'}
+    assert all('main' not in x for x in doc['formulations'])
     top = doc['formulations'][0]
     assert top['source'] == {'url': '', 'label': 'Ayurvedic Formulary of India, Part I, p. 81', 'page': 81, 'library': 'afi-1-a'}
 

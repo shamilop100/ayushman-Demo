@@ -626,7 +626,8 @@ def test_banned_words_are_refused(env):
     doc['medical_uses'][1]['diseases'] = 'Breast cancer'
     doc['medical_uses'][1]['sources'][0]['label'] += ' (Amavata chapter)'
     doc['important_formulations'] = [{'formulation': 'Jwarahara kashaya', 'parts_used': 'Root', 'system_of_medicine': 'Ayurveda',
-                                      'dosage_form_under': '', 'dosage_form_som': '', 'evidence': 'traditional-use',
+                                      'dosage_form_under': '', 'dosage_form_som': '', 'classification': 'Unclassified',
+                                      'relationship': 'Contains it as an ingredient', 'evidence': 'traditional-use',
                                       'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/90/', 'label': 'PubMed'}], 'notes': []}]
     code, out = env.check_cli(env.write('testia-wordii.json', doc), env.state)
     assert code == 0, 'specific wording, a formulation name and a source label pass\n' + out
@@ -685,7 +686,8 @@ def test_count_and_order_limits(env):
 
     def form(system, name):
         return {'formulation': name, 'parts_used': 'Root', 'system_of_medicine': system, 'dosage_form_under': '',
-                'dosage_form_som': '', 'evidence': 'traditional-use',
+                'dosage_form_som': '', 'classification': 'Unclassified', 'relationship': 'Contains it as an ingredient',
+                'evidence': 'traditional-use',
                 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/92/', 'label': 'PubMed'}], 'notes': []}
 
     doc['natural_content'] = ([chem(0, 'Nutrient %d' % n) for n in range(6)] + [chem(0, 'Nutrient 0')]

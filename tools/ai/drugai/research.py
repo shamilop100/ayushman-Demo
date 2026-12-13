@@ -3,8 +3,8 @@
  - names: the sites a name may come from and how it is written (tickets 14, 21);
  - legal status: only a status an official, readable source states (decision record 0002, E12);
  - the description's elements and the Medical uses general note (decision record 0002, E14.1 and E14.3);
- - list sections: company values (E14.5), formulation order and the minor-ingredient note (E14.9), measured lab
-   values (E14.10).
+ - list sections: company values (E14.5), formulation classification, relationship and order (E15.6, replacing
+   E14.9), measured lab values (E14.10).
 """
 import re
 
@@ -12,8 +12,9 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
-from .export import (ADVICE, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
-                     PRECLINICAL_FINDINGS, SECTIONS, SEVERITIES, all_table_columns, has_heading, table_columns)
+from .export import (ADVICE, CLASSIFICATIONS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
+                     PRECLINICAL_FINDINGS, RELATIONSHIPS, SECTIONS, SEVERITIES, UNCLASSIFIED, all_table_columns,
+                     has_heading, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -434,11 +435,9 @@ def dosage_form_problems(doc):
     return problems
 
 
-# Decision record 0002, E14.9: a formulation that holds this Drug only as a minor ingredient carries a note
-# "Minor ingredient; role not described", or "Minor ingredient; <the role>" when a source on that note states it.
-MINOR_INGREDIENT = regex.compile(r'^\s*Minor ingredient\b', regex.IGNORECASE)
-MINOR_INGREDIENT_NOTE = regex.compile(r'^\s*Minor ingredient\s*[;:]\s*(.*?)\s*\.?\s*$', regex.IGNORECASE | regex.DOTALL)
-ROLE_NOT_DESCRIBED = 'role not described'
+# Decision record 0002, E15.6 (replacing E14.9's "main = named after the Drug" and its minor-ingredient note): the
+# classification is its own field, never a note
+CLASSIFICATION_NOTE = regex.compile(r'^\s*(?:Main|Minor)[ -]ingredient\b', regex.IGNORECASE)
 
 
 def _plain(html):
@@ -446,34 +445,43 @@ def _plain(html):
 
 
 def formulation_problems(doc):
-    """Decision record 0002, E14.9: in each system, main-ingredient formulations first, then minor-ingredient ones
-    (a row with a note starting "Minor ingredient"), each noted "Minor ingredient; role not described" unless a source
-    on the note states the role: (path, message)."""
+    """Decision record 0002, E15.6: every formulation is Main, Minor or Unclassified, Main or Minor only with a source
+    that states it (classification_source), and separately Named after the Drug or Contains it as an ingredient; in
+    each system Main first, then Unclassified, then Minor; no "Minor ingredient" note (E14.9's, replaced): (path,
+    message)."""
     problems = []
-    first_minor = {}   # system => index of its first minor-ingredient row
+    last = {}   # system => (rank, index) of its last row
     for i, row in enumerate(php.values(doc['important_formulations'])):
         path = 'important_formulations[%d]' % i
-        system = php.trim(row['system_of_medicine'])
-        minor = False
+        classification = php.trim(php.strval(row.get('classification')))
+        sources = php.values(row.get('classification_source') or [])
+        if classification not in CLASSIFICATIONS:
+            problems.append((path + '.classification', 'write %s: Main or Minor only when a source states it, '
+                             'otherwise %s, never from the name or popularity (decision record 0002, E15.6)'
+                             % (', '.join(CLASSIFICATIONS), UNCLASSIFIED)))
+        elif classification != UNCLASSIFIED and not sources:
+            problems.append((path + '.classification_source', '%s needs the source that states it in '
+                             'classification_source; with none the formulation is %s (decision record 0002, E15.6)'
+                             % (classification, UNCLASSIFIED)))
+        elif classification == UNCLASSIFIED and sources:
+            problems.append((path + '.classification_source', 'an %s formulation has no classification source: write '
+                             'Main or Minor as the source states it, or leave the source out (decision record 0002, '
+                             'E15.6)' % UNCLASSIFIED))
+        if php.trim(php.strval(row.get('relationship'))) not in RELATIONSHIPS:
+            problems.append((path + '.relationship', 'write "%s" or "%s" (decision record 0002, E15.6)' % RELATIONSHIPS))
         for n, nt in enumerate(php.values(row['notes'])):
-            text = _plain(nt['html'])
-            if not MINOR_INGREDIENT.match(text):
-                continue
-            minor = True
-            found = MINOR_INGREDIENT_NOTE.match(text)
-            role = found.group(1) if found else ''
-            if role == '':
-                problems.append(('%s.notes[%d]' % (path, n), 'write "Minor ingredient; %s", or the role a source states '
-                                 '(decision record 0002, E14.9)' % ROLE_NOT_DESCRIBED))
-            elif php.strtolower(role) != ROLE_NOT_DESCRIBED and not php.values(nt['sources']):
-                problems.append(('%s.notes[%d]' % (path, n), 'the role "%s" needs a source on this note; without one, '
-                                 'write "Minor ingredient; %s" (decision record 0002, E14.9)' % (role, ROLE_NOT_DESCRIBED)))
-        if minor:
-            first_minor.setdefault(system, i)
-        elif system in first_minor:
-            problems.append((path, 'a main-ingredient formulation after a minor-ingredient one (important_formulations[%d]): '
-                             'main-ingredient formulations come first in each system (decision record 0002, E14.9)'
-                             % first_minor[system]))
+            if CLASSIFICATION_NOTE.match(_plain(nt['html'])):
+                problems.append(('%s.notes[%d]' % (path, n), 'the classification is the classification field, not a '
+                                 'note (decision record 0002, E15.6, replacing E14.9\'s "Minor ingredient" note)'))
+        if classification in CLASSIFICATIONS:
+            system = php.trim(row['system_of_medicine'])
+            rank = CLASSIFICATIONS.index(classification)
+            if system in last and last[system][0] > rank:
+                problems.append((path, 'a %s formulation after a %s one (important_formulations[%d]): in each system '
+                                 '%s (decision record 0002, E15.6)' % (classification, CLASSIFICATIONS[last[system][0]],
+                                                                       last[system][1], ', then '.join(CLASSIFICATIONS))))
+            else:
+                last[system] = (rank, i)
     return problems
 
 

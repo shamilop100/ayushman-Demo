@@ -1048,6 +1048,112 @@ def test_repair_stored_values(ctx, cleanup, ck):
     ck.done()
 
 
+# ---- decision record 0002, E15.6: Main, Minor or Unclassified formulations (ticket 19) ---------------------------
+
+NAMED_AFTER = 'Named after the Drug'
+INGREDIENT = 'Contains it as an ingredient'
+STATES_MAIN = [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9/', 'label': 'Review of Manjishtha formulations, 2020'}]
+STATES_MAIN_STORED = 'Review of Manjishtha formulations, 2020 (https://pmc.ncbi.nlm.nih.gov/articles/PMC9/)'
+CLASSIFICATION_SQL = ('SELECT formulation, classification, classification_source, relationship'
+                      ' FROM drug___important_formulations WHERE single_drug_id = %s ORDER BY id')
+
+
+def classified(name, classification, relationship, source=()):
+    row = formulation(name, 'Ayurveda')
+    row.update(classification=classification, classification_source=copy.deepcopy(list(source)),
+               relationship=relationship)
+    return row
+
+
+def test_formulation_classification(ctx, cleanup, ck):
+    doc = manjista_as('Testclass', 'Testia classii')
+    doc['important_formulations'] = [classified('Test kwatha', 'Main', NAMED_AFTER, STATES_MAIN),
+                                     classified('Test taila', 'Unclassified', INGREDIENT),
+                                     classified('Test ghrita', 'Minor', INGREDIENT, STATES_MAIN),
+                                     formulation('Test churna', 'Ayurveda')]   # a file written before E15.6
+    d = cleanup.fixture_dir({'testia-classii.json': doc})
+    code, out, _ = cleanup.run([d, '--dry-run'])
+    ck.check('the dry run would import it and writes nothing', code == 0 and re.search(r'^imported \(1\)', out, re.M)
+             is not None and changed_tables(ctx.start, ctx.snapshot()) == [], out)
+    code, out, batch = cleanup.run([d])
+    ck.same('the classified copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testclass (Testia classii)'])[0]['id'])
+    ck.same('classification, its source and the relationship are stored; a file without them gives Unclassified', [
+        {'formulation': 'Test kwatha', 'classification': 'Main', 'classification_source': STATES_MAIN_STORED,
+         'relationship': NAMED_AFTER},
+        {'formulation': 'Test taila', 'classification': 'Unclassified', 'classification_source': None,
+         'relationship': INGREDIENT},
+        {'formulation': 'Test ghrita', 'classification': 'Minor', 'classification_source': STATES_MAIN_STORED,
+         'relationship': INGREDIENT},
+        {'formulation': 'Test churna', 'classification': 'Unclassified', 'classification_source': None,
+         'relationship': None}], ctx.rows(CLASSIFICATION_SQL, [drug_id]))
+    exported = export_drug(drug_id)['important_formulations']
+    ck.same('the export gives them back', [
+        ['Main', STATES_MAIN[0]['url'], NAMED_AFTER], ['Unclassified', None, INGREDIENT],
+        ['Minor', STATES_MAIN[0]['url'], INGREDIENT], ['Unclassified', None, '']],
+        [[r['classification'], r['classification_source'][0]['url'] if r['classification_source'] else None,
+          r['relationship']] for r in exported])
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def test_repair_formulation_classification(ctx, cleanup, ck):
+    doc = manjista_as('Testreclass', 'Testia reclassii')   # its Sanskrit name: Manjishtha
+    doc['important_formulations'] = [formulation('Manjishthadi kwatha', 'Ayurveda'),
+                                     formulation('Chandanadi taila', 'Ayurveda')]
+    doc['important_formulations'][1]['notes'] = [{'heading': '', 'html': '<p>Minor ingredient; role not described</p>',
+                                                  'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
+                                                  'sources': []}]
+    d = cleanup.fixture_dir({'testia-reclassii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('the copy imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testreclass (Testia reclassii)'])[0]['id'])
+    # the rows as an import before E15.6 stored them: no classification, no relationship
+    ctx.execute('UPDATE drug___important_formulations SET classification = NULL, relationship = NULL'
+                ' WHERE single_drug_id = %s', [drug_id])
+    minor_note = "SELECT n.notes FROM notes n JOIN drug___important_formulations f ON f.id = n.ref_id" \
+                 " WHERE n.ref_tableName = 'drug___important_formulations' AND f.formulation = 'Chandanadi taila'" \
+                 " AND f.single_drug_id = %s"
+    ck.same('E14.9\'s note as it was imported', ['<p>Minor ingredient; role not described</p>'],
+            col(ctx.rows(minor_note, [drug_id]), 'notes'))
+    # an Admin formulation with neither is never changed: it is listed for the admins
+    admin = cleanup.admin_row('drug___important_formulations', ctx.execute(
+        "INSERT INTO drug___important_formulations (single_drug_id, formulation, parts_used, system_of_medicine,"
+        " dosage_form_under, dosage_form_som, refrence) VALUES (%s, 'Admin arishta', 'Root', '0', '', '', '')", [drug_id]))
+    before = ctx.snapshot()
+
+    code, out = import_cli(['--repair', '--drug', drug_id, '--dry-run'])
+    ck.same('repair dry run succeeds', 0, code)
+    ck.check('the dry run lists the changes', 'classification: NULL -> Unclassified' in out
+             and 'relationship: NULL -> %s' % NAMED_AFTER in out and 'relationship: NULL -> %s' % INGREDIENT in out
+             and 'note' in out and 'Minor ingredient; role not described' in out, out)
+    ck.check('and the Admin formulation for the admins to classify', 'Admin fixes' in out and 'Admin arishta' in out
+             and 'E15.6' in out, out)
+    ck.same('the dry run changes nothing', [], changed_tables(before, ctx.snapshot()))
+
+    code, out, repair = cleanup.run(['--repair', '--drug', drug_id])
+    ck.same('repair succeeds', 0, code)
+    ck.same('the AI formulations are Unclassified, each with its relationship; the Admin row keeps its NULLs', [
+        {'formulation': 'Manjishthadi kwatha', 'classification': 'Unclassified', 'classification_source': None,
+         'relationship': NAMED_AFTER},
+        {'formulation': 'Chandanadi taila', 'classification': 'Unclassified', 'classification_source': None,
+         'relationship': INGREDIENT},
+        {'formulation': 'Admin arishta', 'classification': None, 'classification_source': None, 'relationship': None}],
+        ctx.rows(CLASSIFICATION_SQL, [drug_id]))
+    ck.same('E14.9\'s minor-ingredient note is emptied', [''], col(ctx.rows(minor_note, [drug_id]), 'notes'))
+    code, out = import_cli(['--repair', '--drug', drug_id])
+    ck.check('a second repair has nothing to change', code == 0 and 'Nothing to repair' in out and not batch_id_from(out), out)
+
+    code, out = import_cli(['--undo', repair])
+    ck.same('undo of the repair succeeds', 0, code)
+    ck.same('undo of the repair restores the old values', [], changed_tables(before, ctx.snapshot()))
+    cleanup.delete_admin('drug___important_formulations', admin)
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
 # ---- decision record 0002, E14.6: pharmacodynamics tables (ticket 04) -------------------------
 
 def pd_table_row(index_sort, sub_heading, **columns):
@@ -1386,6 +1492,7 @@ def test_zz_check_count(ctx):
     # 170 checks ported from PHP plus those added since (ticket 20, decision record 0002 E1, E11, E14). Counted
     # 2026-12-12 with every test running to its end: 223 (the earlier 221 was counted while
     # test_fill_complete_manjista stopped before its 5 checks), plus 37 for --replace (ticket 12, 2026-12-12): 260,
-    # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261, plus 6 for preclinical findings (ticket 17, 2026-12-13): 267.
+    # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261, plus 6 for preclinical findings (ticket 17, 2026-12-13): 267,
+    # plus 18 for formulation classification and its repair (ticket 19, 2026-12-13): 285.
     # A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 267, 'expected 267 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 285, 'expected 285 checks; this run made %d' % TOTAL['checks']

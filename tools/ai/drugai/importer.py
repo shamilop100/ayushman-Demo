@@ -16,10 +16,11 @@ from . import schema as drug_schema
 from . import wording
 from .clean import PRODUCT_SECTIONS, allowlist_load, clean_document, has_section, on_product_page
 from .db import text_row
-from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
-                     PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, RELIABILITY_EVIDENCE,
-                     RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE, heading_taken, lab_index, row_heading,
-                     system_code, table_columns)
+from .afi_index import named_after
+from .export import (BASIC_PHARMACOLOGY_HEADINGS, CLASSIFICATIONS, HEADING_SECTIONS, INGREDIENT, NAMED_AFTER,
+                     PHARMACODYNAMICS_HEADINGS, PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
+                     RELATIONSHIPS, RELIABILITY_EVIDENCE, RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE,
+                     UNCLASSIFIED, heading_taken, lab_index, row_heading, system_code, table_columns)
 from .importer_names import normalise_name, normalise_scientific
 
 PLACEHOLDER = '../images/No_Image.png'
@@ -236,6 +237,15 @@ def ref_value(sources):
     return url if url != '' else label
 
 
+def classification(row):
+    """A formulation's classification as stored (decision record 0002, E15.6): Main or Minor with a source, else
+    Unclassified."""
+    value = php.trim(php.strval(row.get('classification')))
+    if value in CLASSIFICATIONS and (value == UNCLASSIFIED or php.values(row.get('classification_source') or [])):
+        return value
+    return UNCLASSIFIED
+
+
 def fixed_heading(heading, fixed, index):
     """The heading as written, or when blank the admin's fixed text for the index."""
     return heading if php.trim(heading) != '' else fixed[php.intval(index)]
@@ -260,9 +270,14 @@ def structured_sections():
         'food_forms': ('drug___food_form_used', 'FOOD FORM USED', lambda r, part_id: {
             'food_form_used': r['food_form_used'], 'name_of_product': r['name_of_product'],
             'parts_used': r['parts_used'], 'company_name': r['company_name']}, None),
+        # decision record 0002, E15.6: a missing or unknown classification is Unclassified (never guessed), an unknown
+        # relationship NULL (the gate requires both; --repair sets the relationship of rows without one)
         'important_formulations': ('drug___important_formulations', 'IMPORTANT FORMULATION', lambda r, part_id: {
             'formulation': r['formulation'], 'parts_used': r['parts_used'], 'system_of_medicine': system_code(r['system_of_medicine']),
-            'dosage_form_under': r['dosage_form_under'], 'dosage_form_som': r['dosage_form_som']}, 'refrence'),
+            'dosage_form_under': r['dosage_form_under'], 'dosage_form_som': r['dosage_form_som'],
+            'classification': classification(r), 'classification_source': ref_value(r.get('classification_source') or [])
+            if classification(r) != UNCLASSIFIED else None,
+            'relationship': r.get('relationship') if r.get('relationship') in RELATIONSHIPS else None}, 'refrence'),
         'lab_values': ('drug___lab_values', 'LAB VALUES', lambda r, part_id: {
             'type': r['type'], 'part_used': r['part_used'], 'test_for': r['test_for'],
             'test_name': r['test_name'], 'refrence_value': r['reference_value'], 'index_sort': lab_index(r['type'])}, None),
@@ -968,28 +983,58 @@ def run(con, folder, dry_run, replace=None):
 
 
 # ---- decision record 0002, E1 (7 Dec): repair of rows imported before the Admin's storage ----------
+# ---- and E15.6 (ticket 19): formulations imported before their classification and relationship ----
 
-def _lab_as_admin(row):
+def _lab_as_admin(row, names):
     wanted = lab_index(row['type'])
     return {} if row['index_sort'] is not None and php.intval(row['index_sort']) == wanted else {'index_sort': wanted}
 
 
-def _formulation_as_admin(row):
+def _formulation_as_admin(row, names):
+    """E1: system_of_medicine as the Admin's code. E15.6: a row with no classification is Unclassified (no source ever
+    stated Main or Minor for it), and its relationship is Named after the Drug when its name is made from one of the
+    Drug's names (as the AFI index tells), otherwise Contains it as an ingredient."""
+    values = {}
     code = system_code(row['system_of_medicine'])   # an unknown name is left as it is
-    return {} if code is None or code == php.strval(row['system_of_medicine']) else {'system_of_medicine': code}
+    if code is not None and code != php.strval(row['system_of_medicine']):
+        values['system_of_medicine'] = code
+    if row.get('classification') is None:
+        values['classification'] = UNCLASSIFIED
+    if row.get('relationship') is None:
+        values['relationship'] = NAMED_AFTER if any(named_after(php.strval(row['formulation']), n) for n in names) \
+            else INGREDIENT
+    return values
 
 
 # Tables --repair fixes: table => (the columns the Admin form would store differently {column: value}, the row's name)
 REPAIRED = {'drug___lab_values': (_lab_as_admin, 'test_name'),
             'drug___important_formulations': (_formulation_as_admin, 'formulation')}
 
+# E14.9's note on a formulation that held the Drug only as a minor ingredient, now the classification's work (E15.6)
+MINOR_INGREDIENT_NOTE = regex.compile(r'^\s*Minor ingredient\s*[;:]\s*role not described\s*\.?\s*$', regex.IGNORECASE)
+
+
+def drug_names(con, drug_id):
+    """Every name of a Drug a formulation may be named after: its display name before the brackets, and the Latin half
+    of each name ("Manjishtha - मञ्जिष्ठा": Manjishtha)."""
+    names = [regex.sub(r'\s*\(.*$', '', existing_drug(con, drug_id)['name'])]
+    for r in query(con, 'SELECT name FROM drug___single_drug_names WHERE drug_id = %s', [drug_id]):
+        names.append(php.strval(r['name']).split(' - ')[0])
+    return [php.trim(n) for n in names if php.trim(n) != '']
+
+
+def _plain_note(html):
+    return php.trim(php.html_entity_decode(php.strip_tags(php.strval(html))))
+
 
 def repair_storage(con, dry_run, drug_id=None):
     """Store the AI rows of every Drug (or one) still imported the way the Admin form does: lab index_sort from the
-    test type, system_of_medicine as the Admin's code. Admin rows are never read or changed: only rows that a batch
-    not undone inserted (ai_import_row). Every change is recorded in ai_import_replaced under a new batch, so --undo
-    restores it; a dry run changes nothing. Returns {'batch_id' (0 when nothing was written), 'drugs': [{drug_id,
-    display_name, changes}]}."""
+    test type, system_of_medicine as the Admin's code (E1); a formulation without a classification Unclassified, with
+    its relationship, and E14.9's "Minor ingredient; role not described" note emptied (E15.6). Admin rows are never
+    changed: only rows that a batch not undone inserted (ai_import_row); the Admin formulations of the Drugs repaired
+    that lack a classification or relationship are listed (E3). Every change is recorded in ai_import_replaced under a
+    new batch, so --undo restores it; a dry run changes nothing. Returns {'batch_id' (0 when nothing was written),
+    'drugs': [{drug_id, display_name, changes}], 'admin_fixes': [{drug_id, display_name, lines}]}."""
     only = php.intval(drug_id)
     found = query(con, 'SELECT DISTINCT r.drug_id, r.table_name, r.row_id FROM ai_import_row r'
                        ' JOIN ai_import_drug d ON d.batch_id = r.batch_id AND d.drug_id = r.drug_id AND d.undone_at IS NULL'
@@ -998,6 +1043,8 @@ def repair_storage(con, dry_run, drug_id=None):
                        ' AND (%s = 0 OR r.drug_id = %s) ORDER BY r.drug_id, r.table_name, r.row_id', [only, only])
     changes = {}     # drug id => change lines, in Drug order
     recorders = {}   # drug id => the Recorder that remembers its old values
+    names = {}       # drug id => its names (E15.6 relationship)
+    ai_formulations = {}   # drug id => ids of its AI formulations
     con.begin()
     try:
         for ref in found:
@@ -1008,17 +1055,29 @@ def repair_storage(con, dry_run, drug_id=None):
                 continue   # removed since it was imported
             row = rows[0]
             fix, name_column = REPAIRED[table]
-            values = fix(row)
+            if table == 'drug___important_formulations':
+                ai_formulations.setdefault(drug, []).append(php.intval(row['id']))
+                if drug not in names:
+                    names[drug] = drug_names(con, drug)
+            values = fix(row, names.get(drug, []))
             if values:
                 recorders.setdefault(drug, Recorder(con)).update(table, row, values)
                 changes.setdefault(drug, []).extend('%s %s "%s" %s: %s -> %s' % (
                     table.replace('drug___', ''), row['id'], row[name_column], column,
                     'NULL' if row[column] is None else php.strval(row[column]), value) for column, value in values.items())
+            if table == 'drug___important_formulations':
+                for nt in query(con, "SELECT * FROM notes WHERE ref_tableName = 'drug___important_formulations'"
+                                     " AND context = 'IMPORTANT FORMULATION' AND ref_id = %s ORDER BY id", [row['id']]):
+                    if MINOR_INGREDIENT_NOTE.match(_plain_note(nt['notes'])):
+                        recorders.setdefault(drug, Recorder(con)).update('notes', nt, {'notes': ''})
+                        changes.setdefault(drug, []).append('important_formulations %s "%s" note %s: "%s" -> "" (the '
+                                                            'classification says it now)' % (
+                            row['id'], row[name_column], nt['id'], _plain_note(nt['notes'])))
         batch_id = 0
         if changes and not dry_run:
             with con.cursor() as cur:
                 cur.execute('INSERT INTO ai_import_batch (started_at, source_dir) VALUES (NOW(), %s)',
-                            ('--repair (decision record 0002, E1)',))
+                            ('--repair (decision record 0002, E1, E15.6)',))
                 batch_id = int(cur.lastrowid)
             for drug, lines in changes.items():
                 recorders[drug].track(batch_id, drug)
@@ -1030,8 +1089,22 @@ def repair_storage(con, dry_run, drug_id=None):
     except Exception:
         con.rollback()
         raise
+    admin = []
+    for drug, ai_ids in ai_formulations.items():
+        lines = []
+        for row in query(con, 'SELECT * FROM drug___important_formulations WHERE single_drug_id = %s ORDER BY id', [drug]):
+            if php.intval(row['id']) in ai_ids:
+                continue
+            message = admin_rows.formulation_fix({
+                'formulation': row['formulation'], 'classification': row['classification'],
+                'classification_source': export.ref_sources(row['classification_source']),
+                'relationship': row['relationship']})
+            if message:
+                lines.append('important_formulations %s [E15.6]: %s' % (row['id'], message))
+        if lines:
+            admin.append({'drug_id': drug, 'display_name': existing_drug(con, drug)['name'], 'lines': lines})
     return {'batch_id': batch_id, 'drugs': [{'drug_id': drug, 'display_name': existing_drug(con, drug)['name'], 'changes': lines}
-                                            for drug, lines in changes.items()]}
+                                            for drug, lines in changes.items()], 'admin_fixes': admin}
 
 
 # ---- undo ----------------------------------------------------------------------------------

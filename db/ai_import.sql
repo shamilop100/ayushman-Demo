@@ -9,6 +9,7 @@
 --   drug___pharmacodynamics          phytochemical, effect, mechanism, severity: the table columns of Site Therapeutic
 --                                    Action (1) and Drug / Food Interactions (6, 7) (decision record 0002, E14.6);
 --                                    model: Preclinical Pharmacological Findings (13) (E15.4)
+--   drug___important_formulations    classification, classification_source, relationship (E15.6)
 --   drug___pharmacovigilance         phytochemical, severity, advice, category, trimester, exposure: the table columns of
 --                                    headings 0, 1, 3-6 and Pregnancy / Breast Feeding (7, 8) (decision record 0002, E14.6)
 --
@@ -109,6 +110,20 @@ DEALLOCATE PREPARE ai_stmt;
 SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
                   AND table_name = 'drug___pharmacodynamics' AND column_name = 'model') = 0,
                  'ALTER TABLE drug___pharmacodynamics ADD COLUMN model VARCHAR(255) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+-- decision record 0002, E15.6 (ticket 19): a formulation is Main, Minor or Unclassified, and apart from that Named after
+-- the Drug or Contains it as an ingredient. Nullable: Admin rows keep NULL until the admins set them (they are listed on
+-- the Admin fixes report, E3); import_drugs.py --repair sets the AI rows imported before (undoable).
+--   classification         Main, Minor or Unclassified; Main or Minor only when a source states it
+--   classification_source  that source, "Label (url)" as refrence holds the row's source
+--   relationship           Named after the Drug, or Contains it as an ingredient
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___important_formulations' AND column_name = 'classification') = 0,
+                 'ALTER TABLE drug___important_formulations ADD COLUMN classification VARCHAR(20) NULL, ADD COLUMN classification_source VARCHAR(1000) NULL, ADD COLUMN relationship VARCHAR(40) NULL',
                  'DO 0');
 PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;

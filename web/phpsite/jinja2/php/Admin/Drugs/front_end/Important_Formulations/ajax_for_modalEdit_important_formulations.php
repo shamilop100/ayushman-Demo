@@ -135,6 +135,41 @@
 
 
 
+<!-- decision record 0002, E15.6 (ticket 19): Main or Minor only when a source states it (its "Label (url)" below),
+     otherwise Unclassified; and, apart from that, the relationship -->
+<div class="well" style="background-color: #f9fcf9;">
+    <div class="row">
+        <div class="col-md-6">
+            <div><br>
+                <label>Classification (Main or Minor only when a source states it)</label>
+                <select name="important_formulation_classification" class="form-control">
+                    <option value="">Not set</option>
+                    <option value="Main"{% if eq(php.row__important_formulation['classification'], 'Main') %} selected{% endif %}>Main</option>
+                    <option value="Unclassified"{% if eq(php.row__important_formulation['classification'], 'Unclassified') %} selected{% endif %}>Unclassified</option>
+                    <option value="Minor"{% if eq(php.row__important_formulation['classification'], 'Minor') %} selected{% endif %}>Minor</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div><br>
+                <label>Relationship to the Drug</label>
+                <select name="important_formulation_relationship" class="form-control">
+                    <option value="">Not set</option>
+                    <option value="Named after the Drug"{% if eq(php.row__important_formulation['relationship'], 'Named after the Drug') %} selected{% endif %}>Named after the Drug</option>
+                    <option value="Contains it as an ingredient"{% if eq(php.row__important_formulation['relationship'], 'Contains it as an ingredient') %} selected{% endif %}>Contains it as an ingredient</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div><br>
+                <label>Classification source (the source that states Main or Minor: "Label (url)")</label>
+                <input type="text" name="important_formulation_classification_source" class="form-control" value="{{ php.row__important_formulation['classification_source'] }}">
+            </div>
+        </div>
+    </div>
+</div>
 <!---------------------	section 	for notes ---------------------------->
 {% include resolve('../modal_edit_without_form.php', 'Admin/Drugs/front_end/Important_Formulations') %}
 {{ generate_names_modal(php.row__important_formulation['heading'], php.row__important_formulation['notes'], php.row__important_formulation['link'], php.row__important_formulation['link_word'], php.row__important_formulation['photo'], php.row__important_formulation['photo_tag'], php.row__important_formulation['ref_id'], php.row__important_formulation['id']) }}

@@ -97,6 +97,12 @@ The validator gets one retry pass over sources it could not read (a captcha, a r
 
 To redo a Drug, delete its files in all four folders, including `<slug>.retry.json` in `out/claims` and `out/verdicts`.
 
+## Research cost
+
+The Claude usage of researching each Drug (spec `.scratch/cost-tracking/spec.md`, terms in `GLOSSARY.md`). The workflow's last step runs `.venv\Scripts\python tools\ai\research_cost.py`: it reads Claude Code's transcripts of every Research run, takes each labelled Step (`research prunus-dulcis`, `gate prunus-dulcis (after fix)`, ...; not the run-wide `plan`), counts each reply once, and adds one line per Step to `ai_research/cost/research_cost.csv` (tokens, web searches and fetches, rupees). It prints a total per Drug and its Steps. Run it by hand any time; it adds only what is new. Commit the CSV: Claude Code deletes transcripts after 30 days.
+
+The tokens are the real usage, what the plan's usage limit counts. The rupees are what the API would charge for those tokens, without GST: for comparing Drugs and settings (e.g. the researcher on Sonnet against Opus), not what the Claude plan costs, which is a flat monthly fee. Prices and the rupee rate are in `ai_research/cost/prices.json`, edited by hand with the date checked; a line keeps the prices it was recorded with, and a model missing there gets its tokens but no rupees (with a warning). Steps before `--since` (default 2026-12-13: the E15 runs of Almond and Liquorice onwards, the runs their imports came from) are left out. A run started from another folder (e.g. a worktree) is under that folder's Claude Code project: pass `--transcripts`. `--help` lists the options.
+
 ## Import
 
 Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo DB run `.venv\Scripts\python tools\ai\migrate.py`.

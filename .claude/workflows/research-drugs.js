@@ -7,6 +7,7 @@ export const meta = {
     { title: 'Research', detail: 'drug-researcher agent, then check_research.py gate (one fix attempt)' },
     { title: 'Validate', detail: 'list_claims.py, drug-validator agent, one retry pass over unreadable sources' },
     { title: 'Apply', detail: 'apply_validation.py, then check_research.py on the validated file' },
+    { title: 'Cost', detail: 'research_cost.py: the Research cost of each Drug, added to ai_research/cost/research_cost.csv' },
   ],
 }
 
@@ -293,4 +294,18 @@ const missing = plan.drugs.filter((d, i) => !results[i]).map((d) => d.slug)
 if (missing.length) {
   log(`no result for: ${missing.join(', ')} (re-run the workflow to finish them)`)
 }
-return { list: LIST, results: results.filter(Boolean), missing }
+
+// Research cost (.scratch/cost-tracking/spec.md): the Steps of this run and any earlier run not yet recorded,
+// added to ai_research/cost/research_cost.csv. Its label "cost" is not "<step> <slug>", so it is no Drug's
+// Step. A failure here is reported and fails no Drug; the next run (or running the command) records it.
+phase('Cost')
+const costRun = await run([`${PY} tools/ai/research_cost.py`], 'cost', 'Cost')
+const costLines = costRun
+  ? costRun.output.split('\n').filter((l) => /^(Read \d+ Research run|Added \d+ lines|research_cost: )/.test(l.trim())).join('\n')
+  : ''
+if (costRun && costRun.ok) {
+  log(`cost: ${costLines}`)
+} else {
+  log(`cost: not recorded - ${costLines || (costRun ? costRun.output.slice(-500) : 'the command did not run')}`)
+}
+return { list: LIST, results: results.filter(Boolean), missing, cost: costLines }

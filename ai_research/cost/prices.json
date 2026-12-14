@@ -1,0 +1,11 @@
+{
+  "_about": "Edited by hand. USD per million tokens, from https://platform.claude.com/docs/en/about-claude/pricing (standard API prices, global routing, no batch or fast mode). inr_per_usd: mid-market rate on the date checked. Web fetch has no charge of its own. claude-haiku-5-5: the prices for prompts up to 100,000 tokens.",
+  "checked": "2026-12-14",
+  "inr_per_usd": 92.40,
+  "usd_per_web_search": 0.01,
+  "models": {
+    "claude-opus-5-5": {"input": 4, "cache_write_5m": 5, "cache_write_1h": 8, "cache_read": 0.20, "output": 20},
+    "claude-sonnet-5-5": {"input": 2, "cache_write_5m": 2.50, "cache_write_1h": 4, "cache_read": 0.10, "output": 10},
+    "claude-haiku-5-5": {"input": 0.10, "cache_write_5m": 0.125, "cache_write_1h": 0.20, "cache_read": 0.01, "output": 0.50}
+  }
+}

@@ -1,0 +1,40 @@
+date,run,agent_id,slug,drug,step,label,agent_type,model,input,cache_write_5m,cache_write_1h,cache_read,output,web_searches,web_fetches,inr,inr_per_usd,prices_checked
+2026-12-13,wf_5926b261-128,ad7c3f483732003e1,glycyrrhiza-glabra,Yashtimadhu,library lookups,library lookups glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26046,0,60638,512,0,0,14.10,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,ac40285cec8c18e40,glycyrrhiza-glabra,Yashtimadhu,research,research glycyrrhiza-glabra,drug-researcher,claude-opus-5-5,68,470541,0,5239859,89715,11,33,490.20,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a9b8abf4f858ab5e4,glycyrrhiza-glabra,Yashtimadhu,gate,gate glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,44750,0,41816,497,0,0,22.37,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,af7bf1262078393b8,glycyrrhiza-glabra,Yashtimadhu,fix,fix glycyrrhiza-glabra,drug-researcher,claude-opus-5-5,8,188045,0,43048,54365,0,0,188.14,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a26c487fa1e1d1a37,glycyrrhiza-glabra,Yashtimadhu,gate,gate glycyrrhiza-glabra (after fix),workflow-subagent,claude-opus-5-5,2,41816,0,0,293,0,0,19.86,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a57cb32bcfa157afb,glycyrrhiza-glabra,Yashtimadhu,gate,gate glycyrrhiza-glabra (after fix),workflow-subagent,claude-opus-5-5,4,44604,0,41816,343,0,0,22.02,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,afa947ec48a888c10,glycyrrhiza-glabra,Yashtimadhu,claims,claims glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26048,0,60660,501,0,0,14.08,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a812c09d8027c4fca,glycyrrhiza-glabra,Yashtimadhu,validate,validate glycyrrhiza-glabra,drug-validator,claude-sonnet-5-5,74,569011,0,5579977,177759,0,25,347.26,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a0c9e4718912f9953,glycyrrhiza-glabra,Yashtimadhu,retry list,retry list glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,45046,0,42007,594,0,0,22.69,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a90b87cce0605ddff,glycyrrhiza-glabra,Yashtimadhu,recheck list,recheck list glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26275,0,60818,570,0,0,14.32,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a55a14c6acb61a315,glycyrrhiza-glabra,Yashtimadhu,second look,second look glycyrrhiza-glabra,drug-validator,claude-sonnet-5-5,8,24193,0,62132,1425,0,0,7.48,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,a75de7f2a8ebabb0d,glycyrrhiza-glabra,Yashtimadhu,apply,apply glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26998,0,60970,1132,0,0,15.69,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,ac171c1cf3ba9447a,glycyrrhiza-glabra,Yashtimadhu,admin claims,admin claims glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26163,0,60822,454,0,0,14.05,92.4,2026-12-14
+2026-12-13,wf_5926b261-128,ad9abe1fb29637fda,glycyrrhiza-glabra,Yashtimadhu,admin apply,admin apply glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26245,0,60905,453,0,0,14.09,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a78a2a5906514e28e,prunus-dulcis,Almond,library lookups,library lookups prunus-dulcis,workflow-subagent,claude-opus-5-5,4,44656,0,41810,392,0,0,22.13,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a31db71253372a9f0,glycyrrhiza-glabra,Yashtimadhu,library lookups,library lookups glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,25937,0,60615,426,0,0,13.89,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a0639b2dbc3c4b7f8,glycyrrhiza-glabra,Yashtimadhu,research,research glycyrrhiza-glabra,drug-researcher,claude-opus-5-5,92,236748,0,7393564,120651,13,42,481.02,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,af306f82a94ea11bd,prunus-dulcis,Almond,research,research prunus-dulcis,drug-researcher,claude-opus-5-5,148,514489,0,13087374,88356,12,52,653.97,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a6c79201237be3eb3,glycyrrhiza-glabra,Yashtimadhu,research,research glycyrrhiza-glabra,drug-researcher,claude-opus-5-5,36,525475,0,2655141,74273,0,4,429.11,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a6049589a67f470ee,prunus-dulcis,Almond,research,research prunus-dulcis,drug-researcher,claude-opus-5-5,64,258738,0,5353420,57788,1,27,326.21,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,af962e2371b969362,glycyrrhiza-glabra,Yashtimadhu,gate,gate glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,44560,0,41841,274,0,0,21.87,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a70b7a6e5a0e5b4ba,glycyrrhiza-glabra,Yashtimadhu,claims,claims glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,25973,0,60685,401,0,0,13.86,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a8cd7d0a0aea99cb9,glycyrrhiza-glabra,Yashtimadhu,validate,validate glycyrrhiza-glabra,drug-validator,claude-sonnet-5-5,122,572927,0,9600829,154516,0,55,363.85,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a470b78be058a529f,prunus-dulcis,Almond,gate,gate prunus-dulcis,workflow-subagent,claude-opus-5-5,4,26016,0,60643,494,0,0,14.05,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,aad032e83d7d05d75,prunus-dulcis,Almond,fix,fix prunus-dulcis,drug-researcher,claude-opus-5-5,24,150453,0,948427,40462,0,0,161.82,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a2d3304b28b2ab889,prunus-dulcis,Almond,gate,gate prunus-dulcis (after fix),workflow-subagent,claude-opus-5-5,4,2711,0,83728,266,0,0,3.29,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,aeaf697415fdccb84,prunus-dulcis,Almond,claims,claims prunus-dulcis,workflow-subagent,claude-opus-5-5,4,26015,0,60704,424,0,0,13.93,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a3cf408534de8b228,prunus-dulcis,Almond,validate,validate prunus-dulcis,drug-validator,claude-sonnet-5-5,86,175483,0,4527927,74543,0,37,151.27,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,afa1af4967e80f780,prunus-dulcis,Almond,retry list,retry list prunus-dulcis,workflow-subagent,claude-opus-5-5,4,44942,0,42039,458,0,0,22.39,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a0164e3e53ed60115,prunus-dulcis,Almond,recheck list,recheck list prunus-dulcis,workflow-subagent,claude-opus-5-5,4,26194,0,60846,461,0,0,14.08,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a606e8ba844790058,prunus-dulcis,Almond,apply,apply prunus-dulcis,workflow-subagent,claude-opus-5-5,4,26425,0,60893,636,0,0,14.51,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,a434983e4f6dd4b26,glycyrrhiza-glabra,Yashtimadhu,retry list,retry list glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26321,0,60960,474,0,0,14.16,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,ac6ef6b220c2a21d8,glycyrrhiza-glabra,Yashtimadhu,recheck list,recheck list glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26356,0,60992,477,0,0,14.19,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,aeed7a899bfe64199,glycyrrhiza-glabra,Yashtimadhu,second look,second look glycyrrhiza-glabra,drug-validator,claude-sonnet-5-5,8,24438,0,62780,1433,0,0,7.55,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,ad956be43f5499d48,glycyrrhiza-glabra,Yashtimadhu,apply,apply glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,27108,0,61144,1068,0,0,15.63,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,af4115d60c20dc67f,glycyrrhiza-glabra,Yashtimadhu,admin claims,admin claims glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26258,0,60996,375,0,0,13.95,92.4,2026-12-14
+2026-12-13,wf_d13967ec-1c0,aa3438e6d8913345c,glycyrrhiza-glabra,Yashtimadhu,admin apply,admin apply glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,26388,0,61079,422,0,0,14.10,92.4,2026-12-14
+2026-12-13,wf_e683cd22-891,a95e8555c95d482b8,glycyrrhiza-glabra,Yashtimadhu,library lookups,library lookups glycyrrhiza-glabra,workflow-subagent,claude-opus-5-5,4,44703,0,41799,450,0,0,22.26,92.4,2026-12-14
+2026-12-13,wf_e683cd22-891,ad29cf4121816ee3e,glycyrrhiza-glabra,Yashtimadhu,research,research glycyrrhiza-glabra,drug-researcher,claude-opus-5-5,20,203481,0,1235107,2864,0,0,122.13,92.4,2026-12-14

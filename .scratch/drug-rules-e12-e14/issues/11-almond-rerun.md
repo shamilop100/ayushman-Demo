@@ -10,14 +10,14 @@ E2). The other Drugs follow only after that approval (a new ticket).
 
 **Blocked by:** 14, 15, 16, 17, 18, 19 (01-10 done)
 
-**Status:** ready-for-human (the owner's review of the 13 Dec report and approval of the import)
+**Status:** ready-for-human (imported 14 Dec, batch 81; the owner checks the public pages)
 
 - [x] Almond E12-E14 run (7 Dec) completed and reviewed by the owner: answers in 0002 E15
 - [x] Workflow task text updated for E15
 - [x] Almond and Liquorice each complete the whole pipeline (gate, validator, second look, Admin check); Liquorice run
   twice (the first without its API monograph, see the 13 Dec comments)
 - [x] Dry-run report for both shown to the owner; Almond compared with the 7 Dec run and the owner's review points
-- [ ] Imported only on approval (Almond new Drug; Liquorice fill of Drug 18; undo with `--undo <batch> --drug <id>`)
+- [x] Imported only on approval (Almond new Drug; Liquorice fill of Drug 18; undo with `--undo <batch> --drug <id>`)
 - [ ] Public pages checked: description, notes, pharmacology tables, preclinical findings, lab values, formulations,
   legal status
 
@@ -62,3 +62,7 @@ filled (names 0, 2, 4, 5, 6 and every section), nothing invalid. Report updated:
 `ai_research/out/compare/almond-liquorice-2026-12-13-e15.md`. Open for the owner: empty Advice / Severity cells where
 the EMA monograph says "not recommended" or "serious"; no Hindi name (its Devanagari source gives no language).
 Not imported.
+
+14 Dec 2026 (Claude Code): imported on the owner's approval, batch 81: Almond as Drug 155, Liquorice as a fill of
+Drug 18 (2 demo placeholders replaced). Report: `ai_research/out/import-reports/almond-liquorice-e15.txt`. Undo:
+`--undo 81` (both) or `--undo 81 --drug 155` / `--drug 18`. Left: the owner's check of the public pages.

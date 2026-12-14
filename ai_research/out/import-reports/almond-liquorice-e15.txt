@@ -1,0 +1,35 @@
+Batch 81
+
+imported (1)
+  Almond (Prunus dulcis) [Drug 155]  prunus-dulcis.json
+
+filled (1)
+  Yashtimadhu [Drug 18]  glycyrrhiza-glabra.json  - filled: names 0, names 2, names 4, names 5, names 6, description, parts_used, natural_content, natural_content_notes, medical_uses, medical_uses_notes, experimental_pharmacology, basic_pharmacology, clinical_pharmacology, pharmacokinetics, pharmacodynamics, pharmacovigilance, dosage_forms, food_forms, important_formulations, lab_values, legal_status; 2 demo placeholder(s) replaced
+
+skipped-complete (0)
+
+skipped-existing (0)
+
+maybe-duplicate (0)
+
+not-enough-evidence (0)
+
+invalid (0)
+
+failed (0)
+
+Demo placeholders replaced (undo restores them)
+  Yashtimadhu [Drug 18]
+    natural_content row "Demo flavonoid compound"
+    natural_content row "Demo vitamins compound"
+
+Admin fixes (admin rows that break a decision rule; the pipeline never changes them)
+  Yashtimadhu [Drug 18]
+    natural_content[0] [E1]: demo placeholder "Demo flavonoid compound": replaced by the importer, or delete it
+    natural_content[1] [E1]: demo placeholder "Demo vitamins compound": replaced by the importer, or delete it
+
+Using the placeholder image No_Image.png (2): upload a real image in the admin
+  Yashtimadhu [Drug 18]
+  Almond (Prunus dulcis) [Drug 155]
+
+Undo this batch: .venv\Scripts\python tools\ai\import_drugs.py --undo 81

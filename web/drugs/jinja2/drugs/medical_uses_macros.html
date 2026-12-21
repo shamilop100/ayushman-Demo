@@ -1,0 +1,4 @@
+{#- Decision record 0003, Medical uses (M5): the SOM-Reference cell of the Drug page and the search page, from
+    drugs/medical_uses.reference_cell: the short label, the whole reference on hover, linked in a new tab (text alone
+    without a url). #}
+{% macro reference_cell(ref) %}{% if ref %}{% if ref.url %}<a href="{{ ref.url|e }}" target="_blank" rel="noopener noreferrer" title="{{ ref.full|e }}">{{ ref.short|e }}</a>{% else %}<span title="{{ ref.full|e }}">{{ ref.short|e }}</span>{% endif %}{% endif %}{% endmacro %}

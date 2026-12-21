@@ -2,7 +2,7 @@
 {{ declare_functions('Admin/Drugs/front_end/Medical_Users/ajax_for_modalEdit_medical_usesDetailes.php') }}{% from 'php/Admin/Drugs/front_end/Medical_Users/ajax_for_modalEdit_medical_usesDetailes.php.macros' import select_options with context %}{% from 'php/Admin/Drugs/front_end/modal_edit_without_form.php.macros' import generate_names_modal with context %}<!-- edit note on general drugs on add drugs -->
 
 
-{% if truthy(isset(_REQUEST['id_of_table_edited'])) %}{% include resolve('../../../../constant-values.PHP', 'Admin/Drugs/front_end/Medical_Users') %}{% include resolve('../../../../dbConnect.php', 'Admin/Drugs/front_end/Medical_Users') %}{% do php.assign('medical_use', _REQUEST['id_of_table_edited']) %}{% do php.assign('query_select_parts_used', none) %}{% do php.assign('query_select_parts_used__rows', query('SELECT DISTINCT part,id FROM drug___part ', [], true)) %}{% do php.assign('result_parts_used', php['query_select_parts_used__rows']) %}{% do php.assign('qry2_diseasess', none) %}{% do php.assign('qry2_diseasess__rows', query('SELECT DISTINCT diseases FROM drug___medical_uses ', [], true)) %}{% do php.assign('qry2_diseases', php['qry2_diseasess__rows']) %}{% do php.assign('query_select_medical_users', none) %}{% do php.assign('query_select_medical_users__rows', query('SELECT *\nFROM(\nSELECT DMU.single_drug_id DMU_SINGLE_DRUG_ID,DMU.id DMU_ID,DMU.medical_use_Type DMU_USE_TYPE,DMU.`type` DMU_TYPE,DMU.diseases DMU_DISEASE,DMU.disease_condition DMU_CONDITION,\nDMU.part_used_id DMU_PART_USED_ID,DMU.ROA DMU_ROA,DMU.dosage_form DMU_DOSAGE_FORM,DMU.dosage DMU_DOSAGE,DMU.referene DMU_REFRENCE\nFROM drug___medical_uses DMU\nWHERE DMU.id=?) AS MEDICAL_USES\nLEFT OUTER\nJOIN\n(\nSELECT notes.ID NOTES_ID,notes.link NOTES_LINK,notes.heading NOTES_HEADING,notes.notes NOTES_NOTES,notes.link_word NOTES_LINK_WORD,\nnotes.photo NOTES_PHOTO, notes.photo_tag NOTES_PHOTO_TAG,notes.ref_id NOTES_REF_ID\nFROM notes\nWHERE notes.REF_ID IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.id=?) AND notes.context=\'MEDICAL USERS\' AND notes.ref_tableName=\'drug___medical_uses\') AS MEDICAL_USES_NOTES ON MEDICAL_USES.DMU_ID = MEDICAL_USES_NOTES.NOTES_REF_ID\nINNER JOIN drug___part DRUG_PART ON DMU_PART_USED_ID = DRUG_PART.id\nLEFT OUTER\nJOIN\n(\nSELECT REF_ID EFF_REF_ID, GROUP_CONCAT(efficiency SEPARATOR \', \') EFF_EFFICENCY\nFROM(\nSELECT *,(\nSELECT efficency_indicator\nFROM efficency_set\nWHERE id=efficency_set_map.efficency_id) AS efficiency\nFROM efficency_set_map\nWHERE ref_id IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.id=?) AND context=\'MEDICAL USERS\' AND ref_tableName=\'drug___medical_uses\') AS efficency_set\nGROUP BY ref_id) EFF ON EFF_REF_ID=DMU_ID', [php.medical_use, php.medical_use, php.medical_use], true)) %}{% do php.assign('result_medical_users', php['query_select_medical_users__rows']) %}{% for _ in forever() %}{% if not truthy(php.assign('row_natural_content', fetch(php.result_medical_users))) %}{% break %}{% endif %}
+{% if truthy(isset(_REQUEST['id_of_table_edited'])) %}{% include resolve('../../../../constant-values.PHP', 'Admin/Drugs/front_end/Medical_Users') %}{% include resolve('../../../../dbConnect.php', 'Admin/Drugs/front_end/Medical_Users') %}{% do php.assign('medical_use', _REQUEST['id_of_table_edited']) %}{% do php.assign('query_select_parts_used', none) %}{% do php.assign('query_select_parts_used__rows', query('SELECT DISTINCT part,id FROM drug___part ', [], true)) %}{% do php.assign('result_parts_used', php['query_select_parts_used__rows']) %}{% do php.assign('qry2_diseasess', none) %}{% do php.assign('qry2_diseasess__rows', query('SELECT DISTINCT diseases FROM drug___medical_uses ', [], true)) %}{% do php.assign('qry2_diseases', php['qry2_diseasess__rows']) %}{% do php.assign('query_select_medical_users', none) %}{% do php.assign('query_select_medical_users__rows', query('SELECT *\nFROM(\nSELECT DMU.single_drug_id DMU_SINGLE_DRUG_ID,DMU.id DMU_ID,DMU.medical_use_Type DMU_USE_TYPE,DMU.`type` DMU_TYPE,DMU.diseases DMU_DISEASE,DMU.disease_condition DMU_CONDITION,\nDMU.part_used_id DMU_PART_USED_ID,DMU.ROA DMU_ROA,DMU.dosage_form DMU_DOSAGE_FORM,DMU.dosage DMU_DOSAGE,DMU.referene DMU_REFRENCE,DMU.evidence_level DMU_EVIDENCE_LEVEL\nFROM drug___medical_uses DMU\nWHERE DMU.id=?) AS MEDICAL_USES\nLEFT OUTER\nJOIN\n(\nSELECT notes.ID NOTES_ID,notes.link NOTES_LINK,notes.heading NOTES_HEADING,notes.notes NOTES_NOTES,notes.link_word NOTES_LINK_WORD,\nnotes.photo NOTES_PHOTO, notes.photo_tag NOTES_PHOTO_TAG,notes.ref_id NOTES_REF_ID\nFROM notes\nWHERE notes.REF_ID IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.id=?) AND notes.context=\'MEDICAL USERS\' AND notes.ref_tableName=\'drug___medical_uses\') AS MEDICAL_USES_NOTES ON MEDICAL_USES.DMU_ID = MEDICAL_USES_NOTES.NOTES_REF_ID\nINNER JOIN drug___part DRUG_PART ON DMU_PART_USED_ID = DRUG_PART.id\nLEFT OUTER\nJOIN\n(\nSELECT REF_ID EFF_REF_ID, GROUP_CONCAT(efficiency SEPARATOR \', \') EFF_EFFICENCY\nFROM(\nSELECT *,(\nSELECT efficency_indicator\nFROM efficency_set\nWHERE id=efficency_set_map.efficency_id) AS efficiency\nFROM efficency_set_map\nWHERE ref_id IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.id=?) AND context=\'MEDICAL USERS\' AND ref_tableName=\'drug___medical_uses\') AS efficency_set\nGROUP BY ref_id) EFF ON EFF_REF_ID=DMU_ID', [php.medical_use, php.medical_use, php.medical_use], true)) %}{% do php.assign('result_medical_users', php['query_select_medical_users__rows']) %}{% for _ in forever() %}{% if not truthy(php.assign('row_natural_content', fetch(php.result_medical_users))) %}{% break %}{% endif %}
 <input type="hidden" value="{{ php.medical_use }}" name="medical_users_content_id">
 
 
@@ -11,7 +11,7 @@
         <div class="col-md-6">
             <div class="form-group label-floating">
                 <label class="control-label">Type</label>
-                {% if truthy(eq(php.row_natural_content['DMU_USE_TYPE'], 0)) %}{% do php.assign('type_mu', 'classic ') %}{% do php.assign('type_mu_val', CLASSICAL) %}{% else %}{% do php.assign('type_mu', 'Pharmacological Action ') %}{% do php.assign('type_mu_val', PHARMACOLOGICAL_STUDY) %}{% endif %}{% if truthy(eq(php.row_natural_content['DMU_TYPE'], 0)) %}{% do php.assign('type', 'Theraputic action  ') %}{% do php.assign('type_val', THERAPUTIC_ACTION) %}{% elif truthy(eq(php.row_natural_content['DMU_TYPE'], 1)) %}{% do php.assign('type', 'In desease  ') %}{% do php.assign('type_val', IN_DISEASE) %}{% else %}{% do php.assign('type', 'In Signs &\n    Items  ') %}{% do php.assign('type_val', IN_SIGNS_AND_SYMPTOMS) %}{% endif %}                <select class="form-control" name="type_medical_users">
+                {% if truthy(eq(php.row_natural_content['DMU_USE_TYPE'], 0)) %}{% do php.assign('type_mu', 'classic ') %}{% do php.assign('type_mu_val', CLASSICAL) %}{% else %}{% do php.assign('type_mu', 'Pharmacological Action ') %}{% do php.assign('type_mu_val', PHARMACOLOGICAL_STUDY) %}{% endif %}{% if truthy(eq(php.row_natural_content['DMU_TYPE'], 0)) %}{% do php.assign('type', 'Therapeutic action') %}{% do php.assign('type_val', THERAPUTIC_ACTION) %}{% elif truthy(eq(php.row_natural_content['DMU_TYPE'], 1)) %}{% do php.assign('type', 'In diseases') %}{% do php.assign('type_val', IN_DISEASE) %}{% else %}{% do php.assign('type', 'In signs &amp; symptoms') %}{% do php.assign('type_val', IN_SIGNS_AND_SYMPTOMS) %}{% endif %}                <select class="form-control" name="type_medical_users">
                     <option value="{{ php.type_mu_val }}">{{ php.type_mu }}</option>
                     <option value="{{ CLASSICAL }}">Classical</option>
                     <option value="{{ PHARMACOLOGICAL_STUDY }}">Pharmacological Action</option>
@@ -28,11 +28,11 @@
 
                 <select class="form-control" name="type2_medical_users">
                     <option value="{{ php.type_val }}">{{ php.type }}</option>
-                    <option value="{{ THERAPUTIC_ACTION }}">Theraputic Action
+                    <option value="{{ THERAPUTIC_ACTION }}">Therapeutic action
                     </option>
-                    <option value="{{ IN_DISEASE }}">In Disease</option>
-                    <option value="{{ IN_SIGNS_AND_SYMPTOMS }}">In Signs &
-                        Sypmtoms</option>
+                    <option value="{{ IN_DISEASE }}">In diseases</option>
+                    <option value="{{ IN_SIGNS_AND_SYMPTOMS }}">In signs &amp;
+                        symptoms</option>
 
 
                 </select>
@@ -117,10 +117,20 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group label-floating">
-                <label class="control-label">Reference</label>
+                <label class="control-label">SOM-Reference</label>
 
                 <input type="text" class="form-control" name="Reference_medical_users"
                     value="{{ php.row_natural_content['DMU_REFRENCE'] }}"></input>
+
+            </div>
+        </div>
+        <!-- decision record 0003, Medical uses: "(RCT, Level 1b)", or "Classical" -->
+        <div class="col-md-6">
+            <div class="form-group label-floating">
+                <label class="control-label">Evidence Level</label>
+
+                <input type="text" class="form-control" maxlength="40" name="evidence_level_medical_users"
+                    value="{{ php.row_natural_content['DMU_EVIDENCE_LEVEL']|e }}"></input>
 
             </div>
         </div>

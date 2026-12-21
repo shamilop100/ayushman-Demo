@@ -36,7 +36,10 @@ with the study type's OCEBM level; journal articles cited "Journal year, PMID n"
 [A.H, C-12, S-56]; every pharmacokinetics, pharmacodynamics and pharmacovigilance row says "Whole drug" or names its
 phytochemical in full ("Glycyrrhizin (GZ)"); an abbreviation in a table cell only after its full name; one item in the
 first column of every table; AYUSH terms only in Medical uses, with their English ("Jwara-Fever"); the word limits
-registered in ai_research/wording.json. Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
+registered in ai_research/wording.json; Medical uses (0003-context/medical_uses.md): every medical use's Evidence Level,
+"Classical" on a classical indication, a human study's "(RCT, Level 1b)" on a pharmacological action, the reference
+without its level, a classical one starting with its system of medicine ("Ayu · "), classical column 3 written
+"Kasa-Cough". Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
 --validated: the file is the validator's output; the researcher's follow-through checks (E6.1, E6.2, E8) are skipped,
 since validation may have removed the rows they look for, and so is E15.2 (the validator writes "Not stated").
@@ -171,13 +174,14 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     for path, message in research.name_format_problems(doc['names']):
         errors.append('%s: %s' % (path, message))
 
-    # ticket 20: evidence level (and system) on medical uses, human evidence only; pharmacology blocks say
-    # what they describe, interaction and pharmacovigilance rows name their item
+    # decision record 0003, Medical uses (replacing ticket 20's reference prefix): the Evidence Level ("Classical", or a
+    # human study's "(RCT, Level 1b)"), the SOM-Reference ("Ayu · ..."), classical terms "Kasa-Cough"; ticket 20:
+    # pharmacology blocks say what they describe, interaction and pharmacovigilance rows name their item
     # decision record 0001: D1 the animal/lab interaction label, D6 generic dosage forms, one per form
     # decision record 0002, E14.6: pharmacodynamics and pharmacovigilance tables (their columns on their headings only,
     # fixed Severity and Advice values, a sourced category at Pregnancy and Breast-feeding); E15.4 preclinical findings
     # written as findings, never as interactions
-    for path, message in (research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc)
+    for path, message in (research.medical_use_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)
                           + research.pharmacodynamics_table_problems(doc) + research.preclinical_finding_problems(doc)
                           + research.pharmacovigilance_table_problems(doc)):

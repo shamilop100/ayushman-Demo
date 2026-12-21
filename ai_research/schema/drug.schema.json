@@ -92,22 +92,23 @@
     },
 
     "medical_uses": {
-      "description": "drug___medical_uses. sources[0] maps to the referene column (\"Label (url)\", or whichever of the two it has); its label starts with the evidence level and \" · \" (SR/MA, RCT, Non-randomised trial, Cohort, Case report; decision record 0002, E10; a classical indication: \"Classical · <Ayurveda|Siddha|Unani|Homeopathy> · \"; ticket 20); efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
+      "description": "drug___medical_uses. sources[0] maps to the referene column, the SOM-Reference (\"Label (url)\", or whichever of the two it has; decision record 0003, Medical uses, replacing ticket 20's level prefix): a classical indication's label starts with its system of medicine and \" · \" (Ayu, Siddha, Homeo, Unani, So-Ri: \"Ayu · Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169\"), a pharmacological action's is the short reference alone (\"J Ethnopharmacol 2020, PMID 31883475\"); evidence_level = Evidence Level; efficacy = Reliability (efficency_set_map, context MEDICAL USERS); notes: MEDICAL USERS. A blank part is stored as the blank drug___part entry so the admin table (INNER JOIN drug___part) still shows the row.",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["medical_use_type", "type", "diseases", "disease_condition", "part", "roa", "dosage_form", "dosage", "efficacy", "evidence", "sources", "notes"],
         "properties": {
-          "medical_use_type": {"enum": [0, 1, null], "description": "0 Classical Indications, 1 Pharmacological Study"},
-          "type": {"enum": [0, 1, 2, null], "description": "0 Therapeutic Action, 1 In Disease, 2 In Signs & Symptoms"},
+          "medical_use_type": {"enum": [0, 1, null], "description": "0 Classical Indications (column 3 \"<classical term>-<English>\", e.g. \"Kasa-Cough\"), 1 Pharmacological Action"},
+          "type": {"enum": [0, 1, 2, null], "description": "Type: 0 Therapeutic action, 1 In diseases, 2 In signs & symptoms"},
           "diseases": {"type": "string"},
           "disease_condition": {"type": "string"},
           "part": {"type": "string", "description": "drug___part.part via part_used_id"},
           "roa": {"type": "string", "description": "ROA (route of administration)"},
           "dosage_form": {"type": "string"},
           "dosage": {"type": "string"},
-          "efficacy": {"type": "array", "items": {"type": "string"}, "description": "Reliability column: efficency_set.efficency_indicator values (demo: Traditional use, Preclinical evidence, Clinical evidence). The importer rejects a Drug with an unknown value, adds Traditional use to every traditional-use claim, and rejects an evidence-based claim without Preclinical or Clinical evidence (or with Traditional use). Export derives evidence from it."},
+          "evidence_level": {"type": "string", "description": "Decision record 0003, Medical uses (M6): the Evidence Level column (drug___medical_uses.evidence_level), \"Classical\" for a classical indication, \"(<type>, Level <level>)\" for a pharmacological action: a human study type (SR/MA, SR, MA, RCT, NRCT, Coh, CC, CS, CR) with its OCEBM level, e.g. \"(RCT, Level 1b)\". Optional in the schema (files written before 21 Dec 2026 and Admin rows have none); required by the checker."},
+          "efficacy": {"type": "array", "items": {"type": "string"}, "description": "Reliability (the page's Evidence Level when evidence_level is empty): efficency_set.efficency_indicator values (demo: Traditional use, Preclinical evidence, Clinical evidence). The importer rejects a Drug with an unknown value, adds Traditional use to every traditional-use claim, and rejects an evidence-based claim without Preclinical or Clinical evidence (or with Traditional use). Export derives evidence from it."},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"}

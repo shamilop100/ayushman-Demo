@@ -18,6 +18,7 @@ from legacy.notes import notes_context
 from legacy.php import php_eq, php_intval, php_str
 from legacy.session import user_page
 
+from . import medical_uses as medical_use_cells
 from . import sql
 from .save import sections
 
@@ -181,12 +182,13 @@ def drug_page(request):
         context['n_natural_content'] = (count(context['natural_nutrients']) + count(context['natural_phyto'])
                                         + count(natural_notes))
 
-    # Medical Uses
+    # Medical Uses (decision record 0003, Medical uses: Type labels, the short SOM-Reference, the Evidence Level)
     if context['n_medical_uses'] != 0:
         three = [drug_id, drug_id, drug_id]
-        context['medical_classical'] = db.rows(sql.SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS, three)
-        context['medical_pharmacological'] = db.rows(sql.SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS_OTHER,
-                                                     three)
+        context['medical_classical'] = medical_use_cells.decorate(
+            db.rows(sql.SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS, three))
+        context['medical_pharmacological'] = medical_use_cells.decorate(
+            db.rows(sql.SECTION_MEDICAL_USERS__QUERY_SELECT_MEDICAL_USERS_OTHER, three))
         context['medical_notes'] = db.rows(sql.SECTION_MEDICAL_USERS__STMT_SELCT_GENERAL_NOTES,
                                            ['drug___medical_uses', drug_id, 'MEDICAL USES NOTES'])
         context['n_medical_tables'] = count(context['medical_classical']) + count(context['medical_pharmacological'])

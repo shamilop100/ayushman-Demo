@@ -264,6 +264,8 @@ def medical_uses(raw):
             'dosage': s(r['dosage']),
             'efficacy': efficacy,
             'evidence': evidence_from_reliability(efficacy),
+            # decision record 0003, Medical uses (M6): nullable; Admin rows and a database not migrated yet have none
+            'evidence_level': s(r.get('evidence_level')),
             'sources': ref_sources(r['referene']),
             'notes': notes_for(raw['notes'], 'drug___medical_uses', rid, 'MEDICAL USERS'),
         })

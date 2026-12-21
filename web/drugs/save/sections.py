@@ -310,6 +310,12 @@ def _efficiency_sets(save, row_id, action):
         logs(save, 'DRUGS', 'MEDICAL USES EFFICENCY SET', action, 'efficency_set_map', map_id)
 
 
+def _evidence_level(save):
+    """The Medical Uses form's Evidence Level (decision record 0003, Medical uses), trimmed; None when empty."""
+    value = (save.post('evidence_level_medical_users') or '').strip()
+    return value or None
+
+
 @save_handler
 def medical_uses(save):
     """backend_medical_users.php"""
@@ -318,12 +324,14 @@ def medical_uses(save):
         part_id, added = find_or_add_part(save, p('parts_used_medical_users'))
         if added:
             logs(save, 'DRUGS', 'MEDICAL USES PART USED', 'ADD', 'drug___part', part_id)
+        # decision record 0003, Medical uses (M6): the Evidence Level, NULL when left empty
         row_id = execute('INSERT INTO drug___medical_uses (single_drug_id, medical_use_Type,type,diseases,'
-                         'disease_condition,part_used_id,ROA,dosage_form,dosage,referene) '
-                         'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', 'iiississss',
+                         'disease_condition,part_used_id,ROA,dosage_form,dosage,referene,evidence_level) '
+                         'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', 'iiississsss',
                          save.drug_id, p('type_medical_users'), p('type2_medical_users'), p('disease_medical_users'),
                          p('diseaseCondition_medical_users'), part_id, p('roa_medical_users'),
-                         p('dosage_form_medical_users'), p('dosage_medical_users'), p('Reference_medical_users'))
+                         p('dosage_form_medical_users'), p('dosage_medical_users'), p('Reference_medical_users'),
+                         _evidence_level(save))
         logs(save, 'DRUGS', 'MEDICAL USES', 'ADD', 'drug___medical_uses', row_id)
         _efficiency_sets(save, row_id, 'ADD')
         note_id = insert_note(save, row_id, 'drug___medical_uses', 'MEDICAL USERS', add_photo(save, 'Medical_Uses'))
@@ -335,10 +343,10 @@ def medical_uses(save):
         if added:
             logs(save, 'DRUGS', 'MEDICAL USES PART USED', 'EDIT', 'drug___part', part_id)
         execute('UPDATE drug___medical_uses SET medical_use_Type = ?,type = ?,diseases = ?,disease_condition = ?,'
-                'part_used_id = ?,ROA = ?,dosage_form=?,dosage=?,referene=? WHERE id = ?', 'iississssi',
+                'part_used_id = ?,ROA = ?,dosage_form=?,dosage=?,referene=?,evidence_level=? WHERE id = ?', 'iississsssi',
                 p('type_medical_users'), p('type2_medical_users'), p('disease_medical_users'),
                 p('diseaseCondition_medical_users'), part_id, p('roa_medical_users'), p('dosage_form_medical_users'),
-                p('dosage_medical_users'), p('Reference_medical_users'), row_id)
+                p('dosage_medical_users'), p('Reference_medical_users'), _evidence_level(save), row_id)
         if added:   # PHP checked $stmt_insert_part, set only when a new part was added
             logs(save, 'DRUGS', 'MEDICAL USES', 'EDIT', 'drug___medical_uses', row_id)
         execute("DELETE FROM efficency_set_map WHERE ref_id=? AND ref_tableName='drug___medical_uses' "

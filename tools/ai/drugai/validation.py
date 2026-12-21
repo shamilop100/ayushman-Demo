@@ -16,7 +16,7 @@ from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_count
 from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS, UNCLASSIFIED
 from .export import has_heading, stated_classification, table_columns
 from .research import (DESCRIPTION_ELEMENTS, HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE,
-                       description_elements_present, description_target, evidence_level, heading_target)
+                       description_elements_present, description_target, heading_target)
 
 VERDICTS = ('supported', 'partly_supported', 'unsupported', 'unreachable')
 
@@ -26,7 +26,9 @@ VERDICTS = ('supported', 'partly_supported', 'unsupported', 'unreachable')
 CORE = {
     'parts_used': ('part',),
     'natural_content': ('type', 'phyto_chemical', 'parts_used'),
-    'medical_uses': ('medical_use_type', 'type', 'diseases'),
+    # decision record 0003, Medical uses (M6): the Evidence Level says what the first source is ("(RCT, Level 1b)",
+    # "Classical"), so it is core: never blanked, the row goes when it is unsupported
+    'medical_uses': ('medical_use_type', 'type', 'diseases', 'evidence_level'),
     'dosage_forms': ('dosage_form',),
     'food_forms': ('food_form_used', 'name_of_product'),
     'important_formulations': ('formulation', 'system_of_medicine'),
@@ -484,16 +486,18 @@ def apply(doc, verdicts, allowlist):
                     report[path]['outcome'] = 'blanked'
                     report[path]['reason'] = 'no supported source: the formulation stays, %s' % UNCLASSIFIED
 
-    # ticket 20: a medical use's evidence level is in its first source's label; if validation dropped that
-    # source, the row goes (a later source is never relabelled)
+    # decision record 0003, Medical uses (M4, M6; before, ticket 20): a medical use's Evidence Level and SOM-Reference
+    # describe its first source; if validation dropped that source, the row goes (a later source never takes its place)
     for r, row in enumerate(doc['medical_uses']):
         first = php.values(original_sources['medical_uses'][r])[:1]
-        if first and evidence_level(first[0]['label']) != '' and (not row['sources'] or row['sources'][0] != first[0]):
+        if first and (not row['sources'] or row['sources'][0] != first[0]):
+            if row['sources']:
+                report['medical_uses[%d]' % r]['reason'] = ('its first source ("%s"), which its Evidence Level and '
+                                                           'reference describe, is not supported; a later source never '
+                                                           'takes its place' % first[0]['label'])
             row['sources'] = []
             for nt in php.values(row['notes']):
                 nt['sources'] = []
-            report['medical_uses[%d]' % r]['reason'] = ('its first source, which carries the evidence level ("%s"), is not '
-                                                       'supported; a later source is never relabelled' % first[0]['label'])
 
     # blank what is left without a counting source (same rules as the importer)
     validated, _, core_supported, log = clean_document(doc, allowlist)

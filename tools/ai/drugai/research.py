@@ -190,47 +190,83 @@ def name_format_problems(names):
     return problems
 
 
-# Ticket 20: a medical use's reference (its first source's label) starts with the evidence level, " · ",
-# and for a classical indication the system of medicine, " · ": "RCT · J Ethnopharmacol 2020, PMID 31883475",
-# "Classical · Ayurveda · Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 131".
-LABEL_SEPARATOR = ' · '
-# decision record 0002, E10: an open-label or single-arm human study is a "Non-randomised trial"
-HUMAN_LEVELS = ('SR/MA', 'RCT', 'Non-randomised trial', 'Cohort', 'Case report')
-EXPERIMENTAL_LEVELS = ('Animal', 'In vitro')
-CLASSICAL_LEVEL = 'Classical'
-EVIDENCE_LEVELS = HUMAN_LEVELS + EXPERIMENTAL_LEVELS + (CLASSICAL_LEVEL,)
+# Systems of medicine (a formulation's system_of_medicine; wording.formulation_order_problems)
 SYSTEMS = ('Ayurveda', 'Siddha', 'Unani', 'Homeopathy')
 
+# Decision record 0003, Medical uses (ai_research/decisions/0003-context/medical_uses.md, replacing ticket 20's
+# "RCT · " / "Classical · Ayurveda · " reference prefix):
+#  - M6: the Evidence Level is its own column, `evidence_level`: "Classical" on a Classical row, "(<type>, Level <n>)"
+#    with a human study type and its OCEBM level on a Pharmacological row (general_rules, G6);
+#  - M4: the SOM-Reference, the first source's label: "<SOM> · <short reference>" on a Classical row ("Ayu · Ayurvedic
+#    Pharmacopoeia of India, Part I, Vol. I, p. 169"), the short reference alone on a Pharmacological row;
+#  - M3: column 3 of a Classical row is "<classical term>-<English>" ("Kasa-Cough").
+SOM = ('Ayu', 'Siddha', 'Homeo', 'Unani', 'So-Ri')
+SOM_SEPARATOR = ' · '
+HUMAN_STUDY_TYPES = ('SR/MA', 'SR', 'MA', 'RCT', 'NRCT', 'Coh', 'CC', 'CS', 'CR')
+EXPERIMENTAL_STUDY_TYPES = ('Animal', 'In vitro')
+# what ticket 20 put before a reference: an evidence level, or "Classical" and a system
+LEGACY_LEVELS = ('SR/MA', 'RCT', 'Non-randomised trial', 'Cohort', 'Case report', 'Animal', 'In vitro', 'Classical')
+# "Kasa-Cough", "Pandu - Anemia", "Mohallil-e-Waram-Anti-inflammatory": a term, a hyphen (or dash), an English word
+CLASSICAL_TERM_FORM = regex.compile(r'\S.*?\s?[-\u2013]\s?\p{L}.*', regex.DOTALL)
+CLASSICAL_TERM_EXAMPLE = '"<classical term>-<English>", e.g. "Kasa-Cough", "Jwaram-Fever", "Deepana-Appetite stimulant"'
 
-def evidence_level(label):
-    """The evidence level a reference label starts with ("RCT" for "RCT · J Ethnopharmacol 2020 ..."), or ''."""
-    parts = label.split(LABEL_SEPARATOR)
-    return parts[0] if len(parts) > 1 and parts[0] in EVIDENCE_LEVELS else ''
+
+def som_of(label):
+    """The system of medicine a SOM-Reference starts with ("Ayu" for "Ayu · Ayurvedic Pharmacopoeia ..."), or ''."""
+    head, sep, _ = php.strval(label).partition(SOM_SEPARATOR)
+    return head if sep and head in SOM else ''
 
 
-def medical_use_reference_problems(doc):
-    """Medical uses whose reference does not carry its evidence level (and system), or that are not human
-    evidence where they must be: a list of (path, message)."""
+def _legacy_level(label):
+    head, sep, _ = php.strval(label).partition(SOM_SEPARATOR)
+    from .general_rules import STUDY_TYPES
+    return head if sep and (head in LEGACY_LEVELS or head in STUDY_TYPES) else ''
+
+
+def medical_use_problems(doc):
+    """Medical uses against decision record 0003, M3, M4 and M6: [(path, message)]. A row without sources is left to
+    the source checks."""
+    from .general_rules import CLASSICAL, evidence_label, evidence_label_problem
     problems = []
     for i, row in enumerate(php.values(doc['medical_uses'])):
-        sources = php.values(row['sources'])
+        path = 'medical_uses[%d]' % i
+        classical = php.intval(row.get('medical_use_type')) == 0
+        level = php.trim(php.strval(row.get('evidence_level')))
+        kind = None
+        if level == '':
+            problems.append((path, 'the Evidence Level (evidence_level) is empty: "Classical" for a classical indication, '
+                                   '"(RCT, Level 1b)" (the human study type and its OCEBM level) for a pharmacological action'))
+        else:
+            message = evidence_label_problem(level)
+            if message:
+                problems.append((path, 'Evidence Level: ' + message))
+            else:
+                kind = evidence_label(level)[0]
+        if classical and kind is not None and kind != CLASSICAL:
+            problems.append((path, 'a classical indication\'s Evidence Level is "Classical", got "%s"' % level))
+        elif not classical and kind in EXPERIMENTAL_STUDY_TYPES:
+            problems.append((path, 'an %s study is not a medical use (human evidence only): it belongs in '
+                                   'experimental_pharmacology' % kind.lower()))
+        elif not classical and kind is not None and kind not in HUMAN_STUDY_TYPES:
+            problems.append((path, 'a pharmacological action rests on a human study (%s), got "%s"'
+                             % (', '.join(HUMAN_STUDY_TYPES), level)))
+        if classical and not CLASSICAL_TERM_FORM.fullmatch(php.trim(php.strval(row.get('diseases')))):
+            problems.append((path, '"%s": a classical indication names its classical term and its English, %s'
+                             % (php.trim(php.strval(row.get('diseases'))), CLASSICAL_TERM_EXAMPLE)))
+        sources = php.values(row.get('sources') or [])
         if not sources:
             continue
-        label = sources[0]['label']
-        parts = label.split(LABEL_SEPARATOR)
-        level = evidence_level(label)
-        path = 'medical_uses[%d]' % i
-        if level == '':
-            problems.append((path, 'the reference "%s" must start with its evidence level (%s) and "%s", e.g. "RCT%sJ Ethnopharmacol 2020, PMID 31883475"'
-                             % (label, ', '.join(HUMAN_LEVELS + (CLASSICAL_LEVEL,)), LABEL_SEPARATOR, LABEL_SEPARATOR)))
-        elif level in EXPERIMENTAL_LEVELS:
-            problems.append((path, 'an %s study is not a medical use (human evidence only): it belongs in experimental_pharmacology'
-                             % level.lower()))
-        elif row['medical_use_type'] == 0 and (level != CLASSICAL_LEVEL or len(parts) < 3 or parts[1] not in SYSTEMS):
-            problems.append((path, 'a classical indication\'s reference must start with "Classical%s<system>%s" (system: %s), got "%s"'
-                             % (LABEL_SEPARATOR, LABEL_SEPARATOR, ', '.join(SYSTEMS), label)))
-        elif row['medical_use_type'] == 1 and level not in HUMAN_LEVELS:
-            problems.append((path, 'a pharmacological study must be human evidence (%s), got "%s"' % (', '.join(HUMAN_LEVELS), level)))
+        label = php.trim(php.strval(sources[0].get('label')))
+        if _legacy_level(label):
+            problems.append((path, 'the reference "%s" carries no evidence level: write it in the Evidence Level '
+                                   '(evidence_level) and leave "%s%s" out of the label' % (label, _legacy_level(label), SOM_SEPARATOR)))
+        if classical and som_of(label) == '':
+            problems.append((path, 'a classical indication\'s SOM-Reference starts with its system of medicine and "%s" '
+                                   '(SOM: %s), e.g. "Ayu%sAyurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169", got "%s"'
+                             % (SOM_SEPARATOR, ', '.join(SOM), SOM_SEPARATOR, label)))
+        elif not classical and som_of(label) != '' and not _legacy_level(label):
+            problems.append((path, 'a pharmacological action\'s reference is the short reference alone, without a system of '
+                                   'medicine: "J Ethnopharmacol 2020, PMID 31883475", got "%s"' % label))
     return problems
 
 

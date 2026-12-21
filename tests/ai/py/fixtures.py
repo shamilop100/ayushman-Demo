@@ -133,8 +133,8 @@ def followed_through(doc):
                 doc['medical_uses'].append({
                     'medical_use_type': 1, 'type': 1, 'diseases': 'Studied condition %d' % (len(have) + 1),
                     'disease_condition': '', 'part': '', 'roa': '', 'dosage_form': '', 'dosage': '',
-                    'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based',
-                    'sources': [{'url': s['url'], 'label': 'RCT · ' + (s['label'] or short_label(9003))}], 'notes': []})
+                    'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based', 'evidence_level': '(RCT, Level 1b)',
+                    'sources': [{'url': s['url'], 'label': s['label'] or short_label(9003)}], 'notes': []})
                 have.add(_url_key(s['url']))
     return doc
 
@@ -207,20 +207,22 @@ def measured(doc):
 
 
 def labelled(doc):
-    """Ticket 20's labels on an admin-entered record: each medical use's reference starts with its evidence
-    level (classical rows also with their system), every pharmacokinetics / pharmacodynamics /
-    pharmacovigilance note starts with what it describes ("Whole drug:"), and every pharmacovigilance row
-    names its item in sub_heading."""
+    """Ticket 20's labels on an admin-entered record, as decision record 0003 (Medical uses) writes them: each medical
+    use has its Evidence Level ("Classical", or "(RCT, Level 1b)"), a classical row's reference starts with its system
+    of medicine ("Ayu · ") and its column 3 names the classical term ("Varnya-Improve skin colour"); every
+    pharmacokinetics / pharmacodynamics / pharmacovigilance note starts with what it describes ("Whole drug:"), and
+    every pharmacovigilance row names its item in sub_heading."""
     doc = copy.deepcopy(doc)
     for row in doc['medical_uses']:
-        prefix = 'Classical · Ayurveda · ' if row['medical_use_type'] == 0 else 'RCT · '
-        if row['sources'] and row['medical_use_type'] == 0:
+        classical = row['medical_use_type'] == 0
+        row['evidence_level'] = 'Classical' if classical else '(RCT, Level 1b)'
+        if classical and '-' not in row['diseases']:
+            row['diseases'] = 'Varnya-' + row['diseases']
+        if row['sources'] and classical:
             # decision record 0002, E6.3: a classical indication cites a classical source first (here a classical text
             # by name, which survives a round trip through the database; the rows are traditional-use)
-            # (decision record 0003: in its short form)
-            row['sources'][0] = {'url': '', 'label': prefix + 'Bhavaprakasha, Haritakyadi Varga [B.P, Su-6, S-1]'}
-        elif row['sources']:
-            row['sources'][0]['label'] = prefix + row['sources'][0]['label']
+            # (decision record 0003: in its short form, after its system of medicine)
+            row['sources'][0] = {'url': '', 'label': 'Ayu · Bhavaprakasha, Haritakyadi Varga [B.P, Su-6, S-1]'}
     for key in ('pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance'):
         for row in doc[key]:
             for note in row['notes']:

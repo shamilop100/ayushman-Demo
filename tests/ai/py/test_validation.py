@@ -279,11 +279,18 @@ def test_pharmacopoeia_dose_stands_on_one_source(env):
     assert [v_api['lab_values'][0]['test_name'], v_api['lab_values'][0]['sources'][0]['library']] \
         == [api['lab_values'][0]['test_name'], 'api-1-3'], 'a lab value cited only to the library book survives when supported'
     api_plus = copy.deepcopy(api)
-    api_plus['medical_uses'][0]['sources'].append({'url': 'https://pubmed.ncbi.nlm.nih.gov/77/', 'label': 'PubMed'})
+    pubmed = {'url': 'https://pubmed.ncbi.nlm.nih.gov/77/', 'label': 'J Test 2020, PMID 77'}
+    api_plus['medical_uses'][0]['sources'].append(pubmed)
     v_api2, _, _ = env.apply_doc('testia-apii', api_plus,
-                                 verdicts_for(api_plus, {'medical_uses[0]': {api_src['label']: 'unsupported'}}))
+                                 verdicts_for(api_plus, {'medical_uses[0]': {pubmed['url']: 'unsupported'}}))
     assert v_api2['medical_uses'][0]['dosage'] == '3-6 g (powder)', \
-        'a dose whose pharmacopoeia source is unsupported stands on its other supported source'
+        'a dose stands on its pharmacopoeia source alone when the other source is unsupported'
+    # decision record 0003, Medical uses (M6): the Evidence Level and the reference describe the first source; without
+    # it the row goes, the later source never takes its place
+    v_api3, r_api3, _ = env.apply_doc('testia-apii', api_plus,
+                                      verdicts_for(api_plus, {'medical_uses[0]': {api_src['label']: 'unsupported'}}))
+    assert len(v_api3['medical_uses']) == len(api_plus['medical_uses']) - 1, 'the use without its first source goes'
+    assert 'Evidence Level' in r_api3['medical_uses[0]']['reason'], r_api3['medical_uses[0]']
 
 
 # ---- research targets: a target emptied by validation gets a searched line (ticket 13) -----------
@@ -307,20 +314,21 @@ def test_target_emptied_by_validation_gets_a_searched_line(env):
 
 # ---- ticket 19: pharmacovigilance and legal status on one supported source stay ----------
 
-def test_medical_use_whose_labelled_reference_is_rejected_is_blanked(env):
-    """ticket 20: the evidence level lives in the first source's label; if validation drops that source, the row
-    is blanked (a later source is never relabelled), and the report says why."""
+def test_medical_use_whose_first_source_is_rejected_is_blanked(env):
+    """Decision record 0003, Medical uses (M6; before, ticket 20): the Evidence Level and the reference describe the
+    first source; if validation drops that source, the row is blanked (a later source never takes its place), and the
+    report says why."""
     doc = well_sourced(manjista_as('Testlab', 'Testia labelii'))
-    labelled = {'url': 'https://pubmed.ncbi.nlm.nih.gov/81/', 'label': 'RCT · Trial 2020'}
+    labelled = {'url': 'https://pubmed.ncbi.nlm.nih.gov/81/', 'label': 'Trial 2020, PMID 81'}
     plain = {'url': 'https://pubmed.ncbi.nlm.nih.gov/82/', 'label': 'Another paper'}
     doc['medical_uses'][2]['sources'] = [labelled, plain]
     doc['medical_uses'][2]['notes'][0]['sources'] = []
     v, r, _ = env.apply_doc('testia-labelii', doc, verdicts_for(doc, {'medical_uses[2]': {labelled['url']: 'unsupported'}}))
-    assert len(v['medical_uses']) == len(doc['medical_uses']) - 1, 'the row without its labelled reference is blanked'
-    assert r['medical_uses[2]']['outcome'] == 'blanked' and 'evidence level' in r['medical_uses[2]']['reason'], \
-        'the report says the evidence level was lost\n' + json.dumps(r['medical_uses[2]'])
+    assert len(v['medical_uses']) == len(doc['medical_uses']) - 1, 'the row without its first source is blanked'
+    assert r['medical_uses[2]']['outcome'] == 'blanked' and 'Evidence Level' in r['medical_uses[2]']['reason'], \
+        'the report says the Evidence Level lost its source\n' + json.dumps(r['medical_uses[2]'])
     v2, _, _ = env.apply_doc('testia-labelii', doc, verdicts_for(doc))
-    assert v2['medical_uses'][2]['sources'][0]['label'] == 'RCT · Trial 2020', 'a supported labelled reference stays first'
+    assert v2['medical_uses'][2]['sources'][0]['label'] == 'Trial 2020, PMID 81', 'a supported first source stays first'
 
 
 def test_pharmacovigilance_and_legal_status_on_one_source_stay(env):

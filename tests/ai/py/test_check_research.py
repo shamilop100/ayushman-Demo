@@ -61,7 +61,7 @@ def one_source():
                                          {'url': 'https://cites.org/b', 'label': 'CITES'}]
     one['legal_status'][0]['notes'][0]['sources'] = []
     one['medical_uses'][0]['dosage'] = '1-3 g'
-    one['medical_uses'][0]['sources'] = [dict(api_source(112), label='Classical · Ayurveda · ' + api_source(112)['label'])]
+    one['medical_uses'][0]['sources'] = [dict(api_source(112), label='Ayu · ' + api_source(112)['label'])]
     one['medical_uses'][1]['dosage'] = ''
     one['medical_uses'][2]['dosage'] = ''
     return one
@@ -243,31 +243,35 @@ def test_new_allowed_sources_and_the_ones_that_stay_out(env):
     assert 'dosage_forms[0]: source https://www.scribd.com' in out, 'Scribd is not even a product page\n' + out
 
 
-# ---- ticket 20: evidence level and system on medical uses; human evidence only for pharmacological rows ----
+# ---- decision record 0003, Medical uses (replacing ticket 20's reference prefix): Evidence Level, SOM-Reference,
+# classical terms; human evidence only for pharmacological rows ----
 
-def test_medical_use_reference_starts_with_evidence_level_and_system(env):
+def test_medical_use_evidence_level_som_reference_and_classical_term(env):
     doc = well_sourced(manjista_as('Testlevel', 'Testia levelii'))
     code, out = env.check_cli(env.write('testia-levelii.json', doc), env.state)
-    assert code == 0, '"Classical · Ayurveda · ..." and "RCT · ..." references pass\n' + out
+    assert code == 0, '"Classical" and "Ayu · ..." on classical rows, "(RCT, Level 1b)" on pharmacological ones pass\n' + out
 
     bad = copy.deepcopy(doc)
-    bad['medical_uses'][0]['sources'][0]['label'] = 'Charaka samhitha'
-    bad['medical_uses'][1]['sources'][0]['label'] = 'Classical · Charaka samhitha'
-    bad['medical_uses'][2]['sources'][0]['label'] = 'Animal · Demo reference 3'
+    bad['medical_uses'][0]['evidence_level'] = ''
+    bad['medical_uses'][1]['sources'][0]['label'] = 'Classical · Ayurveda · Charaka samhitha'
+    bad['medical_uses'][1]['diseases'] = 'Skin disease'
+    bad['medical_uses'][2]['evidence_level'] = '(Animal, Level 5)'
     code, out = env.check_cli(env.write('testia-levelii.json', bad), env.state)
-    assert code == 1, 'references without their labels fail\n' + out
-    assert 'medical_uses[0]' in out and 'evidence level' in out, 'a reference without an evidence level fails\n' + out
-    assert 'medical_uses[1]' in out and 'system' in out, 'a classical reference without its system fails\n' + out
+    assert code == 1, 'medical uses without their Evidence Level, SOM or classical term fail\n' + out
+    assert 'medical_uses[0]: the Evidence Level (evidence_level) is empty' in out, out
+    assert 'medical_uses[1]: the reference "Classical · Ayurveda · Charaka samhitha" carries no evidence level' in out, out
+    assert 'medical_uses[1]: a classical indication\'s SOM-Reference starts with its system of medicine' in out, out
+    assert 'medical_uses[1]: "Skin disease": a classical indication names its classical term' in out, out
     assert 'medical_uses[2]' in out and 'experimental_pharmacology' in out, \
         'an animal study in medical uses fails and says where it belongs\n' + out
 
     human = copy.deepcopy(doc)
-    human['medical_uses'][2]['sources'][0]['label'] = 'Classical · Ayurveda · Demo reference 3'
+    human['medical_uses'][2]['evidence_level'] = 'Classical'
     code, out = env.check_cli(env.write('testia-levelii.json', human), env.state)
-    assert code == 1 and 'medical_uses[2]' in out and 'human' in out, \
-        'a pharmacological row needs a human study (SR/MA, RCT, Cohort, Case report)\n' + out
-    for level in ('SR/MA', 'Cohort', 'Case report'):
-        human['medical_uses'][2]['sources'][0]['label'] = level + ' · J Test 2020, PMID 16'   # decision record 0003
+    assert code == 1 and 'medical_uses[2]' in out and 'human study' in out, \
+        'a pharmacological row needs a human study\n' + out
+    for level in ('(SR/MA, Level 1a)', '(Coh, Level 2b)', '(CR, Level 4)', '(NRCT, Level 2b)'):
+        human['medical_uses'][2]['evidence_level'] = level
         code, out = env.check_cli(env.write('testia-levelii.json', human), env.state)
         assert code == 0, '%s is a human study\n%s' % (level, out)
 
@@ -595,7 +599,7 @@ def test_name_only_from_the_name_sources(env):
 def test_library_pharmacopoeia_dose(env):
     api = well_sourced(manjista_as('Testapi', 'Testia apii'))
     api['medical_uses'][0]['dosage'] = '3-6 g (powder)'
-    api['medical_uses'][0]['sources'] = [dict(api_source(122), label='Classical · Ayurveda · ' + api_source(122)['label'])]
+    api['medical_uses'][0]['sources'] = [dict(api_source(122), label='Ayu · ' + api_source(122)['label'])]
     api['lab_values'][0]['sources'] = [api_source(123)]      # the book counts for an evidence-based claim too
     api['lab_values'][0]['notes'][0]['sources'] = []
     api['names']['2'].append({'value': 'Testamusta - टेस्टमुस्ता', 'sources': [api_source(121)]})   # and for a name
@@ -629,7 +633,7 @@ def test_banned_words_are_refused(env):
     """ticket 21: the words in ai_research/wording.json are refused anywhere in the content (whole words, any
     case); a `banned_alone` word only as a whole cell. Names, formulation names and source labels are not checked."""
     doc = well_sourced(manjista_as('Testword', 'Testia wordii'))
-    doc['medical_uses'][1]['diseases'] = 'Breast cancer'
+    doc['medical_uses'][2]['diseases'] = 'Breast cancer'      # a pharmacological action: the modern term
     doc['medical_uses'][1]['sources'][0]['label'] += ' (Amavata chapter)'
     doc['important_formulations'] = [{'formulation': 'Jwarahara kashaya', 'parts_used': 'Root', 'system_of_medicine': 'Ayurveda',
                                       'dosage_form_under': '', 'dosage_form_som': '', 'classification': 'Unclassified',
@@ -640,7 +644,7 @@ def test_banned_words_are_refused(env):
 
     bad = copy.deepcopy(doc)
     bad['description'][0]['html'] = '<p>Used as a Blood Purifier.</p>'
-    bad['medical_uses'][1]['diseases'] = 'Cancer.'
+    bad['medical_uses'][2]['diseases'] = 'Cancer.'
     bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Pitta Shamak tea', 'parts_used': 'Root',
                           'company_name': 'Generic', 'evidence': 'evidence-based',
                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/93/', 'label': 'J Test 2020, PMID 93'}], 'notes': []}]
@@ -648,7 +652,7 @@ def test_banned_words_are_refused(env):
     code, out = env.check_cli(env.write('testia-wordii.json', bad), env.state)
     assert code == 1, 'banned words fail\n' + out
     assert 'description[0].html: "blood purifier"' in out, 'a vague term in a note fails\n' + out
-    assert 'medical_uses[1].diseases: "cancer" alone' in out, '"cancer" alone fails, a final full stop too\n' + out
+    assert 'medical_uses[2].diseases: "cancer" alone' in out, '"cancer" alone fails, a final full stop too\n' + out
     assert 'pharmacodynamics[0].notes[0].html: "dosha"' in out, 'a classical term fails, in any case\n' + out
     assert 'food_forms[0]' not in out, 'a product name is a proper name, not checked\n' + out
 
@@ -658,7 +662,7 @@ def test_one_name_per_cell(env):
     is one name: "," "+" "/" " and " are refused, except a comma between digits and the exceptions in wording.json."""
     doc = well_sourced(manjista_as('Testone', 'Testia onenameii'))
     doc['natural_content'][0]['phyto_chemical'] = '1,8-cineole'
-    doc['medical_uses'][1]['diseases'] = 'Nausea And Vomiting'           # an exception, any case
+    doc['medical_uses'][2]['diseases'] = 'Nausea And Vomiting'           # an exception, any case
     code, out = env.check_cli(env.write('testia-onenameii.json', doc), env.state)
     assert code == 0, 'a comma between digits and a listed exception pass\n' + out
 

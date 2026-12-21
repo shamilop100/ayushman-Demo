@@ -1,6 +1,6 @@
 {#- Converted from admin/Admin/Drugs/front_end/Medical_Users/section_medical_users.php by tools/port/php2jinja.py. Do not edit: convert again. #}
 <!-- php -->
-{% do php.assign('query_select_medical_users', none) %}{% do php.assign('query_select_medical_users__rows', query('SELECT *\nFROM(\nSELECT DMU.single_drug_id DMU_SINGLE_DRUG_ID,DMU.id DMU_ID,DMU.medical_use_Type DMU_USE_TYPE,DMU.`type` DMU_TYPE,DMU.diseases DMU_DISEASE,DMU.disease_condition DMU_CONDITION,\nDMU.part_used_id DMU_PART_USED_ID,DMU.ROA DMU_ROA,DMU.dosage_form DMU_DOSAGE_FORM,DMU.dosage DMU_DOSAGE,DMU.referene DMU_REFRENCE\nFROM drug___medical_uses DMU\nWHERE DMU.single_drug_id=?) AS MEDICAL_USES\nLEFT OUTER\nJOIN\n(\nSELECT notes.ID NOTES_ID,notes.link NOTES_LINK,notes.heading NOTES_HEADING,notes.notes NOTES_NOTES,notes.link_word NOTES_LINK_WORD,\nnotes.photo NOTES_PHOTO, notes.photo_tag NOTES_PHOTO_TAG,notes.ref_id NOTES_REF_ID\nFROM notes\nWHERE notes.REF_ID IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.single_drug_id=?) AND notes.context=\'MEDICAL USERS\' AND notes.ref_tableName=\'drug___medical_uses\') AS MEDICAL_USES_NOTES ON MEDICAL_USES.DMU_ID = MEDICAL_USES_NOTES.NOTES_REF_ID\nINNER JOIN drug___part DRUG_PART ON DMU_PART_USED_ID = DRUG_PART.id\nLEFT OUTER\nJOIN\n(\nSELECT REF_ID EFF_REF_ID, GROUP_CONCAT(efficiency SEPARATOR \', \') EFF_EFFICENCY\nFROM(\nSELECT *,(\nSELECT efficency_indicator\nFROM efficency_set\nWHERE id=efficency_set_map.efficency_id) AS efficiency\nFROM efficency_set_map\nWHERE ref_id IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.single_drug_id=?) AND context=\'MEDICAL USERS\' AND ref_tableName=\'drug___medical_uses\') AS efficency_set\nGROUP BY ref_id) EFF ON EFF_REF_ID=DMU_ID  order by DMU_USE_TYPE', [php.singleDrug_id, php.singleDrug_id, php.singleDrug_id], true)) %}{% do php.assign('result_query_select_medical_users', php['query_select_medical_users__rows']) %}
+{% do php.assign('query_select_medical_users', none) %}{% do php.assign('query_select_medical_users__rows', query('SELECT *\nFROM(\nSELECT DMU.single_drug_id DMU_SINGLE_DRUG_ID,DMU.id DMU_ID,DMU.medical_use_Type DMU_USE_TYPE,DMU.`type` DMU_TYPE,DMU.diseases DMU_DISEASE,DMU.disease_condition DMU_CONDITION,\nDMU.part_used_id DMU_PART_USED_ID,DMU.ROA DMU_ROA,DMU.dosage_form DMU_DOSAGE_FORM,DMU.dosage DMU_DOSAGE,DMU.referene DMU_REFRENCE,DMU.evidence_level DMU_EVIDENCE_LEVEL\nFROM drug___medical_uses DMU\nWHERE DMU.single_drug_id=?) AS MEDICAL_USES\nLEFT OUTER\nJOIN\n(\nSELECT notes.ID NOTES_ID,notes.link NOTES_LINK,notes.heading NOTES_HEADING,notes.notes NOTES_NOTES,notes.link_word NOTES_LINK_WORD,\nnotes.photo NOTES_PHOTO, notes.photo_tag NOTES_PHOTO_TAG,notes.ref_id NOTES_REF_ID\nFROM notes\nWHERE notes.REF_ID IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.single_drug_id=?) AND notes.context=\'MEDICAL USERS\' AND notes.ref_tableName=\'drug___medical_uses\') AS MEDICAL_USES_NOTES ON MEDICAL_USES.DMU_ID = MEDICAL_USES_NOTES.NOTES_REF_ID\nINNER JOIN drug___part DRUG_PART ON DMU_PART_USED_ID = DRUG_PART.id\nLEFT OUTER\nJOIN\n(\nSELECT REF_ID EFF_REF_ID, GROUP_CONCAT(efficiency SEPARATOR \', \') EFF_EFFICENCY\nFROM(\nSELECT *,(\nSELECT efficency_indicator\nFROM efficency_set\nWHERE id=efficency_set_map.efficency_id) AS efficiency\nFROM efficency_set_map\nWHERE ref_id IN (\nSELECT ID\nFROM drug___medical_uses\nWHERE drug___medical_uses.single_drug_id=?) AND context=\'MEDICAL USERS\' AND ref_tableName=\'drug___medical_uses\') AS efficency_set\nGROUP BY ref_id) EFF ON EFF_REF_ID=DMU_ID  order by DMU_USE_TYPE', [php.singleDrug_id, php.singleDrug_id, php.singleDrug_id], true)) %}{% do php.assign('result_query_select_medical_users', php['query_select_medical_users__rows']) %}
 <!-- php section end -->
 
 
@@ -16,12 +16,13 @@
                     <td width="5%" align="center"><b>SLNO</b></td>
                     <th><b>Type</b></th>
                     <th><b>Diseases/Action</b></th>
-                    <th><b>Diseases Condition</b></th>
-                    <th><b>Parts Used</b></th>
-                    <th><b>ROA</b></th>
+                    <th><b>Disease Condition</b></th>
+                    <th><b>Part Used</b></th>
+                    <th><b>Route of Administration</b></th>
                     <th><b>Dosage Form</b></th>
                     <th><b>Dosage</b></th>
-                    <th><b>Reference</b></th>
+                    <th><b>SOM-Reference</b></th>
+                    <th><b>Evidence Level</b></th>
                     <th><b>Reliability</b></th>
                     <th><b>Notes</b></th>
                     <th><b>Actions</b></th>
@@ -30,19 +31,19 @@
                 <tbody>
 
                     <tr bgcolor="#e0ffe0">
-                        <td colspan=12><b>
+                        <td colspan=13><b>
                                 <font color="green">Classical Indications</font>
                             </b></td>
                     </tr>
                     {% do php.assign('ref_data', 0) %}{% do php.assign('n', 1) %}{% for _ in forever() %}{% if not truthy(php.assign('row_medical_users', fetch(php.result_query_select_medical_users))) %}{% break %}{% endif %}{% if truthy(ne(php.row_medical_users['DMU_USE_TYPE'], php.ref_data)) %}{% do php.assign('ref_data', php.row_medical_users['DMU_USE_TYPE']) %}{% do php.assign('n', 1) %}                    <tr bgcolor="#e0ffe0">
-                        <td colspan=12><b>
+                        <td colspan=13><b>
                                 <font color="green">Pharmacological Action</font>
                             </b></td>
                     </tr>
 
                     {% endif %}                    <tr>
                         <td>{{ post_inc(php, 'n') }}</td>
-                        <td>{% if truthy(eq(php.row_medical_users['DMU_TYPE'], 0)) %}{{ 'Theraputic Action' }}{% elif truthy(eq(php.row_medical_users['DMU_TYPE'], 1)) %}{{ 'In Disease' }}{% else %}{{ 'In Signs &\n                            Sypmtoms' }}{% endif %}                        
+                        <td>{% if truthy(eq(php.row_medical_users['DMU_TYPE'], 0)) %}{{ 'Therapeutic action' }}{% elif truthy(eq(php.row_medical_users['DMU_TYPE'], 1)) %}{{ 'In diseases' }}{% else %}{{ 'In signs & symptoms' }}{% endif %}                        
                         </td>
                         <td><b>{{ php.row_medical_users['DMU_DISEASE'] }}</b></td>
                         <td>{{ php.row_medical_users['DMU_CONDITION'] }}</td>
@@ -51,6 +52,7 @@
                         <td>{{ php.row_medical_users['DMU_DOSAGE_FORM'] }}</td>
                         <td>{{ php.row_medical_users['DMU_DOSAGE'] }}</td>
                         <td>{{ php.row_medical_users['DMU_REFRENCE'] }}</td>
+                        <td>{{ php.row_medical_users['DMU_EVIDENCE_LEVEL'] }}</td>
                         <td>{{ php.row_medical_users['EFF_EFFICENCY'] }}</td>
                         <td><a onclick="open_notes_modal({{ php.row_medical_users['NOTES_ID'] }},'notes');"><i
                                     class="fa fa-sticky-note-o" aria-hidden="true"

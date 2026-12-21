@@ -76,7 +76,7 @@ def test_evidence_labels_are_no_abbreviation_in_a_cell():
 
 def test_a_journal_article_is_cited_journal_year_and_pmid_or_doi():
     for label in ('J Ethnopharmacol 2020, PMID 31883475', 'Phytother Res 2019, DOI 10.1002/ptr.6355',
-                  'RCT · J Ethnopharmacol 2020, PMID 31883475'):   # the legacy medical-use prefix until that chat
+                  'Ayu · J Ethnopharmacol 2020, PMID 31883475'):   # a classical medical use's system of medicine first
         assert general_rules.reference_label_problem(
             {'url': 'https://pubmed.ncbi.nlm.nih.gov/31883475/', 'label': label}, lists()) == '', label
     for label in ('PubMed', 'Glycyrrhiza glabra: a review of its pharmacology. J Ethnopharmacol 2020',
@@ -93,7 +93,7 @@ def test_a_journal_article_is_cited_journal_year_and_pmid_or_doi():
 
 def test_a_classical_text_is_cited_in_the_short_form():
     """Owner, 21 Dec 2026: [A.H, C-12, S-56] = Ashtanga Hridaya, Chikitsa sthana chapter 12, shloka 56."""
-    for label in ('[A.H, C-12, S-56]', 'Classical · Ayurveda · [C.S, Su-4, S-18]', '[S.S, U-39, S-10-12]'):
+    for label in ('[A.H, C-12, S-56]', 'Ayu · [C.S, Su-4, S-18]', '[S.S, U-39, S-10-12]'):
         assert general_rules.reference_label_problem({'url': '', 'label': label}, lists()) == '', label
     for label in ('Bhavaprakasha Nighantu, Haritakyadi Varga', '[Charaka, Su-4, S-18]', '[A.H, C12, S56]',
                   '[A.H, Xy-12, S-56]', '[A.H, C-12]'):

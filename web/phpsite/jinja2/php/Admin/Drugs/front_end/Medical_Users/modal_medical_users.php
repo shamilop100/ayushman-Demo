@@ -40,11 +40,11 @@
 
                                                     <select class="form-control" name="type2_medical_users">
                                                         <option>Select Type</option>
-                                                        <option value="{{ THERAPUTIC_ACTION }}">Theraputic Action
+                                                        <option value="{{ THERAPUTIC_ACTION }}">Therapeutic action
                                                         </option>
-                                                        <option value="{{ IN_DISEASE }}">In Disease</option>
-                                                        <option value="{{ IN_SIGNS_AND_SYMPTOMS }}">In Signs &
-                                                            Sypmtoms</option>
+                                                        <option value="{{ IN_DISEASE }}">In diseases</option>
+                                                        <option value="{{ IN_SIGNS_AND_SYMPTOMS }}">In signs &amp;
+                                                            symptoms</option>
 
 
                                                     </select>
@@ -127,10 +127,20 @@
                                         <div class="row">
                                             <div class="col-md-6">
                                                 <div class="form-group label-floating">
-                                                    <label class="control-label">Reference</label>
+                                                    <label class="control-label">SOM-Reference</label>
 
                                                     <input type="text" class="form-control"
                                                         name="Reference_medical_users"></input>
+
+                                                </div>
+                                            </div>
+                                            <!-- decision record 0003, Medical uses: "(RCT, Level 1b)", or "Classical" -->
+                                            <div class="col-md-6">
+                                                <div class="form-group label-floating">
+                                                    <label class="control-label">Evidence Level</label>
+
+                                                    <input type="text" class="form-control" maxlength="40"
+                                                        name="evidence_level_medical_users"></input>
 
                                                 </div>
                                             </div>

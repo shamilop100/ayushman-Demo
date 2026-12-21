@@ -189,12 +189,12 @@ def test_medical_uses_ints_part_via_lookup_efficacy_referene_to_label_or_url():
     same([
         {'medical_use_type': 0, 'type': 2, 'diseases': 'Skin disease', 'disease_condition': 'Eczema',
          'part': 'Stem', 'roa': 'Oral', 'dosage_form': 'Powder', 'dosage': '1-3 g',
-         'efficacy': ['High', 'Moderate'], 'evidence': '',
+         'efficacy': ['High', 'Moderate'], 'evidence': '', 'evidence_level': '',   # decision record 0003: Admin rows have none
          'sources': [{'url': '', 'label': 'Charaka Samhita'}],
          'notes': [{'heading': 'Note', 'html': '<p>MU.</p>', 'photo': '', 'photo_tag': '', 'evidence': '', 'sources': []}]},
         {'medical_use_type': None, 'type': None, 'diseases': 'X', 'disease_condition': '',
          'part': '', 'roa': '', 'dosage_form': '', 'dosage': '',
-         'efficacy': [], 'evidence': '',
+         'efficacy': [], 'evidence': '', 'evidence_level': '',
          'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': ''}],
          'notes': []},
     ], export.assemble(structured_raw())['medical_uses'])

@@ -264,7 +264,9 @@ def structured_sections():
         'medical_uses': ('drug___medical_uses', 'MEDICAL USERS', lambda r, part_id: {
             'medical_use_Type': r['medical_use_type'], 'type': r['type'], 'diseases': r['diseases'],
             'disease_condition': r['disease_condition'], 'part_used_id': part_id(r['part']), 'ROA': r['roa'],
-            'dosage_form': r['dosage_form'], 'dosage': r['dosage']}, 'referene'),
+            'dosage_form': r['dosage_form'], 'dosage': r['dosage'],
+            # decision record 0003, Medical uses (M6): "(RCT, Level 1b)" or "Classical"; a file written before has none
+            'evidence_level': r.get('evidence_level') or None}, 'referene'),
         'dosage_forms': ('drug___dosage_form', 'DOSAGE FORM', lambda r, part_id: {
             'part_used': r['part_used'], 'brand_name': r['brand_name'], 'content_specification': r['content_specification'],
             'company': r['company'], 'dosage_form': r['dosage_form'], 'form_used_inside': r['form_used_inside'],
@@ -379,6 +381,29 @@ def column_lengths(con, table):
     return _COLUMN_LENGTHS[table]
 
 
+def has_column(con, table, column):
+    """Whether a table has a column (a database not migrated yet lacks the newest ones), cached."""
+    key = (table, column)
+    if key not in _HAS_COLUMN:
+        _HAS_COLUMN[key] = bool(query(con, 'SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE()'
+                                           ' AND table_name = %s AND column_name = %s', [table, column]))
+    return _HAS_COLUMN[key]
+
+
+_HAS_COLUMN = {}
+# decision record 0003, Medical uses (M6): db/ai_import.sql adds it (tools\ai\migrate.py)
+EVIDENCE_LEVEL_COLUMN = ('drug___medical_uses', 'evidence_level')
+NO_EVIDENCE_LEVEL_COLUMN = ('the database has no drug___medical_uses.evidence_level column (decision record 0003, '
+                            'Medical uses): run tools\\ai\\migrate.py before importing')
+
+
+def missing_column_problems(con, doc):
+    """Why a Drug cannot be written to this database: its medical uses' Evidence Level has no column yet."""
+    if php.values(doc['medical_uses']) and not has_column(con, *EVIDENCE_LEVEL_COLUMN):
+        return [NO_EVIDENCE_LEVEL_COLUMN]
+    return []
+
+
 def write_structured(con, w, drug_id, doc, reliability, moved=None):
     """Write the structured sections of a Drug. A text too long for its column (e.g. a chromatography description in
     lab_values.refrence_value, 500 characters) goes, word for word, into a note on the row; the cell says "See note"
@@ -390,6 +415,11 @@ def write_structured(con, w, drug_id, doc, reliability, moved=None):
             cols = {'single_drug_id': drug_id}
             for k, v in columns(r, pid).items():
                 cols.setdefault(k, v)
+            if key == 'medical_uses' and not has_column(con, *EVIDENCE_LEVEL_COLUMN):
+                # only a dry run gets here (import_file refuses the import): the rest can still be tried
+                cols.pop('evidence_level', None)
+                if moved is not None and NO_EVIDENCE_LEVEL_COLUMN + ' (evidence_level not written)' not in moved:
+                    moved.append(NO_EVIDENCE_LEVEL_COLUMN + ' (evidence_level not written)')
             extra = list(php.values(r['sources']))
             if ref_column is not None:
                 cols[ref_column] = ref_value(extra)
@@ -1023,6 +1053,8 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
 
         # only what will be written is checked: a bad value in a section the Drug already has does not matter
         problems = reliability_problems(doc, reliability) + system_problems(doc)
+        if not dry_run:
+            problems += missing_column_problems(con, doc)
         if problems:
             con.rollback()
             result['outcome'] = 'invalid'

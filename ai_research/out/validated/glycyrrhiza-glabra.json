@@ -303,30 +303,75 @@
     ],
     "natural_content": [
         {
-            "type": 1,
-            "category": "Saponin",
-            "sub_category": "Triterpenoid saponin",
-            "phyto_chemical": "Glycyrrhizin",
+            "type": 0,
+            "category": "Carbohydrates",
+            "sub_category": "Polysaccharide",
+            "phyto_chemical": "Polysaccharides",
             "parts_used": "Root",
-            "range_of_value": "2-25 per cent of root dry weight (about 10 per cent)",
+            "range_of_value": "",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                    "label": "Plants 2021, PMID 34961221",
+                    "pmid": "34961221"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Antiulcer: named as the major compound responsible for the antiulcer activity of liquorice, thought to act by raising prostaglandin levels. Glycyrrhizin is the main constituent of the root.</p>",
+                    "html": "<p>Antiadhesive activity: liquorice root polysaccharides reduced the adhesion of Porphyromonas gingivalis (a fraction of the root, not the crude drug).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
                             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Saponin",
+            "sub_category": "Triterpenoid saponin",
+            "phyto_chemical": "Glycyrrhizin (GZ)",
+            "parts_used": "Root",
+            "range_of_value": "2-25 % of dry weight",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                },
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
+                    "page": 181,
+                    "library": "api-1-1"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Antitussive and antiulcer: the review associates the antitussive effect of liquorice with glycyrrhizin, and attributes the antiulcer effect to glycyrrhizin raising the concentration of prostaglandins in the digestive tract. About 10 per cent of the dry weight of the root on average (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
                         }
                     ]
                 }
@@ -335,23 +380,68 @@
         {
             "type": 1,
             "category": "Triterpenoid",
-            "sub_category": "Pentacyclic triterpenoid aglycone",
+            "sub_category": "",
             "phyto_chemical": "Glycyrrhetinic acid",
             "parts_used": "Root",
             "range_of_value": "",
             "evidence": "evidence-based",
-            "sources": [],
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                    "label": "Plants 2021, PMID 34961221",
+                    "pmid": "34961221"
+                },
+                {
+                    "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
+                    "page": 181,
+                    "library": "api-1-1"
+                }
+            ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Inhibits 11-beta-hydroxysteroid dehydrogenase, which produces a cortisol-mediated mineralocorticoid effect; it is formed from glycyrrhizin by the intestinal microflora and is the basis of the sodium-retaining, potassium-lowering effect of high doses.</p>",
+                    "html": "<p>Anti-inflammatory: showed anti-inflammatory activity and inhibited 11β-hydroxysteroid dehydrogenase (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                            "label": "Plants 2021, PMID 34961221",
+                            "pmid": "34961221"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Liquiritin apioside",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Antitussive: inhibited capsaicin-induced cough (isolated compound, not the crude drug).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
                             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
                         }
                     ]
                 }
@@ -360,106 +450,210 @@
         {
             "type": 1,
             "category": "Isoflavones",
-            "sub_category": "Isoflavan",
+            "sub_category": "",
             "phyto_chemical": "Glabridin",
             "parts_used": "Root",
-            "range_of_value": "0.08-0.35 per cent of root dry weight",
+            "range_of_value": "0.08-0.35 % of dry weight",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                    "label": "Plants 2021, PMID 34961221",
+                    "pmid": "34961221"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Anti-inflammatory and antibacterial: glabridin 75 mg/kg orally decreased macrophage inflammatory protein 1-alpha expression in mice, and 3.12-25 µg/ml inhibited multidrug-resistant <em>Staphylococcus aureus</em> in vitro; it also protected LDL from oxidation in vitro (isolated compound, not the crude drug). The root extract used in the <em>Helicobacter pylori</em> trial was standardised to at least 3.5 per cent glabridin.</p>",
+                    "html": "<p>Antibacterial and skin-lightening: the review names glabridin as the compound responsible for the antitubercular activity of liquorice; it reduced melanogenesis by limiting reactive oxygen species and inhibiting tyrosinase (isolated compound, not the crude drug).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
                             "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
                         },
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3623263/",
-                            "label": "Evid Based Complement Alternat Med 2013, PMID 23606875"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                            "label": "Plants 2021, PMID 34961221",
+                            "pmid": "34961221"
                         }
                     ]
                 }
             ]
         },
         {
-            "type": 0,
-            "category": "Carbohydrates",
-            "sub_category": "Polysaccharide",
-            "phyto_chemical": "Starch",
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Isoliquiritigenin",
             "parts_used": "Root",
             "range_of_value": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
-                    "page": 181,
-                    "library": "api-1-1"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                    "label": "Plants 2021, PMID 34961221",
+                    "pmid": "34961221"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Listed among the constituents; the root parenchyma contains abundant simple, oval or rounded starch grains 2-20 µ long.</p>",
+                    "html": "<p>Anti-inflammatory: reduced the inflammatory response of macrophages by inhibiting activator protein 1 and nuclear factor kappa B activation (isolated compound, not the crude drug).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "",
-                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
-                            "page": 181,
-                            "library": "api-1-1"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                            "label": "Plants 2021, PMID 34961221",
+                            "pmid": "34961221"
                         }
                     ]
                 }
             ]
         },
         {
-            "type": 0,
-            "category": "Proteins",
-            "sub_category": "Amino acid",
-            "phyto_chemical": "Asparagine",
-            "parts_used": "Stolon and root",
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Liquiritigenin",
+            "parts_used": "Root",
             "range_of_value": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
-                    "page": 181,
-                    "library": "api-1-1"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                    "label": "Plants 2021, PMID 34961221",
+                    "pmid": "34961221"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Listed among the constituents of the drug.</p>",
+                    "html": "<p>Anti-inflammatory: inhibited inflammation through the inflammasome and nuclear factor kappa B pathways (isolated compound, not the crude drug).</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "",
-                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
-                            "page": 181,
-                            "library": "api-1-1"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                            "label": "Plants 2021, PMID 34961221",
+                            "pmid": "34961221"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Liquiritin",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Skin-lightening and neuroprotective: inhibited tyrosinase activity; the review also describes liquiritin as neuroprotective, inhibiting glutamate-mediated cytotoxicity after hypoxic brain injury (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
                         },
                         {
-                            "url": "",
-                            "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
-                            "page": 39,
-                            "library": "upi-1-1"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                            "label": "Plants 2021, PMID 34961221",
+                            "pmid": "34961221"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Glabrene",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Skin-lightening: acts as a tyrosinase inhibitor, preventing the formation of melanin in melanocytes; oestrogenic activity is also reported (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": 1,
+            "category": "Flavonoids",
+            "sub_category": "",
+            "phyto_chemical": "Glabrol",
+            "parts_used": "Root",
+            "range_of_value": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Antibacterial: listed with glabridin and glabrene among the compounds responsible for the antibacterial activity of liquorice (isolated compound, not the crude drug).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                            "label": "Phytother Res 2018, PMID 30117204",
+                            "pmid": "30117204"
                         }
                     ]
                 }
@@ -469,20 +663,31 @@
     "natural_content_notes": [
         {
             "heading": "General note",
-            "html": "<p>The signature compound of liquorice root is the triterpenoid saponin glycyrrhizin (glycyrrhizic acid), together with its aglycone glycyrrhetinic acid, flavonoids (glycosides of liquiritigenin such as liquiritin and isoliquiritin) and the isoflavan glabridin; the pharmacopoeias also list asparagine, sugars, resin and starch. Glycyrrhizin makes up about 10 per cent of the root dry weight but varies between 2 and 25 per cent, and glabridin between 0.08 and 0.35 per cent. </p>",
+            "html": "<ul><li>The Ayurvedic Pharmacopoeia of India lists glycyrrhizin, glycyrrhizic acid, glycyrrhetinic acid, asparagine, sugars, resin and starch as the constituents of the dried, unpeeled stolon and root.</li><li>The triterpenoid saponins are the major characteristic constituents of liquorice. Glycyrrhizin (GZ) is about 10 per cent of the dry weight of the root (reported range 2 to 25 per cent) and is almost 50 times sweeter than sucrose; the root content of glycyrrhizic acid varies with the season of collection.</li><li>The flavonoids are the other signature group: glabridin is the principal isoflavone (0.08 to 0.35 per cent of the dry weight of the root), and liquiritin and isoliquiritin are glycosides of liquiritigenin and isoliquiritigenin. About 400 compounds have been isolated from licorice, around 300 of them flavonoids.</li><li>Volatile components such as geraniol and alpha-terpineol give the root its characteristic odour.</li><li>Few studies have examined the nutritional composition of the root: proteins, amino acids, polysaccharides, simple sugars, minerals, pectins and starches are listed without amounts.</li></ul>",
             "photo": "",
             "photo_tag": "",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
-                },
-                {
                     "url": "",
                     "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
                     "page": 181,
                     "library": "api-1-1"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
+                    "label": "Phytother Res 2018, PMID 30117204",
+                    "pmid": "30117204"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8703329",
+                    "label": "Plants 2021, PMID 34961221",
+                    "pmid": "34961221"
+                },
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3560126",
+                    "label": "J Adv Pharm Technol Res 2012, PMID 23378941",
+                    "pmid": "23378941"
                 }
             ]
         }
@@ -6308,6 +6513,10 @@
         {
             "section": "lab_values",
             "note": "API Vol. I (Yashti) and UPI Vol. I (Asl-us-Soos) give total ash, acid-insoluble ash, alcohol- and water-soluble extractive, macroscopy and microscopy; no assay, TLC, foreign matter or contaminant limit. The API appendices are not in the library copy (183 pages); its General Notices were used for the general heavy-metal requirement. What each pharmacopoeial test shows is taken from the World Health Organization manual Quality control methods for medicinal plant materials (1998 edition, cdn.who.int; sections 4, 5, 7, 8 and 17); the 2011 edition on iris.who.int could not be opened (HTTP 403). No open-access paper measured aflatoxin, ochratoxin A, pesticide residues or microbial counts in liquorice root (PubMed and Europe PMC searched); no mercury value found. The EU ochratoxin A limit for liquorice root was left out: it is not a general herbal limit and not a measured value. Rows whose test was done on seed (DNA barcode sequences) or on rhizome (glycyrrhizin by high-performance thin-layer chromatography) were left out: the drug's parts are root and stolon, and those sources do not say the material is root or stolon."
+        },
+        {
+            "section": "natural_content",
+            "note": "No opened source gives a specific indication or an amount for asparagine, sugars, starch, resin, pectin, amino acids or minerals (the Ayurvedic Pharmacopoeia of India lists them without either; the two reviews list them without amounts), so no row for them; PubMed and PMC reviews searched for liquiritin, isoliquiritigenin and liquiritigenin content in the root gave no readable amount; licochalcone A left out because the opened reviews do not tie it to this species' root; no proximate analysis of the root (protein, fat, carbohydrate, minerals) found, so no nutrient row with an amount."
         }
     ]
 }

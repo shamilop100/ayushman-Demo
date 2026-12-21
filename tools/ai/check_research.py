@@ -30,13 +30,20 @@ that states it, with its relationship (Named after the Drug, Contains it as an i
 Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source
 noted "Measured in one sample, <study>", never a limit, after its type's pharmacopoeia limits (E14.10); in a research
 file, Severity and Advice left empty rather than "Not stated", which only the validator writes (E15.2).
-For an existing Drug, rows may be added to the admin's list sections (E2). Warnings (exit 0): a new Drug the importer would
-list as not-enough-evidence.
+For an existing Drug, rows may be added to the admin's list sections (E2). Decision record 0003 (the owner's context,
+replacing E14.4 and the evidence and abbreviation parts of E10 and E14.12): evidence labels written "(RCT, Level 1b)"
+with the study type's OCEBM level; journal articles cited "Journal year, PMID n" (or DOI), classical texts as
+[A.H, C-12, S-56]; every pharmacokinetics, pharmacodynamics and pharmacovigilance row says "Whole drug" or names its
+phytochemical in full ("Glycyrrhizin (GZ)"); an abbreviation in a table cell only after its full name; one item in the
+first column of every table; AYUSH terms only in Medical uses, with their English ("Jwara-Fever"); the word limits
+registered in ai_research/wording.json. Warnings (exit 0): a new Drug the importer would list as not-enough-evidence.
 --reject: on failure, rename the file to <file>.rejected.
 --validated: the file is the validator's output; the researcher's follow-through checks (E6.1, E6.2, E8) are skipped,
 since validation may have removed the rows they look for, and so is E15.2 (the validator writes "Not stated").
+--section <section>: a section rerun (decision record 0003; drugai/sections.py names the sections): only problems in
+that section (and schema errors) fail; the others are printed as "not blocking". The file may be named after the section.
 
-  .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject] [--validated]
+  .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject] [--validated] [--section <section>]
 """
 import os
 import sys
@@ -44,10 +51,12 @@ import sys
 from drugai import admin_rows
 from drugai import cli
 from drugai import export
+from drugai import general_rules
 from drugai import library as lib
 from drugai import php
 from drugai import research
 from drugai import schema
+from drugai import sections
 from drugai import wording
 from drugai.clean import allowlist_load, clean_document, has_section
 from drugai.importer_names import normalise_scientific
@@ -60,7 +69,7 @@ REFERENCE_DIR = DEMO_DIR + '/ai_research/reference'
 def main(argv):
     cli.setup()
     usage = ('Usage: .venv\\Scripts\\python tools\\ai\\check_research.py <file.json> [--state <demo_drugs_state.json>] '
-             '[--library <index.json>] [--reject] [--validated] [--reference-dir <folder>]\n')
+             '[--library <index.json>] [--reject] [--validated] [--reference-dir <folder>] [--section <section>]\n')
     args = argv[1:]
     file = None
     reject = False
@@ -68,6 +77,7 @@ def main(argv):
     reference_dir = REFERENCE_DIR
     state_path = DEMO_DIR + '/ai_research/examples/demo_drugs_state.json'
     library_path = None
+    section = None
     i = 0
     while i < len(args):
         a = args[i]
@@ -80,6 +90,9 @@ def main(argv):
             i += 1
         elif a == '--reference-dir' and nxt is not None and nxt[:2] != '--':
             reference_dir = nxt
+            i += 1
+        elif a == '--section' and nxt is not None and nxt[:2] != '--':
+            section = nxt
             i += 1
         elif a == '--reject':
             reject = True
@@ -94,11 +107,23 @@ def main(argv):
     if file is None:
         cli.err(usage)
         return 1
-    errors, warnings = check(file, state_path, library_path, validated, reference_dir)
+    if section is not None and section not in sections.GROUPS:
+        cli.err('check_research: "%s" is not a section (%s)\n' % (section, ', '.join(sections.GROUPS)))
+        return 1
+    errors, warnings = check(file, state_path, library_path, validated, reference_dir, section)
+    others = []
+    if section is not None:
+        # a section rerun: the section's own problems (and a file that is no Drug JSON) fail; the rest is reported
+        others = [e for e in errors if not (sections.owns(section, e) or e.startswith(('schema: ', 'not readable')))]
+        errors = [e for e in errors if e not in others]
     for e in errors:
         cli.out('ERROR: %s\n' % e)
     for w in warnings:
         cli.out('WARNING: %s\n' % w)
+    for e in others:
+        cli.out('OTHER SECTION (not blocking): %s\n' % e)
+    if others:
+        cli.out('%d problem(s) in other sections, not blocking a rerun of %s\n' % (len(others), section))
     if errors:
         cli.out('FAIL: %s: %d error(s)\n' % (cli.basename(file), len(errors)))
         if reject and os.path.isfile(file):
@@ -113,8 +138,9 @@ def main(argv):
     return 0
 
 
-def check(file, state_path, library_path, validated=False, reference_dir=REFERENCE_DIR):
-    """(errors, warnings) for one file. validated: the validator's output (skip the researcher's follow-through checks)."""
+def check(file, state_path, library_path, validated=False, reference_dir=REFERENCE_DIR, section=None):
+    """(errors, warnings) for one file. validated: the validator's output (skip the researcher's follow-through checks).
+    section: a section rerun's file, which may be named after its section."""
     errors = []
     warnings = []
     doc = cli.read_json(file)
@@ -129,7 +155,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         warnings.append('no scientific name: the importer will list this as not-enough-evidence')
     else:
         expected = key.replace(' ', '-') + '.json'
-        if cli.basename(file) != expected:
+        if cli.basename(file) != expected and (section is None or cli.basename(file) != section + '.json'):
             errors.append('file name should be %s (the scientific-name slug)' % expected)
 
     try:
@@ -178,8 +204,13 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         # "Not retrieved" row (E14.13)
         problems += (wording.ayush_term_problems(doc, lists) + wording.invented_category_problems(doc, lists)
                      + wording.not_retrieved_problems(doc, lists))
-        # decision record 0002, E14.12: no abbreviations in table cells, but the accepted ones (E15.3)
+        # decision record 0002, E14.12: no abbreviations in table cells, but the accepted ones (E15.3) and, decision
+        # record 0003, one after its full name ("Glycyrrhizin (GZ)") or in an evidence label
         problems += wording.abbreviation_problems(doc, lists)
+        # decision record 0003: OCEBM evidence labels, short references, the registered word limits
+        problems += (general_rules.evidence_label_problems(doc) + general_rules.reference_problems(doc, lists)
+                     + general_rules.origin_problems(doc)
+                     + wording.word_limit_problems(doc, lists))
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:

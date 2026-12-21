@@ -6,6 +6,7 @@ import copy
 import json
 import os
 import subprocess
+import sys
 
 from drugai.export import SECTIONS as DRUG_SECTIONS
 from drugai.php import trim
@@ -13,14 +14,16 @@ from drugai.export import has_heading
 from drugai.research import HEADING_TARGETS, TARGETS as DRUG_RESEARCH_TARGETS
 
 DEMO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-PYTHON = os.path.join(DEMO, '.venv', 'Scripts', 'python.exe')
+# the Python running the tests (the demo's .venv; from a worktree, the main folder's .venv)
+PYTHON = sys.executable
 
 
 def allowlisted(doc):
     """Every claim of a Drug JSON cited from the allowlist (ai_research/sources.json), so the importer
     keeps it: urls moved to an allowlisted host (labels kept), and a source added to the Drug, every
     name and every note that has none. Manjista's own sources are admin-entered and mostly not on the
-    allowlist, so a plain copy would rightly be blanked."""
+    allowlist, so a plain copy would rightly be blanked. Labels are in the short form of decision record 0003
+    ("J Test 2020, PMID 7")."""
     doc = copy.deepcopy(doc)
     n = [0]
 
@@ -28,11 +31,11 @@ def allowlisted(doc):
         out = []
         for s in sources:
             n[0] += 1
-            out.append({'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % n[0], 'label': s['label']})
+            out.append({'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % n[0], 'label': short_label(n[0])})
         if out:
             return out
         n[0] += 1
-        return [{'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % n[0], 'label': 'PubMed'}]
+        return [{'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % n[0], 'label': short_label(n[0])}]
 
     doc['drug']['sources'] = cite(doc['drug']['sources'])
     for lang, names in doc['names'].items():
@@ -51,6 +54,11 @@ def allowlisted(doc):
                 for note in row.get(notes_key) or []:
                     note['sources'] = cite(note['sources'])
     return doc
+
+
+def short_label(pmid):
+    """A journal article's label in the short form of decision record 0003: "Journal year, PMID n"."""
+    return 'J Test 2020, PMID %s' % pmid
 
 
 def manjista_as(common, scientific):
@@ -94,7 +102,7 @@ def natural_noted(doc):
             'heading': 'General note',
             'html': '<p>The signature compounds are anthraquinones; their content varies with origin and processing.</p>',
             'photo': '', 'photo_tag': '', 'evidence': '',
-            'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/natural-note/', 'label': 'PubMed'}]}]
+            'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/natural-note/', 'label': short_label(9001)}]}]
     return doc
 
 
@@ -110,7 +118,7 @@ def followed_through(doc):
                                   'notes': [{'heading': '', 'html': '<p>%s is used.</p>' % part, 'photo': '', 'photo_tag': '',
                                              'evidence': '',
                                              'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/part-%s/' % part.lower(),
-                                                          'label': 'PubMed'}]}],
+                                                          'label': short_label(9002)}]}],
                                   'additional_notes': []})
     have = set()
     for row in doc['medical_uses']:
@@ -126,7 +134,7 @@ def followed_through(doc):
                     'medical_use_type': 1, 'type': 1, 'diseases': 'Studied condition %d' % (len(have) + 1),
                     'disease_condition': '', 'part': '', 'roa': '', 'dosage_form': '', 'dosage': '',
                     'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based',
-                    'sources': [{'url': s['url'], 'label': 'RCT · ' + (s['label'] or 'PubMed')}], 'notes': []})
+                    'sources': [{'url': s['url'], 'label': 'RCT · ' + (s['label'] or short_label(9003))}], 'notes': []})
                 have.add(_url_key(s['url']))
     return doc
 
@@ -138,20 +146,29 @@ WORDED_NAMES = {'2': 'Manjishtha - मञ्जिष्ठा', '3': 'Majith - 
 
 def worded(doc):
     """Ticket 21's wording on an admin-entered record: each name language holds one "Latin - native script"
-    name (keeping the first name's sources), the cluster "Rubiarbonol A, B, C, D, E and F" is one name, and
-    the admin's banned words ("blood purifier", "pitta") are gone from the medical-use notes."""
+    name (keeping the first name's sources), the cluster "Rubiarbonol A, B, C, D, E and F" is one name, the
+    admin's banned words ("blood purifier", "pitta") are gone from the medical-use notes, and the AYUSH term "varnya"
+    there has its English after it (decision record 0003)."""
     doc = copy.deepcopy(doc)
     html = [note['html'] for note in doc['medical_uses_notes']]
     assert any(' (blood purifier)' in h for h in html) and any('pitta sanshamana varga' in h for h in html), \
         'manjista.json changed: update worded()'
     for note in doc['medical_uses_notes']:
         note['html'] = note['html'].replace(' (blood purifier)', '').replace('pitta sanshamana varga', 'a cooling group')
+    # decision record 0003: an AYUSH term in Medical uses is followed by its English ("Varnya-Complexion promoting")
+    import re as _re
+    for note in doc['medical_uses_notes'] + [n for row in doc['medical_uses'] for n in row['notes']]:
+        note['html'] = _re.sub(r'\b([Vv]arnya)\b(?!-)', r'\1-Complexion promoting', note['html'])
     for lang, value in WORDED_NAMES.items():
         if doc['names'][lang]:
             doc['names'][lang] = [{'value': value, 'sources': doc['names'][lang][0]['sources']}]
     for row in doc['natural_content']:
         if row['phyto_chemical'].startswith('Rubiarbonol'):
             row['phyto_chemical'] = 'Rubiarbonol A'
+    # decision record 0003, one item per row: the first column of every table holds one item
+    for row in doc['food_forms']:
+        if row['food_form_used'].startswith('Stew'):
+            row['food_form_used'] = 'Stew'
     return doc
 
 
@@ -200,7 +217,8 @@ def labelled(doc):
         if row['sources'] and row['medical_use_type'] == 0:
             # decision record 0002, E6.3: a classical indication cites a classical source first (here a classical text
             # by name, which survives a round trip through the database; the rows are traditional-use)
-            row['sources'][0] = {'url': '', 'label': prefix + 'Bhavaprakasha Nighantu, Haritakyadi Varga'}
+            # (decision record 0003: in its short form)
+            row['sources'][0] = {'url': '', 'label': prefix + 'Bhavaprakasha, Haritakyadi Varga [B.P, Su-6, S-1]'}
         elif row['sources']:
             row['sources'][0]['label'] = prefix + row['sources'][0]['label']
     for key in ('pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance'):
@@ -305,7 +323,7 @@ def well_sourced(doc):
         for r in doc[key]:
             if trim(r['dosage']) != '':
                 # a dose counts only the row's own sources, so the row itself cites both sites
-                r['sources'].append({'url': 'https://pubmed.ncbi.nlm.nih.gov/dose/', 'label': 'PubMed'})
+                r['sources'].append({'url': 'https://pubmed.ncbi.nlm.nih.gov/dose/', 'label': short_label(9004)})
                 r['sources'].append(dict(who))
     return doc
 

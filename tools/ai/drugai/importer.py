@@ -14,6 +14,7 @@ from . import demo_read
 from . import export
 from . import php
 from . import schema as drug_schema
+from . import sections as drug_sections
 from . import wording
 from .afi_index import named_after
 from .clean import PRODUCT_SECTIONS, allowlist_load, clean_document, has_section, on_product_page
@@ -782,19 +783,141 @@ def _names_other_drug(index, doc, drug_id):
     return index['scientific'].get(key, index['synonym'].get(key)) != drug_id
 
 
-def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run, replace=None):
+# ---- decision record 0003: a section rerun takes the place of one section's AI rows -------------
+
+# The notes a section keeps against the Drug itself (ref_id is the Drug id): key => (ref_tableName, context)
+DRUG_NOTE_SECTIONS = {'description': ('drug___single_drug', 'SINGLE DRUG NOTES'),
+                      'natural_content_notes': ('drug___natural_content', 'NATURAL CONTENT NOTES'),
+                      'medical_uses_notes': ('drug___medical_uses', 'MEDICAL USES NOTES')}
+
+
+def _live_ai(con, drug_id, table, exists_sql, params):
+    """AI rows of one table for a Drug, from batches not undone, that are still in the table: [{batch_id, table_name,
+    row_id}]. exists_sql: a condition on the table's row `t` (constants only, with %s for params)."""
+    return query(con, 'SELECT r.batch_id, r.table_name, r.row_id FROM ai_import_row r'
+                      ' JOIN ai_import_drug d ON d.batch_id = r.batch_id AND d.drug_id = r.drug_id'
+                      ' AND d.undone_at IS NULL AND d.outcome IN (%s)'
+                      ' WHERE r.drug_id = %%s AND r.table_name = %%s'
+                      ' AND EXISTS (SELECT 1 FROM `%s` t WHERE t.id = r.row_id AND %s) ORDER BY r.id'
+                 % (WRITTEN_OUTCOMES, table, exists_sql), [drug_id, table] + list(params))
+
+
+def section_ai_rows(con, drug_id, group):
+    """The AI rows that make up one section (drugai/sections.py) of a Drug now: its table rows, its notes kept against
+    the Drug, its names. Not their own notes, sources and reliability (section_rows_to_remove adds those)."""
+    found = []
+    for key in drug_sections.keys(group):
+        if key == drug_sections.NAMES:
+            found += _live_ai(con, drug_id, 'drug___single_drug_names', 't.drug_id = %s', [drug_id])
+        elif key in DRUG_NOTE_SECTIONS:
+            ref_table, context = DRUG_NOTE_SECTIONS[key]
+            found += _live_ai(con, drug_id, 'notes', 't.ref_tableName = %s AND t.context = %s AND t.ref_id = %s',
+                              [ref_table, context, drug_id])
+        else:
+            found += _live_ai(con, drug_id, structured_sections()[key][0], 't.single_drug_id = %s', [drug_id])
+    return found
+
+
+def _ids(rows):
+    return [php.intval(r['row_id'] if 'row_id' in r else r['id']) for r in rows]
+
+
+def _in(ids):
+    return ', '.join(['%s'] * len(ids))
+
+
+def section_rows_to_remove(con, drug_id, group):
+    """What replacing a section removes, deepest first: [(table, row as stored)]; and the batches it came from. Refused
+    (ImportError_) when a row an admin or another Drug's import added hangs off it: admin rows never change."""
+    main = section_ai_rows(con, drug_id, group)
+    batches = sorted({php.intval(r['batch_id']) for r in main})
+    tracked = {}
+    for r in query(con, 'SELECT r.table_name, r.row_id FROM ai_import_row r JOIN ai_import_drug d ON d.batch_id = r.batch_id'
+                        ' AND d.drug_id = r.drug_id AND d.undone_at IS NULL WHERE r.drug_id = %s', [drug_id]):
+        tracked.setdefault(r['table_name'], set()).add(php.intval(r['row_id']))
+    notes = [r for r in main if r['table_name'] == 'notes']
+    rows = {}
+    for r in main:
+        rows.setdefault(r['table_name'], []).append(php.intval(r['row_id']))
+    note_rows = query(con, 'SELECT * FROM notes WHERE id IN (%s)' % _in(_ids(notes)), _ids(notes)) if notes else []
+    efficacy = []
+    contexts = section_note_contexts()
+    for table, ids in rows.items():
+        if table in contexts:
+            in_ = "'" + "', '".join(contexts[table]) + "'"   # constants, no user input
+            note_rows += query(con, "SELECT * FROM notes WHERE ref_tableName = '%s' AND context IN (%s) AND ref_id IN (%s)"
+                               % (table, in_, _in(ids)), ids)
+        if table == 'drug___medical_uses':
+            efficacy += query(con, "SELECT * FROM efficency_set_map WHERE ref_tableName = 'drug___medical_uses'"
+                                   ' AND ref_id IN (%s)' % _in(ids), ids)
+    note_ids = sorted({php.intval(n['id']) for n in note_rows})
+    note_sources = query(con, 'SELECT * FROM ai_note_source WHERE note_id IN (%s)' % _in(note_ids), note_ids) if note_ids else []
+    foreign = []
+    for table, found in (('notes', note_rows), ('efficency_set_map', efficacy), ('ai_note_source', note_sources)):
+        alien = sorted({php.intval(x['id']) for x in found} - tracked.get(table, set()))
+        if alien:
+            foreign.append('%d row(s) in %s (ids %s)' % (len(alien), table, ', '.join(str(i) for i in alien[:10])))
+    if foreign:
+        raise ImportError_('not replacing %s of Drug %d: rows an admin or another batch added hang off its AI rows, '
+                           'and admin rows never change. Remove or keep them deliberately first:\n  %s'
+                           % (group, drug_id, '\n  '.join(foreign)))
+    remove = [('ai_note_source', r) for r in note_sources] + [('efficency_set_map', r) for r in efficacy]
+    seen = set()
+    for n in note_rows:
+        if php.intval(n['id']) not in seen:
+            seen.add(php.intval(n['id']))
+            remove.append(('notes', n))
+    for table, ids in rows.items():
+        if table == 'notes':
+            continue
+        remove += [(table, r) for r in query(con, 'SELECT * FROM `%s` WHERE id IN (%s)' % (table, _in(ids)), ids)]
+    return remove, batches
+
+
+def remove_section(con, w, drug_id, group):
+    """Delete a section's AI rows (and what hangs off them), each remembered so undo of this batch puts it back:
+    report lines."""
+    remove, batches = section_rows_to_remove(con, drug_id, group)
+    for table, row in remove:
+        w.delete(table, row)
+    if not remove:
+        return []
+    counts = {}
+    for table, _ in remove:
+        counts[table] = counts.get(table, 0) + 1
+    return ['%s: %d AI row(s) of %s replaced (%s)' % (group, len(remove), ', '.join('batch %d' % b for b in batches),
+                                                     ', '.join('%s %d' % (t, n) for t, n in counts.items()))]
+
+
+def section_target(con, group, drug_id):
+    """What --replace-section <group> --drug <id> works on: {'drug_id', 'group'}."""
+    try:
+        drug_sections.keys(group)
+    except ValueError as e:
+        raise ImportError_(str(e))
+    if not query(con, 'SELECT id FROM drug___single_drug WHERE id = %s', [drug_id]):
+        raise ImportError_('no Drug %d in the demo' % drug_id)
+    return {'drug_id': drug_id, 'group': group}
+
+
+def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run, replace=None, section=None):
     """Import one Drug JSON file in its own transaction (a dry run always rolls back). index is updated.
     replace (replace_target(), --replace): only the file of that Drug is imported (None for any other); in the same
-    transaction its earlier AI imports are undone first, and a Drug an import made is written again under its own id."""
+    transaction its earlier AI imports are undone first, and a Drug an import made is written again under its own id.
+    section (section_target(), --replace-section, decision record 0003): only that Drug's file, and of it only the
+    section; in the same transaction the section's AI rows are removed (undo of this batch puts them back) and the
+    section is filled as any fill is: admin rows never change, and E2's additions and duplicates hold."""
     result = {'file': os.path.basename(path), 'scientific_name': '', 'display_name': '',
               'drug_id': None, 'outcome': 'invalid', 'message': '', 'placeholder': False,
-              'replaced': [], 'maybe_rows': [], 'admin_fixes': [], 'admin_removed': [], 'no_source': []}
+              'replaced': [], 'maybe_rows': [], 'admin_fixes': [], 'admin_removed': [], 'no_source': [],
+              'section_replaced': []}
+    target_id = replace['drug_id'] if replace is not None else section['drug_id'] if section is not None else None
     doc = _read_json(path)
     if not isinstance(doc, (dict, list)):
         result['message'] = 'not readable JSON'
         return result
     errors = drug_schema.validate(doc, schema)
-    if errors and replace is not None and _names_other_drug(index, doc, replace['drug_id']):
+    if errors and target_id is not None and _names_other_drug(index, doc, target_id):
         return None   # --replace: an invalid file of another Drug (e.g. one in an older format) is left out too
     if errors:
         result['message'] = '; '.join(errors[:5]) + (' ...' if len(errors) > 5 else '')
@@ -822,6 +945,11 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
         result['drug_id'] = match_id
         if ident == 'existing' and replace['old_row'] is not None:
             ident, old_row = 'new', replace['old_row']   # the checks and the writing of a new Drug, under its old id
+    if section is not None:
+        if match_id is None or php.intval(match_id) != section['drug_id']:
+            return None
+        result['drug_id'] = match_id
+        doc = drug_sections.restrict(doc, section['group'])   # nothing of another section is written
     if ident not in ('new', 'existing'):
         result['outcome'] = ident
         result['drug_id'] = match_id
@@ -857,7 +985,18 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
                 undo_rows(con, b, match_id)   # refuses, as --undo does, when rows it did not add hang off them
             messages.insert(0, 'replaces %s (undone for this Drug, which keeps id %d)'
                             % (', '.join('batch %d' % b for b in replace['batches']), match_id))
-        if ident == 'existing':
+        if section is not None and ident == 'existing':
+            result['section_replaced'] = remove_section(con, w, match_id, section['group'])
+            if result['section_replaced']:
+                messages.insert(0, 'replaces ' + '; '.join(result['section_replaced']))
+            doc, fill_names, filled, result['maybe_rows'] = fill_plan(con, match_id, doc)
+            if not filled:
+                con.rollback()
+                result['outcome'] = 'skipped-complete'
+                result['message'] = '; '.join(['nothing to write for %s' % section['group']] + messages)
+                return result
+            messages.insert(0, 'filled: ' + ', '.join(filled))
+        elif ident == 'existing':
             # decision record 0002, E3: reported, never changed (with --replace: the Drug without its earlier AI rows)
             result['admin_fixes'] = admin_fixes_for(con, match_id)
             # decision record 0002: placeholders out first (E1), so what they held counts as empty for the plan (E2)
@@ -899,7 +1038,7 @@ def import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_
             drug_id = match_id
             moved = []
             write_fill(con, w, drug_id, doc, fill_names, reliability, moved,
-                       'AI fill' if replace is None else 'AI replace')
+                       'AI replace section' if section is not None else 'AI fill' if replace is None else 'AI replace')
             result['outcome'] = 'filled'
             result['placeholder'] = existing['placeholder']
         w.track(batch_id, drug_id)
@@ -947,10 +1086,13 @@ def restore_counters(con, saved):
             query(con, 'ALTER TABLE `%s` AUTO_INCREMENT = %d' % (table, php.intval(nxt)))
 
 
-def run(con, folder, dry_run, replace=None):
+def run(con, folder, dry_run, replace=None, section=None, drug=None):
     """Import every Drug JSON file in folder as one batch: {'batch_id' (0 for a dry run), 'drugs': [results]}.
-    replace (a Drug id, --replace): only that Drug's file, taking the place of its earlier AI imports (import_file)."""
+    replace (a Drug id, --replace): only that Drug's file, taking the place of its earlier AI imports (import_file).
+    section and drug (--replace-section <section> --drug <id>): only that section of that Drug's file, taking the place
+    of the section's AI rows (decision record 0003)."""
     target = replace_target(con, replace) if replace is not None else None
+    in_section = section_target(con, section, drug) if section is not None else None
     schema = drug_schema.load()
     batch_id = 0
     saved = counters(con) if dry_run else {}
@@ -964,7 +1106,7 @@ def run(con, folder, dry_run, replace=None):
     drugs = []
     try:
         for path in files(folder):
-            r = import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run, target)
+            r = import_file(con, batch_id, path, schema, index, reliability, allowlist, dry_run, target, in_section)
             if r is None:
                 continue   # --replace: another Drug's file
             if not dry_run:
@@ -975,10 +1117,11 @@ def run(con, folder, dry_run, replace=None):
     finally:
         if dry_run:
             restore_counters(con, saved)
-    if target is not None and not drugs:
+    only = replace if replace is not None else drug if section is not None else None
+    if only is not None and not drugs:
         if batch_id:
             query(con, 'DELETE FROM ai_import_batch WHERE id = %s', [batch_id])   # it holds nothing
-        raise ImportError_('no file in %s is Drug %d' % (folder, replace))
+        raise ImportError_('no file in %s is Drug %d' % (folder, only))
     return {'batch_id': batch_id, 'drugs': drugs}
 
 
@@ -1216,6 +1359,17 @@ def undo_rows(con, batch_id, drug_id=None):
     """The work of undo(), inside the caller's transaction: refuses when rows the batch did not add hang off what it
     would remove; deletes what it inserted, puts back what it replaced, marks it undone. Returns rows deleted."""
     what = 'batch %d' % batch_id if drug_id is None else 'Drug %d of batch %d' % (drug_id, batch_id)
+    # decision record 0003: a later section rerun removed rows this batch wrote; undoing it first puts them back
+    only = php.intval(drug_id)
+    later = query(con, 'SELECT DISTINCT p.batch_id FROM ai_import_row r JOIN ai_import_replaced p'
+                       ' ON p.table_name = r.table_name AND p.row_id = r.row_id AND p.action = %%s AND p.batch_id > r.batch_id'
+                       ' JOIN ai_import_drug d ON d.batch_id = p.batch_id AND d.drug_id = p.drug_id AND d.undone_at IS NULL'
+                       ' AND d.outcome IN (%s) WHERE r.batch_id = %%s AND (%%s = 0 OR r.drug_id = %%s) ORDER BY p.batch_id'
+                  % WRITTEN_OUTCOMES, ['deleted', batch_id, only, only])
+    if later:
+        raise ImportError_('not undoing %s: %s replaced rows it wrote (a section rerun). Undo %s first.'
+                           % (what, ', '.join('batch %s' % r['batch_id'] for r in later),
+                              ', '.join('batch %s' % r['batch_id'] for r in reversed(later))))
     foreign = foreign_rows(con, batch_id, drug_id)
     if foreign:
         raise ImportError_('not undoing %s: rows it did not add hang off what it would remove (an admin, another batch%s'

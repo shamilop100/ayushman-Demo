@@ -9,7 +9,7 @@ import re
 import pymysql
 import pymysql.cursors
 
-from .paths import DEMO_DIR
+from .paths import DEMO_DIR, data_file
 
 DEMO_DB = 'ayushman_demo'
 
@@ -20,7 +20,7 @@ class EnvError(RuntimeError):
 
 def env_load(path=None):
     """KEY=value lines of demo/.env (BOM, blank lines and # comments tolerated)."""
-    path = path or os.path.join(DEMO_DIR, '.env')
+    path = path or data_file(os.path.join(DEMO_DIR, '.env'))   # a worktree without one: the main checkout's
     try:
         with open(path, 'rb') as f:
             text = f.read().decode('utf-8', 'replace')

@@ -239,15 +239,24 @@ def medical_use_reference_problems(doc):
 # their item (the interacting drug or food, the side effect, ...) in sub_heading.
 SUBJECT_SECTIONS = ('pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance')
 INTERACTION_HEADINGS = (6, 7)
-# "Whole drug:" or a phytochemical's name ("Cyperene:", "1,8-cineole:", "alpha-cyperone:"), then a space; a link
-# ("https:") or a study description ("In rats (200 mg/kg):") is not a subject.
-SUBJECT = regex.compile(r"(?:Whole drug|[\p{L}\p{N}][\p{L}\p{N} ,'-]{0,79}):\s")
+# "Whole drug:" (or "Whole drug (glycyrrhizin-containing):") or a phytochemical's name ("Cyperene:", "1,8-cineole:",
+# "alpha-cyperone:"), with its abbreviation after it if it has one ("Glycyrrhizin (GZ):", decision record 0003), then a
+# space; a link ("https:") or a study description ("In rats (200 mg/kg):") is not a subject.
+SUBJECT = regex.compile(r"(Whole drug(?: \([^()]{1,80}\))?|[\p{L}\p{N}][\p{L}\p{N} ,'-]{0,79}(?: \([\p{Lu}\p{N}-]{1,15}\))?):\s")
 
 
-def pharmacology_block_problems(doc):
+def pharmacology_block_problems(doc, allowed=None):
     """Pharmacology notes that do not start with what they describe, and rows without their item: (path, message).
-    A table row (decision record 0002, E14.6) names what it describes in its phytochemical (or, at Pregnancy and
-    Breast-feeding, category) column instead, and its note is the Notes column."""
+    A table row with a phytochemical column (decision record 0002, E14.6) names what it describes there instead, and
+    its note is the Notes column. Decision record 0003: every row says it, so a row whose notes say nothing fails, and
+    a Pregnancy or Breast-feeding row (no phytochemical column) says it in its note; a phytochemical is named in full
+    ("Glycyrrhizin (GZ):", never "GZ:"). allowed: the accepted abbreviations (wording.json)."""
+    from .wording import load, undefined_abbreviations
+    if allowed is None:
+        try:
+            allowed = {php.strtolower(php.trim(w)) for w in load()['abbreviations_allowed']}
+        except RuntimeError:
+            allowed = set()
     problems = []
     for key in SUBJECT_SECTIONS:
         for i, row in enumerate(php.values(doc[key])):
@@ -258,13 +267,24 @@ def pharmacology_block_problems(doc):
                         'classification system' if 'category' in table_columns(key, row['index']) else
                         'item (side effect, contraindication, ...)')
                 problems.append((path, 'give the %s in sub_heading, one per row' % what))
-            if table_columns(key, row.get(HEADING_SECTIONS[key]['field'])):
+            if 'phytochemical' in table_columns(key, row.get(HEADING_SECTIONS[key]['field'])):
                 continue  # pharmacodynamics_ / pharmacovigilance_table_problems ask for the columns
+            said = False
             for j, note in enumerate(php.values(row['notes'])):
                 text = php.trim(php.html_entity_decode(php.strip_tags(note['html'])))
-                if text != '' and not SUBJECT.match(text):
+                if text == '':
+                    continue
+                said = True
+                m = SUBJECT.match(text)
+                if not m:
                     problems.append(('%s.notes[%d]' % (path, j), 'start the note with what it describes: "Whole drug:" or '
-                                     '"<phytochemical>:", e.g. "Whole drug: ..." or "Cyperene: ..."'))
+                                     '"<phytochemical>:", e.g. "Whole drug: ..." or "Glycyrrhizin (GZ): ..."'))
+                elif undefined_abbreviations(m.group(1), allowed):
+                    problems.append(('%s.notes[%d]' % (path, j), '"%s:" name the phytochemical in full first, e.g. '
+                                     '"Glycyrrhizin (GZ):" (decision record 0003)' % m.group(1)))
+            if not said:
+                problems.append((path, 'the row says nothing: its note starts with what it describes, "Whole drug:" or '
+                                       '"<phytochemical>:" (decision record 0003)'))
     return problems
 
 

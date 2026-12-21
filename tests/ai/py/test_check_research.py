@@ -55,8 +55,8 @@ def ashwagandha():
 
 def one_source():
     one = well_sourced(manjista_as('Testone', 'Testia oneii'))
-    one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PubMed'}]
-    one['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PubMed, same paper'}]
+    one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'J Test 2020, PMID 1'}]
+    one['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'J Test 2020, PMID 1'}]
     one['legal_status'][0]['sources'] = [{'url': 'https://www.iucnredlist.org/a', 'label': 'IUCN'},
                                          {'url': 'https://cites.org/b', 'label': 'CITES'}]
     one['legal_status'][0]['notes'][0]['sources'] = []
@@ -134,9 +134,15 @@ def test_one_source_is_enough_for_dosage_pharmacovigilance_and_legal_status(env)
 
 def legal_row(status, authority, urls, note_urls=()):
     return {'legal_status': status, 'authority': authority, 'parts_used': '', 'evidence': 'evidence-based',
-            'sources': [{'url': u, 'label': 'page'} for u in urls],
+            'sources': [{'url': u, 'label': short_label(u)} for u in urls],
             'notes': [{'heading': '', 'html': '<p>Checked.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
-                       'sources': [{'url': u, 'label': 'page'} for u in note_urls]}] if note_urls else []}
+                       'sources': [{'url': u, 'label': short_label(u)} for u in note_urls]}] if note_urls else []}
+
+
+def short_label(url):
+    """decision record 0003: a journal article is cited "Journal year, PMID n"; any other page by its name."""
+    pmid = url.rstrip('/').rsplit('/', 1)[-1]
+    return 'J Test 2020, PMID %s' % pmid if 'pubmed.' in url and pmid.isdigit() else 'page'
 
 
 GBIF_IUCN = 'https://api.gbif.org/v1/species/7458904/iucnRedListCategory'
@@ -213,11 +219,11 @@ def test_new_allowed_sources_and_the_ones_that_stay_out(env):
     pv += [copy.deepcopy(pv[0]) for _ in range(7 - len(pv))]
     pv[0]['sources'] = [{'url': 'https://www.mskcc.org/cancer-care/integrative-medicine/herbs/almond', 'label': 'MSKCC'}]
     pv[1]['sources'] = [{'url': 'https://www.msdmanuals.com/professional/special-subjects/x', 'label': 'MSD Manual'}]
-    pv[2]['sources'] = [{'url': 'https://doi.org/10.1071/HC20001', 'label': 'J Prim Health Care, Potion or Poison?'}]
+    pv[2]['sources'] = [{'url': 'https://doi.org/10.1071/HC20001', 'label': 'J Test 2020, DOI 10.1071/HC20001'}]
     pv[3]['sources'] = [{'url': 'https://www.scribd.com/document/1/almond', 'label': 'Scribd'}]
     pv[4]['sources'] = [{'url': 'https://www.edaegypt.gov.eg/media/x.pdf', 'label': 'EDA monograph'}]
     pv[5]['sources'] = [{'url': '', 'label': 'Smith J. Almond safety. 2019.'}]
-    pv[6]['sources'] = [{'url': 'https://doi.org/10.1000/other', 'label': 'Another journal'}]
+    pv[6]['sources'] = [{'url': 'https://doi.org/10.1000/other', 'label': 'J Test 2020, DOI 10.1000/other'}]
     for row in pv[:7]:
         for nt in row['notes']:
             nt['sources'] = []
@@ -261,7 +267,7 @@ def test_medical_use_reference_starts_with_evidence_level_and_system(env):
     assert code == 1 and 'medical_uses[2]' in out and 'human' in out, \
         'a pharmacological row needs a human study (SR/MA, RCT, Cohort, Case report)\n' + out
     for level in ('SR/MA', 'Cohort', 'Case report'):
-        human['medical_uses'][2]['sources'][0]['label'] = level + ' · Demo reference 3'
+        human['medical_uses'][2]['sources'][0]['label'] = level + ' · J Test 2020, PMID 16'   # decision record 0003
         code, out = env.check_cli(env.write('testia-levelii.json', human), env.state)
         assert code == 0, '%s is a human study\n%s' % (level, out)
 
@@ -272,7 +278,7 @@ def test_pharmacology_blocks_say_what_they_describe(env):
     doc = well_sourced(manjista_as('Testblock', 'Testia blockii'))
     note = {'heading': '', 'html': '<p>Cyperene: inhibits platelet aggregation in vitro. Possible interaction, based on '
                                     'animal/lab study only</p>', 'photo': '', 'photo_tag': '',
-            'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/70/', 'label': 'PubMed'}]}
+            'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/70/', 'label': 'J Test 2020, PMID 70'}]}
     doc['pharmacodynamics'].append({'heading': '', 'sub_heading': 'Warfarin', 'index_sort': 6, 'evidence': 'evidence-based',
                                     'sources': [], 'notes': [note], 'phytochemical': 'Cyperene'})
     code, out = env.check_cli(env.write('testia-blockii.json', doc), env.state)
@@ -311,7 +317,7 @@ def test_animal_lab_interactions_carry_the_label(env):
     def interaction(html, index=6, **columns):
         return {'heading': '', 'sub_heading': 'Anticoagulants', 'index_sort': index, 'evidence': 'evidence-based', 'sources': [],
                 'notes': [{'heading': '', 'html': html, 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
-                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/71/', 'label': 'PubMed'}]}],
+                           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/71/', 'label': 'J Test 2020, PMID 71'}]}],
                 'phytochemical': 'Whole drug', **columns}
     ok = copy.deepcopy(doc)
     ok['pharmacodynamics'] += [interaction('<p>Whole drug: Mechanism: inhibited platelet aggregation in rats. %s</p>' % label),
@@ -357,7 +363,7 @@ def test_dosage_forms_are_generic(env):
     bad['dosage_forms'][0].update(company='Testco', brand_name='Generic product')
     bad['dosage_forms'].append(second)
     bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Herbal tea', 'parts_used': 'Root', 'company_name': 'Testco',
-                          'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/94/', 'label': 'PubMed'}],
+                          'evidence': 'evidence-based', 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/94/', 'label': 'J Test 2020, PMID 94'}],
                           'notes': []}]
     code, out = env.check_cli(env.write('testia-formii.json', bad), env.state)
     assert code == 1, 'a company name, no product name or a second row of the same form fails\n' + out
@@ -368,11 +374,11 @@ def test_dosage_forms_are_generic(env):
 
 
 def test_ayush_terms_in_medical_use_notes_only(env):
-    """Decision record 0002, E14.4 (replacing 0001, D8's "Classical term:" label): column 3 keeps modern terms; AYUSH
-    terms may stand in a medical use's notes, and stay banned elsewhere."""
+    """Decision record 0003 (replacing 0002, E14.4): AYUSH terms stand only in Medical uses, each followed by its
+    English ("Jwara-Fever"), and stay banned elsewhere."""
     doc = well_sourced(manjista_as('Testterm', 'Testia termii'))
-    doc['medical_uses'][0]['diseases'] = 'Fever'
-    doc['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. Traditionally said to calm Vata.</p>'
+    doc['medical_uses'][0]['diseases'] = 'Jwara-Fever'
+    doc['medical_uses'][0]['notes'][0]['html'] = '<p>Jwara-Fever. Traditionally said to calm Vata-Air element.</p>'
     code, out = env.check_cli(env.write('testia-termii.json', doc), env.state)
     assert code == 0, 'AYUSH terms in a medical use note pass\n' + out
 
@@ -576,7 +582,7 @@ def test_name_only_from_the_name_sources(env):
     """a name only from the name sources: POWO and the other allowlisted sites do not give names."""
     ns = well_sourced(manjista_as('Testnamesrc', 'Testia namesrcii'))
     ns['names']['3'].append({'value': 'Majith - मजीठ', 'sources': [{'url': 'https://powo.science.kew.org/taxon/1', 'label': 'POWO'}]})
-    ns['names']['5'].append({'value': 'Manjitti - மஞ்சிட்டி', 'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'PMC'}]})
+    ns['names']['5'].append({'value': 'Manjitti - மஞ்சிட்டி', 'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'J Test 2020, PMID 1'}]})
     code, out = env.check_cli(env.write('testia-namesrcii.json', ns), env.state)
     assert code == 1, 'a name from a site that is no name source fails\n' + out
     expected = 'names.3[%d]: source https://powo.science.kew.org/taxon/1 is not a name source' % (len(ns['names']['3']) - 1)
@@ -628,7 +634,7 @@ def test_banned_words_are_refused(env):
     doc['important_formulations'] = [{'formulation': 'Jwarahara kashaya', 'parts_used': 'Root', 'system_of_medicine': 'Ayurveda',
                                       'dosage_form_under': '', 'dosage_form_som': '', 'classification': 'Unclassified',
                                       'relationship': 'Contains it as an ingredient', 'evidence': 'traditional-use',
-                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/90/', 'label': 'PubMed'}], 'notes': []}]
+                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/90/', 'label': 'J Test 2020, PMID 90'}], 'notes': []}]
     code, out = env.check_cli(env.write('testia-wordii.json', doc), env.state)
     assert code == 0, 'specific wording, a formulation name and a source label pass\n' + out
 
@@ -637,7 +643,7 @@ def test_banned_words_are_refused(env):
     bad['medical_uses'][1]['diseases'] = 'Cancer.'
     bad['food_forms'] = [{'food_form_used': 'Tea', 'name_of_product': 'Pitta Shamak tea', 'parts_used': 'Root',
                           'company_name': 'Generic', 'evidence': 'evidence-based',
-                          'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/93/', 'label': 'PubMed'}], 'notes': []}]
+                          'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/93/', 'label': 'J Test 2020, PMID 93'}], 'notes': []}]
     bad['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: balances Vata DOSHA.</p>'
     code, out = env.check_cli(env.write('testia-wordii.json', bad), env.state)
     assert code == 1, 'banned words fail\n' + out
@@ -666,7 +672,7 @@ def test_one_name_per_cell(env):
     bad['important_formulations'] = [{'formulation': 'Manjishthadi kwatha and churna', 'parts_used': 'Root',
                                       'system_of_medicine': 'Ayurveda', 'dosage_form_under': '', 'dosage_form_som': '',
                                       'evidence': 'traditional-use',
-                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/91/', 'label': 'PubMed'}], 'notes': []}]
+                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/91/', 'label': 'J Test 2020, PMID 91'}], 'notes': []}]
     code, out = env.check_cli(env.write('testia-onenameii.json', bad), env.state)
     assert code == 1, 'clusters fail\n' + out
     for path in ('natural_content[0].phyto_chemical', 'medical_uses[1].diseases', 'pharmacovigilance[0].sub_heading',
@@ -688,7 +694,7 @@ def test_count_and_order_limits(env):
         return {'formulation': name, 'parts_used': 'Root', 'system_of_medicine': system, 'dosage_form_under': '',
                 'dosage_form_som': '', 'classification': 'Unclassified', 'relationship': 'Contains it as an ingredient',
                 'evidence': 'traditional-use',
-                'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/92/', 'label': 'PubMed'}], 'notes': []}
+                'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/92/', 'label': 'J Test 2020, PMID 92'}], 'notes': []}
 
     doc['natural_content'] = ([chem(0, 'Nutrient %d' % n) for n in range(6)] + [chem(0, 'Nutrient 0')]
                               + [chem(1, 'Chemical %d' % n) for n in range(10)])
@@ -807,7 +813,7 @@ def test_e14_writing_rules_at_the_gate(env):
     assert code == 1, out
     assert 'description.seed is empty with no `searched` line' in out, 'E14.1\n' + out
     assert 'medical_uses_notes: ' in out and 'E14.3' in out, out
-    assert 'medical_uses[0].diseases: "kapha"' in out and 'E14.4' in out, out
+    assert 'medical_uses[0].diseases: "kapha"' in out and 'decision record 0003' in out, out
     assert 'pharmacovigilance[0].sub_heading: ' in out and 'E14.8' in out, out
     assert 'lab_values[0].reference_value: ' in out and 'E14.13' in out, out
 

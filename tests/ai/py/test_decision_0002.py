@@ -21,7 +21,8 @@ def clinical(url):
     """A clinical pharmacology row on one human study."""
     return {'heading': 'Open-label study', 'evidence': '', 'sources': [],
             'notes': [{'heading': 'Trial', 'html': '<p>Whole drug: an open-label study.</p>', 'photo': '', 'photo_tag': '',
-                       'evidence': 'evidence-based', 'sources': [{'url': url, 'label': 'Open-label study'}]}]}
+                       'evidence': 'evidence-based', 'sources': [{'url': url, 'label': 'J Test 2020, PMID %s'
+                                                                  % url.rstrip('/').rsplit('/', 1)[-1]}]}]}
 
 
 def paths(problems):
@@ -273,7 +274,7 @@ def test_medical_use_without_its_first_source_goes():
     i = next(i for i, r in enumerate(d['medical_uses']) if r['medical_use_type'] == 1)
     d['medical_uses'][i]['notes'] = [{'heading': '', 'html': '<p>Lowered LDL.</p>', 'photo': '', 'photo_tag': '',
                                       'evidence': 'evidence-based',
-                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/777/', 'label': 'PubMed'}]}]
+                                      'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/777/', 'label': 'J Test 2020, PMID 777'}]}]
     disease = d['medical_uses'][i]['diseases']
     validated, _ = apply(d, verdicts(d, {'medical_uses[%d]' % i: {'verdict': 'unsupported'}}), allowlist)
     assert disease not in [r['diseases'] for r in validated['medical_uses']]
@@ -365,7 +366,7 @@ def test_e5_phrase_with_tags_inside_is_found_and_cut():
 
 def note(heading, html):
     return {'heading': heading, 'html': html, 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
-            'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'Flora'}]}
+            'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'J Test 2020, PMID 1'}]}
 
 
 def test_e14_1_every_description_element_is_present_or_searched():
@@ -433,35 +434,29 @@ def test_e14_2_the_natural_contents_note_is_not_a_table_cell():
     assert [p for p, _ in wording.abbreviation_problems(d, wording.load()) if p.startswith('natural_content_notes')] == []
 
 
-def test_e14_4_ayush_terms_only_in_medical_use_and_dosage_form_notes():
+def test_e14_4_replaced_by_decision_record_0003():
+    """E14.4 (AYUSH terms in a medical use's notes and dosage-form notes only) is replaced by decision record 0003:
+    AYUSH terms stand only in Medical uses, each followed by its English ("Jwara-Fever"); dosage-form notes lose their
+    exception (test_decision_0003.py has the rule). The list is still the owner's (wording.json, ayush_terms)."""
     from drugai import wording
     lists = wording.load()
     assert 'vata' in [w.lower() for w in lists['ayush_terms']]
     d = doc()
-    d['medical_uses'][0]['notes'][0]['html'] = '<p>Classical term: Jwara. Traditionally said to calm Vata and Kapha.</p>'
-    d['medical_uses_notes'][0]['html'] = '<p>Ayurveda: a Rasayana that pacifies Pitta.</p>'
     d['dosage_forms'][0]['notes'] = [note('Form', '<p>Sold as Manjishtha churna.</p>')]
-    assert wording.ayush_term_problems(d, lists) == []
-    assert wording.banned_word_problems(d, lists) == [], 'the notes E14.4 names may hold AYUSH terms'
-    d['medical_uses'][0]['diseases'] = 'Vata disorders'
-    d['medical_uses'][1]['dosage_form'] = 'Churna'
-    d['dosage_forms'][0]['uses_html'] = '<p>Rasayana</p>'
-    d['pharmacodynamics'][0]['notes'][0]['html'] = '<p>Whole drug: calms Vata.</p>'
-    assert sorted(paths(wording.ayush_term_problems(d, lists))) == [
-        'dosage_forms[0].uses_html', 'medical_uses[0].diseases', 'medical_uses[1].dosage_form']
-    assert paths(wording.banned_word_problems(d, lists)) == ['pharmacodynamics[0].notes[0].html'], \
-        'elsewhere a dosha stays banned, and a cell is reported once'
+    assert paths(wording.ayush_term_problems(d, lists)) == ['dosage_forms[0].notes[0].html']
     # the owner extends the list (Varnya, from Manjista's admin row, was added on 7 Dec 2026)
     d = doc()
-    d['medical_uses'][0]['diseases'] = 'Improve skin colour - Varnya'
+    d['medical_uses'][0]['diseases'] = 'Varnya'
     assert paths(wording.ayush_term_problems(d, lists)) == ['medical_uses[0].diseases']
-    d['medical_uses'][0]['diseases'] = 'Memory - Medhya'
+    d['medical_uses'][0]['diseases'] = 'Medhya'
     assert wording.ayush_term_problems(d, lists) == []
     assert paths(wording.ayush_term_problems(d, dict(lists, ayush_terms=lists['ayush_terms'] + ['Medhya']))) == \
         ['medical_uses[0].diseases']
     # the Unani terms of the UPI (ticket 09: Badam Shireen's action and therapeutic use)
-    d['medical_uses'][0]['diseases'] = 'Brain tonic - Muqawwi-e-Dimagh'
+    d['medical_uses'][0]['diseases'] = 'Muqawwi-e-Dimagh'
     assert paths(wording.ayush_term_problems(d, lists)) == ['medical_uses[0].diseases']
+    d['medical_uses'][0]['diseases'] = 'Muqawwi-e-Dimagh-Brain tonic'
+    assert wording.ayush_term_problems(d, lists) == []
 
 
 def test_e14_8_no_invented_categories():
@@ -497,7 +492,7 @@ def test_e14_13_not_retrieved_is_never_a_row():
 def pd_row(index_sort, sub_heading, note_html='', **columns):
     """A pharmacodynamics row on one source, with its E14.6 columns."""
     row = {'heading': '', 'sub_heading': sub_heading, 'index_sort': index_sort, 'evidence': 'evidence-based',
-           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/12345678/', 'label': 'Interaction study'}],
+           'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/12345678/', 'label': 'J Test 2020, PMID 12345678'}],
            'notes': [note('', note_html)] if note_html else []}
     row.update(columns)
     return row
@@ -625,7 +620,7 @@ def test_e14_5_admin_rows_with_other_company_values_are_listed():
 NAMED_AFTER = 'Named after the Drug'
 INGREDIENT = 'Contains it as an ingredient'
 # a source that states the formulation's place for this Drug (decision record 0002, E15.6)
-STATES_MAIN = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9/', 'label': 'Review of Manjishtha formulations, 2020'}
+STATES_MAIN = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9/', 'label': 'J Test 2020, PMID 9'}
 
 
 def formulation(name, system='Ayurveda', note=None, note_sources=(), classification='Unclassified',
@@ -762,7 +757,7 @@ def test_e15_6_admin_formulations_without_a_classification_are_listed():
 
 API_LIMIT = {'url': '', 'label': 'Ayurvedic Pharmacopoeia of India, Part I, Vol. III, p. 115', 'page': 115,
              'library': 'api-1-3'}
-ANALYSIS = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7/', 'label': 'Nutrient analysis of almond kernels, 2019'}
+ANALYSIS = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7/', 'label': 'J Test 2020, PMID 7'}
 
 
 def lab(test, value, sources, note=None, kind='Physical Test'):
@@ -828,9 +823,11 @@ def pv_tables():
         pv_row(3, 'Kidney stones', phytochemical='Oxalic acid', severity='', advice='Avoid'),
         pv_row(4, 'Warfarin', '<p>Contraindicated (regulatory wording).</p>', phytochemical='Coumarin',
                severity='Severe', advice='Monitor'),
-        pv_row(7, 'Therapeutic Goods Administration (Australia)', category='B2', trimester='All trimesters',
-               advice='Caution', exposure='Medicinal doses of the root'),
-        pv_row(8, 'LactMed', category='No data', advice='Caution', exposure='Dietary amounts'),
+        # decision record 0003: every pharmacovigilance row says what it describes, in a note when no column does
+        pv_row(7, 'Therapeutic Goods Administration (Australia)', '<p>Whole drug: category B2.</p>', category='B2',
+               trimester='All trimesters', advice='Caution', exposure='Medicinal doses of the root'),
+        pv_row(8, 'LactMed', '<p>Whole drug: no data in breast feeding.</p>', category='No data', advice='Caution',
+               exposure='Dietary amounts'),
         pv_row(9, 'Children', '<p>Whole drug: no data in children.</p>'),
         pv_row(5, 'Diabetes', phytochemical='Whole drug', severity='', advice='Monitor'),
     ]

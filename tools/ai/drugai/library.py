@@ -28,7 +28,7 @@ import json
 import os
 import re
 
-from .paths import DEMO_DIR
+from .paths import DEMO_DIR, data_file
 
 
 class LibraryError(RuntimeError):
@@ -85,7 +85,7 @@ def load(path=None):
         if v['file'] != _basename(str(v['file']).replace('\\', '/')):
             raise LibraryError("%s: volume %s: file must be a file name in the index's folder, not a path" % (path, v['id']))
         v = dict(v)
-        v['path'] = folder + '/' + v['file']
+        v['path'] = data_file(folder + '/' + v['file']).replace('\\', '/')   # a worktree: the main checkout's PDF
         volumes[str(v['id'])] = v
     if path == default_path():
         volumes.update(_formulary_volumes())   # the AFI volume is citable like the API's
@@ -190,7 +190,7 @@ def load_formulary(path=None):
         if v['file'] != _basename(str(v['file']).replace('\\', '/')):
             raise LibraryError("%s: volume %s: file must be a file name in the index's folder, not a path" % (path, v['id']))
         v = dict(v)
-        v['path'] = folder + '/' + v['file']
+        v['path'] = data_file(folder + '/' + v['file']).replace('\\', '/')   # a worktree: the main checkout's PDF
         volumes[str(v['id'])] = v
     for f in data['formulations']:
         pages = f.get('pages') if isinstance(f, dict) else None
@@ -272,7 +272,7 @@ def load_flora(path=None):
         if v['file'] != _basename(str(v['file']).replace('\\', '/')):
             raise LibraryError("%s: volume %s: file must be a file name in the index's folder, not a path" % (path, v['id']))
         v = dict(v)
-        v['path'] = folder + '/' + v['file']
+        v['path'] = data_file(folder + '/' + v['file']).replace('\\', '/')   # a worktree: the main checkout's PDF
         volumes[str(v['id'])] = v
     return {'volumes': volumes}
 

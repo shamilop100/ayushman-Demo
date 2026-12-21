@@ -7,21 +7,23 @@ Ported from PHP (ticket 18).
 --recheck <verdicts.json> [...] (decision record 0002, E5 second look): only the notes of more than one sentence that
 no source supported, even in part, so the validator can judge them again sentence by sentence.
 A library volume source gets `local` (file, page, monograph pages): the validator reads the PDF.
+--section <section> (a section rerun, decision record 0003): only the claims of that section (drugai/sections.py).
 """
 import sys
 
 from drugai import cli
 from drugai import library as lib
 from drugai import schema
+from drugai import sections
 from drugai import validation
 
 
 def main(argv):
     cli.setup()
     usage = ('Usage: .venv\\Scripts\\python tools\\ai\\list_claims.py <research.json> [--out <claims.json>] '
-             '[--retry <verdicts.json>] [--library <index.json>]\n')
+             '[--retry <verdicts.json>] [--library <index.json>] [--section <section>]\n')
     args = argv[1:]
-    file = out = retry = library_path = None
+    file = out = retry = library_path = section = None
     recheck = []
     i = 0
     while i < len(args):
@@ -39,6 +41,9 @@ def main(argv):
         elif a == '--library' and i + 1 < len(args):
             i += 1
             library_path = args[i]
+        elif a == '--section' and i + 1 < len(args) and args[i + 1] in sections.GROUPS:
+            i += 1
+            section = args[i]
         elif file is None and a[:2] != '--':
             file = a
         else:
@@ -58,6 +63,8 @@ def main(argv):
         cli.err('list_claims: %s\n' % e)
         return 1
     claims = validation.claims(doc)
+    if section is not None:
+        claims = [c for c in claims if sections.owns(section, c['path'])]
     for c in claims:
         c['sources'] = [lib.annotate(s, doc['drug']['scientific_name'], library) for s in c['sources']]
     if retry is not None:

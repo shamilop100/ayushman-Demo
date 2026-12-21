@@ -132,6 +132,73 @@ Needs the migration once. `setup.ps1` runs it on a reset; for the existing demo 
 - Every inserted row is listed in `ai_import_row`. `--undo` deletes exactly those rows and marks the batch undone; the `ai_import_*` tables keep the audit. Undo refuses if an admin or another batch has added rows to one of the batch's Drugs. `--undo <batch> --drug <id>` deletes only the rows the batch added for that Drug and marks that Drug undone in `ai_import_drug`; the batch is marked undone once all its Drugs are. It also refuses while another Drug of the batch uses something this Drug added (a new part).
 - A re-researched Drug: `<folder> --replace <drug_id>` (ticket 12). Only the folder's file for that Drug is imported; the other files are left out, an invalid one too when its scientific name names another Drug (e.g. a file in an older format). In the same transaction, every AI import, fill or repair of the Drug that is not undone is undone for that Drug, as `--undo <batch> --drug <id>` does and with the same refusals, then the file is written. A Drug an import made is written again as a new Drug under its own id, so its page URL stays the same, and what the file does not give keeps the admin's value (`icon_Image`, `image_tag`, `demo_hidden`); a Drug the AI only filled is filled again. The batch's outcome is `imported` or `filled`, its message says `replaces batch N`, and the `logs` row says `AI replace`. A rerun that writes nothing (`skipped-complete`, `not-enough-evidence`, `maybe-duplicate`, `failed`) is rolled back whole: the old import stays and the command exits 1. Undoing the replace batch removes what it wrote, as any undo does: the version it replaced does not come back.
 
+## Section rerun (one section of one Drug)
+
+Decision record 0003: when a section's rules change, that section of an imported Drug is researched again with the
+current rules and imported in place of only its own AI rows. The other sections, and every admin row, stay as they are.
+The sections are those of `tools/ai/drugai/sections.py`: names, description, parts_used, natural_content (with its
+general note), medical_uses (with its general notes), experimental_pharmacology, clinical_pharmacology,
+basic_pharmacology, pharmacokinetics, pharmacodynamics, pharmacovigilance, dosage_forms, food_forms,
+important_formulations, lab_values, legal_status.
+
+From the demo folder, in Claude Code:
+
+```
+/rerun-section glycyrrhiza-glabra medical_uses                       # the code and briefs of the demo folder
+/rerun-section glycyrrhiza-glabra medical_uses <worktree folder>     # a section chat's worktree: its code and briefs
+```
+
+The workflow (`.claude/workflows/rerun-section.js`) does the following:
+
+1. Plans with `tools\ai\section_rerun.py plan <drug> <section>`. This finds the Drug's id in the demo (Liquorice:
+   Drug 18) and lists the section's AI rows now there, with the batch that wrote them (Liquorice: batch 81).
+2. Runs the drug-researcher (Sonnet) on that one section only, with the brief and
+   `ai_research/decisions/0003-context/<section>.md` if it exists. It writes
+   `ai_research/out/sections/<drug>/<section>.json`.
+3. Gates the result with `check_research.py ... --section <section>`. Problems in this section fail, with one fix
+   attempt. Problems in other sections are printed "OTHER SECTION (not blocking)".
+4. Validates only this section's claims (`list_claims.py --section`): the validator, the retry pass and the second look.
+5. Applies the verdicts into `out/sections/<drug>/validated/<section>.json`.
+6. Merges the section into the Drug's validated file `out/validated/<drug>.json` with `section_rerun.py merge`. What the
+   section held before is kept as `out/sections/<drug>/<section>.previous-<date-time>.json`.
+7. Checks the whole file (`--validated --section <section>`): only this section blocks.
+8. Dry-runs the import. It returns the dry run and the import command, and imports nothing.
+
+`ai_research/out` is the main demo folder's, also when the code is a worktree's (`drugai/paths.py`). No Research cost
+is recorded for a rerun.
+
+Then, after reading the dry run:
+
+```
+.venv\Scripts\python tools\ai\import_drugs.py ai_research\out\validated --replace-section medical_uses --drug 18 --dry-run
+.venv\Scripts\python tools\ai\import_drugs.py ai_research\out\validated --replace-section medical_uses --drug 18
+.venv\Scripts\python tools\ai\import_drugs.py --undo <the new batch>      # puts the section's earlier AI rows back
+```
+
+What `--replace-section` does:
+
+- It imports only that section of that Drug's file; the other files are left out.
+- In the same transaction, it deletes the section's live AI rows, from whichever batches wrote them. "Live" means the
+  batch's Drug is not undone and the row still exists. Deleted with them are their notes, the notes' extra sources,
+  the medical uses' Reliability links, and the section's general notes. Each deletion is recorded in
+  `ai_import_replaced`, so undoing the new batch puts them back.
+- It then fills the section as any fill does: admin rows never change, and E2's additions and duplicate skipping hold.
+- It refuses when a row an admin added hangs off one of those AI rows.
+- When it writes nothing, it is rolled back and exits 1.
+- The `logs` row says `AI replace section`.
+
+Undo rules:
+
+- An earlier batch whose rows a section rerun replaced cannot be undone while that rerun stands: undo the rerun first.
+  The message names it.
+- A whole-Drug `--replace` replaces every batch, the section reruns included.
+
+Before a rerun:
+
+- Keep `ai_research/examples/demo_drugs_state.json` as it was before the Drug's import. The researcher's admin rows
+  come from it, and a re-export would count the AI rows as the admin's.
+- A worktree needs the demo's `.env` copied into it (it is not in git).
+
 ## Tests
 
 The pipeline is Python (ticket 18; ported from PHP, which was its reference until both gave identical

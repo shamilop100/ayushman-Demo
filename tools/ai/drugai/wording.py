@@ -1,9 +1,12 @@
 """Ticket 21's wording and structure rules, which the gate (check_research.py) applies to a research file:
- - banned words (ai_research/wording.json) anywhere in the content; an AYUSH term among them is allowed in the notes
-   that decision record 0002, E14.4 names (before E14.4: only as a medical use's "Classical term: <term>" label, D8);
- - decision record 0002: AYUSH terms in the Medical uses and Dosage forms cells (E14.4), invented categories (E14.8),
-   "Not retrieved" rows (E14.13), each from its list in ai_research/wording.json;
- - one name per cell in name-type fields;
+ - banned words (ai_research/wording.json) anywhere in the content; an AYUSH term among them follows the AYUSH rule;
+ - decision record 0003 (replacing 0002, E14.4): AYUSH terms only in Medical uses, each followed by its English after a
+   hyphen ("Jwara-Fever"), and nowhere else; decision record 0002: invented categories (E14.8), "Not retrieved" rows
+   (E14.13), each from its list in ai_research/wording.json;
+ - abbreviations in table cells (E14.12, E15.3; decision record 0003: one that follows its full name, "Glycyrrhizin
+   (GZ)", and an evidence label "(RCT, Level 1b)" pass);
+ - one item per row: one name per cell in the first column of every table (decision record 0003);
+ - word limits the section chats register in ai_research/wording.json (decision record 0003);
  - count and order limits on natural content and formulations.
 Each check returns a list of (path, message). The name format ("<Latin> - <native script>") is in research.py.
 """
@@ -15,7 +18,8 @@ import regex
 from . import php
 from .export import SECTIONS
 from .paths import DEMO_DIR
-from .research import INTERACTION_HEADINGS, SYSTEMS
+from .export import table_columns
+from .research import SYSTEMS
 
 
 def wording_path():
@@ -24,18 +28,31 @@ def wording_path():
 
 LISTS = ('banned', 'banned_alone', 'one_name_exceptions', 'ayush_terms', 'invented_categories', 'not_retrieved',
          'abbreviations_allowed')
+# decision record 0003: the classical texts and sthanas of the short form [A.H, C-12, S-56] (abbreviation => name)
+TABLES = ('classical_texts', 'classical_sections')
 
 
 def load(path=None):
     """The wording lists: {'banned': [...], 'banned_alone': [...], 'one_name_exceptions': [...], 'ayush_terms': [...],
-    'invented_categories': [...], 'not_retrieved': [...], 'abbreviations_allowed': [...]}."""
+    'invented_categories': [...], 'not_retrieved': [...], 'abbreviations_allowed': [...], 'classical_texts': {...},
+    'classical_sections': {...}, 'word_limits': [{where, max, per, rule}, ...]}."""
     path = path or wording_path()
     try:
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         raise RuntimeError('cannot read the wording lists %s: %s' % (path, e))
-    return {k: [str(w) for w in data.get(k) or []] for k in LISTS}
+    lists = {k: [str(w) for w in data.get(k) or []] for k in LISTS}
+    for k in TABLES:
+        table = data.get(k) or {}
+        if not isinstance(table, dict):
+            raise RuntimeError('%s: %s must be an object {"abbreviation": "name"}' % (path, k))
+        lists[k] = {str(a): str(n) for a, n in table.items()}
+    limits = data.get('word_limits') or []
+    if not isinstance(limits, list) or not all(isinstance(x, dict) for x in limits):
+        raise RuntimeError('%s: word_limits must be a list of {"where", "max", "per", "rule"}' % path)
+    lists['word_limits'] = limits
+    return lists
 
 
 # Row fields that are not content: enums (a formulation's classification and relationship too: decision record 0002,
@@ -82,11 +99,14 @@ def word_pattern(word):
     return regex.compile(r'(?<![\p{L}\p{N}])' + body + r'(?![\p{L}\p{N}])', regex.IGNORECASE)
 
 
-# Decision record 0002, E14.4 (replacing 0001, D8's "Classical term: <term>" label): AYUSH terms go only in the
-# Medical uses notes (a row's notes and the general notes) and the Dosage form notes; the cells of those two tables
-# use modern medical terms only.
-AYUSH_NOTE_CELL = regex.compile(r'(?:medical_uses|dosage_forms)\[\d+\]\.notes\[\d+\]\.\w+|medical_uses_notes\[\d+\]\.\w+')
-AYUSH_CELL = regex.compile(r'(?:medical_uses|dosage_forms)\[\d+\]\.\w+')
+# Decision record 0003, docx rule 4 (replacing 0002, E14.4): AYUSH terms are used only in Medical uses (its cells, its
+# rows' notes and the Medical uses general notes), each followed by its English translation after a hyphen
+# ("Jwaram-Fever", "Pandu - Anaemia"), and nowhere else in the monograph. A formulation's own name is no content, and
+# its dosage forms as its system names them (dosage_form_under, dosage_form_som: "Churna") may be AYUSH terms.
+AYUSH_MEDICAL_USES = regex.compile(r'medical_uses\[\d+\]\..+|medical_uses_notes\[\d+\]\.\w+')
+AYUSH_EXEMPT = regex.compile(r'important_formulations\[\d+\]\.(?:dosage_form_under|dosage_form_som)')
+# what follows an AYUSH term in Medical uses: a hyphen (or dash) and an English word
+TRANSLATED = regex.compile(r'\s*[-\u2013\u2014]\s*\p{L}')
 
 
 def word_list(lists, key):
@@ -95,16 +115,15 @@ def word_list(lists, key):
 
 
 def banned_word_problems(doc, lists):
-    """Cells using a banned word, or holding only a `banned_alone` word. A banned word that is an AYUSH term is
-    allowed in the E14.4 notes, and in the E14.4 cells ayush_term_problems reports it."""
+    """Cells using a banned word, or holding only a `banned_alone` word. A banned word that is an AYUSH term follows
+    the AYUSH rule instead (ayush_term_problems reports it), so a cell is reported once."""
     problems = []
     ayush = {php.strtolower(php.trim(w)) for w in word_list(lists, 'ayush_terms')}
     patterns = [(w, word_pattern(w)) for w in word_list(lists, 'banned')]
     alone = {php.strtolower(php.trim(w)) for w in lists['banned_alone']}
     for path, text in content_cells(doc):
-        e14_4 = AYUSH_NOTE_CELL.fullmatch(path) or AYUSH_CELL.fullmatch(path)
         for word, pattern in patterns:
-            if e14_4 and php.strtolower(php.trim(word)) in ayush:
+            if php.strtolower(php.trim(word)) in ayush:
                 continue
             if pattern.search(text):
                 problems.append((path, '"%s" is a banned word (ai_research/wording.json): name the specific condition, '
@@ -130,11 +149,28 @@ def phrase_problems(doc, lists, key, message, where=None):
 
 
 def ayush_term_problems(doc, lists):
-    """Decision record 0002, E14.4: an AYUSH term in a Medical uses or Dosage forms cell (not its notes)."""
-    return phrase_problems(doc, lists, 'ayush_terms',
-                           '"%s" is an AYUSH term: the Medical uses and Dosage forms cells use modern medical terms; the '
-                           'AYUSH term goes in the row\'s notes (ai_research/wording.json, ayush_terms; E14.4)',
-                           lambda path: AYUSH_CELL.fullmatch(path) is not None)
+    """Decision record 0003 (docx rule 4, replacing 0002, E14.4): an AYUSH term outside Medical uses, or in Medical uses
+    without its English translation after a hyphen ("Jwara-Fever")."""
+    patterns = [(w, word_pattern(w)) for w in word_list(lists, 'ayush_terms')]
+    problems = []
+    for path, text in content_cells(doc):
+        if AYUSH_EXEMPT.fullmatch(path):
+            continue
+        medical = AYUSH_MEDICAL_USES.fullmatch(path) is not None
+        for word, pattern in patterns:
+            bad = [m for m in pattern.finditer(text) if not medical or not TRANSLATED.match(text, m.end())]
+            if not bad:
+                continue
+            if medical:
+                problems.append((path, '"%s" is an AYUSH term: in Medical uses write its English translation after a '
+                                       'hyphen, e.g. "Jwara-Fever" (ai_research/wording.json, ayush_terms; decision '
+                                       'record 0003)' % php.strtolower(bad[0].group(0))))
+            else:
+                problems.append((path, '"%s" is an AYUSH term: AYUSH terms are used only in Medical uses, written with '
+                                       'their English ("Jwara-Fever"); elsewhere use the modern term (ai_research/'
+                                       'wording.json, ayush_terms; decision record 0003)' % php.strtolower(bad[0].group(0))))
+            break
+    return problems
 
 
 def invented_category_problems(doc, lists):
@@ -167,8 +203,57 @@ AFTER_A_WORD = regex.compile(r'\p{L}\.?\s+$')
 
 def abbreviations(text):
     """The abbreviations in a cell's text, in order."""
-    return [m.group(0) for m in ABBREVIATION.finditer(text)
+    return [m.group(0) for m in _abbreviation_matches(text)]
+
+
+def _abbreviation_matches(text):
+    return [m for m in ABBREVIATION.finditer(text)
             if not (ROMAN_NUMERAL.fullmatch(m.group(0)) and AFTER_A_WORD.search(text[:m.start()]))]
+
+
+# Decision record 0003: a compound is written "Glycyrrhizin (GZ)", the full name first; the abbreviation may follow in
+# the same cell. Up to 8 words, "(", the abbreviation, ")"; the words spell it: its first letter starts one of them and
+# its other letters follow in order ("High-performance liquid chromatography (HPLC)", not "0.4 per cent (HPLC)").
+DEFINED_BEFORE = regex.compile(r'((?:[\p{L}\p{N}][\p{L}\p{N}\'-]*[\s,]+){0,7}\p{L}[\p{L}\p{N}\'-]*)\s*\(\s*$')
+DEFINED_AFTER = regex.compile(r'\s*\)')
+
+
+def spells(name, abbreviation):
+    """Do the words of a name spell the abbreviation (its letters in order, the first at the start of a word)?"""
+    letters = [c for c in php.strtolower(abbreviation) if c.isalpha()]
+    name = php.strtolower(name)
+    if not letters:
+        return False
+    for start in [m.start() for m in regex.finditer(r'(?<![\p{L}\p{N}])\p{L}', name)]:
+        if name[start] != letters[0]:
+            continue
+        at = start + 1
+        for c in letters[1:]:
+            at = name.find(c, at) + 1
+            if at == 0:
+                break
+        else:
+            return True
+    return False
+
+
+def undefined_abbreviations(text, allowed=()):
+    """The abbreviations in a text that are neither allowed (lower-case set), part of an evidence label "(RCT, Level
+    1b)", nor written after their full name ("Glycyrrhizin (GZ)") earlier in the same text."""
+    from .general_rules import EVIDENCE_LABEL
+    labels = [(m.start(), m.end()) for m in EVIDENCE_LABEL.finditer(text)]
+    defined = set()
+    found = []
+    for m in _abbreviation_matches(text):
+        word = m.group(0)
+        if php.strtolower(word) in allowed or word in defined or any(a <= m.start() < b for a, b in labels):
+            continue
+        before = DEFINED_BEFORE.search(text[:m.start()])
+        if before and DEFINED_AFTER.match(text, m.end()) and spells(before.group(1), word):
+            defined.add(word)
+            continue
+        found.append(word)
+    return found
 
 
 # The sections shown as tables on the public page, one row per table row (names and notes are not cells)
@@ -198,22 +283,25 @@ def table_cells(doc):
 
 
 def abbreviation_problems(doc, lists):
-    """Decision record 0002, E14.12: an abbreviation in a table cell (notes may use one, after the full name)."""
+    """Decision record 0002, E14.12 and 0003: an abbreviation in a table cell not written after its full name
+    ("Glycyrrhizin (GZ)"), unless accepted (E15.3) or part of an evidence label (notes are not checked)."""
     allowed = {php.strtolower(php.trim(w)) for w in word_list(lists, 'abbreviations_allowed')}
     problems = []
     for path, text in table_cells(doc):
-        found = [w for w in abbreviations(text) if php.strtolower(w) not in allowed]
+        found = undefined_abbreviations(text, allowed)
         if found:
-            problems.append((path, '"%s" is an abbreviation: write the full name in a table cell; the abbreviation may '
-                                   'follow it once in the note (ai_research/wording.json, abbreviations_allowed; E14.12)'
+            problems.append((path, '"%s" is an abbreviation: write the full name first, e.g. "Glycyrrhizin (GZ)" '
+                                   '(ai_research/wording.json, abbreviations_allowed; E14.12, decision record 0003)'
                              % found[0]))
     return problems
 
 
-# Name-type cells: one name each (section => the field; pharmacodynamics only on interaction rows).
-NAME_FIELDS = (('natural_content', 'phyto_chemical'), ('medical_uses', 'diseases'),
-               ('important_formulations', 'formulation'), ('pharmacodynamics', 'sub_heading'),
-               ('pharmacovigilance', 'sub_heading'))
+# Name-type cells: one name each (section => the field; pharmacodynamics only on its table rows). Decision record 0003,
+# one item per row: the first column of every table (legal status's authority is an official body's own name).
+NAME_FIELDS = (('parts_used', 'part'), ('natural_content', 'phyto_chemical'), ('medical_uses', 'diseases'),
+               ('dosage_forms', 'dosage_form'), ('food_forms', 'food_form_used'),
+               ('important_formulations', 'formulation'), ('lab_values', 'test_name'),
+               ('pharmacodynamics', 'sub_heading'), ('pharmacovigilance', 'sub_heading'))
 # "," (not between digits: "1,8-cineole" is one name), "+", "/", " and "
 CLUSTER = regex.compile(r'(?<!\d),|,(?!\d)|\+|/|\sand\s', regex.IGNORECASE)
 
@@ -224,13 +312,13 @@ def one_name_problems(doc, lists):
     exceptions = {php.strtolower(php.trim(w)) for w in lists['one_name_exceptions']}
     for key, field in NAME_FIELDS:
         for i, row in enumerate(php.values(doc[key])):
-            if key == 'pharmacodynamics' and php.intval(row['index_sort']) not in INTERACTION_HEADINGS:
-                continue
+            if key == 'pharmacodynamics' and not table_columns(key, row['index_sort']):
+                continue   # a heading + notes row: sub_heading is a free sub-heading
             # decision record 0002, E14.6: at Pregnancy and Breast-feeding sub_heading is the classification system,
             # one name written in full (E14.12), which may contain "and" ("Food and Drug Administration")
             if key == 'pharmacovigilance' and php.intval(row['index']) in (7, 8):
                 continue
-            text = cell_text(row[field])
+            text = cell_text(php.strval(row.get(field)))
             if CLUSTER.search(text) and php.strtolower(text) not in exceptions:
                 problems.append(('%s[%d].%s' % (key, i, field), '"%s" holds more than one name: give one name per row '
                                  '(a real name with ",", "+", "/" or " and " goes in one_name_exceptions, '
@@ -268,4 +356,45 @@ def count_problems(doc):
         if counts.get(system, 0) > FORMULATIONS_PER_SYSTEM:
             problems.append(('important_formulations', '%d %s formulations: keep the %d most important'
                              % (counts[system], system, FORMULATIONS_PER_SYSTEM)))
+    return problems
+
+
+# Decision record 0003: word limits. The section chats register theirs in ai_research/wording.json, `word_limits`:
+# {"where": a regular expression matched against a whole cell path (as content_cells gives them, e.g.
+# "description\\[\\d+\\]\\.html"), "max": the most words, "per": "cell" (each cell, the default) or "all" (the
+# matching cells together), "rule": where the limit is written (e.g. "0003-context/description.md")}.
+WORD = regex.compile(r'[\p{L}\p{N}]+(?:[\'\u2019.-][\p{L}\p{N}]+)*')
+
+
+def word_count(text):
+    """Words in a cell's text (tags already removed)."""
+    return len(WORD.findall(text))
+
+
+def word_limit_problems(doc, lists):
+    """Cells (or groups of cells) over a word limit registered in wording.json; a bad entry raises RuntimeError."""
+    problems = []
+    cells = content_cells(doc)
+    for limit in lists.get('word_limits') or []:
+        try:
+            where = regex.compile(php.strval(limit.get('where')))
+        except regex.error as e:
+            raise RuntimeError('ai_research/wording.json, word_limits: "%s" is not a regular expression (%s)'
+                               % (limit.get('where'), e))
+        most = limit.get('max')
+        per = limit.get('per') or 'cell'
+        if not isinstance(most, int) or isinstance(most, bool) or most < 1 or per not in ('cell', 'all'):
+            raise RuntimeError('ai_research/wording.json, word_limits: %s needs "max" (a whole number) and "per" '
+                               '("cell" or "all")' % json.dumps(limit, ensure_ascii=False))
+        rule = php.strval(limit.get('rule')) or 'ai_research/wording.json, word_limits'
+        matched = [(path, word_count(text)) for path, text in cells if where.fullmatch(path)]
+        if per == 'all':
+            total = sum(n for _, n in matched)
+            if total > most:
+                section = matched[0][0].split('[')[0]
+                problems.append((section, '%d words in all, over the limit of %d (%s)' % (total, most, rule)))
+            continue
+        for path, n in matched:
+            if n > most:
+                problems.append((path, '%d words, over the limit of %d (%s)' % (n, most, rule)))
     return problems

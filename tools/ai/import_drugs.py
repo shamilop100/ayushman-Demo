@@ -10,6 +10,12 @@
                                                                     when an admin added rows to what they wrote.
                                                                     Undoing the replace batch removes what it wrote;
                                                                     it does not bring the earlier version back
+  .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> --replace-section <section> --drug <drug_id> [--dry-run]
+                                                                    a section rerun (decision record 0003): import only
+                                                                    that section of that Drug's file, in place of the
+                                                                    section's AI rows (from any batch); admin rows never
+                                                                    change. Undoing the batch puts the earlier rows back;
+                                                                    an earlier batch is not undone while it stands
   .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id>    remove exactly the rows that batch added
   .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> --drug <drug_id>
                                                                     only the rows that batch added for one Drug
@@ -38,6 +44,7 @@ OUTCOMES = ('imported', 'filled', 'skipped-complete', 'skipped-existing', 'maybe
             'invalid', 'failed')
 
 USAGE = ('Usage: .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> [--replace <drug_id>] [--dry-run]\n'
+         '       .venv\\Scripts\\python tools\\ai\\import_drugs.py <folder> --replace-section <section> --drug <drug_id> [--dry-run]\n'
          '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo <batch_id> [--drug <drug_id>]\n'
          '       .venv\\Scripts\\python tools\\ai\\import_drugs.py --repair [--drug <drug_id>] [--dry-run]\n')
 
@@ -60,7 +67,7 @@ def main(argv):
 
 
 def run(args):
-    undo = drug = folder = replace = None
+    undo = drug = folder = replace = section = None
     dry_run = repair = False
     i = 0
     while i < len(args):
@@ -71,6 +78,9 @@ def run(args):
             i += 1
         elif a == '--replace' and digits(nxt):
             replace = int(nxt)
+            i += 1
+        elif a == '--replace-section' and nxt is not None and nxt[:2] != '--':
+            section = nxt
             i += 1
         elif a == '--drug' and digits(nxt):
             drug = int(nxt)
@@ -89,8 +99,11 @@ def run(args):
         i += 1
     if [undo is not None, folder is not None, repair].count(True) != 1:
         raise Fail('give a folder, --undo <batch_id> or --repair\n' + USAGE)
-    if drug is not None and undo is None and not repair:
-        raise Fail('--drug works only with --undo <batch_id> or --repair\n' + USAGE)
+    if drug is not None and undo is None and not repair and section is None:
+        raise Fail('--drug works only with --undo <batch_id>, --repair or --replace-section\n' + USAGE)
+    if section is not None and (folder is None or drug is None or replace is not None):
+        raise Fail('--replace-section <section> needs the folder that holds the Drug\'s file and --drug <drug_id>, '
+                   'and no --replace\n' + USAGE)
     if replace is not None and folder is None:
         raise Fail('--replace <drug_id> needs the folder that holds its file\n' + USAGE)
     if dry_run and undo is not None:
@@ -114,7 +127,7 @@ def run(args):
             return 0
         if repair:
             return print_repair(importer.repair_storage(con, dry_run, drug), dry_run)
-        report = importer.run(con, folder, dry_run, replace)
+        report = importer.run(con, folder, dry_run, replace, section, drug)
     except Fail:
         raise
     except Exception as e:
@@ -134,7 +147,8 @@ def run(args):
                                         ' [Drug %d]' % d['drug_id'] if d['drug_id'] else '',
                                         d['file'], '  - ' + d['message'] if d['message'] != '' else ''))
     # decision record 0002: what an existing Drug's import replaced (E1), left out (E2) and what the admins should fix (E3)
-    for title, field in (('Demo placeholders replaced (undo restores them)', 'replaced'),
+    for title, field in (('Earlier AI rows of the section replaced (undoing this batch puts them back)', 'section_replaced'),
+                         ('Demo placeholders replaced (undo restores them)', 'replaced'),
                          ('Admin check: admin rows removed or trimmed as unsupported (undo restores them)', 'admin_removed'),
                          ('Admin check: admin rows kept with no source found (remove only if you choose)', 'no_source'),
                          ('Rows left out as maybe-duplicates of an admin row (check by hand)', 'maybe_rows'),
@@ -155,10 +169,15 @@ def run(args):
     if replace is not None and not replaced:
         cli.out('\nDrug %d was not replaced: its earlier AI import stays as it is.\n' % replace)
         return 1
+    if section is not None and not replaced:
+        cli.out('\n%s of Drug %d was not replaced: its earlier AI rows stay as they are.\n' % (section, drug))
+        return 1
     if not dry_run:
         cli.out('\nUndo this batch: .venv\\Scripts\\python tools\\ai\\import_drugs.py --undo %d\n' % report['batch_id'])
         if replace is not None:
             cli.out('(it removes what this batch wrote; the version it replaced does not come back)\n')
+        if section is not None:
+            cli.out('(it removes what this batch wrote and puts the earlier rows of %s back)\n' % section)
     return 1 if ('failed' in by_outcome or 'invalid' in by_outcome) else 0
 
 

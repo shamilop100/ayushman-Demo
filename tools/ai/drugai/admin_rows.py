@@ -283,7 +283,7 @@ def admin_fixes(doc, banned_words=()):
     # E14.6: an admin row at a table heading (pharmacodynamics, and pharmacovigilance since ticket 05) with empty columns
     # still has that content in the note (or none); the admins fill them (the pipeline never splits a row). A Severity
     # or Advice outside the fixed values is listed too.
-    from .export import ADVICE, TABLE_COLUMNS, severities, table_columns
+    from .export import ADVICE, TABLE_COLUMNS, severity_values, table_columns
     for key in TABLE_COLUMNS:
         for i, row in enumerate(php.values(clean[key])):
             own = table_columns(key, row.get(HEADING_SECTIONS[key]['field']))
@@ -294,8 +294,10 @@ def admin_fixes(doc, banned_words=()):
             if empty:
                 fixes.append(('%s[%d]' % (key, i), 'E14.6', '"%s": fill the empty table columns (%s) in the Admin, '
                               'from the note or a source' % (php.strval(row.get('sub_heading')), ', '.join(empty))))
-            # decision record 0003, 0003-context/pharmacovigilance.md, P4: pharmacovigilance's Severity or category list
-            for col, values in (('severity', severities(key)), ('advice', ADVICE)):
+            # decision record 0003: pharmacovigilance's Severity or category list (pharmacovigilance P4), an
+            # interaction's Severity Avoid, Caution, Monitor, Not stated (pharmacodynamics P5)
+            index = row.get(HEADING_SECTIONS[key]['field'])
+            for col, values in (('severity', severity_values(key, index)), ('advice', ADVICE)):
                 value = php.trim(php.strval(row.get(col)))
                 if col in own and value != '' and value not in values:
                     fixes.append(('%s[%d].%s' % (key, i, col), 'E14.6', '%s "%s": one of %s, the rest in the note'

@@ -1,0 +1,709 @@
+{
+  "schema_version": 1,
+  "drug": {
+    "display_name": "Yashtimadhu",
+    "common_name": "Yashtimadhu",
+    "scientific_name": "Glycyrrhiza glabra",
+    "synonyms": [],
+    "family": "",
+    "origin": "",
+    "strength": "",
+    "sources": []
+  },
+  "names": {"0": [], "2": [], "3": [], "4": [], "5": [], "6": []},
+  "description": [],
+  "parts_used": [],
+  "natural_content": [],
+  "natural_content_notes": [],
+  "medical_uses": [],
+  "medical_uses_notes": [],
+  "experimental_pharmacology": [],
+  "basic_pharmacology": [],
+  "clinical_pharmacology": [],
+  "pharmacokinetics": [],
+  "pharmacodynamics": [
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 0,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657287/", "label": "Front Endocrinol 2019, PMID 31379750"},
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Glycyrrhetinic acid (GA): formed by hydrolysis of glycyrrhizic acid, it inhibits 11\u03b2-hydroxysteroid dehydrogenase type 2 (11\u03b2-HSD2). With the enzyme blocked, cortisol binds and activates the mineralocorticoid receptor (MR), which produces a pseudohyperaldosteronism picture: sodium retention, potassium excretion and hypertension. GA also binds the MR directly as a weak agonist; this direct effect starts later, once the compound has accumulated in the blood.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657287/", "label": "Front Endocrinol 2019, PMID 31379750"},
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 0,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Glycyrrhizin (GZ): binds glucocorticoid receptors and mineralocorticoid receptors.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Kidney",
+      "index_sort": 1,
+      "phytochemical": "Glycyrrhetinic acid (GA)",
+      "effect": "Inhibits 11\u03b2-hydroxysteroid dehydrogenase type 2, an enzyme mainly expressed in the kidney; cortisol then activates the mineralocorticoid receptor, with sodium retention and potassium excretion",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657287/", "label": "Front Endocrinol 2019, PMID 31379750"},
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": []
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 2,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/837172/", "label": "Br Med J 1977, PMID 837172"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (confectionery liquorice, 100 g or 200 g daily for 1 to 4 weeks, equivalent to 0.7-1.4 g glycyrrhizinic acid, 14 healthy volunteers): plasma potassium fell by more than 0.3 mmol/L in 11 volunteers and four were withdrawn because of hypokalaemia. The authors concluded that potentially serious metabolic effects may occur in some people who eat modest amounts of liquorice daily for less than a week. The source covers confectionery liquorice; it does not name the species or the root.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/837172/", "label": "Br Med J 1977, PMID 837172"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 3,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/11494093/", "label": "J Hum Hypertens 2001, PMID 11494093"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (liquorice, 50-200 g daily for 2 to 4 weeks, equal to 75-540 mg/day of glycyrrhetinic acid, healthy volunteers serving as their own controls): systolic blood pressure rose by 3.1-14.4 mm Hg (P &lt; 0.05 for all), a dose-response relationship without a time-response relationship; as little as 50 g daily (75 mg glycyrrhetinic acid) for 2 weeks raised blood pressure significantly. Individual responses followed a normal distribution (NRCT, Level 2b). The abstract names neither the species nor the product form of the liquorice.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/11494093/", "label": "J Hum Hypertens 2001, PMID 11494093"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 3,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/8386690/", "label": "Food Chem Toxicol 1993, PMID 8386690"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Glycyrrhizic acid: a review of case reports and clinical studies on liquorice sweets derived a lowest-observed-adverse-effect level of 100 mg/day and, applying a safety factor of 10, estimated about 10 mg/day as a safe intake for most healthy adults. Individual sensitivity varies widely. The source covers glycyrrhizic acid in liquorice sweets, not the root as a medicine.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/8386690/", "label": "Food Chem Toxicol 1993, PMID 8386690"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 4,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/837172/", "label": "Br Med J 1977, PMID 837172"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (confectionery liquorice, 100 g or 200 g daily, 14 healthy volunteers): plasma renin activity and urinary aldosterone concentration were considerably depressed in all volunteers. The source covers confectionery liquorice, not the root.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/837172/", "label": "Br Med J 1977, PMID 837172"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 4,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug: chronic ingestion of even moderate doses of licorice has been associated with hypertension and hypokalaemia, through the cortisol-mediated mineralocorticoid effects of sodium retention and potassium excretion. Licorice can also reduce serum testosterone by inhibiting 17-hydroxysteroid dehydrogenase.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Cardiac glycosides",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice may potentiate toxicity; concomitant use may aggravate electrolyte imbalance",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"},
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Patient advice is not to take licorice with cardiac glycosides, because licorice may increase their effects, which can be harmful. The European Union herbal monograph states they are not to be used concomitantly.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"},
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Diuretics",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice may increase the risk of hypokalaemia; concomitant use may aggravate electrolyte imbalance",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"},
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Patient advice is not to take licorice with diuretics, because licorice may lower blood potassium. The European Union herbal monograph states they are not to be used concomitantly.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"},
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Spironolactone",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice can blunt the diuretic activity of spironolactone",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657287/", "label": "Front Endocrinol 2019, PMID 31379750"}
+      ],
+      "notes": []
+    },
+    {
+      "heading": "",
+      "sub_heading": "Antihypertensive drugs",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice causes hypertension and may counteract the action of antihypertensive medication, reducing its effectiveness",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"},
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": []
+    },
+    {
+      "heading": "",
+      "sub_heading": "Corticosteroids",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Interactions between licorice and corticosteroids have been reported; concomitant use may aggravate electrolyte imbalance",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.nccih.nih.gov/health/licorice-root", "label": "NCCIH, Licorice Root"},
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>The European Union herbal monograph states that liquorice root is not to be used concomitantly with corticosteroids.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Cortisol acetate",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice increased cortisol availability in patients with Addison's disease",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": []
+    },
+    {
+      "heading": "",
+      "sub_heading": "Stimulant laxatives",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Concomitant use may aggravate electrolyte imbalance",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>The European Union herbal monograph states that liquorice root is not to be used concomitantly with stimulant laxatives.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Other liquorice-containing products",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Serious adverse events may occur, such as water retention, hypokalaemia, hypertension and cardiac rhythm disorders",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Patients taking liquorice medication should not take other liquorice-containing products.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Warfarin",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice may increase the metabolism and clearance of warfarin",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Clinical relevance is not known.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Phenprocoumon",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice use resulted in a sudden drop in international normalised ratio (INR) values following an ischaemic stroke in a 92-year-old woman",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Single case report (CR, Level 4).</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Cyclosporine",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice greatly reduced the oral bioavailability of cyclosporine by activating P-glycoprotein and cytochrome P450 3A4 (CYP3A4)",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Clinical relevance is not known.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Insulin",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice may increase insulin sensitivity",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Clinical relevance is not known.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Metformin",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Pre-administration of licorice juice reduced the efficacy of metformin in a rat model",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>The clinical relevance has yet to be determined. Possible interaction, based on animal/lab study only</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Monoamine oxidase inhibitors",
+      "index_sort": 6,
+      "phytochemical": "Whole drug",
+      "mechanism": "Licorice may potentiate the activity of monoamine oxidase inhibitors",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Clinical relevance is not known.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Drugs metabolised by cytochrome P450 3A4 (CYP3A4)",
+      "index_sort": 6,
+      "phytochemical": "Glycyrrhizin (GZ)",
+      "mechanism": "Clinical studies showed that oral intake of 300 mg/day of glycyrrhizin for 14 days modestly decreased the systemic exposure to drugs metabolised by CYP3A4",
+      "severity": "Caution",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"},
+        {"url": "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/licorice", "label": "MSKCC About Herbs, Licorice"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Caution is advised with all drug substances whose metabolism is influenced by CYP3A4.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "Midazolam",
+      "index_sort": 6,
+      "phytochemical": "Glycyrrhizin (GZ)",
+      "mechanism": "Oral intake of 300 mg/day of glycyrrhizin for 14 days modestly decreased the systemic exposure to midazolam, a substrate of cytochrome P450 3A4 (CYP3A4)",
+      "severity": "Caution",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": []
+    },
+    {
+      "heading": "",
+      "sub_heading": "Omeprazole",
+      "index_sort": 6,
+      "phytochemical": "Glycyrrhizin (GZ)",
+      "mechanism": "Oral intake of 300 mg/day of glycyrrhizin for 14 days modestly decreased the systemic exposure to omeprazole, a substrate of cytochrome P450 3A4 (CYP3A4)",
+      "severity": "Caution",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": []
+    },
+    {
+      "heading": "",
+      "sub_heading": "High salt intake",
+      "index_sort": 7,
+      "phytochemical": "Glycyrrhizin (GZ)",
+      "mechanism": "Small amounts of glycyrrhizin have been linked to severe adverse effects in people who consume a lot of salt",
+      "severity": "",
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.nccih.nih.gov/health/licorice-root", "label": "NCCIH, Licorice Root"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>The same source names people with hypertension and people with heart or kidney conditions as other groups with severe adverse effects from small amounts of glycyrrhizin.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.nccih.nih.gov/health/licorice-root", "label": "NCCIH, Licorice Root"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 8,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9924636", "label": "J Community Hosp Intern Med Perspect 2022, PMID 36816162"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (licorice, as discussed in a case report of a multi-herb Chinese herbal medicine): licorice-induced mineralocorticoid excess is usually reversible after intake stops, with an expected recovery time often of a few days, typically less than a week, although compensatory mechanisms may last several months (CR, Level 4). The licorice content of the product in the case is not stated; the source does not describe the root alone.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9924636", "label": "J Community Hosp Intern Med Perspect 2022, PMID 36816162"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 9,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pubmed.ncbi.nlm.nih.gov/11494093/", "label": "J Hum Hypertens 2001, PMID 11494093"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (liquorice, 50-200 g daily for 2 to 4 weeks, healthy volunteers): the maximal rise in blood pressure appeared after 2 weeks and did not increase with longer consumption (NRCT, Level 2b). The abstract names neither the species nor the product form of the liquorice.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pubmed.ncbi.nlm.nih.gov/11494093/", "label": "J Hum Hypertens 2001, PMID 11494093"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 10,
+      "evidence": "traditional-use",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (root, European Union traditional-use herbal monograph, adults and elderly): as a herbal tea of the comminuted root, 2 to 4 times daily after meals for digestive symptoms including burning sensation and dyspepsia, and 2 to 3 times daily as an expectorant in cough associated with cold. Soft extract (drug-extract ratio 1:0.4-0.5): 2 to 3 times daily; soft extract (drug-extract ratio 3:1): 3 to 4 times daily.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "traditional-use",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 11,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"},
+        {"url": "https://www.nccih.nih.gov/health/licorice-root", "label": "NCCIH, Licorice Root"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug: patients with hypertension, kidney diseases, liver or cardiovascular disorders or hypokalaemia are more sensitive to the adverse effects of liquorice, and the European Union herbal monograph does not recommend liquorice medication for them. Small amounts of glycyrrhizin have been linked to severe adverse effects in people who consume a lot of salt, in people with hypertension and in people with heart or kidney conditions.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"},
+            {"url": "https://www.nccih.nih.gov/health/licorice-root", "label": "NCCIH, Licorice Root"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 11,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657287/", "label": "Front Endocrinol 2019, PMID 31379750"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (licorice, review): the features of pseudohyperaldosteronism are linked to age, gender, a previous history of hypertension and the time of transit and hydrolysis of glycyrrhizic acid to glycyrrhetinic acid.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6657287/", "label": "Front Endocrinol 2019, PMID 31379750"}
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "",
+      "sub_heading": "",
+      "index_sort": 12,
+      "evidence": "evidence-based",
+      "sources": [
+        {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+      ],
+      "notes": [
+        {
+          "heading": "",
+          "html": "<p>Whole drug (root, European Union traditional-use herbal monograph): not to be used for more than 4 weeks for digestive symptoms; a doctor or qualified health care practitioner should be consulted if symptoms persist longer than 2 weeks (digestive symptoms) or longer than 1 week (cough). Cases of overdose with water retention, hypokalaemia, hypertension, cardiac rhythm disorders and hypertensive encephalopathy have been reported with prolonged use (more than 4 weeks) and/or intake of high amounts.</p>",
+          "photo": "",
+          "photo_tag": "",
+          "evidence": "evidence-based",
+          "sources": [
+            {"url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf", "label": "EMA/HMPC herbal monograph, Liquiritiae radix 2026"}
+          ]
+        }
+      ]
+    }
+  ],
+  "pharmacovigilance": [],
+  "dosage_forms": [],
+  "food_forms": [],
+  "important_formulations": [],
+  "lab_values": [],
+  "legal_status": [],
+  "searched": [
+    {"section": "pharmacodynamics.5", "note": "European Union herbal monograph (section 5.1: no information required), Memorial Sloan Kettering Cancer Center About Herbs, NCCIH and PubMed (eutils): no human study comparing the efficacy or potency of the root with a reference drug; the only potency figure found, the affinity of glycyrrhetinic acid for the mineralocorticoid receptor relative to aldosterone, is a rat kidney measurement and belongs in experimental pharmacology."}
+  ]
+}

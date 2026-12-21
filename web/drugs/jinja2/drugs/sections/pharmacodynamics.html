@@ -1,11 +1,12 @@
-{#- Port of User/Drugs/front_end/Pharmacodynamics/section_pharmacodynamics.php. #}
+{#- Port of User/Drugs/front_end/Pharmacodynamics/section_pharmacodynamics.php. Decision record 0003: Site of
+    therapeutic action and Drug / Food interactions ('context_table' blocks) have the context document's columns. #}
  <div class="card" style="margin-top:-10px">
      <div class="row" style="padding-left:15px; padding-right:15px" id="dynamics">
          <div class="card-content col-md-12">
              <h3 class="title"><b>
                      <font color="green">Pharmacodynamics</font>
                  </b></h3>
-{% with blocks=dynamics_blocks %}{% include 'drugs/sections/_index_sort_blocks.html' %}{% endwith %}
+{% for kind, rows, columns in dynamics_blocks %}{% if kind == 'context_table' %}{% include 'drugs/sections/_dynamics_table.html' %}{% else %}{% with blocks=[(kind, rows, columns)] %}{% include 'drugs/sections/_index_sort_blocks.html' %}{% endwith %}{% endif %}{% endfor %}
          </div>
 
      </div>

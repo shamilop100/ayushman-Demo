@@ -297,7 +297,7 @@ def test_the_admin_list_and_public_page_say_severity_or_category():
     from drugs import views
     for index in (0, 1, 3, 4, 5, 6):
         assert ('Severity or category', 'severity') in views.VIGILANCE_TABLE_COLUMNS[index]
-    assert ('Severity', 'severity') in views.DYNAMICS_TABLE_COLUMNS[6], 'pharmacodynamics keeps its header'
+    assert ('Severity', 'severity') in views.DYNAMICS_CONTEXT_COLUMNS[6], 'pharmacodynamics keeps its header'
 
 
 def test_the_admin_save_handler_keeps_the_new_values():
@@ -346,8 +346,7 @@ def test_the_public_tables_say_evidence_reference():
     heads = [re.sub(r'<[^>]+>|\s+', ' ', h).strip() for h in re.findall(r'<t[hd][^>]*><b>(.*?)</b></t[hd]>', html)]
     assert heads == ['SLNO', 'Item', 'Phytochemical or whole drug', 'Severity or category', 'Evidence / reference',
                      'Notes']
-    html = _render([('table', rows, views.DYNAMICS_TABLE_COLUMNS[6])])
-    assert '<b>Evidence</b>' in html, 'pharmacodynamics keeps "Evidence"'
+    assert ('Evidence', views.EVIDENCE) in views.DYNAMICS_CONTEXT_COLUMNS[1], 'pharmacodynamics keeps "Evidence"'
 
 
 def test_toxicity_and_elderly_use_are_bulleted_lists():

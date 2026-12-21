@@ -36,7 +36,9 @@ PHARMACODYNAMICS_HEADINGS = ('Mechanism of Action', 'Site Therapeutic Action', '
                              'Drug Interactions', 'Food Interaction', 'Duration of Action', 'Time of Peak Action',
                              'Frequency of Administration', 'Factors Modifying the Drug Action', 'Duration of Use',
                              'Preclinical Pharmacological Findings')
-# Decision record 0002, E15.4 (ticket 17): what an animal or laboratory study found, apart from the drug interactions
+# Decision record 0002, E15.4 (ticket 17): what an animal or laboratory study found, apart from the drug interactions.
+# Decision record 0003 (pharmacodynamics P2): no longer researched (the findings go to experimental_pharmacology); rows
+# already there are still imported, checked on the Admin fixes list and shown.
 PRECLINICAL_FINDINGS = 13
 # Decision record 0002, E14.6: the fixed headings shown as tables, and each one's own columns (JSON key = database
 # column, all nullable). The first column is sub_heading, Notes the note, Evidence the row's sources (never stored).
@@ -76,14 +78,25 @@ PV_SEVERITIES = ('Mild', 'Mild to moderate', 'Moderate', 'Moderate to severe', '
                  'Not recommended', 'Precaution', 'Not stated')
 
 
-def severities(section):
-    """The fixed Severity values of a section's tables."""
-    return PV_SEVERITIES if section == 'pharmacovigilance' else SEVERITIES
-
-
 # decision record 0002, E15.2: Advice has "Not stated" as a fourth value (E14.6 listed three); the validation writes it
 # into an empty Severity or Advice cell only when the validator read the row's source and it states none
 ADVICE = ('Avoid', 'Caution', 'Monitor', 'Not stated')
+# decision record 0003, pharmacodynamics P5: a drug or food interaction's Severity (pharmacodynamics 6, 7) takes the
+# context document's wording; Mild, Moderate and Severe stay for pharmacovigilance
+INTERACTION_SEVERITIES = ('Avoid', 'Caution', 'Monitor', 'Not stated')
+# decision record 0003, pharmacodynamics P6: headings shown under another name than the one stored (page and Admin
+# dropdowns only; main_heading keeps PHARMACODYNAMICS_HEADINGS)
+PHARMACODYNAMICS_SHOWN_HEADINGS = {5: 'Relative Efficacy and Potency'}
+
+
+def severity_values(section, index):
+    """The Severity values a table row at this fixed heading takes (decision record 0003: pharmacodynamics P5,
+    pharmacovigilance P4)."""
+    if section == 'pharmacodynamics' and php.intval(index) in (6, 7):
+        return INTERACTION_SEVERITIES
+    if section == 'pharmacovigilance':
+        return PV_SEVERITIES    # 0003-context/pharmacovigilance.md, P4
+    return SEVERITIES
 
 
 def table_columns(section, index):

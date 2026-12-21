@@ -1,0 +1,35 @@
+{#- Decision record 0003, pharmacodynamics P3 and P4: Site of therapeutic action and Drug / Food interactions with the
+    context document's exact columns. rows: the heading's rows; columns: [(header, row key)] from
+    drugs.views.DYNAMICS_CONTEXT_COLUMNS, the first the row's sub_heading, 'evidence' the row's short reference (the
+    note's link) and 'notes' the note's text followed by that reference in brackets (a classical short reference,
+    "[C.S, Su-4, S-18]", has its own). #}
+{%- macro reference(row) -%}
+{% if ne(row.link, "") and row.link is not none %}<a href="{{ row.link }}" target="_blank">{{ row.link_word or row.link }}</a>{% else %}{{ row.link_word or '' }}{% endif %}
+{%- endmacro -%}
+{% for row_select_exp in rows %}{% if loop.first %}
+                    <hr style="  border: 1px solid gray;">
+ <h4><b>
+         <font color="green">{{ row_select_exp.main_heading }}</font>
+     </b></h4>
+ <table class="table table-bordered data_table_">
+     <thead class="text-success" bgcolor="#e0ffe0">
+         <td width="5%" align="center"><b>SLNO</b></td>
+{% for header, key in columns %}         <th><b>{{ header }}</b></th>
+{% endfor %}
+     </thead>
+     <tbody>
+{% endif %}
+         <tr>
+             <td width="5%" align="center">{{ loop.index }}</td>
+{% for header, key in columns %}{% if loop.first %}             <td><b>
+                     <font color="black">{{ row_select_exp.get(key) or '' }}</font>
+                 </b></td>
+{% elif key == 'evidence' %}             <td>{{ reference(row_select_exp) }}</td>
+{% elif key == 'notes' %}             <td>{{ row_select_exp.notes or '' }}{% if row_select_exp.link_word or row_select_exp.link %}{% if (row_select_exp.link_word or '').startswith('[') %} {{ reference(row_select_exp) }}{% else %} [{{ reference(row_select_exp) }}]{% endif %}{% endif %}</td>
+{% else %}             <td>{{ row_select_exp.get(key) or '' }}</td>
+{% endif %}{% endfor %}
+         </tr>
+{% endfor %}
+     </tbody>
+
+ </table>

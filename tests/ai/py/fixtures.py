@@ -10,7 +10,7 @@ import sys
 
 from drugai.export import SECTIONS as DRUG_SECTIONS
 from drugai.php import trim
-from drugai.export import has_heading
+from drugai.export import has_heading, lab_index
 from drugai.research import HEADING_TARGETS, TARGETS as DRUG_RESEARCH_TARGETS
 
 DEMO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -70,8 +70,8 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(tabled(natural_noted(followed_through(measured(generic(unabbreviated(worded(labelled(
-        allowlisted(undemo(doc)))))))))))
+    return searched_for_empty(tabled(natural_noted(followed_through(lab_headed(measured(generic(unabbreviated(worded(
+        labelled(allowlisted(undemo(doc))))))))))))
 
 
 def undemo(doc):
@@ -203,6 +203,31 @@ def measured(doc):
         study = sources[0]['label'] if sources else 'the cited study'
         row['notes'].append({'heading': '', 'html': '<p>Measured in one sample, %s.</p>' % study, 'photo': '',
                              'photo_tag': '', 'evidence': '', 'sources': [dict(s) for s in sources]})
+    return doc
+
+
+# Decision record 0003, Lab values: Manjista's old types as a Heading and Subheading
+LAB_HEADINGS = {'Physical Test': ('Identity and authentication', 'Macroscopic / Organoleptic Evaluation'),
+                'Quantitative Microscopy': ('Identity and authentication', 'Quantitative Microscopy')}
+
+
+def lab_headed(doc):
+    """Decision record 0003, Lab values, on an admin-entered record: each row under a Heading and Subheading (its index_sort
+    the Heading's, as the importer stores it), every note
+    with a source (a row without one cites a PubMed paper)."""
+    doc = copy.deepcopy(doc)
+    for i, row in enumerate(doc['lab_values']):
+        heading, sub_heading = LAB_HEADINGS[row['type']]
+        # the keys in the export's order: the two new columns after reference_value; index_sort from the type, as
+        # the importer sets it (E1, 7 Dec)
+        order = ('type', 'part_used', 'test_for', 'test_name', 'reference_value', 'sub_heading', 'phytochemical')
+        values = dict(row, type=heading, sub_heading=sub_heading, phytochemical='', index_sort=lab_index(heading))
+        row = doc['lab_values'][i] = {k: values[k] for k in order + tuple(k for k in values if k not in order)}
+        fallback = row['sources'] or next((nt['sources'] for nt in row['notes'] if nt['sources']), None) or [
+            {'url': 'https://pubmed.ncbi.nlm.nih.gov/9005/', 'label': short_label(9005)}]
+        for nt in row['notes']:
+            if not nt['sources']:
+                nt['sources'] = [dict(s) for s in fallback]
     return doc
 
 

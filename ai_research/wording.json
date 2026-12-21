@@ -111,6 +111,51 @@
     "Si": "Siddhi sthana",
     "U": "Uttara sthana or Uttara tantra"
   },
+  "lab_subheadings": {
+    "Identity and authentication": [
+      "Macroscopic / Organoleptic Evaluation",
+      "Qualitative Microscopy",
+      "Quantitative Microscopy",
+      "DNA Barcoding / Molecular Authentication",
+      "Adulterant and Foreign Matter Check"
+    ],
+    "Physical constants": [
+      "Moisture Content / Loss on Drying",
+      "Ash Values",
+      "Extractive Values",
+      "Volatile Oil Content",
+      "Swelling Index, Foaming Index and Haemolytic Activity",
+      "Bitterness Value",
+      "Fibre Content",
+      "Particle Size / Sieve Analysis, Bulk Density and Tapped Density",
+      "Physicochemical Constants of Extracts and Oils"
+    ],
+    "Chemical and phytochemical profiling": [
+      "Preliminary Phytochemical Screening",
+      "Total Phenolic, Flavonoid, Tannin, Alkaloid and Saponin Content",
+      "Assay of Marker Compounds",
+      "Antioxidant Capacity"
+    ],
+    "Chromatographic and spectroscopic fingerprinting": [
+      "TLC Profile",
+      "HPTLC Fingerprint",
+      "HPLC / UPLC Fingerprint",
+      "GC-MS Profile",
+      "LC-MS / LC-QTOF Profile",
+      "FTIR, UV-Vis and NMR Fingerprint",
+      "Chemometric Analysis"
+    ],
+    "Contaminants and safety": [
+      "Heavy Metals / Toxic Elements",
+      "Pesticide Residues",
+      "Aflatoxins and Ochratoxin A",
+      "Microbial Limit Tests",
+      "Residual Solvents",
+      "Radioactivity / Radionuclide Contamination",
+      "Fumigant Residues and Sulphur Dioxide",
+      "Adulteration with Synthetic Drugs / Steroids"
+    ]
+  },
   "word_limits": [
     {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 2, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P10: Toxicity / overdose"},
     {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 9, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P11: Elderly / paediatric use"},
@@ -119,6 +164,7 @@
       "max": 100,
       "per": "cell",
       "rule": "0003-context/pharmacokinetics.md, the Finding column"
-    }
+    },
+    {"where": "lab_values\\[\\d+\\]\\.notes\\[\\d+\\]\\.html", "max": 60, "per": "cell", "rule": "0003-context/lab_values.md, L7"}
   ]
 }

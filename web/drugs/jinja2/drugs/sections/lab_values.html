@@ -1,19 +1,28 @@
 {#- Port of User/Drugs/front_end/Lab_Values/section_lab_values.php (labValues_table): one table per group from
-    drugs.views._lab_value_groups, empty groups left out (decision record 0002, E14.7). #}
+    drugs.views._lab_value_groups, empty groups left out (decision record 0002, E14.7). Decision record 0003, Lab values:
+    the Heading (type) once, then one table per Subheading (drugs.views.lab_value_tables); column 2 is the signature
+    phytochemical, or the Drug's name when the row names none. #}
 <div class="card" style="margin-top:-10px">
     <div class="row" style="padding-left:15px; padding-right:15px" id="heavy">
         <div class="card-content col-md-12">
             <h3 class="title"><b>
                     <font color="green">Lab Values</font>
                 </b></h3>
-{% for rows in lab_tables %}{% for row_select_exp in rows %}{% if loop.first %}
+{% for table in lab_tables %}
+{% if table.first %}
 <h4><b>
-        <font color="black">{{ row_select_exp.type }}</font>
+        <font color="black">{{ table.type }}</font>
     </b></h4>
+{% endif %}
+{% if table.sub_heading %}
+<h5><b>
+        <font color="green">{{ table.sub_heading }}</font>
+    </b></h5>
+{% endif %}
 <table class="table table-bordered data_table_">
     <thead class="text-success" bgcolor="#e0ffe0">
         <td align="center"><b>SLNO</b></td>
-        <th><b>Common Name</b></th>
+        <th><b>Name of Drug / Signature Phytochemical</b></th>
         <th><b> Parts Used</b></th>
         <th><b> Test For</b></th>
         <th><b> Test Name</b></th>
@@ -23,13 +32,13 @@
     </thead>
 
     <tbody>
-{% endif %}
+{% for row_select_exp in table.rows %}
         <tr>
             <td align="center">{{ loop.index }}</td>
             <td>
-                    <font color="green">{{ row_select_exp.NAME_DRUG }}</font>
+                    <font color="green">{{ row_select_exp.phytochemical or row_select_exp.NAME_DRUG }}</font>
                 </td>
-            <td
+            <td>
                     <font color="green">{{ row_select_exp.part_used }}</font>
               </td>
             <td><b>

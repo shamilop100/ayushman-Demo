@@ -80,6 +80,22 @@ def _lab_value_groups(found):
     return tables
 
 
+def lab_value_tables(found):
+    """Decision record 0003, Lab values: the tables of ``_lab_value_groups`` (one per type, the Heading) split into one
+    table per Subheading, in the order the Subheadings first come; rows without one (Admin rows) stay one table. Each
+    table is ``{'type', 'first' (the first table of its type: the Heading is shown above it), 'sub_heading', 'rows'}``."""
+    tables = []
+    for rows in _lab_value_groups(found):
+        if not rows:
+            continue
+        by_sub = {}
+        for row in rows:
+            by_sub.setdefault(php_str(row.get('sub_heading')).strip(), []).append(row)
+        for n, (sub, sub_rows) in enumerate(by_sub.items()):
+            tables.append({'type': rows[0]['type'], 'first': n == 0, 'sub_heading': sub, 'rows': sub_rows})
+    return tables
+
+
 def _index_sort_rows(found, index_sort):
     """``pharmacodynamics_table`` / ``pharmacovigilance_table``: the rows with this ``index_sort``, up to the first row
     with another one after them."""
@@ -274,7 +290,7 @@ def drug_page(request):
     # Lab Values
     if context['n_lab_values'] != 0:
         lab_rows = db.rows(sql.SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES, [drug_id])
-        context['lab_tables'] = [rows for rows in _lab_value_groups(lab_rows) if rows]
+        context['lab_tables'] = lab_value_tables(lab_rows)
         context['n_lab_values'] = count(context['lab_tables'])
 
     return render(request, 'drugs/drug.html', context)

@@ -50,7 +50,7 @@ SQL_QUERYS_DRUGS__QUERY_SELECT_LEGAL_STATUS = " SELECT *,if(heading = '' AND not
 SECTION_GENERAL_DRUGS__STMT_SELCT_GENERAL_NOTES = 'SELECT * FROM notes WHERE ref_tableName=? and ref_id=? and context=? order by heading DESC'
 
 # User/Drugs/front_end/Lab_Values/section_lab_values.php
-SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES = "SELECT *,if(heading = '' AND notes ='' AND photo ='../images/No_Image.png',0,1) AS NOTE_EXIST,(\nSELECT `drug_Name`\nFROM `drug___single_drug`\nWHERE id=drug___lab_values.single_drug_id) NAME_DRUG\nFROM `drug___lab_values`\nINNER JOIN notes ON notes.ref_id=drug___lab_values.id\nWHERE drug___lab_values.single_drug_id=? AND notes.ref_tableName='drug___lab_values' AND notes.context='LAB VALUES'\nORDER BY index_sort, TYPE "
+SECTION_LAB_VALUES__QUERY_SELECT_DRUG___LAB_VALUES = "SELECT *,if(heading = '' AND notes ='' AND photo ='../images/No_Image.png',0,1) AS NOTE_EXIST,(\nSELECT `drug_Name`\nFROM `drug___single_drug`\nWHERE id=drug___lab_values.single_drug_id) NAME_DRUG\nFROM `drug___lab_values`\nINNER JOIN notes ON notes.ref_id=drug___lab_values.id\nWHERE drug___lab_values.single_drug_id=? AND notes.ref_tableName='drug___lab_values' AND notes.context='LAB VALUES'\nORDER BY index_sort, TYPE, drug___lab_values.id "
 
 # User/Drugs/front_end/Medical_Users/section_medical_users.php
 # decision record 0003, Medical uses (M6): evidence_level added (the Evidence Level column)

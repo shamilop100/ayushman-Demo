@@ -1,8 +1,11 @@
 {% extends 'drugs/search_base.html' %}
-{#- Port of admin/User/Drugs/Search/lab_values.php (query: drugs.search). #}
+{#- Port of admin/User/Drugs/Search/lab_values.php (query: drugs.search). Decision record 0003, Lab values: Subheading
+    and Name of Drug / Signature Phytochemical (the Drug's name when the row names none). #}
 {% block title %}LAB VALUES SEARCH{% endblock %}
 {% block head %}
                                                     <th><b>Type</b></th>
+                                                    <th><b>Subheading</b></th>
+                                                    <th><b>Name of Drug / Signature Phytochemical</b></th>
                                                     <th><b>Part Used</b></th>
                                                     <th><b>Test For</b></th>
                                                     <th><b>Test Name</b></th>
@@ -15,6 +18,8 @@
 {% block cells %}
 
                                                     <td>{{ row.type }}</td>
+                                                    <td>{{ row.sub_heading or '' }}</td>
+                                                    <td>{{ row.phytochemical or row.NAME_DRUG }}</td>
                                                     <td>{{ row.part_used }}</td>
                                                     <td>{{ row.test_for }}</td>
                                                     <td>{{ row.test_name }}</td>

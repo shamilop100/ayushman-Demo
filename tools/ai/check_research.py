@@ -28,7 +28,9 @@ E15.3); company "Generic" or "Proprietary" in dosage and food forms, with the do
 column (E14.5); every formulation Main, Minor or Unclassified, Main or Minor only with the classification_source
 that states it, with its relationship (Named after the Drug, Contains it as an ingredient), Main then Unclassified then
 Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source
-noted "Measured in one sample, <study>", never a limit, after its type's pharmacopoeia limits (E14.10); in a research
+noted "Measured in one sample, <study>", never a limit, after its Heading and Subheading's pharmacopoeia limits
+(E14.10; decision record 0003, Lab values: five Headings, their Subheadings in order, a sourced note on every row,
+general limits only under Contaminants and safety); in a research
 file, Severity and Advice left empty rather than "Not stated", which only the validator writes (E15.2).
 For an existing Drug, rows may be added to the admin's list sections (E2). Decision record 0003 (the owner's context,
 replacing E14.4 and the evidence and abbreviation parts of E10 and E14.12): evidence labels written "(RCT, Level 1b)"
@@ -55,6 +57,7 @@ from drugai import admin_rows
 from drugai import cli
 from drugai import export
 from drugai import general_rules
+from drugai import lab_values
 from drugai import library as lib
 from drugai import php
 from drugai import research
@@ -222,6 +225,8 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         problems += (general_rules.evidence_label_problems(doc) + general_rules.reference_problems(doc, lists)
                      + general_rules.origin_problems(doc)
                      + wording.word_limit_problems(doc, lists))
+        # decision record 0003, Lab values: Headings and Subheadings, their order, marker assays, sourced notes
+        problems += lab_values.problems(doc, lists)
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:

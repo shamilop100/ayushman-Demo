@@ -537,17 +537,20 @@ def is_pharmacopoeia_source(source):
 
 def lab_value_problems(doc):
     """Decision record 0002, E14.10: measured lab values labelled, never limits, after the pharmacopoeia limits of
-    their type: (path, message)."""
+    their Heading and Subheading (decision record 0003, Lab values, L9): (path, message). A row noted "General limit for
+    all herbal drugs" (L8) is a limit."""
+    from .lab_values import is_general_limit
     problems = []
-    first_measured = {}   # lab type => index of its first measured row
+    first_measured = {}   # (Heading, Subheading) => index of its first measured row
     for i, row in enumerate(php.values(doc['lab_values'])):
         path = 'lab_values[%d]' % i
-        kind = php.trim(php.strval(row.get('type')))
+        kind = (php.trim(php.strval(row.get('type'))), php.trim(php.strval(row.get('sub_heading'))))
         cited = php.values(row['sources']) + [s for nt in php.values(row['notes']) for s in php.values(nt['sources'])]
-        if any(is_pharmacopoeia_source(s) for s in cited):
+        if is_general_limit(row) or any(is_pharmacopoeia_source(s) for s in cited):
             if kind in first_measured:
-                problems.append((path, 'a pharmacopoeia limit after a measured value of the same type (lab_values[%d]): '
-                                 'pharmacopoeia limits come first (decision record 0002, E14.10)' % first_measured[kind]))
+                problems.append((path, 'a pharmacopoeia limit after a measured value of the same Heading and Subheading '
+                                 '(lab_values[%d]): pharmacopoeia limits come first (decision record 0002, E14.10)'
+                                 % first_measured[kind]))
             continue
         first_measured.setdefault(kind, i)
         if not any(MEASURED_NOTE.match(_plain(nt['html'])) for nt in php.values(row['notes'])):

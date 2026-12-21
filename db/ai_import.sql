@@ -147,6 +147,19 @@ PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;
 DEALLOCATE PREPARE ai_stmt;
 
+-- decision record 0003, Lab values (ai_research/decisions/0003-context/lab_values.md): the type holds one of five
+-- Headings (index_sort 8 to 12) and each row a Subheading; column 2 is Name of Drug / Signature Phytochemical. Nullable:
+-- Admin rows keep NULL (the page shows the Drug's name and one table under the old type).
+--   sub_heading    the Subheading (ai_research/wording.json lab_subheadings)
+--   phytochemical  the signature phytochemical the test is on; NULL or empty for the whole drug
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___lab_values' AND column_name = 'sub_heading') = 0,
+                 'ALTER TABLE drug___lab_values ADD COLUMN sub_heading VARCHAR(255) NULL, ADD COLUMN phytochemical VARCHAR(255) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
 -- ticket 13: a note's further sources (the first stays the note's link / link_word, where the Admin keeps it). The
 -- importer writes one row per source after the first, in order (position 2, 3, ...), records each in ai_import_row,
 -- and undo removes them. The NOTES pop-up shows them under the note as "Sources (N)". Drug notes (table notes) only.

@@ -52,6 +52,8 @@ def load(path=None):
     if not isinstance(limits, list) or not all(isinstance(x, dict) for x in limits):
         raise RuntimeError('%s: word_limits must be a list of {"where", "max", "per", "rule"}' % path)
     lists['word_limits'] = limits
+    # decision record 0003, Lab values: {Heading: [Subheading, ...]}, checked by lab_values.subheadings()
+    lists['lab_subheadings'] = data.get('lab_subheadings') or {}
     return lists
 
 
@@ -270,6 +272,8 @@ def table_cells(doc):
     for key in LIST_TABLES:
         for i, row in enumerate(php.values(doc[key])):
             for field, value in row.items():
+                if key == 'lab_values' and field == 'sub_heading':
+                    continue   # decision record 0003, Lab values: a fixed name from wording.json lab_subheadings
                 if field not in NOT_CONTENT and isinstance(value, str):
                     cells.append(('%s[%d].%s' % (key, i, field), cell_text(value)))
     for key in TABLE_COLUMNS:
@@ -300,7 +304,7 @@ def abbreviation_problems(doc, lists):
 # one item per row: the first column of every table (legal status's authority is an official body's own name).
 NAME_FIELDS = (('parts_used', 'part'), ('natural_content', 'phyto_chemical'), ('medical_uses', 'diseases'),
                ('dosage_forms', 'dosage_form'), ('food_forms', 'food_form_used'),
-               ('important_formulations', 'formulation'), ('lab_values', 'test_name'),
+               ('important_formulations', 'formulation'), ('lab_values', 'test_name'), ('lab_values', 'phytochemical'),
                ('pharmacodynamics', 'sub_heading'), ('pharmacovigilance', 'sub_heading'))
 # "," (not between digits: "1,8-cineole" is one name), "+", "/", " and "
 CLUSTER = regex.compile(r'(?<!\d),|,(?!\d)|\+|/|\sand\s', regex.IGNORECASE)

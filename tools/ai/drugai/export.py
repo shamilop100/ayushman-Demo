@@ -92,6 +92,11 @@ PHARMACOVIGILANCE_HEADINGS = ('Side Effects', 'Other Adverse Drug Reaction(ADR)'
 # web/drugs/save/sections.py LAB_TEST_ORDER); any other type is 7.
 LAB_TEST_ORDER = ('Physical Test', 'Chemical Test', 'Heavy Metal Test', 'Microscopic Test', 'Bacteriological Test',
                   'Test for Pesticides', 'Chromatographic Fingerprinting Test')
+# Decision record 0003, section 19 (0003-context/lab_values.md): the five Headings, stored as the type, in their order;
+# their index_sort follows the old types' (8 to 12), so the rows stored before keep theirs.
+LAB_HEADINGS = ('Identity and authentication', 'Physical constants', 'Chemical and phytochemical profiling',
+                'Chromatographic and spectroscopic fingerprinting', 'Contaminants and safety')
+LAB_HEADING_FIRST_INDEX = len(LAB_TEST_ORDER) + 1
 # Systems of medicine by the code the Admin form stores in drug___important_formulations.system_of_medicine (the page
 # names them in web/drugs/jinja2/drugs/sections/important_formulations.html).
 SYSTEMS_OF_MEDICINE = ('Ayurveda', 'Homeopathy', 'Siddha', 'Unani', 'Allopathic', 'Traditional Chinese Medicine',
@@ -117,9 +122,11 @@ def stated_classification(classification, sources):
 
 
 def lab_index(test_type):
-    """A lab row's index_sort: its type's place in LAB_TEST_ORDER, 7 for any other type (matched as the Admin does,
-    untrimmed)."""
+    """A lab row's index_sort: its type's place in LAB_TEST_ORDER, a Heading's 8 to 12 (decision record 0003), 7 for any
+    other type (matched as the Admin does, untrimmed)."""
     t = php.strval(test_type)
+    if t in LAB_HEADINGS:
+        return LAB_HEADING_FIRST_INDEX + LAB_HEADINGS.index(t)
     return LAB_TEST_ORDER.index(t) if t in LAB_TEST_ORDER else len(LAB_TEST_ORDER)
 
 
@@ -337,13 +344,19 @@ def important_formulations(raw):
                    lambda r: ref_sources(r['refrence']))
 
 
+def lab_value_fields(r):
+    """A drug___lab_values row's fields; sub_heading and phytochemical (decision record 0003, section 19) are empty on a
+    database without them."""
+    row = columns(r, {'type': 'type', 'part_used': 'part_used', 'test_for': 'test_for',
+                      'test_name': 'test_name', 'reference_value': 'refrence_value'})
+    row['sub_heading'] = s(r.get('sub_heading'))
+    row['phytochemical'] = s(r.get('phytochemical'))
+    row['index_sort'] = to_int(r['index_sort'])
+    return row
+
+
 def lab_values(raw):
-    def fields(r):
-        row = columns(r, {'type': 'type', 'part_used': 'part_used', 'test_for': 'test_for',
-                          'test_name': 'test_name', 'reference_value': 'refrence_value'})
-        row['index_sort'] = to_int(r['index_sort'])
-        return row
-    return section(raw, 'drug___lab_values', 'LAB VALUES', fields)
+    return section(raw, 'drug___lab_values', 'LAB VALUES', lab_value_fields)
 
 
 def legal_status(raw):

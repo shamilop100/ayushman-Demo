@@ -328,6 +328,9 @@ CREATE TABLE drug___lab_values (
   test_name      VARCHAR(255) DEFAULT NULL,                  -- inferred
   refrence_value VARCHAR(500) DEFAULT NULL,                  -- inferred (typo is original)
   index_sort     INT DEFAULT NULL,                           -- inferred
+  -- decision record 0003, Lab values (db/ai_import.sql adds them to an existing database); Admin rows keep NULL
+  sub_heading    VARCHAR(255) DEFAULT NULL,                  -- the Subheading under the Heading (type)
+  phytochemical  VARCHAR(255) DEFAULT NULL,                  -- Name of Drug / Signature Phytochemical; NULL: the Drug
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

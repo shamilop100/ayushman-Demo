@@ -188,14 +188,29 @@ def dosage_form(save):
 
 LAB_TEST_ORDER = ['Physical Test', 'Chemical Test', 'Heavy Metal Test', 'Microscopic Test', 'Bacteriological Test',
                   'Test for Pesticides', 'Chromatographic Fingerprinting Test']
+# Decision record 0003, Lab values: the five Headings, index_sort 8 to 12 (as tools/ai/drugai/export.py LAB_HEADINGS)
+LAB_HEADINGS = ['Identity and authentication', 'Physical constants', 'Chemical and phytochemical profiling',
+                'Chromatographic and spectroscopic fingerprinting', 'Contaminants and safety']
 
 
 def _lab_index(test_type):
-    """``index_sort`` of a lab test type: its place in LAB_TEST_ORDER, 7 for any other."""
+    """``index_sort`` of a lab test type: its place in LAB_TEST_ORDER, a Heading's 8 to 12, 7 for any other."""
     for index, name in enumerate(LAB_TEST_ORDER):
         if php_eq(test_type, name):
             return index
+    for index, name in enumerate(LAB_HEADINGS):
+        if php_eq(test_type, name):
+            return 8 + index
     return 7
+
+
+def _lab_new_columns(save):
+    """Decision record 0003, Lab values: (sub_heading, phytochemical) from the Admin form, NULL when left empty."""
+    values = []
+    for field in ('lab_values_sub_heading', 'lab_values_phytochemical'):
+        value = php_str(save.post(field)).strip()
+        values.append(value if value != '' else None)
+    return values
 
 
 @save_handler
@@ -204,9 +219,11 @@ def lab_values(save):
     p = save.post
     if save.posted('btn_Add_lab_values'):
         row_id = execute('INSERT INTO drug___lab_values (single_drug_id,type,part_used,test_for,test_name,'
-                         'refrence_value,index_sort) VALUES (?, ?,?, ?, ?, ?, ? )', 'isssssi',
+                         'refrence_value,index_sort,sub_heading,phytochemical) VALUES (?, ?,?, ?, ?, ?, ?, ?, ? )',
+                         'isssssiss',
                          save.drug_id, p('lab_values_type'), p('lab_values_part_used'), p('lab_values_test_for'),
-                         p('lab_values_test_name'), p('lab_values_Reference_Value'), _lab_index(p('lab_values_type')))
+                         p('lab_values_test_name'), p('lab_values_Reference_Value'), _lab_index(p('lab_values_type')),
+                         *_lab_new_columns(save))
         logs(save, 'DRUGS', 'LAB VALUES', 'ADD', 'drug___lab_values', row_id)
         note_id = insert_note(save, row_id, 'drug___lab_values', 'LAB VALUES', add_photo(save, 'Lab_Values'))
         logs(save, 'DRUGS', 'LAB VALUES NOTES', 'ADD', 'notes', note_id)
@@ -214,9 +231,10 @@ def lab_values(save):
     if save.posted('edit_lab_values'):
         photo = edit_photo(save, 'Lab_Values')
         execute('UPDATE drug___lab_values SET type = ?,part_used = ?,test_for = ?,test_name = ?,refrence_value=?,'
-                'index_sort=? WHERE id = ?', 'sssssii',
+                'index_sort=?,sub_heading=?,phytochemical=? WHERE id = ?', 'sssssissi',
                 p('lab_values_type'), p('lab_values_part_used'), p('lab_values_test_for'), p('lab_values_test_name'),
-                p('lab_values_Reference_Value'), _lab_index(p('lab_values_type')), p('lab_values_id'))
+                p('lab_values_Reference_Value'), _lab_index(p('lab_values_type')), *_lab_new_columns(save),
+                p('lab_values_id'))
         logs(save, 'DRUGS', 'LAB VALUES ', 'EDIT', 'drug___lab_values', p('lab_values_id'))
         update_note(save, photo)
         logs(save, 'DRUGS', 'LAB VALUES NOTES', 'EDIT', 'notes', p('notes_id'))

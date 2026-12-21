@@ -239,19 +239,21 @@
     },
 
     "lab_values": {
-      "description": "drug___lab_values, notes: LAB VALUES. type is the admin form's suggestion list (stored text) plus Quantitative Microscopy, which the admin uses for Manjista. A value with no pharmacopoeia source is a measured value: a note \"Measured in one sample, <study>\", never a limit, after its type's pharmacopoeia limits (decision record 0002, E14.10).",
+      "description": "drug___lab_values, notes: LAB VALUES. Decision record 0003, Lab values (0003-context/lab_values.md): type is one of the five Headings and sub_heading one of its Subheadings (ai_research/wording.json lab_subheadings), in that order; phytochemical is empty for the whole drug, or the signature phytochemical the test is on; every row has a note on the test's relevance with its own source. The old types (the admin form's earlier list, and Quantitative Microscopy) stay valid for older files and admin rows; the checker refuses them in new research. A value with no pharmacopoeia source is a measured value: a note \"Measured in one sample, <study>\", never a limit, after its Heading and Subheading's pharmacopoeia limits (decision record 0002, E14.10).",
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["type", "part_used", "test_for", "test_name", "reference_value", "index_sort", "evidence", "sources", "notes"],
         "properties": {
-          "type": {"enum": ["", "Physical Test", "Chemical Test", "Heavy Metal Test", "Microscopic Test", "Bacteriological Test", "Test for Pesticides", "Chromatographic Fingerprinting Test", "Quantitative Microscopy"]},
+          "type": {"enum": ["", "Identity and authentication", "Physical constants", "Chemical and phytochemical profiling", "Chromatographic and spectroscopic fingerprinting", "Contaminants and safety", "Physical Test", "Chemical Test", "Heavy Metal Test", "Microscopic Test", "Bacteriological Test", "Test for Pesticides", "Chromatographic Fingerprinting Test", "Quantitative Microscopy"]},
+          "sub_heading": {"type": "string", "description": "the Subheading (decision record 0003, Lab values); absent in older files"},
+          "phytochemical": {"type": "string", "description": "Name of Drug / Signature Phytochemical: empty for the whole drug (the page shows the Drug's name), or the compound in full, \"Glycyrrhizin (GZ)\"; absent in older files"},
           "part_used": {"type": "string"},
           "test_for": {"type": "string"},
           "test_name": {"type": "string", "description": "e.g. Quantitative Microscopy"},
           "reference_value": {"type": "string", "description": "refrence_value"},
-          "index_sort": {"type": ["integer", "null"], "description": "Not used by the importer: it stores the type's index as the Admin form does (Physical Test 0 ... Chromatographic Fingerprinting Test 6, any other type 7; decision record 0002, E1)."},
+          "index_sort": {"type": ["integer", "null"], "description": "Not used by the importer: it stores the type's index as the Admin form does (Physical Test 0 ... Chromatographic Fingerprinting Test 6, any other type 7, decision record 0002, E1; the five Headings 8 to 12, decision record 0003)."},
           "evidence": {"$ref": "#/definitions/evidence"},
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"}

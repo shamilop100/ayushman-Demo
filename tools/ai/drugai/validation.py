@@ -30,7 +30,8 @@ CORE = {
     'dosage_forms': ('dosage_form',),
     'food_forms': ('food_form_used', 'name_of_product'),
     'important_formulations': ('formulation', 'system_of_medicine'),
-    'lab_values': ('type', 'test_for', 'test_name', 'reference_value'),
+    # decision record 0003, Lab values: the Subheading and the phytochemical say what the row is
+    'lab_values': ('type', 'sub_heading', 'phytochemical', 'test_for', 'test_name', 'reference_value'),
     'legal_status': ('authority', 'legal_status'),
 }
 HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')

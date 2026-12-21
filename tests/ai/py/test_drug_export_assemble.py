@@ -349,8 +349,10 @@ def test_formulation_classification_columns():
 
 
 def test_lab_values_refrence_value_to_reference_value(product_doc):
+    # decision record 0003, Lab values: sub_heading and phytochemical, empty on a database without them
     same([{'type': 'Microscopic Test', 'part_used': 'Root',
-           'test_for': 'Identity', 'test_name': 'Quantitative Microscopy', 'reference_value': 'NMT 10 %', 'index_sort': 3,
+           'test_for': 'Identity', 'test_name': 'Quantitative Microscopy', 'reference_value': 'NMT 10 %',
+           'sub_heading': '', 'phytochemical': '', 'index_sort': 3,
            'evidence': '', 'sources': [], 'notes': [n('Note', '<p>LV</p>')]}], product_doc['lab_values'])
 
 
@@ -402,7 +404,9 @@ def test_out_of_list_stored_values_are_reported_with_their_path(drug_schema):
                                          'test_for': None, 'test_name': None, 'refrence_value': None, 'index_sort': None}]
     same([
         '$.pharmacovigilance[0].index: 12 is not one of [0,1,2,3,4,5,6,7,8,9]',
-        '$.lab_values[0].type: "Smell Test" is not one of ["","Physical Test","Chemical Test","Heavy Metal Test",'
+        '$.lab_values[0].type: "Smell Test" is not one of ["","Identity and authentication","Physical constants",'
+        '"Chemical and phytochemical profiling","Chromatographic and spectroscopic fingerprinting",'
+        '"Contaminants and safety","Physical Test","Chemical Test","Heavy Metal Test",'
         '"Microscopic Test","Bacteriological Test","Test for Pesticides","Chromatographic Fingerprinting Test",'
         '"Quantitative Microscopy"]',
     ], schema.validate(export.assemble(bad), drug_schema))

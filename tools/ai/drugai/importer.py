@@ -279,8 +279,10 @@ def structured_sections():
             'dosage_form_under': r['dosage_form_under'], 'dosage_form_som': r['dosage_form_som'],
             **classification_columns(r),
             'relationship': r.get('relationship') if r.get('relationship') in RELATIONSHIPS else None}, 'refrence'),
+        # decision record 0003, Lab values: the Heading is the type; sub_heading and phytochemical NULL from older files
         'lab_values': ('drug___lab_values', 'LAB VALUES', lambda r, part_id: {
-            'type': r['type'], 'part_used': r['part_used'], 'test_for': r['test_for'],
+            'type': r['type'], 'sub_heading': r.get('sub_heading'), 'phytochemical': r.get('phytochemical'),
+            'part_used': r['part_used'], 'test_for': r['test_for'],
             'test_name': r['test_name'], 'refrence_value': r['reference_value'], 'index_sort': lab_index(r['type'])}, None),
         'legal_status': ('drug___legal_status', 'LEGAL STATUS', lambda r, part_id: {
             'legal_status': r['legal_status'], 'refrence': r['authority'], 'parts_used': r['parts_used']}, None),

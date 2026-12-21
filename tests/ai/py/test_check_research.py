@@ -597,7 +597,8 @@ def test_library_pharmacopoeia_dose(env):
     api['medical_uses'][0]['dosage'] = '3-6 g (powder)'
     api['medical_uses'][0]['sources'] = [dict(api_source(122), label='Classical · Ayurveda · ' + api_source(122)['label'])]
     api['lab_values'][0]['sources'] = [api_source(123)]      # the book counts for an evidence-based claim too
-    api['lab_values'][0]['notes'][0]['sources'] = []
+    for nt in api['lab_values'][0]['notes']:      # decision record 0003, Lab values: a note cites its own source
+        nt['sources'] = [api_source(123)]
     api['names']['2'].append({'value': 'Testamusta - टेस्टमुस्ता', 'sources': [api_source(121)]})   # and for a name
     code, out = env.check_cli(env.write('testia-apii.json', api), env.state)
     assert code == 0, 'a dose cited from the library pharmacopoeia alone passes\n' + out

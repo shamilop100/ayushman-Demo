@@ -70,8 +70,8 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(tabled(natural_noted(followed_through(measured(generic(unabbreviated(worded(labelled(
-        allowlisted(undemo(doc)))))))))))
+    return searched_for_empty(tabled(natural_noted(followed_through(lab_headed(measured(generic(unabbreviated(worded(
+        labelled(allowlisted(undemo(doc))))))))))))
 
 
 def undemo(doc):
@@ -203,6 +203,26 @@ def measured(doc):
         study = sources[0]['label'] if sources else 'the cited study'
         row['notes'].append({'heading': '', 'html': '<p>Measured in one sample, %s.</p>' % study, 'photo': '',
                              'photo_tag': '', 'evidence': '', 'sources': [dict(s) for s in sources]})
+    return doc
+
+
+# Decision record 0003, Lab values: Manjista's old types as a Heading and Subheading
+LAB_HEADINGS = {'Physical Test': ('Identity and authentication', 'Macroscopic / Organoleptic Evaluation'),
+                'Quantitative Microscopy': ('Identity and authentication', 'Quantitative Microscopy')}
+
+
+def lab_headed(doc):
+    """Decision record 0003, Lab values, on an admin-entered record: each row under a Heading and Subheading, every note
+    with a source (a row without one cites a PubMed paper)."""
+    doc = copy.deepcopy(doc)
+    for row in doc['lab_values']:
+        row['type'], row['sub_heading'] = LAB_HEADINGS[row['type']]
+        row['phytochemical'] = ''
+        fallback = row['sources'] or next((nt['sources'] for nt in row['notes'] if nt['sources']), None) or [
+            {'url': 'https://pubmed.ncbi.nlm.nih.gov/9005/', 'label': short_label(9005)}]
+        for nt in row['notes']:
+            if not nt['sources']:
+                nt['sources'] = [dict(s) for s in fallback]
     return doc
 
 

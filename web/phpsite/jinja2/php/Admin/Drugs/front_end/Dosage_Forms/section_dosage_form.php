@@ -21,14 +21,14 @@
                     <td width="5%" align="center"><b>SLNO</b></td>
                     <th><b>Common Name</b></th>
                     <th><b>Part Used</b></th>
-                    <th><b>Brand Name</b></th>
+                    <th><b>Generic Name</b></th>
                     <th><b>Content Specification</b></th>
                     <th><b>Company</b></th>
                     <th><b>Dosage Form</b></th>
                     <th><b>Form Used Inside</b></th>
                     <th><b>ROA</b></th>
                     <th><b>Dosage</b></th>
-                    <th><b>Uses</b></th>
+                    <th><b>Usage</b></th>
 
                     <th width="5%" align="center"><b>Notes</b></th>
                     <th width="5%" align="center"><b>Actions</b></th>

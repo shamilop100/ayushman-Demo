@@ -1285,11 +1285,11 @@ def test_natural_content_general_note(ctx, cleanup, ck):
 
 
 def test_company_values(ctx, cleanup, ck):
-    '''Decision record 0002, E14.5: the company column is stored as "Generic" or "Proprietary"; any other value (a
+    '''Decision record 0003, Dosage forms and Food forms: the company column is stored as "Generic", "OTC" or "POM"; any other value (a
     company name) never reaches the site. The product's name stays in its own column.'''
     doc = manjista_as('Testcompany', 'Testia companii')
     proprietary = copy.deepcopy(doc['dosage_forms'][0])
-    proprietary.update(dosage_form='Capsule', brand_name='Root capsule', company='Proprietary')
+    proprietary.update(dosage_form='Capsule', brand_name='Root capsule', company='POM')
     named = copy.deepcopy(doc['dosage_forms'][0])
     named.update(dosage_form='Tablet', brand_name='Root tablet', company='Testco Ltd')
     doc['dosage_forms'] += [proprietary, named]
@@ -1297,8 +1297,8 @@ def test_company_values(ctx, cleanup, ck):
     code, out, batch = cleanup.run([d])
     ck.same('the copy imports', 0, code)
     drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testcompany (Testia companii)'])[0]['id'])
-    ck.same('dosage forms keep Generic and Proprietary and their product names; a company name is not written', [
-        {'brand_name': 'Powder of the root', 'company': 'Generic'}, {'brand_name': 'Root capsule', 'company': 'Proprietary'},
+    ck.same('dosage forms keep Generic and POM and their generic names; a company name is not written', [
+        {'brand_name': 'Powder of the root', 'company': 'Generic'}, {'brand_name': 'Root capsule', 'company': 'POM'},
         {'brand_name': 'Root tablet', 'company': ''}],
         ctx.rows('SELECT brand_name, company FROM drug___dosage_form WHERE single_drug_id = %s ORDER BY id', [drug_id]))
     ck.same('food forms keep Generic', ['Generic'],
@@ -1313,7 +1313,7 @@ def test_company_values(ctx, cleanup, ck):
     manjista_before = export_drug(1)
     d = cleanup.fixture_dir({'rubia-cordifolia.json': allowlisted(load_manjista())})
     code, out, _ = cleanup.run([d, '--dry-run'])
-    ck.check('an admin company that is not Generic or Proprietary is listed in Admin fixes',
+    ck.check('an admin company that is not Generic, OTC or POM is listed in Admin fixes',
              re.search(r'dosage_forms\[\d+\]\.company \[E14\.5\]: company "Consumer product"', out), out)
     ck.same('and the admin row is left as it is', manjista_before['dosage_forms'], export_drug(1)['dosage_forms'])
     ck.done()

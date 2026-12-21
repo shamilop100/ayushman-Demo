@@ -1,7 +1,7 @@
 """Unit tests for the source roles in tools/ai/drugai/clean.py (ticket 22 round 2; decision record 0001, D6): a
 company or shop page (any https page off the allowlist) counts only for a dosage_forms or food_forms row, and only for
 "a product in this form exists": its content, dose and uses go unless another source supports the row. A company
-name never reaches the site: the company column keeps only "Generic" or "Proprietary" (decision record 0002, E14.5).
+name never reaches the site: the company column keeps only "Generic", "OTC" or "POM" (decision record 0003; before: 0002, E14.5).
 
   .venv\\Scripts\\python -m pytest tests/ai/py/test_sources.py -q
 """
@@ -52,8 +52,8 @@ def test_product_row_on_a_product_page_keeps_only_the_form():
     assert any('dosage_forms[0]: content_specification, dosage, uses_html blanked' in line for line in log), log
     assert clean['dosage_forms'][1]['dosage'] == '2 capsules', 'another source keeps the dose'
     assert [row['company'] for row in clean['dosage_forms']] == ['', ''], 'never a company name'
-    form['company'] = 'Proprietary'
-    assert clean_document(doc, ALLOWLIST)[0]['dosage_forms'][0]['company'] == 'Proprietary', 'E14.5 values stay'
+    form['company'] = 'OTC'
+    assert clean_document(doc, ALLOWLIST)[0]['dosage_forms'][0]['company'] == 'OTC', 'decision record 0003 values stay'
     assert clean['medical_uses'] == [], 'a product page is no source for a medical use'
     food['sources'] = [dict(PRODUCT)]
     doc['food_forms'] = [food]

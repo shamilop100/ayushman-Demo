@@ -596,13 +596,15 @@ def test_e14_6_admin_rows_with_empty_columns_are_listed():
 
 # ---- E14.5 company values; E14.10 measured lab values (E14.9 formulations: E15.6 below) ------------------------
 
-def test_e14_5_company_is_generic_or_proprietary():
+def test_e14_5_company_is_generic_otc_or_pom():
+    """E14.5 as changed by decision record 0003 (Dosage forms, Food forms); the full rules are in
+    test_dosage_food_basic_0003.py."""
     d = doc()
     assert research.dosage_form_problems(d) == []
     d['dosage_forms'][0]['company'] = 'Testco'
-    d['food_forms'][0]['company_name'] = ''
+    d['food_forms'][0]['company_name'] = 'OTC'
     assert paths(research.dosage_form_problems(d)) == ['dosage_forms[0].company', 'food_forms[0].company_name']
-    d['dosage_forms'][0]['company'] = 'Proprietary'
+    d['dosage_forms'][0]['company'] = 'POM'
     d['food_forms'][0]['company_name'] = 'Generic'
     assert research.dosage_form_problems(d) == []
     # the product's name stays in its own column; "Generic product" is no longer written there
@@ -617,7 +619,7 @@ def test_e14_5_admin_rows_with_other_company_values_are_listed():
     assert [f for f in admin_rows.admin_fixes(d) if f[1] in ('E14.5', 'D6')] == []
     d['dosage_forms'][0]['company'] = 'Consumer product'
     d['dosage_forms'][0]['brand_name'] = 'Majishta Powder'                  # a product name in its own column: allowed
-    d['food_forms'][0]['company_name'] = ''
+    d['food_forms'][0]['company_name'] = 'Testco'
     assert [(p, r) for p, r, _ in admin_rows.admin_fixes(d) if r in ('E14.5', 'D6')] == [
         ('dosage_forms[0].company', 'E14.5'), ('food_forms[0].company_name', 'E14.5')]
 

@@ -5,7 +5,7 @@ with, pregnancy, breast-feeding); decision record 0003 (general rules, built in 
 
 **Branch:** `liq-pharmacovigilance` (from `drug-rules-liquorice`)
 
-**Status:** in progress
+**Status:** done (on `liq-pharmacovigilance`; nothing imported)
 
 ## What to build
 
@@ -40,7 +40,7 @@ The rules are in `ai_research/decisions/0003-context/pharmacovigilance.md` (P1-P
 - [x] Research brief and validator brief
 - [x] Admin form, Admin fixes, public page
 - [x] Tests that don't use the database green
-- [ ] Section rerun on Liquorice (dry run only)
+- [x] Section rerun on Liquorice (dry run only)
 
 ## Comments
 
@@ -50,3 +50,27 @@ The rules are in `ai_research/decisions/0003-context/pharmacovigilance.md` (P1-P
 2. Pregnancy and Breast-feeding: allow human-study rows next to the classification-system rows; never an editorial
    row.
 3. A pharmacovigilance row resting on a study carries its evidence label in the reference.
+
+**21 Dec 2026, section rerun (nothing imported):**
+
+- **Researched and validated:** 34 rows. 33 kept. The LactMed breast-feeding row was blanked because the validator
+  could not open the LactMed page (NCBI browser check).
+- **Merged** into `ai_research/out/validated/glycyrrhiza-glabra.json`. The section's earlier version is in
+  `out/sections/glycyrrhiza-glabra/pharmacovigilance.previous-20261221-164900.json`.
+- **Pharmacovigilance passes the checker** on the whole file. The file fails only on other chats' work: `medical_uses`
+  rows with `evidence_level`, and `pharmacokinetics` rows with `subject` and `evidence_level`. Those are keys this
+  branch's schema does not know yet, plus their own rules.
+- **Dry run:** with this branch's schema the importer refuses the file for those keys. On a copy without them, the dry
+  run would replace 79 AI rows of batch 81: `drug___pharmacovigilance` 21, `notes` 23, `ai_note_source` 35.
+  The import command, after the merge:
+  `import_drugs.py ai_research\out\validated --replace-section pharmacovigilance --drug 18`.
+- **Rerun from a worktree session:** agents may not write to the main demo folder with their file tools. The
+  researcher wrote its file in the worktree and it was moved by hand. For this run only, the workflow copy had the
+  validator write in the worktree and a command move each verdicts file. `.claude/workflows/rerun-section.js` itself
+  is unchanged.
+- **Left open:**
+  - Hale's L1-L5 is a commercial book and is not in `sources.json`, so L-levels will be rare.
+  - Strandberg 2001 and Räikkönen 2009 were left out, because their abstracts name no study design for the evidence
+    label.
+  - LactMed is unreachable to the validator.
+

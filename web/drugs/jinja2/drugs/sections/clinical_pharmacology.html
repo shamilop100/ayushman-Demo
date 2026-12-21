@@ -1,12 +1,47 @@
-{#- Port of User/Drugs/front_end/Clinical_Pharmacology/section_clinical_pharmacology.php. #}
+{#- Port of User/Drugs/front_end/Clinical_Pharmacology/section_clinical_pharmacology.php, as decision record 0003, section 11 (0003-context/clinical_pharmacology.md) rewrites it: the section is one table instead
+    of heading + notes. Columns: Condition / outcome (the row's main heading), Subject, Preparation, Route, Evidence base, Summary of findings (the note), Evidence grade, Basis for grade, Conclusion and Reference (the note's link). An Admin row has none of the new columns: those cells stay empty, its note shows as the
+    Result with the note's own heading above it. #}
 	<div class="card" style="margin-top:-10px">
 	    <div class="row" style="padding-left:15px; padding-right:15px" id="clinical">
 	        <div class="card-content col-md-12">
 	            <h3 class="title"><b>
 	                    <font color="green">Clinical Pharmacology</font>
 	                </b></h3>
-{% with rows=clinical, heading_key='main_heading', heading_rule=false, experimental=false %}{% include 'drugs/sections/_heading_notes.html' %}{% endwith %}
+ <table class="table table-bordered data_table_">
+     <thead class="text-success" bgcolor="#e0ffe0">
+         <td width="5%" align="center"><b>SLNO</b></td>
+         <th width="12%"><b>Condition / outcome</b></th>
+         <th width="10%"><b>Subject</b></th>
+         <th width="9%"><b>Preparation</b></th>
+         <th width="5%"><b>Route</b></th>
+         <th width="10%"><b>Evidence base</b></th>
+         <th><b>Summary of findings</b></th>
+         <th width="7%"><b>Evidence grade</b></th>
+         <th width="9%"><b>Basis for grade</b></th>
+         <th width="10%"><b>Conclusion</b></th>
+         <th width="10%"><b>Reference</b></th>
+     </thead>
+     <tbody>
+{% for row in clinical %}
+         <tr>
+             <td width="5%" align="center">{{ loop.index }}</td>
+             <td><b><font color="black">{{ row.main_heading }}</font></b></td>
+             <td>{{ row.subject or '' }}</td>
+             <td>{{ row.preparation or '' }}</td>
+             <td>{{ row.route or '' }}</td>
+             <td>{{ row.evidence_base or '' }}</td>
+             <td>{% if ne(row.heading, "") %}<font color="black"><b>{{ row.heading }}</b></font>
+{% endif %}<p align="justify">{{ row.notes }}</p>
+{% if ne(row.photo, "") and ne(row.photo, "../images/No_Image.png") %}<img src="{{ ROOT_URI_IMG }}/{{ row.photo }}" style="width:100px;" onclick="image_view(this,'{{ row.photo_tag }}');"/>
+{% endif %}</td>
+             <td>{{ row.evidence_level or '' }}</td>
+             <td>{{ row.grade_basis or '' }}</td>
+             <td>{{ row.conclusion or '' }}</td>
+             <td>{% if ne(row.link, "") and row.link is not none %}<a href="{{ row.link }}" target="_blank">{{ row.link_word or row.link }}</a>{% else %}{{ row.link_word or '' }}{% endif %}</td>
+         </tr>
+{% endfor %}
+     </tbody>
+ </table>
 	        </div>
-
 	    </div>
 	</div>

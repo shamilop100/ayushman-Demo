@@ -186,6 +186,48 @@ PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;
 DEALLOCATE PREPARE ai_stmt;
 
+-- decision record 0003, section 10 (ai_research/decisions/0003-context/experimental_pharmacology.md): the section is a
+-- table: Activity (main_heading), Model, Preparation, Dose, Result (the note), Evidence level, Conclusion and Reference
+-- (the note's link). Nullable: the Admin's own rows keep NULL.
+--   model           in vitro (the cells or tissue), or the animal and species
+--   preparation     the extract or compound tested
+--   dose            with its unit; an animal dose in mg/kg stays apart from a human dose
+--   evidence_level  the OCEBM label, "(Animal, Level 5)" or "(In vitro, Level 5)"
+--   conclusion      one sentence the source supports
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___experimental_pharmacology' AND column_name = 'model') = 0,
+                 'ALTER TABLE drug___experimental_pharmacology ADD COLUMN model VARCHAR(255) NULL, ADD COLUMN preparation VARCHAR(500) NULL, ADD COLUMN dose VARCHAR(255) NULL, ADD COLUMN evidence_level VARCHAR(40) NULL, ADD COLUMN conclusion TEXT NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+-- decision record 0003, section 11 (ai_research/decisions/0003-context/clinical_pharmacology.md): the section is a
+-- table: Condition / outcome (main_heading), Subject, Preparation, Route, Evidence base, Summary of findings (the note),
+-- Evidence grade, Basis for grade, Conclusion and Reference (the note's link). Nullable: Admin rows keep NULL.
+--   subject         who was studied
+--   evidence_base   the study design and size
+--   evidence_level  the OCEBM label of the human study, "(RCT, Level 1b)"
+--   grade_basis     why that level
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___clinical_pharmacology' AND column_name = 'subject') = 0,
+                 'ALTER TABLE drug___clinical_pharmacology ADD COLUMN subject VARCHAR(500) NULL, ADD COLUMN preparation VARCHAR(500) NULL, ADD COLUMN route VARCHAR(255) NULL, ADD COLUMN evidence_base VARCHAR(500) NULL, ADD COLUMN evidence_level VARCHAR(40) NULL, ADD COLUMN grade_basis VARCHAR(500) NULL, ADD COLUMN conclusion TEXT NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+-- decision record 0003, section 20 (ai_research/decisions/0003-context/legal_status.md): Classification Name (IUCN
+-- Conservation Status, CITES Trade Regulation, CAMP, Schedule E(1) ...); legal_status stays the Classification Status
+-- (two or three words), refrence its reference. Nullable: Admin rows keep NULL.
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___legal_status' AND column_name = 'classification_name') = 0,
+                 'ALTER TABLE drug___legal_status ADD COLUMN classification_name VARCHAR(255) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
 -- ticket 13: a note's further sources (the first stays the note's link / link_word, where the Admin keeps it). The
 -- importer writes one row per source after the first, in order (position 2, 3, ...), records each in ai_import_row,
 -- and undo removes them. The NOTES pop-up shows them under the note as "Sources (N)". Drug notes (table notes) only.

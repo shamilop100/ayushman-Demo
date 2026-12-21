@@ -9,7 +9,17 @@
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div><br>
-                                                    <label>Legal Status</label>
+                                                    <label>Classification Name (IUCN Conservation Status, CITES Trade Regulation, CAMP, Drugs and Cosmetics Rules Schedule E(1) ...)</label>
+                                                    <input type="text" name="legal_status_classification_name" class="form-control" value="{{ php.row__legal_status['classification_name'] }}">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="well" style="background-color: #f9fcf9;">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div><br>
+                                                    <label>Classification Status (two or three words)</label>
 
 
 
@@ -28,7 +38,7 @@
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div><br>
-                                                    <label>Reference</label>
+                                                    <label>Reference (the official list or body, short form)</label>
 
 
 

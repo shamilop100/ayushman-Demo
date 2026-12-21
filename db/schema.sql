@@ -203,6 +203,12 @@ CREATE TABLE drug___experimental_pharmacology (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,       -- inferred
   single_drug_id INT UNSIGNED NOT NULL,                      -- inferred
   main_heading   TEXT DEFAULT NULL,                          -- inferred
+  -- decision record 0003, section 10 (db/ai_import.sql adds them to an existing database); Admin rows keep NULL
+  model          VARCHAR(255) DEFAULT NULL,                  -- in vitro, or the animal and species
+  preparation    VARCHAR(500) DEFAULT NULL,                  -- the extract or compound tested
+  dose           VARCHAR(255) DEFAULT NULL,                  -- with its unit
+  evidence_level VARCHAR(40) DEFAULT NULL,                   -- the OCEBM label, "(Animal, Level 5)"
+  conclusion     TEXT DEFAULT NULL,                          -- one sentence
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -222,6 +228,14 @@ CREATE TABLE drug___clinical_pharmacology (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT,       -- inferred
   single_drug_id INT UNSIGNED NOT NULL,                      -- inferred
   main_heading   TEXT DEFAULT NULL,                          -- inferred
+  -- decision record 0003, section 11 (db/ai_import.sql adds them to an existing database); Admin rows keep NULL
+  subject        VARCHAR(500) DEFAULT NULL,                  -- who was studied
+  preparation    VARCHAR(500) DEFAULT NULL,                  -- the preparation given
+  route          VARCHAR(255) DEFAULT NULL,                  -- the route
+  evidence_base  VARCHAR(500) DEFAULT NULL,                  -- the study design and size
+  evidence_level VARCHAR(40) DEFAULT NULL,                   -- the OCEBM label, "(RCT, Level 1b)"
+  grade_basis    VARCHAR(500) DEFAULT NULL,                  -- why that level
+  conclusion     TEXT DEFAULT NULL,                          -- one sentence
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -346,6 +360,8 @@ CREATE TABLE drug___legal_status (
   legal_status   VARCHAR(255) DEFAULT NULL,                  -- inferred
   refrence       VARCHAR(500) DEFAULT NULL,                  -- inferred: CAMP / IUCN / CITES (typo is original)
   parts_used     VARCHAR(255) DEFAULT NULL,                  -- inferred
+  -- decision record 0003, section 20 (db/ai_import.sql adds it to an existing database); Admin rows keep NULL
+  classification_name VARCHAR(255) DEFAULT NULL,             -- IUCN Conservation Status, CITES, CAMP, Schedule E(1) ...
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

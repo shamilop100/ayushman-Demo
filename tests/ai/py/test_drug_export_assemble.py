@@ -250,7 +250,7 @@ def pharma_doc():
 
 
 def test_experimental_pharmacology(pharma_doc):
-    same([{'heading': 'Antioxidant', 'evidence': '', 'sources': [],
+    same([{'heading': 'Antioxidant', 'model': '', 'preparation': '', 'dose': '', 'evidence_level': '', 'conclusion': '', 'evidence': '', 'sources': [],
            'notes': [n('Rats', '<p>E</p>', '../images/Experimental_Pharmacology/1.png', 'fig')]}],
          pharma_doc['experimental_pharmacology'])
 
@@ -262,7 +262,7 @@ def test_basic_pharmacology_reads_main__heading(pharma_doc):
 
 
 def test_clinical_pharmacology(pharma_doc):
-    same([{'heading': 'Trial', 'evidence': '', 'sources': [], 'notes': [n('C', '<p>C</p>')]}],
+    same([{'heading': 'Trial', 'subject': '', 'preparation': '', 'route': '', 'evidence_base': '', 'evidence_level': '', 'grade_basis': '', 'conclusion': '', 'evidence': '', 'sources': [], 'notes': [n('C', '<p>C</p>')]}],
          pharma_doc['clinical_pharmacology'])
 
 
@@ -359,7 +359,7 @@ def test_lab_values_refrence_value_to_reference_value(product_doc):
 
 
 def test_legal_status_refrence_column_is_the_authority_not_a_source(product_doc):
-    same([{'legal_status': 'Least Concern', 'authority': 'IUCN', 'parts_used': 'Whole plant',
+    same([{'classification_name': '', 'legal_status': 'Least Concern', 'authority': 'IUCN', 'parts_used': 'Whole plant',
            'evidence': '', 'sources': [], 'notes': [n('Note', '<p>LS</p>')]}], product_doc['legal_status'])
 
 

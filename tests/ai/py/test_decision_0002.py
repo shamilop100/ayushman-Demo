@@ -19,7 +19,9 @@ def doc():
 
 def clinical(url):
     """A clinical pharmacology row on one human study."""
-    return {'heading': 'Open-label study', 'evidence': '', 'sources': [],
+    return {'heading': 'Open-label study', 'subject': 'Adults', 'preparation': 'Root extract', 'route': 'Oral',
+            'evidence_base': 'Open-label study', 'evidence_level': '(NRCT, Level 2b)', 'grade_basis': 'No control group.',
+            'conclusion': 'Symptoms improved.', 'evidence': '', 'sources': [],
             'notes': [{'heading': 'Trial', 'html': '<p>Whole drug: an open-label study.</p>', 'photo': '', 'photo_tag': '',
                        'evidence': 'evidence-based', 'sources': [{'url': url, 'label': 'J Test 2020, PMID %s'
                                                                   % url.rstrip('/').rsplit('/', 1)[-1]}]}]}

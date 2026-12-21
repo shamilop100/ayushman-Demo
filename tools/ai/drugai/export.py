@@ -252,6 +252,16 @@ def part(raw, part_id):
     return s(raw['parts'][key]) if key in raw['parts'] and raw['parts'][key] is not None else ''
 
 
+# Decision record 0003, sections 10 and 11 (0003-context/experimental_pharmacology.md, clinical_pharmacology.md): these
+# two sections are tables whose own columns sit on the row (all nullable; the Admin's rows keep them NULL). The first
+# column is the row's heading (main_heading), the Result / Summary of findings the note, the Reference the note's link.
+PHARMACOLOGY_COLUMNS = {
+    'experimental_pharmacology': ('model', 'preparation', 'dose', 'evidence_level', 'conclusion'),
+    'clinical_pharmacology': ('subject', 'preparation', 'route', 'evidence_base', 'evidence_level', 'grade_basis',
+                              'conclusion'),
+}
+
+
 def parts_used(raw):
     return [{
         'part': part(raw, r['part_used_id']),
@@ -330,6 +340,13 @@ def heading_rows(raw, table, context, heading_column, sorted_):
     return section(raw, table, context, fields)
 
 
+def pharmacology_table(raw, key, table, context):
+    """Decision record 0003, sections 10 and 11: a row also carries its section's columns (PHARMACOLOGY_COLUMNS); they
+    are empty on a database without them."""
+    return section(raw, table, context, lambda r: dict(
+        {'heading': s(r['main_heading'])}, **{c: s(r.get(c)) for c in PHARMACOLOGY_COLUMNS[key]}))
+
+
 def pharmacokinetics(raw):
     """Decision record 0003, section 13: every row carries the table's columns (subject, evidence_level)."""
     return section(raw, 'drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r: dict({
@@ -399,8 +416,10 @@ def lab_values(raw):
 
 
 def legal_status(raw):
-    return section(raw, 'drug___legal_status', 'LEGAL STATUS', lambda r: columns(r, {
-        'legal_status': 'legal_status', 'authority': 'refrence', 'parts_used': 'parts_used'}))
+    """Decision record 0003, section 20: the classification_name column comes first (empty on a database without it)."""
+    return section(raw, 'drug___legal_status', 'LEGAL STATUS', lambda r: dict(
+        {'classification_name': s(r.get('classification_name'))}, **columns(r, {
+            'legal_status': 'legal_status', 'authority': 'refrence', 'parts_used': 'parts_used'})))
 
 
 def assemble(raw):
@@ -435,9 +454,9 @@ def assemble(raw):
         'natural_content_notes': notes_for(raw['notes'], 'drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'),
         'medical_uses': medical_uses(raw),
         'medical_uses_notes': notes_for(raw['notes'], 'drug___medical_uses', drug_id, 'MEDICAL USES NOTES'),
-        'experimental_pharmacology': heading_rows(raw, 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', 'main_heading', False),
+        'experimental_pharmacology': pharmacology_table(raw, 'experimental_pharmacology', 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY'),
         'basic_pharmacology': heading_rows(raw, 'drug___basic_pharmacology', 'BASIC PHARMACOLOGY', 'main__heading', True),
-        'clinical_pharmacology': heading_rows(raw, 'drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', 'main_heading', False),
+        'clinical_pharmacology': pharmacology_table(raw, 'clinical_pharmacology', 'drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY'),
         'pharmacokinetics': pharmacokinetics(raw),
         'pharmacodynamics': pharmacodynamics(raw),
         'pharmacovigilance': pharmacovigilance(raw),

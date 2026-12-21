@@ -307,7 +307,9 @@ NAME_FIELDS = (('parts_used', 'part'), ('natural_content', 'phyto_chemical'), ('
                ('important_formulations', 'formulation'), ('lab_values', 'test_name'), ('lab_values', 'phytochemical'),
                ('pharmacodynamics', 'sub_heading'), ('pharmacovigilance', 'sub_heading'),
                # decision record 0003, section 13: one subject per pharmacokinetics row
-               ('pharmacokinetics', 'subject'))
+               ('pharmacokinetics', 'subject'),
+               # decision record 0003, section 20: one classification per legal status row
+               ('legal_status', 'classification_name'))
 # "," (not between digits: "1,8-cineole" is one name), "+", "/", " and "
 CLUSTER = regex.compile(r'(?<!\d),|,(?!\d)|\+|/|\sand\s', regex.IGNORECASE)
 

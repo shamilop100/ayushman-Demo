@@ -34,7 +34,8 @@ CORE = {
     'important_formulations': ('formulation', 'system_of_medicine'),
     # decision record 0003, Lab values: the Subheading and the phytochemical say what the row is
     'lab_values': ('type', 'sub_heading', 'phytochemical', 'test_for', 'test_name', 'reference_value'),
-    'legal_status': ('authority', 'legal_status'),
+    # decision record 0003, section 20: the classification name says what the status is
+    'legal_status': ('classification_name', 'authority', 'legal_status'),
 }
 HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')
 # decision record 0002, E14.6: a table row's phytochemical says what it describes (as the "Whole drug:" start of a note
@@ -46,6 +47,10 @@ CORE['pharmacovigilance'] = HEADING_CORE + ('phytochemical', 'category')
 # decision record 0003, section 13: a pharmacokinetics row's subject says what it describes, so it is core too; its
 # evidence label is another field of the row claim (the validator judges the study behind it)
 CORE['pharmacokinetics'] = HEADING_CORE + ('subject',)
+# decision record 0003, sections 10 and 11: what a row says of its model, subject, preparation and route is core too
+# (its evidence level, evidence base, basis for grade and conclusion are other fields of the row claim)
+CORE['experimental_pharmacology'] = HEADING_CORE + ('model', 'preparation', 'dose')
+CORE['clinical_pharmacology'] = HEADING_CORE + ('subject', 'preparation', 'route')
 # a dosage form keeps its dose or its route: with both blanked the row goes
 CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
 # D6: fixed values, never judged; E15.6: a formulation's relationship too (made from the Drug's names)

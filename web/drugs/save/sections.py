@@ -22,20 +22,24 @@ def _delete_row_and_notes(save, table, context, module_section, notes_section, r
 
 @save_handler
 def legal_status(save):
-    """backend_legal_status.php"""
+    """backend_legal_status.php. Decision record 0003, section 20: also the Classification Name (NULL when left empty)."""
     p = save.post
+    classification_name = php_str(p('legal_status_classification_name')).strip() or None
     if save.posted('btn_Add_legal_status'):
-        row_id = execute('INSERT INTO drug___legal_status (single_drug_id,legal_status,refrence,parts_used) '
-                         'VALUES (?, ?,?, ?)', 'isss',
-                         save.drug_id, p('legal_status_name'), p('legal_status_refrence'), p('legal_status_part_used'))
+        row_id = execute('INSERT INTO drug___legal_status (single_drug_id,legal_status,refrence,parts_used,'
+                         'classification_name) VALUES (?, ?,?, ?, ?)', 'issss',
+                         save.drug_id, p('legal_status_name'), p('legal_status_refrence'), p('legal_status_part_used'),
+                         classification_name)
         logs(save, 'DRUGS', 'LEGAL STATUS', 'ADD', 'drug___legal_status', row_id)
         note_id = insert_note(save, row_id, 'drug___legal_status', 'LEGAL STATUS', add_photo(save, 'Legal_Status'))
         logs(save, 'DRUGS', 'LEGAL STATUS NOTES', 'ADD', 'notes', note_id)
         return back_to_drug(save, '#schedule')
     if save.posted('edit_legal_status'):
         photo = edit_photo(save, 'Legal_Status')
-        execute('UPDATE drug___legal_status SET legal_status = ?,refrence = ?,parts_used = ? WHERE id = ?', 'sssi',
-                p('legal_status_name'), p('legal_status_refrence'), p('legal_status_part_used'), p('legal_status_id'))
+        execute('UPDATE drug___legal_status SET legal_status = ?,refrence = ?,parts_used = ?,classification_name = ? '
+                'WHERE id = ?', 'ssssi',
+                p('legal_status_name'), p('legal_status_refrence'), p('legal_status_part_used'), classification_name,
+                p('legal_status_id'))
         logs(save, 'DRUGS', 'LEGAL STATUS', 'EDIT', 'drug___legal_status', p('legal_status_id'))
         update_note(save, photo)
         logs(save, 'DRUGS', 'LEGAL STATUS NOTES', 'EDIT', 'notes', p('notes_id'))

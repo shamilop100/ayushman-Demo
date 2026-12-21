@@ -75,6 +75,22 @@ def basic(save):
         return back_to_drug(save, '#basic')
 
 
+# Decision record 0003, sections 10 and 11 (0003-context/experimental_pharmacology.md, clinical_pharmacology.md): the two
+# sections are tables, so a row also saves its columns from the form's exp_* / clin_* fields (NULL when left empty, as
+# the Admin's own rows keep them).
+EXPERIMENTAL_COLUMNS = ('model', 'preparation', 'dose', 'evidence_level', 'conclusion')
+CLINICAL_COLUMNS = ('subject', 'preparation', 'route', 'evidence_base', 'evidence_level', 'grade_basis', 'conclusion')
+
+
+def _table_columns(save, prefix, columns):
+    """The values of the form's ``<prefix>_<column>`` fields, in ``columns`` order; None for an empty one."""
+    values = []
+    for column in columns:
+        value = str(save.post(prefix + '_' + column) or '').strip()
+        values.append(value if value != '' else None)
+    return values
+
+
 @save_handler
 def clinical(save):
     """backend_clinical_pharmacology.php"""
@@ -82,8 +98,10 @@ def clinical(save):
     save.echo(save.drug_id)
     table, context, folder = 'drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', 'Clinical_Pharmacology'
     if save.posted('btn_add_clinical_Pharmacology'):
-        row_id = execute('INSERT INTO drug___clinical_pharmacology (main_heading,single_drug_id) VALUES (?,?)', 'si',
-                         p('main_heading'), save.drug_id)
+        row_id = execute('INSERT INTO drug___clinical_pharmacology (main_heading,single_drug_id,%s) VALUES (?,?,%s)'
+                         % (','.join(CLINICAL_COLUMNS), ','.join('?' * len(CLINICAL_COLUMNS))),
+                         'si' + 's' * len(CLINICAL_COLUMNS), p('main_heading'), save.drug_id,
+                         *_table_columns(save, 'clin', CLINICAL_COLUMNS))
         logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY', 'ADD', table, row_id)
         note_id = _add_note(save, row_id, table, context, folder)
         if note_id is None:
@@ -92,8 +110,9 @@ def clinical(save):
         return back_to_drug(save, '#clinical')
     if save.posted('edit_clinical_Pharmacology'):
         edit_id = p('edit_id')
-        execute('UPDATE drug___clinical_pharmacology SET main_heading = ? WHERE id = ?', 'si',
-                p('main_heading'), edit_id)
+        execute('UPDATE drug___clinical_pharmacology SET main_heading = ?,%s WHERE id = ?'
+                % ','.join(c + '=?' for c in CLINICAL_COLUMNS), 's' + 's' * len(CLINICAL_COLUMNS) + 'i',
+                p('main_heading'), *_table_columns(save, 'clin', CLINICAL_COLUMNS), edit_id)
         logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY ', 'EDIT', table, edit_id)
         update_note(save, edit_photo(save, folder))
         logs(save, 'DRUGS', 'CLINICAL PHARMACOLOGY NOTES', 'EDIT', 'notes', p('notes_id'))
@@ -113,8 +132,10 @@ def experimental(save):
     p = save.post
     table, context, folder = 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', 'Experimental_Pharmacology'
     if save.posted('btn_add_Experimental_Pharmacology'):
-        row_id = execute('INSERT INTO drug___experimental_pharmacology (main_heading,single_drug_id) VALUES (?,?)',
-                         'ss', p('main_heading'), save.drug_id)
+        row_id = execute('INSERT INTO drug___experimental_pharmacology (main_heading,single_drug_id,%s) VALUES (?,?,%s)'
+                         % (','.join(EXPERIMENTAL_COLUMNS), ','.join('?' * len(EXPERIMENTAL_COLUMNS))),
+                         'ss' + 's' * len(EXPERIMENTAL_COLUMNS), p('main_heading'), save.drug_id,
+                         *_table_columns(save, 'exp', EXPERIMENTAL_COLUMNS))
         logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY', 'ADD', table, row_id)
         note_id = _add_note(save, row_id, table, context, folder)
         if note_id is None:
@@ -123,8 +144,9 @@ def experimental(save):
         return back_to_drug(save, '#exp')
     if save.posted('edit_Experimental_Pharmacology'):
         edit_id = p('edit_id')
-        execute('UPDATE drug___experimental_pharmacology SET main_heading = ? WHERE id = ?', 'si',
-                p('main_heading'), edit_id)
+        execute('UPDATE drug___experimental_pharmacology SET main_heading = ?,%s WHERE id = ?'
+                % ','.join(c + '=?' for c in EXPERIMENTAL_COLUMNS), 's' + 's' * len(EXPERIMENTAL_COLUMNS) + 'i',
+                p('main_heading'), *_table_columns(save, 'exp', EXPERIMENTAL_COLUMNS), edit_id)
         # PHP wrote no audit row here (it checked $stmt_main_heading, unset in this branch)
         update_note(save, edit_photo(save, folder))
         logs(save, 'DRUGS', 'EXPERIMENTAL PHARMACOLOGY NOTES', 'EDIT', 'notes', p('notes_id'))

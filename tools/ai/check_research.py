@@ -58,6 +58,7 @@ from drugai import cli
 from drugai import export
 from drugai import general_rules
 from drugai import lab_values
+from drugai import pharmacology_tables
 from drugai import library as lib
 from drugai import php
 from drugai import research
@@ -227,6 +228,8 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
                      + wording.word_limit_problems(doc, lists))
         # decision record 0003, Lab values: Headings and Subheadings, their order, marker assays, sourced notes
         problems += lab_values.problems(doc, lists)
+        # decision record 0003, Experimental and Clinical pharmacology: their columns, evidence levels and sourced notes
+        problems += pharmacology_tables.problems(doc)
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:

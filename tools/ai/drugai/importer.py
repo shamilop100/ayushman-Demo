@@ -20,8 +20,8 @@ from .afi_index import named_after
 from .clean import PRODUCT_SECTIONS, allowlist_load, clean_document, has_section, on_product_page
 from .db import text_row
 from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, INGREDIENT, NAMED_AFTER,
-                     PHARMACODYNAMICS_HEADINGS, PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
-                     RELATIONSHIPS, RELIABILITY_EVIDENCE, RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE,
+                     PHARMACODYNAMICS_HEADINGS, PHARMACOKINETICS_HEADINGS, PHARMACOLOGY_COLUMNS,
+                     PHARMACOVIGILANCE_HEADINGS, RELATIONSHIPS, RELIABILITY_EVIDENCE, RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE,
                      UNCLASSIFIED, heading_taken, lab_index, row_heading, stated_classification, system_code,
                      table_columns)
 from .importer_names import normalise_name, normalise_scientific
@@ -286,15 +286,21 @@ def structured_sections():
             'type': r['type'], 'sub_heading': r.get('sub_heading'), 'phytochemical': r.get('phytochemical'),
             'part_used': r['part_used'], 'test_for': r['test_for'],
             'test_name': r['test_name'], 'refrence_value': r['reference_value'], 'index_sort': lab_index(r['type'])}, None),
+        # decision record 0003, section 20: the Classification Name (NULL from older files)
         'legal_status': ('drug___legal_status', 'LEGAL STATUS', lambda r, part_id: {
+            'classification_name': r.get('classification_name'),
             'legal_status': r['legal_status'], 'refrence': r['authority'], 'parts_used': r['parts_used']}, None),
-        'experimental_pharmacology': ('drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', lambda r, part_id: {
-            'main_heading': r['heading']}, None),
+        # decision record 0003, sections 10 and 11: a row is a table row and fills the section's own columns (NULL from
+        # older files)
+        'experimental_pharmacology': ('drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', lambda r, part_id: dict(
+            {'main_heading': r['heading']},
+            **{c: r.get(c) for c in PHARMACOLOGY_COLUMNS['experimental_pharmacology']}), None),
         'basic_pharmacology': ('drug___basic_pharmacology', 'BASIC PHARMACOLOGY', lambda r, part_id: {
             'main__heading': fixed_heading(r['heading'], BASIC_PHARMACOLOGY_HEADINGS, r['index_sort']),
             'index_sort': r['index_sort']}, None),
-        'clinical_pharmacology': ('drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', lambda r, part_id: {
-            'main_heading': r['heading']}, None),
+        'clinical_pharmacology': ('drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', lambda r, part_id: dict(
+            {'main_heading': r['heading']},
+            **{c: r.get(c) for c in PHARMACOLOGY_COLUMNS['clinical_pharmacology']}), None),
         # decision record 0003, section 13: every row is a table row and fills the section's own columns
         'pharmacokinetics': ('drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r, part_id: dict({
             'main_heading': fixed_heading(r['heading'], PHARMACOKINETICS_HEADINGS, r['index_sort']),
@@ -395,6 +401,8 @@ def has_column(con, table, column):
 
 
 _HAS_COLUMN = {}
+# decision record 0003, sections 10, 11 and 20: the columns db/ai_import.sql adds to a section's table
+TABLE_ADDED_COLUMNS = dict(PHARMACOLOGY_COLUMNS, legal_status=('classification_name',))
 # decision record 0003, Medical uses (M6): db/ai_import.sql adds it (tools\ai\migrate.py)
 EVIDENCE_LEVEL_COLUMN = ('drug___medical_uses', 'evidence_level')
 NO_EVIDENCE_LEVEL_COLUMN = ('the database has no drug___medical_uses.evidence_level column (decision record 0003, '
@@ -424,6 +432,11 @@ def write_structured(con, w, drug_id, doc, reliability, moved=None):
                 cols.pop('evidence_level', None)
                 if moved is not None and NO_EVIDENCE_LEVEL_COLUMN + ' (evidence_level not written)' not in moved:
                     moved.append(NO_EVIDENCE_LEVEL_COLUMN + ' (evidence_level not written)')
+            # decision record 0003, sections 10, 11 and 20: a database not migrated yet (db/ai_import.sql) lacks the new
+            # columns; an empty value is left out so the other sections still import, a filled one fails loudly
+            for col in TABLE_ADDED_COLUMNS.get(key, ()):
+                if col in cols and php.trim(php.strval(cols[col])) == '' and not has_column(con, table, col):
+                    cols.pop(col)
             extra = list(php.values(r['sources']))
             if ref_column is not None:
                 cols[ref_column] = ref_value(extra)

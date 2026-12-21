@@ -1,8 +1,10 @@
 {% extends 'drugs/search_base.html' %}
-{#- Port of admin/User/Drugs/Search/legal_status.php (query: drugs.search). #}
+{#- Port of admin/User/Drugs/Search/legal_status.php (query: drugs.search). Decision record 0003, section 20: the
+    Classification Name column; the Classification Status (two or three words) is the searchable one. #}
 {% block title %}LEGAL STATUS SEARCH{% endblock %}
 {% block head %}
-                                                    <th><b>Legal Status</b></th>
+                                                    <th><b>Classification Name</b></th>
+                                                    <th><b>Classification Status</b></th>
                                                     <th><b>Reference</b></th>
                                                     <th><b>Part Used</b></th>
                                              
@@ -13,6 +15,7 @@
                                                 {% endblock %}
 {% block cells %}
 
+                                                    <td>{{ row.classification_name or '' }}</td>
                                                     <td>{{ row.legal_status }}</td>
                                                     <td>{{ row.refrence }}</td>
                                                     <td>{{ row.parts_used }}</td>

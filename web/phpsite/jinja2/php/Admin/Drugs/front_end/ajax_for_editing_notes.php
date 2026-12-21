@@ -23,6 +23,15 @@
             </div>
         </div>
     </div>
+<!-- decision record 0003, section 10: the columns of the table this section is. The Main Heading above is the first
+     column, the note below the Result / Summary of findings, its link the Reference. -->
+<div class="well" style="background-color: #f9fcf9;"><div class="row">
+<div class="col-md-6"><div><br><label>Model (in vitro: the cells or tissue; in vivo: the animal and species)</label><input type="text" name="exp_model" class="form-control" value="{{ php.row_ep['model'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Preparation (the extract or compound tested)</label><input type="text" name="exp_preparation" class="form-control" value="{{ php.row_ep['preparation'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Dose (with its unit; an animal dose in mg/kg)</label><input type="text" name="exp_dose" class="form-control" value="{{ php.row_ep['dose'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Evidence level (the OCEBM label, e.g. "(Animal, Level 5)")</label><input type="text" name="exp_evidence_level" class="form-control" value="{{ php.row_ep['evidence_level'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Conclusion</label><input type="text" name="exp_conclusion" class="form-control" value="{{ php.row_ep['conclusion'] }}"></div></div>
+</div></div>
     {% include resolve('modal_edit_without_form.php', 'Admin/Drugs/front_end') %}    {{ generate_names_modal(php.row_ep['heading'], php.row_ep['notes'], php.row_ep['link'], php.row_ep['link_word'], php.row_ep['photo'], php.row_ep['photo_tag'], php.row_ep['ref_id'], php.row_ep['id']) }}
 
     <button type="submit" name="edit_Experimental_Pharmacology" class="btn btn-success pull-right"><i
@@ -67,6 +76,17 @@
             </div>
         </div>
     </div>
+<!-- decision record 0003, section 11: the columns of the table this section is. The Main Heading above is the first
+     column, the note below the Result / Summary of findings, its link the Reference. -->
+<div class="well" style="background-color: #f9fcf9;"><div class="row">
+<div class="col-md-6"><div><br><label>Subject (who was studied)</label><input type="text" name="clin_subject" class="form-control" value="{{ php.row_ep['subject'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Preparation</label><input type="text" name="clin_preparation" class="form-control" value="{{ php.row_ep['preparation'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Route</label><input type="text" name="clin_route" class="form-control" value="{{ php.row_ep['route'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Evidence base (study design and size)</label><input type="text" name="clin_evidence_base" class="form-control" value="{{ php.row_ep['evidence_base'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Evidence grade (the OCEBM label, e.g. "(RCT, Level 1b)")</label><input type="text" name="clin_evidence_level" class="form-control" value="{{ php.row_ep['evidence_level'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Basis for grade</label><input type="text" name="clin_grade_basis" class="form-control" value="{{ php.row_ep['grade_basis'] }}"></div></div>
+<div class="col-md-6"><div><br><label>Conclusion</label><input type="text" name="clin_conclusion" class="form-control" value="{{ php.row_ep['conclusion'] }}"></div></div>
+</div></div>
     {% include resolve('modal_edit_without_form.php', 'Admin/Drugs/front_end') %}    {{ generate_names_modal(php.row_ep['heading'], php.row_ep['notes'], php.row_ep['link'], php.row_ep['link_word'], php.row_ep['photo'], php.row_ep['photo_tag'], php.row_ep['ref_id'], php.row_ep['id']) }}
 
     <button type="submit" name="edit_clinical_Pharmacology" class="btn btn-success pull-right"><i

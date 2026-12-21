@@ -145,7 +145,7 @@ def test_merge_writes_the_section_into_the_validated_file_and_keeps_the_old_one(
     whole = write_json(os.path.join(root, 'validated'), 'azadirachta-indica.json', base)
     rerun = copy.deepcopy(base)
     rerun['clinical_pharmacology'][0]['notes'][0]['html'] = '<p>Rerun trial.</p>'
-    rerun['experimental_pharmacology'] = [{'heading': 'Never merged', 'evidence': '', 'sources': [], 'notes': []}]
+    rerun['experimental_pharmacology'] = [{'heading': 'Never merged', 'model': '', 'preparation': '', 'dose': '', 'evidence_level': '', 'conclusion': '', 'evidence': '', 'sources': [], 'notes': []}]
     os.makedirs(os.path.join(root, 'sections', 'azadirachta-indica', 'validated'))
     write_json(os.path.join(root, 'sections', 'azadirachta-indica', 'validated'), 'clinical_pharmacology.json', rerun)
     code, out, err = run_script('section_rerun.py', ['merge', 'azadirachta-indica', 'clinical_pharmacology', '--out-root', root])
@@ -166,7 +166,7 @@ def neem_fill():
     """Neem (Drug 4) filled with a clinical pharmacology row, an experimental pharmacology row and a medical use with
     its general note (the note citing two sources, so one goes to ai_note_source)."""
     fill = neem_clinical_fill()
-    fill['experimental_pharmacology'] = [{'heading': 'Anti-inflammatory activity', 'evidence': '', 'sources': [], 'notes': [
+    fill['experimental_pharmacology'] = [{'heading': 'Anti-inflammatory activity', 'model': '', 'preparation': '', 'dose': '', 'evidence_level': '', 'conclusion': '', 'evidence': '', 'sources': [], 'notes': [
         {'heading': '', 'html': '<p>Reduced oedema in rats.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
          'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/997/', 'label': 'J Test 2019, PMID 997'}]}]}]
     fill['medical_uses'] = [medical_use('Gingivitis', 998)]

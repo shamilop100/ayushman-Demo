@@ -1495,6 +1495,7 @@ def test_zz_check_count(ctx):
     # 2026-12-12 with every test running to its end: 223 (the earlier 221 was counted while
     # test_fill_complete_manjista stopped before its 5 checks), plus 37 for --replace (ticket 12, 2026-12-12): 260,
     # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261, plus 6 for preclinical findings (ticket 17, 2026-12-13): 267,
-    # plus 18 for formulation classification and its repair (ticket 19, 2026-12-13): 285.
+    # plus 18 for formulation classification and its repair (ticket 19, 2026-12-13): 285,
+        # plus 1 for the Evidence Level read back by the export (decision record 0003, Medical uses, 2026-12-21): 286.
     # A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 285, 'expected 285 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 286, 'expected 286 checks; this run made %d' % TOTAL['checks']

@@ -522,7 +522,7 @@ KEY_COLUMNS = {
     'legal_status': {'authority': 'refrence'},
     'important_formulations': {'formulation': 'formulation'},
 }
-PHYTO_CAP = 10  # decision record 0001, D5 / 0002, E4: Major Phyto Chemicals on the page, the admin's included
+PHYTO_CAP = 12  # decision record 0001, D5 / 0002, E4: Major Phyto Chemicals on the page, the admin's included
 
 
 def admin_section_keys(con, drug_id, key):
@@ -542,7 +542,7 @@ def fill_plan(con, drug_id, doc):
     """What filling an existing Drug would write: (document with every other section emptied, names, what is filled,
     rows left out as maybe-duplicates). Decision record 0002, E2: in a list section or name language the admins
     filled, the AI rows whose key an admin row has are left out (a close key: listed as a maybe-duplicate); E4: at
-    most 10 Major Phyto Chemicals in all."""
+    most 12 Major Phyto Chemicals in all."""
     doc = dict(doc)
     has, languages = existing_content(con, drug_id)
     filled = {}

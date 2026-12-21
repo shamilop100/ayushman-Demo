@@ -333,7 +333,7 @@ def one_name_problems(doc, lists):
 
 
 # Natural content: at most this many distinct names per type (0 nutrients, 1 phytochemicals).
-NATURAL_CONTENT_LIMITS = {0: ('nutrients', 6), 1: ('phytochemicals', 10)}
+NATURAL_CONTENT_LIMITS = {0: ('nutrients', 10), 1: ('phytochemicals', 12)}
 FORMULATIONS_PER_SYSTEM = 8
 
 

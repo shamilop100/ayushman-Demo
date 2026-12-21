@@ -1,5 +1,6 @@
 """Decision record 0002, E14.6: on the public Drug page, Site of therapeutic action, Drug interactions and Food
-interactions are searchable tables with their own columns (ticket .scratch/drug-rules-e12-e14/issues/04).
+interactions are searchable tables with their own columns (ticket .scratch/drug-rules-e12-e14/issues/04); since
+decision record 0003 (ai_research/decisions/0003-context/pharmacodynamics.md) the context document's exact columns.
 
 Runs inside Django (no servers) through the test client, on a throwaway Drug added inside a transaction that is
 rolled back afterwards (as test_drug_page_empty_tables.py).
@@ -80,31 +81,31 @@ def test_site_of_therapeutic_action_is_a_table(client, drug):
     drug.add(1, 'Site Therapeutic Action', 'Liver', 'https://pubmed.ncbi.nlm.nih.gov/1/', 'Hepatology study',
              phytochemical='Purpurin', effect='Lowers serum transaminases')
     head, rows = table_after(page(client, drug), 'Site Therapeutic Action')
-    assert head == ['SLNO', 'Site', 'Compound', 'Effect', 'Evidence', 'Notes']
-    assert rows == [['1', 'Liver', 'Purpurin', 'Lowers serum transaminases', 'Hepatology study', '']]
+    assert head == ['SLNO', 'Site', 'Compound', 'Effect', 'Evidence']
+    assert rows == [['1', 'Liver', 'Purpurin', 'Lowers serum transaminases', 'Hepatology study']]
 
 
 def test_drug_and_food_interactions_are_tables(client, drug):
     drug.add(6, 'Drug Interactions', 'Warfarin', 'https://www.mskcc.org/x', 'MSKCC About Herbs', '<p>Two reports.</p>',
-             phytochemical='Whole drug', mechanism='Inhibits platelet aggregation', severity='Moderate')
+             phytochemical='Whole drug', mechanism='Inhibits platelet aggregation', severity='Caution')
     drug.add(7, 'Food Interaction', 'Grapefruit juice', phytochemical='Whole drug',
              mechanism='Inhibits intestinal metabolism', severity='Not stated')
     text = page(client, drug)
     head, rows = table_after(text, 'Drug Interactions')
-    assert head == ['SLNO', 'Interacting drug', 'Phytochemical', 'Mechanism', 'Severity', 'Evidence', 'Notes']
-    assert rows == [['1', 'Warfarin', 'Whole drug', 'Inhibits platelet aggregation', 'Moderate', 'MSKCC About Herbs', '']]
-    assert '<a href="https://www.mskcc.org/x" target="_blank">MSKCC About Herbs</a>' in text, 'Evidence links its source'
+    assert head == ['SLNO', 'Interacting drug', 'Phytochemical involved', 'Mechanism', 'Severity', 'Notes']
+    assert rows == [['1', 'Warfarin', 'Whole drug', 'Inhibits platelet aggregation', 'Caution',
+                     'Two reports. [ MSKCC About Herbs ]']]
+    assert '<a href="https://www.mskcc.org/x" target="_blank">MSKCC About Herbs</a>' in text, 'the reference links'
     head, rows = table_after(text, 'Food Interaction')
-    assert head == ['SLNO', 'Food', 'Phytochemical', 'Mechanism', 'Severity', 'Evidence', 'Notes']
-    assert rows == [['1', 'Grapefruit juice', 'Whole drug', 'Inhibits intestinal metabolism', 'Not stated', '', '']]
+    assert head == ['SLNO', 'Food', 'Phytochemical involved', 'Mechanism', 'Severity', 'Notes']
+    assert rows == [['1', 'Grapefruit juice', 'Whole drug', 'Inhibits intestinal metabolism', 'Not stated', '']]
 
 
 def test_an_admin_row_without_columns_still_shows_its_item_and_note(client, drug):
     drug.add(6, 'Drug Interactions', 'Aspirin', notes='<p>Whole drug: may add to bleeding.</p>')
     text = page(client, drug)
     head, rows = table_after(text, 'Drug Interactions')
-    assert rows == [['1', 'Aspirin', '', '', '', '', '']]
-    assert 'open_notes_modal(' in text, 'the note stays reachable from the Notes column'
+    assert rows == [['1', 'Aspirin', '', '', '', 'Whole drug: may add to bleeding.']], 'the note is the Notes cell'
 
 
 def test_other_headings_stay_heading_and_notes(client, drug):

@@ -55,7 +55,14 @@ A demo user's password is set with `.venv\Scripts\python web\manage.py set_passw
   the public page shows Finding (`sub_heading`)/Phytochemical or preparation/Model/Effect, then Evidence and Notes,
   after the other headings; the Admin add and edit forms offer the heading and the Model field (saved only for 13,
   with Phytochemical and Effect) and the Admin list shows the columns. Tests in
-  `tests/web/test_drug_page_pharmacodynamics_tables.py`.
+  `tests/web/test_drug_page_pharmacodynamics_tables.py`. Decision record 0003 stops researching it; the rows already
+  there are still shown.
+- Pharmacodynamics, decision record 0003 (`ai_research/decisions/0003-context/pharmacodynamics.md`): the public page
+  shows the context document's exact columns: Site of therapeutic action Site/Compound/Effect/Evidence, Drug and Food
+  interactions .../Phytochemical involved/Mechanism/Severity/Notes, the Notes cell the note's text and then the row's
+  short reference in brackets (`drugs/sections/_dynamics_table.html`, `views.dynamics_blocks`). Heading 5 is shown as
+  Relative Efficacy and Potency. The Admin forms offer Severity Avoid/Caution/Monitor/Not stated; an older
+  Mild/Moderate/Severe is kept on edit. Tests in `tests/web/test_drug_page_pharmacodynamics_context.py` (no database).
 - Important Formulations (decision record 0002, E15.6, ticket 19): `drug___important_formulations` gains
   `classification` (Main, Minor, Unclassified), `classification_source` ("Label (url)" of the source that states Main
   or Minor) and `relationship` (Named after the Drug, Contains it as an ingredient), all nullable (`ai_import.sql`,

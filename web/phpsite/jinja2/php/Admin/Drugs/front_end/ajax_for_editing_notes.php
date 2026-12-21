@@ -202,7 +202,7 @@
                         <option value="2">Onset of Action</option>
                         <option value="3">Dose-Response Relationship</option>
                         <option value="4">Physiological Effects</option>
-                        <option value="5">Relative Efficiency and Potency</option>
+                        <option value="5">Relative Efficacy and Potency</option>
                         <option value="6">Drug Interactions</option>
                         <option value="7">Food Interaction</option>
                         <option value="8">Duration of Action</option>
@@ -267,13 +267,13 @@
     </div>
     <div class="col-md-6">
         <div><br>
-            <label>Severity (Drug and Food Interactions)</label>
+            <label>Severity (Drug and Food Interactions: Avoid, Caution or Monitor, decision record 0003)</label>
             <select class="form-control" name="pd_severity">
                         <option value="{{ php.row_ep['severity'] }}">{{ php.row_ep['severity'] }}</option>
                         <option value="">Not set</option>
-                        <option value="Mild">Mild</option>
-                        <option value="Moderate">Moderate</option>
-                        <option value="Severe">Severe</option>
+                        <option value="Avoid">Avoid</option>
+                        <option value="Caution">Caution</option>
+                        <option value="Monitor">Monitor</option>
                         <option value="Not stated">Not stated</option>
             </select>
         </div>

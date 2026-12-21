@@ -14,7 +14,7 @@ from . import php
 from .clean import source_counts, url_on
 from .export import (ADVICE, CLASSIFICATIONS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
                      PRECLINICAL_FINDINGS, RELATIONSHIPS, SECTIONS, SEVERITIES, UNCLASSIFIED, all_table_columns,
-                     has_heading, stated_classification, table_columns)
+                     has_heading, severity_values, stated_classification, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -137,6 +137,8 @@ def unexplained_targets(doc, only_these=None, filled_headings=None):
                         missing.append(target)
                 continue
             for index in range(HEADING_SECTIONS[key]['count']):
+                if index in NOT_RESEARCHED_HEADINGS.get(key, ()):
+                    continue  # decision record 0003, pharmacodynamics P2
                 target = heading_target(key, index)
                 if index in in_demo or has_heading(doc, key, index) or target in explained:
                     continue
@@ -341,9 +343,12 @@ def table_problems(doc, key):
             elif col == 'category' and not _sourced(row):
                 problems.append((cell, 'a category with no source: only a category a source states (decision record '
                                        '0002, E14.8)'))
-            elif col == 'severity' and value != '' and value not in SEVERITIES:
+            elif col == 'severity' and value != '' and value not in severity_values(key, index):
                 problems.append((cell, 'Severity is one of %s, got "%s"; other wording goes in the note '
-                                       '(decision record 0002, E14.6)' % (', '.join(SEVERITIES), value)))
+                                       '(decision record 0002, E14.6%s)'
+                                 % (', '.join(severity_values(key, index)), value,
+                                    '; 0003, pharmacodynamics P5: "Avoid or monitor" takes Avoid'
+                                    if severity_values(key, index) != SEVERITIES else '')))
             elif col == 'advice' and value != '' and value not in ADVICE:
                 problems.append((cell, 'Advice is one of %s, got "%s": "Avoid or monitor" takes the stricter value, '
                                        'the rest and regulatory wording ("Contraindicated") go in the note (decision '
@@ -356,39 +361,21 @@ def pharmacodynamics_table_problems(doc):
     return table_problems(doc, 'pharmacodynamics')
 
 
-# Decision record 0002, E15.4: a preclinical finding is what an animal or laboratory study found, never an interaction:
-# its first column is not a drug class, its note does not carry D1's interaction label, and its model is not a human
-# study (human cells in vitro are a laboratory model)
-DRUG_CLASS = regex.compile(r'(?<![\p{L}])(?:drugs?|medicines?|medications?|inhibitors|agonists|antagonists|blockers|'
-                           r'agents|interactions?)\s*$', regex.IGNORECASE)
-HUMAN_MODEL = regex.compile(r'(?<![\p{L}])(?:patients?|volunteers?|participants?)(?![\p{L}])', regex.IGNORECASE)
+# Decision record 0003, pharmacodynamics P2: the context document gives Pharmacodynamics thirteen headings (0-12);
+# Preclinical Pharmacological Findings (13, 0002 E15.4) is no longer researched, and its findings go to
+# experimental_pharmacology. Rows already imported or entered by the admins stay (the importer and the page keep 13).
+NOT_RESEARCHED_HEADINGS = {'pharmacodynamics': (PRECLINICAL_FINDINGS,)}
 
 
 def preclinical_finding_problems(doc):
-    """Decision record 0002, E15.4: Preclinical pharmacological findings (pharmacodynamics 13) are written as what the
-    study found ("Reduced brain acetylcholinesterase activity", in rats), never as an interaction with a drug class
-    inferred from it, and come from animal or laboratory studies: (path, message)."""
-    problems = []
-    for i, row in enumerate(php.values(doc['pharmacodynamics'])):
-        if php.intval(row['index_sort']) != PRECLINICAL_FINDINGS:
-            continue
-        path = 'pharmacodynamics[%d]' % i
-        finding = php.trim(php.strval(row['sub_heading']))
-        if finding == '':
-            problems.append((path + '.sub_heading', 'write the finding, what the study found, in sub_heading '
-                                                    '(decision record 0002, E15.4)'))
-        elif DRUG_CLASS.search(finding):
-            problems.append((path + '.sub_heading', '"%s" names a drug class: write what the study found (e.g. "Reduced '
-                             'brain acetylcholinesterase activity"); an interaction needs a source that states it '
-                             '(decision record 0002, E15.4)' % finding))
-        if HUMAN_MODEL.search(php.strval(row.get('model'))):
-            problems.append((path + '.model', 'a human study is not a preclinical finding: it goes under its own '
-                             'pharmacodynamics heading (decision record 0002, E15.4)'))
-        for j, nt in enumerate(php.values(row['notes'])):
-            if ANIMAL_LAB_LABEL in php.html_entity_decode(php.strip_tags(nt['html'])):
-                problems.append(('%s.notes[%d]' % (path, j), 'a preclinical finding is not an interaction: leave out '
-                                 '"%s" (decision record 0002, E15.4)' % ANIMAL_LAB_LABEL))
-    return problems
+    """Decision record 0003, pharmacodynamics P2: a research row at Preclinical Pharmacological Findings
+    (pharmacodynamics 13) is refused; an animal or laboratory finding is an experimental_pharmacology row (the activity
+    as its heading; model, preparation, dose and result in the note), and an interaction still needs a source that
+    states it (0002, E15.4): (path, message)."""
+    return [('pharmacodynamics[%d]' % i, 'Preclinical Pharmacological Findings (heading 13) is not researched: write '
+             'the finding as an experimental_pharmacology row (decision record 0003, pharmacodynamics P2)')
+            for i, row in enumerate(php.values(doc['pharmacodynamics']))
+            if php.intval(row['index_sort']) == PRECLINICAL_FINDINGS]
 
 
 def pharmacovigilance_table_problems(doc):

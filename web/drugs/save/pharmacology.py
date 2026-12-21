@@ -146,13 +146,18 @@ DYNAMICS_SAVED_COLUMNS = {'1': ('phytochemical', 'effect'), '6': ('phytochemical
                           '7': ('phytochemical', 'mechanism', 'severity'), '13': ('phytochemical', 'model', 'effect')}
 DYNAMICS_COLUMNS = ('phytochemical', 'effect', 'mechanism', 'severity', 'model')
 SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
+# decision record 0003, pharmacodynamics P5: the form offers Avoid, Caution, Monitor and Not stated for an interaction;
+# an older Mild, Moderate or Severe comes back from the edit form's first option and is kept, so editing another field
+# does not blank it (the Admin fixes list asks for a new value)
+INTERACTION_SEVERITIES = ('Avoid', 'Caution', 'Monitor', 'Not stated')
+DYNAMICS_SEVERITIES = INTERACTION_SEVERITIES + SEVERITIES[:3]
 
 
 def _dynamics_table_values(save, index):
     """``pd_table_values()`` of backend_Pharmacodynamics.php: the column values, in DYNAMICS_COLUMNS order."""
     own = DYNAMICS_SAVED_COLUMNS.get(index if isinstance(index, str) else '', ())
     values = {c: save.post('pd_' + c) if c in own else None for c in DYNAMICS_COLUMNS}
-    if values['severity'] not in SEVERITIES:
+    if values['severity'] not in DYNAMICS_SEVERITIES:
         values['severity'] = None
     return [values[c] for c in DYNAMICS_COLUMNS]
 

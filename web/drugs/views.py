@@ -95,15 +95,46 @@ def _index_sort_rows(found, index_sort):
 # Decision record 0002, E14.6: the Pharmacodynamics headings shown as tables with their own columns: index_sort =>
 # [(header, row key)], the first one the row's sub_heading; Evidence (the note's link) and Notes follow.
 DYNAMICS_TABLE_COLUMNS = {
-    1: [('Site', 'sub_heading'), ('Compound', 'phytochemical'), ('Effect', 'effect')],
-    6: [('Interacting drug', 'sub_heading'), ('Phytochemical', 'phytochemical'), ('Mechanism', 'mechanism'),
-        ('Severity', 'severity')],
-    7: [('Food', 'sub_heading'), ('Phytochemical', 'phytochemical'), ('Mechanism', 'mechanism'),
-        ('Severity', 'severity')],
-    # decision record 0002, E15.4 (ticket 17): what an animal or laboratory study found, apart from the interactions
+    # decision record 0002, E15.4 (ticket 17): what an animal or laboratory study found, apart from the interactions.
+    # Decision record 0003 (pharmacodynamics P2): no longer researched; rows already there are still shown.
     13: [('Finding', 'sub_heading'), ('Phytochemical or preparation', 'phytochemical'), ('Model', 'model'),
          ('Effect', 'effect')],
 }
+# Decision record 0003, pharmacodynamics P3 and P4: the context document's exact columns (after SLNO), as
+# [(header, row key)]; the first is the row's sub_heading. EVIDENCE is the row's short reference (the note's link),
+# NOTES the note's text followed by that reference in brackets (drugs/sections/_dynamics_table.html).
+EVIDENCE, NOTES = 'evidence', 'notes'
+DYNAMICS_CONTEXT_COLUMNS = {
+    1: [('Site', 'sub_heading'), ('Compound', 'phytochemical'), ('Effect', 'effect'), ('Evidence', EVIDENCE)],
+    6: [('Interacting drug', 'sub_heading'), ('Phytochemical involved', 'phytochemical'), ('Mechanism', 'mechanism'),
+        ('Severity', 'severity'), ('Notes', NOTES)],
+    7: [('Food', 'sub_heading'), ('Phytochemical involved', 'phytochemical'), ('Mechanism', 'mechanism'),
+        ('Severity', 'severity'), ('Notes', NOTES)],
+}
+# Decision record 0003, pharmacodynamics P6: a heading shown under another name than the one stored (the pipeline's
+# export.PHARMACODYNAMICS_SHOWN_HEADINGS)
+DYNAMICS_SHOWN_HEADINGS = {5: 'Relative Efficacy and Potency'}
+
+
+def dynamics_blocks(dynamics):
+    """The Pharmacodynamics section as [(kind, rows, columns)], headings 0-13 in order: 1, 6 and 7 the context
+    document's tables ('context_table', decision record 0003), 13 a table with Evidence and Notes (0002, E15.4), the
+    others descriptions."""
+    available = [row['index_sort'] for row in dynamics]
+    blocks = []
+    for index_sort in range(14):
+        if not any(php_eq(value, index_sort) for value in available):
+            continue
+        if index_sort in DYNAMICS_CONTEXT_COLUMNS:
+            blocks.append(('context_table', _index_sort_rows(dynamics, index_sort), DYNAMICS_CONTEXT_COLUMNS[index_sort]))
+        elif index_sort in DYNAMICS_TABLE_COLUMNS:
+            blocks.append(('table', _index_sort_rows(dynamics, index_sort), DYNAMICS_TABLE_COLUMNS[index_sort]))
+        else:
+            rows = _index_sort_all(dynamics, index_sort)
+            if index_sort in DYNAMICS_SHOWN_HEADINGS:
+                rows = [dict(row, main_heading=DYNAMICS_SHOWN_HEADINGS[index_sort]) for row in rows]
+            blocks.append(('description', rows, None))
+    return blocks
 # The same for Pharmacovigilance (decision record 0002, E14.6, ticket 05): Side Effects (0), Other ADR (1),
 # Contraindicated in / with (3, 4), Precautions in diseases / with other medicines (5, 6), Pregnancy (7) and Breast
 # Feeding (8). Toxicity (2) and Elderly/Pediatric Use (9) stay heading + notes.
@@ -192,18 +223,10 @@ def drug_page(request):
         context['n_medical_tables'] = count(context['medical_classical']) + count(context['medical_pharmacological'])
         context['n_medical_uses'] = context['n_medical_tables'] + count(context['medical_notes'])
 
-    # Pharmacodynamics: 1, 6 and 7 are tables with their own columns (E14.6), and so is 13, Preclinical
-    # Pharmacological Findings (E15.4); the others descriptions
+    # Pharmacodynamics: 1, 6 and 7 are the context document's tables (decision record 0003), 13 Preclinical
+    # Pharmacological Findings a table (E15.4); the others descriptions
     if context['n_dynamics'] != 0:
-        available = [row['index_sort'] for row in dynamics]
-        blocks = []
-        for index_sort in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13):
-            if not any(php_eq(value, index_sort) for value in available):
-                continue
-            if index_sort in DYNAMICS_TABLE_COLUMNS:
-                blocks.append(('table', _index_sort_rows(dynamics, index_sort), DYNAMICS_TABLE_COLUMNS[index_sort]))
-            else:
-                blocks.append(('description', _index_sort_all(dynamics, index_sort), None))
+        blocks = dynamics_blocks(dynamics)
         context['dynamics_blocks'] = blocks
         context['n_dynamics'] = count(blocks)
 

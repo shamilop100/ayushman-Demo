@@ -503,13 +503,13 @@ def test_e14_6_pharmacodynamics_table_columns():
     d['pharmacodynamics'] += [
         pd_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
         pd_row(6, 'Warfarin', '<p>Two case reports.</p>', phytochemical='Whole drug',
-               mechanism='Inhibits platelet aggregation', severity='Moderate'),
+               mechanism='Inhibits platelet aggregation', severity='Caution'),   # 0003, pharmacodynamics P5
         pd_row(7, 'Grapefruit juice', phytochemical='Whole drug', mechanism='Inhibits intestinal metabolism',
                severity='Not stated'),
     ]
     assert research.pharmacodynamics_table_problems(d) == []
     assert research.pharmacology_block_problems(d) == [], 'a table row names its phytochemical in its column, not the note'
-    d['pharmacodynamics'][2]['severity'] = 'Moderate to severe'           # not a fixed value
+    d['pharmacodynamics'][2]['severity'] = 'Moderate'                     # not an interaction value (0003, P5)
     d['pharmacodynamics'][3]['phytochemical'] = ''                          # a table row names what it describes
     d['pharmacodynamics'][4]['effect'] = 'Lowers absorption'                # Effect is a Site column only
     d['pharmacodynamics'][0]['mechanism'] = 'Inhibits COX-2'                # Mechanism of Action stays heading + notes
@@ -523,7 +523,7 @@ def test_e14_6_and_e14_12_gate_on_a_file_with_pharmacodynamics_tables(tmp_path):
     d['pharmacodynamics'] += [
         pd_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
         pd_row(6, 'Warfarin', '<p>Two case reports; the international normalised ratio (INR) rose.</p>',
-               phytochemical='Whole drug', mechanism='Inhibits platelet aggregation', severity='Moderate'),
+               phytochemical='Whole drug', mechanism='Inhibits platelet aggregation', severity='Monitor'),
     ]
     library = api_library_fixture(tmp_path)
     path = write_json(tmp_path, 'testia-rulei.json', d)
@@ -564,7 +564,7 @@ def test_e14_6_admin_table_rows_are_listed_never_split():
     d['pharmacodynamics'] += [
         pd_row(6, 'Warfarin', '<p>Whole drug: Mechanism: inhibits platelet aggregation; Severity: moderate</p>'),
         pd_row(7, 'Grapefruit juice', '<p>Avoid.</p>', phytochemical='Whole drug', mechanism='Not known',
-               severity='Avoid'),
+               severity='Moderate'),   # decision record 0003, pharmacodynamics P5: Avoid, Caution, Monitor
         pd_row(1, 'Liver', phytochemical='Purpurin', effect='Lowers serum transaminases'),
     ]
     fixes = [(path, rule) for path, rule, _ in admin_rows.admin_fixes(d) if rule == 'E14.6']
@@ -576,7 +576,7 @@ def test_e14_6_a_table_rows_phytochemical_is_core():
     """The validator cannot blank a table row's phytochemical (the gate requires it): unsupported, the row goes (E5)."""
     d = doc()
     d['pharmacodynamics'] += [pd_row(6, 'Warfarin', phytochemical='Whole drug', mechanism='Inhibits platelet aggregation',
-                                     severity='Moderate')]
+                                     severity='Caution')]
     claim = [c for c in claims(d) if c['path'] == 'pharmacodynamics[2]'][0]
     assert 'phytochemical' in claim['core'] and 'mechanism' not in claim['core']
 
@@ -1105,6 +1105,9 @@ def test_e14_12_a_roman_numeral_after_a_word_is_no_abbreviation():
 
 
 # ---- E15.4 preclinical findings apart from drug interactions (ticket 17) -------------------------------------
+# Decision record 0003 (pharmacodynamics P2) stops researching heading 13: a research row there is refused and no
+# searched line is asked (tests/ai/py/test_context_pharmacodynamics.py). The table's columns, the claims and the
+# rows already imported stay, tested here.
 
 def finding(sub_heading, note_html='', **columns):
     """A Preclinical pharmacological findings row (pharmacodynamics index_sort 13), as the Almond rat study gives it."""
@@ -1125,7 +1128,8 @@ def test_e15_4_preclinical_findings_are_a_pharmacodynamics_table():
     d['pharmacodynamics'] += almond_findings()
     assert research.pharmacodynamics_table_problems(d) == []
     assert research.pharmacology_block_problems(d) == [], 'a table row: its note is the Notes column, no "Whole drug:" start'
-    assert research.preclinical_finding_problems(d) == []
+    assert paths(research.preclinical_finding_problems(d)) == ['pharmacodynamics[2]', 'pharmacodynamics[3]'], \
+        'decision record 0003, pharmacodynamics P2: not researched any more'
     d['pharmacodynamics'][2]['model'] = ''                                  # the model is required
     d['pharmacodynamics'][3]['phytochemical'] = ''                          # so is the phytochemical or preparation
     d['pharmacodynamics'][3]['severity'] = 'Moderate'                       # a finding has no Severity
@@ -1133,49 +1137,6 @@ def test_e15_4_preclinical_findings_are_a_pharmacodynamics_table():
     assert sorted(paths(research.pharmacodynamics_table_problems(d))) == [
         'pharmacodynamics[0].model', 'pharmacodynamics[2].model', 'pharmacodynamics[3].phytochemical',
         'pharmacodynamics[3].severity']
-
-
-def test_e15_4_a_finding_is_written_as_what_the_study_found_never_as_an_interaction():
-    d = doc()
-    d['pharmacodynamics'] += almond_findings()
-    d['pharmacodynamics'][2]['sub_heading'] = 'Acetylcholinesterase inhibitors'      # a drug class, not a finding
-    d['pharmacodynamics'][3]['notes'] = [note('', '<p>Possible interaction, based on animal/lab study only</p>')]
-    assert sorted(paths(research.preclinical_finding_problems(d))) == [
-        'pharmacodynamics[2].sub_heading', 'pharmacodynamics[3].notes[0]']
-    d = doc()
-    d['pharmacodynamics'] += almond_findings()
-    d['pharmacodynamics'][2]['sub_heading'] = ''                                     # the finding is the first column
-    d['pharmacodynamics'][3]['model'] = 'Healthy volunteers'                         # a human study is not preclinical
-    assert sorted(paths(research.preclinical_finding_problems(d))) == [
-        'pharmacodynamics[2].sub_heading', 'pharmacodynamics[3].model']
-    for model in ('Adult male Wistar rats', 'Human platelets (in vitro)'):                # laboratory and animal models
-        d['pharmacodynamics'][3]['model'] = model
-        assert paths(research.preclinical_finding_problems(d)) == ['pharmacodynamics[2].sub_heading'], model
-
-
-def test_e15_4_gate_on_a_file_with_preclinical_findings(tmp_path):
-    d = doc()
-    d['pharmacodynamics'] += almond_findings()
-    library = api_library_fixture(tmp_path)
-    path = write_json(tmp_path, 'testia-rulei.json', d)
-    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
-    assert code == 0, out
-    d['pharmacodynamics'][-1]['sub_heading'] = 'Anticholinergic drugs'
-    d['pharmacodynamics'][-2]['model'] = ''
-    write_json(tmp_path, 'testia-rulei.json', d)
-    code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
-    assert code == 1
-    assert 'pharmacodynamics[3].sub_heading' in out and 'E15.4' in out, out
-    assert 'pharmacodynamics[2].model' in out, out
-
-
-def test_e15_4_an_empty_preclinical_findings_heading_needs_a_searched_line():
-    d = doc()
-    assert 'pharmacodynamics.13' not in research.unexplained_targets(d), 'the fixture explains every empty heading'
-    d['searched'] = [s for s in d['searched'] if s['section'] != 'pharmacodynamics.13']
-    assert research.unexplained_targets(d) == ['pharmacodynamics.13']
-    d['pharmacodynamics'] += almond_findings()
-    assert research.unexplained_targets(d) == []
 
 
 def test_e15_4_a_findings_phytochemical_and_model_are_core():

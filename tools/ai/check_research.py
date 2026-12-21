@@ -175,8 +175,9 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     # what they describe, interaction and pharmacovigilance rows name their item
     # decision record 0001: D1 the animal/lab interaction label, D6 generic dosage forms, one per form
     # decision record 0002, E14.6: pharmacodynamics and pharmacovigilance tables (their columns on their headings only,
-    # fixed Severity and Advice values, a sourced category at Pregnancy and Breast-feeding); E15.4 preclinical findings
-    # written as findings, never as interactions
+    # fixed Severity and Advice values, a sourced category at Pregnancy and Breast-feeding); decision record 0003,
+    # pharmacodynamics: interaction Severity Avoid, Caution or Monitor, and no research row at heading 13 (its findings
+    # go to experimental_pharmacology)
     for path, message in (research.medical_use_reference_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)
                           + research.pharmacodynamics_table_problems(doc) + research.preclinical_finding_problems(doc)

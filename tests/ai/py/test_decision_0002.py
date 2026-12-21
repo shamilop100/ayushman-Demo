@@ -812,6 +812,12 @@ def pv_row(index, sub_heading, note_html='', sourced=True, **columns):
     row = {'index': index, 'heading': '', 'sub_heading': sub_heading, 'evidence': 'evidence-based',
            'sources': [dict(MSKCC)] if sourced else [], 'notes': [note('', note_html)] if note_html else []}
     row.update(columns)
+    if index not in (2, 9):
+        # decision record 0003, 0003-context/pharmacovigilance.md, P6: a journal article on a table row carries its
+        # evidence label
+        for nt in row['notes']:
+            for source in nt['sources']:
+                source['label'] = '(CR, Level 4) ' + source['label']
     return row
 
 
@@ -824,7 +830,7 @@ def pv_tables():
         pv_row(4, 'Warfarin', '<p>Contraindicated (regulatory wording).</p>', phytochemical='Coumarin',
                severity='Severe', advice='Monitor'),
         # decision record 0003: every pharmacovigilance row says what it describes, in a note when no column does
-        pv_row(7, 'Therapeutic Goods Administration (Australia)', '<p>Whole drug: category B2.</p>', category='B2',
+        pv_row(7, 'Therapeutic Goods Administration (Australia)', '<p>Whole drug: category B2.</p>', category='Category B2',
                trimester='All trimesters', advice='Caution', exposure='Medicinal doses of the root'),
         pv_row(8, 'LactMed', '<p>Whole drug: no data in breast feeding.</p>', category='No data', advice='Caution',
                exposure='Dietary amounts'),
@@ -914,7 +920,7 @@ def test_e14_12_a_classification_system_is_one_name_written_in_full():
     lists = wording.load()
     d = doc()
     d['pharmacovigilance'] = [
-        pv_row(7, 'Food and Drug Administration (United States)', category='C', advice='Caution'),
+        pv_row(7, 'Food and Drug Administration (United States)', category='Category C', advice='Caution'),
         pv_row(0, 'Nausea and headache', phytochemical='Whole drug', severity='Mild'),
     ]
     assert paths(wording.one_name_problems(d, lists)) == ['pharmacovigilance[1].sub_heading']

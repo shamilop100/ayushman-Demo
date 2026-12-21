@@ -254,6 +254,12 @@ def tabled(doc):
             if index == 7:
                 columns['trimester'] = 'All trimesters'
             columns.update(advice='Caution', exposure='Medicinal doses')
+        if index in (0, 1, 3, 4, 5, 6, 7, 8):
+            # decision record 0003, 0003-context/pharmacovigilance.md, P6: a journal article on a table row starts with
+            # its evidence label
+            for source in [s for nt in row['notes'] for s in nt['sources']] + row['sources']:
+                if 'pubmed.ncbi.nlm.nih.gov' in source.get('url', '') and not source['label'].startswith('('):
+                    source['label'] = '(CR, Level 4) ' + source['label']
         out = {}
         for key, value in row.items():
             out[key] = value

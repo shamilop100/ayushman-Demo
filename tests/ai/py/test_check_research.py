@@ -55,8 +55,9 @@ def ashwagandha():
 
 def one_source():
     one = well_sourced(manjista_as('Testone', 'Testia oneii'))
-    one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'J Test 2020, PMID 1'}]
-    one['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'J Test 2020, PMID 1'}]
+    # decision record 0003, 0003-context/pharmacovigilance.md, P6: with its evidence label
+    one['pharmacovigilance'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': '(CR, Level 4) J Test 2020, PMID 1'}]
+    one['pharmacovigilance'][0]['notes'][0]['sources'] = [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': '(CR, Level 4) J Test 2020, PMID 1'}]
     one['legal_status'][0]['sources'] = [{'url': 'https://www.iucnredlist.org/a', 'label': 'IUCN'},
                                          {'url': 'https://cites.org/b', 'label': 'CITES'}]
     one['legal_status'][0]['notes'][0]['sources'] = []

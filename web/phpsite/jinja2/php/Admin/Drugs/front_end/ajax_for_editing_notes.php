@@ -359,7 +359,7 @@
     </div>
 <!-- decision record 0002, E14.6: the table columns of Side Effects (0), Other ADR (1), Contraindicated in / with (3, 4),
      Precautions (5, 6), Pregnancy (7) and Breast Feeding (8); saved only for those headings. Evidence is the link of the
-     note. -->
+     note. Severity or category: decision record 0003, 0003-context/pharmacovigilance.md, P4. -->
 <div class="well" style="background-color: #f9fcf9;">
 <div class="row">
     <div class="col-md-6">
@@ -370,13 +370,18 @@
     </div>
     <div class="col-md-6">
         <div><br>
-            <label>Severity (Side Effects to Precautions)</label>
+            <label>Severity or category (Side Effects to Precautions)</label>
             <select class="form-control" name="pv_severity">
                         <option value="{{ php.row_ep['severity'] }}">{{ php.row_ep['severity'] }}</option>
                         <option value="">Not set</option>
                         <option value="Mild">Mild</option>
+                        <option value="Mild to moderate">Mild to moderate</option>
                         <option value="Moderate">Moderate</option>
+                        <option value="Moderate to severe">Moderate to severe</option>
                         <option value="Severe">Severe</option>
+                        <option value="Contraindicated">Contraindicated</option>
+                        <option value="Not recommended">Not recommended</option>
+                        <option value="Precaution">Precaution</option>
                         <option value="Not stated">Not stated</option>
             </select>
         </div>

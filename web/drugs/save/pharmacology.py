@@ -168,13 +168,17 @@ VIGILANCE_SAVED_COLUMNS = {'0': _VIGILANCE_ITEM, '1': _VIGILANCE_ITEM, '3': _VIG
                            '8': ('category', 'advice', 'exposure')}
 VIGILANCE_COLUMNS = ('phytochemical', 'severity', 'advice', 'category', 'trimester', 'exposure')
 ADVICE = ('Avoid', 'Caution', 'Monitor', 'Not stated')
+# Decision record 0003, 0003-context/pharmacovigilance.md, P4: the pharmacovigilance tables' "Severity or category"
+# (pharmacodynamics keeps SEVERITIES); as drugai.export.PV_SEVERITIES
+PV_SEVERITIES = ('Mild', 'Mild to moderate', 'Moderate', 'Moderate to severe', 'Severe', 'Contraindicated',
+                 'Not recommended', 'Precaution', 'Not stated')
 
 
 def _vigilance_table_values(save, index):
     """``pv_table_values()`` of backend_Pharmacovigilance.php: the six column values, in VIGILANCE_COLUMNS order."""
     own = VIGILANCE_SAVED_COLUMNS.get(index if isinstance(index, str) else '', ())
     values = {c: save.post('pv_' + c) if c in own else None for c in VIGILANCE_COLUMNS}
-    if values['severity'] not in SEVERITIES:
+    if values['severity'] not in PV_SEVERITIES:
         values['severity'] = None
     if values['advice'] not in ADVICE:
         values['advice'] = None

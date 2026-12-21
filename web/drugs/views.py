@@ -106,8 +106,11 @@ DYNAMICS_TABLE_COLUMNS = {
 }
 # The same for Pharmacovigilance (decision record 0002, E14.6, ticket 05): Side Effects (0), Other ADR (1),
 # Contraindicated in / with (3, 4), Precautions in diseases / with other medicines (5, 6), Pregnancy (7) and Breast
-# Feeding (8). Toxicity (2) and Elderly/Pediatric Use (9) stay heading + notes.
-_ITEM_HEADERS = [('Item', 'sub_heading'), ('Phytochemical or whole drug', 'phytochemical'), ('Severity', 'severity')]
+# Feeding (8). Toxicity (2) and Elderly/Pediatric Use (9) stay heading + notes. Decision record 0003
+# (0003-context/pharmacovigilance.md, P4, P10, P11): the column is "Severity or category", Evidence is "Evidence /
+# reference", and 2 and 9 are bullet points, one row each.
+_ITEM_HEADERS = [('Item', 'sub_heading'), ('Phytochemical or whole drug', 'phytochemical'),
+                 ('Severity or category', 'severity')]
 _ITEM_ADVICE_HEADERS = _ITEM_HEADERS + [('Advice', 'advice')]
 VIGILANCE_TABLE_COLUMNS = {
     0: _ITEM_HEADERS, 1: _ITEM_HEADERS,
@@ -117,6 +120,8 @@ VIGILANCE_TABLE_COLUMNS = {
     8: [('Classification system', 'sub_heading'), ('Category', 'category'), ('Advice', 'advice'),
         ('Exposure / preparation', 'exposure')],
 }
+VIGILANCE_BULLET_HEADINGS = (2, 9)
+VIGILANCE_EVIDENCE_HEADER = 'Evidence / reference'
 
 
 def _index_sort_all(found, index_sort):
@@ -208,7 +213,7 @@ def drug_page(request):
         context['n_dynamics'] = count(blocks)
 
     # Pharmacovigilance: the section runs its own query (ordered by index_sort only); 0, 1 and 3-8 are tables with
-    # their own columns (E14.6), 2 and 9 descriptions
+    # their own columns (E14.6), 2 and 9 bullet points (decision record 0003, §15)
     if context['n_vigilance'] != 0:
         vigilance = db.rows(sql.SECTION_PHARMACOVIGILANCE__QUERY_SELECT_EXP, [drug_id])
         available = [row['index_sort'] for row in vigilance]
@@ -218,9 +223,12 @@ def drug_page(request):
                 continue
             if index_sort in VIGILANCE_TABLE_COLUMNS:
                 blocks.append(('table', _index_sort_rows(vigilance, index_sort), VIGILANCE_TABLE_COLUMNS[index_sort]))
+            elif index_sort in VIGILANCE_BULLET_HEADINGS:
+                blocks.append(('bullets', _index_sort_all(vigilance, index_sort), None))
             else:
                 blocks.append(('description', _index_sort_all(vigilance, index_sort), None))
         context['vigilance_blocks'] = blocks
+        context['vigilance_evidence_header'] = VIGILANCE_EVIDENCE_HEADER
         context['n_vigilance'] = count(blocks)
 
     # Important Formulations: each links to the formula with that exact name. Decision record 0002, E15.6 (ticket 19):

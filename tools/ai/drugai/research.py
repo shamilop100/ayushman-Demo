@@ -12,9 +12,9 @@ import regex
 
 from . import php
 from .clean import source_counts, url_on
-from .export import (ADVICE, CLASSIFICATIONS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
+from .export import (ADVICE, CLASSIFICATIONS, PV_SEVERITIES, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
                      PRECLINICAL_FINDINGS, RELATIONSHIPS, SECTIONS, SEVERITIES, UNCLASSIFIED, all_table_columns,
-                     has_heading, stated_classification, table_columns)
+                     has_heading, severities, stated_classification, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -341,9 +341,15 @@ def table_problems(doc, key):
             elif col == 'category' and not _sourced(row):
                 problems.append((cell, 'a category with no source: only a category a source states (decision record '
                                        '0002, E14.8)'))
-            elif col == 'severity' and value != '' and value not in SEVERITIES:
-                problems.append((cell, 'Severity is one of %s, got "%s"; other wording goes in the note '
-                                       '(decision record 0002, E14.6)' % (', '.join(SEVERITIES), value)))
+            elif col == 'severity' and value != '' and value not in severities(key):
+                if key == 'pharmacovigilance':
+                    problems.append((cell, 'Severity or category is one of %s, got "%s": the value that matches the '
+                                           'source without making it stronger ("Concomitant use not recommended" is '
+                                           '"Not recommended"), its exact words in the note (decision record 0003, '
+                                           '0003-context/pharmacovigilance.md, P4)' % (', '.join(PV_SEVERITIES), value)))
+                else:
+                    problems.append((cell, 'Severity is one of %s, got "%s"; other wording goes in the note '
+                                           '(decision record 0002, E14.6)' % (', '.join(SEVERITIES), value)))
             elif col == 'advice' and value != '' and value not in ADVICE:
                 problems.append((cell, 'Advice is one of %s, got "%s": "Avoid or monitor" takes the stricter value, '
                                        'the rest and regulatory wording ("Contraindicated") go in the note (decision '
@@ -395,6 +401,101 @@ def pharmacovigilance_table_problems(doc):
     """Decision record 0002, E14.6 (ticket 05): Side effects (0), Other ADRs (1), Contraindicated in / with (3, 4),
     Precautions in diseases / with other medicines (5, 6), Pregnancy (7) and Breast-feeding (8) are tables."""
     return table_problems(doc, 'pharmacovigilance')
+
+
+# ---- decision record 0003, §15 (ai_research/decisions/0003-context/pharmacovigilance.md) -------------------------
+
+PREGNANCY, BREAST_FEEDING = 7, 8
+# P9: a pregnancy letter (US FDA legacy A, B, C, D, X; TGA A, B1, B2, B3, C, D, X) is written "Category C"; anything
+# else that is only such a letter ("C", "category c", "Pregnancy category D", "Cat. X") is refused with that fix
+PREGNANCY_LETTER = regex.compile(r'(?:(?:US\s+)?(?:FDA\s+)?(?:pregnancy\s+)?(?:category|cat\.?)\s*)?([ABCDX][1-3]?)',
+                                 regex.IGNORECASE)
+# ... and a Hale's lactation risk level "L1" to "L5" ("l3", "L 3", "L-4", "Lactation risk category L2" are refused)
+HALE_LEVEL = regex.compile(r'(?:(?:lactation\s+)?(?:risk\s+)?(?:category\s+)?)L\s*-?\s*([1-5])', regex.IGNORECASE)
+CATEGORY_RULE = 'decision record 0003, 0003-context/pharmacovigilance.md'
+
+
+def pharmacovigilance_category_problems(doc):
+    """P8, P9: Pregnancy (7) and Breast-feeding (8) rows. A letter category is written "Category C", a Hale's level
+    "L3"; a row is a classification system or a human study, never an animal or laboratory study (those findings go
+    under Toxicity / Over dose): (path, message)."""
+    problems = []
+    for i, row in enumerate(php.values(doc['pharmacovigilance'])):
+        if php.intval(row['index']) not in (PREGNANCY, BREAST_FEEDING):
+            continue
+        path = 'pharmacovigilance[%d]' % i
+        category = php.trim(php.strval(row.get('category')))
+        letter = PREGNANCY_LETTER.fullmatch(category)
+        level = HALE_LEVEL.fullmatch(category)
+        if letter and category != 'Category ' + letter.group(1).upper():
+            problems.append((path + '.category', 'a pregnancy letter is written "Category %s", got "%s" (%s, P9)'
+                             % (letter.group(1).upper(), category, CATEGORY_RULE)))
+        elif level and category != 'L' + level.group(1):
+            problems.append((path + '.category', 'a Hale\'s level is written "L%s", got "%s" (%s, P9)'
+                             % (level.group(1), category, CATEGORY_RULE)))
+        said = php.strval(row['sub_heading']) + ' ' + category
+        if ANIMAL_LAB_WORDS.search(said):
+            problems.append((path, 'a Pregnancy or Breast-feeding row is a classification system or a human study; an '
+                                   'animal or laboratory finding goes under 2 Toxicity / Over dose (%s, P8; decision '
+                                   'record 0001, D2)' % CATEGORY_RULE))
+    return problems
+
+
+# P6: the table headings whose journal-article sources carry an evidence label
+EVIDENCE_HEADINGS = (0, 1, 3, 4, 5, 6, 7, 8)
+LEADING_LABEL = regex.compile(r'\([^()]{1,40},\s*Level\s*[^()]{0,6}\)')
+
+
+def pharmacovigilance_evidence_problems(doc):
+    """P6: on a pharmacovigilance table row, a journal article (a PubMed, PMC or DOI source, on the row or its notes)
+    starts with its evidence label with the OCEBM level of its study type: "(SR/MA, Level 1a) J Hypertens 2017, PMID
+    28660884". Monographs and safety databases keep their short names: (path, message)."""
+    from .general_rules import _is_article, evidence_label_problem
+    problems = []
+    for i, row in enumerate(php.values(doc['pharmacovigilance'])):
+        if php.intval(row['index']) not in EVIDENCE_HEADINGS:
+            continue
+        path = 'pharmacovigilance[%d]' % i
+        found = [('%s.sources[%d]' % (path, j), s) for j, s in enumerate(php.values(row.get('sources') or []))]
+        for k, nt in enumerate(php.values(row.get('notes') or [])):
+            found += [('%s.notes[%d].sources[%d]' % (path, k, j), s) for j, s in enumerate(php.values(nt.get('sources') or []))]
+        for where, source in found:
+            if not _is_article(source.get('url')):
+                continue
+            label = php.trim(php.strval(source.get('label')))
+            m = LEADING_LABEL.match(label)
+            if not m:
+                problems.append((where, 'a journal article on a pharmacovigilance table row starts with its evidence '
+                                        'label, e.g. "(SR/MA, Level 1a) J Hypertens 2017, PMID 28660884", got "%s" '
+                                        '(%s, P6)' % (label, CATEGORY_RULE)))
+                continue
+            message = evidence_label_problem(m.group(0))
+            if message:
+                problems.append((where, message))
+    return problems
+
+
+# P12: no row cites another row ("rows 5-7", "row 3", "Part 2, Section 14"): each row has its own source
+ROW_REFERENCE = regex.compile(r'(?<![\p{L}])(?:rows?\s+\d+(?:\s*[-\u2013,]\s*\d+)*|part\s+\d+\s*,\s*section\s+\d+)(?![\p{L}])',
+                              regex.IGNORECASE)
+
+
+def row_reference_problems(doc):
+    """P12: a pharmacovigilance cell, note or source label that points at other rows: (path, message)."""
+    from .wording import content_cells
+    problems = []
+    message = ('each row has its own source and says it itself; it never points at other rows (%s, P12)'
+               % CATEGORY_RULE)
+    for path, text in content_cells(doc):
+        if path.startswith('pharmacovigilance[') and ROW_REFERENCE.search(text):
+            problems.append((path, message))
+    for i, row in enumerate(php.values(doc['pharmacovigilance'])):
+        found = [('pharmacovigilance[%d].sources[%d]' % (i, j), s) for j, s in enumerate(php.values(row.get('sources') or []))]
+        for k, nt in enumerate(php.values(row.get('notes') or [])):
+            found += [('pharmacovigilance[%d].notes[%d].sources[%d]' % (i, k, j), s)
+                      for j, s in enumerate(php.values(nt.get('sources') or []))]
+        problems += [(where, message) for where, s in found if ROW_REFERENCE.search(php.strval(s.get('label')))]
+    return problems
 
 
 def not_stated_problems(doc):

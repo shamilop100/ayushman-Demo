@@ -87,6 +87,7 @@ JOURNAL_LABEL = regex.compile(r'[^,\[\]·]{2,80}? (?:1[89]|20)\d\d, (?:PMID \d{1
 # Decision record 0002, E10 (until the Medical uses chat moves the level to its own column): a medical use's first
 # source label starts "<level> · " or "Classical · <system> · "
 LEGACY_PREFIX = regex.compile(r'^(?:[^·]{1,40} · ){1,2}')
+LEADING_EVIDENCE_LABEL = regex.compile(r'^\([^()]{1,40},\s*Level\s*[^()]{0,6}\)\s+')
 # [A.H, C-12, S-56]: text, sthana-chapter, shloka (a range "S-10-12" too)
 CLASSICAL_REF = regex.compile(r'\[([A-Z][A-Za-z]*(?:\.[A-Z][A-Za-z]*)*), ([A-Z][a-z]{0,2})-(\d+), S-(\d+(?:-\d+)?)\]')
 BRACKET = regex.compile(r'\[[^\[\]]*\]')
@@ -121,6 +122,9 @@ def reference_label_problem(source, lists):
     is such a short form. Other sources (MSKCC, WHO, eCFR ...) keep their short name."""
     label = php.trim(php.strval(source.get('label')))
     plain = LEGACY_PREFIX.sub('', label) if ' · ' in label else label
+    # 0003-context/pharmacovigilance.md, P6: an evidence label may come first, "(SR/MA, Level 1a) J Hypertens 2017,
+    # PMID 28660884" (its level is checked where it is required)
+    plain = LEADING_EVIDENCE_LABEL.sub('', plain)
     for m in BRACKET.finditer(plain):
         message = classical_ref_problem(m.group(0), lists)
         if message:

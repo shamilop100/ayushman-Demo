@@ -1,6 +1,7 @@
 """Decision record 0002, E14.6: on the public Drug page, the pharmacovigilance headings Side effects, Other ADRs,
 Contraindicated in / with, Precautions in diseases / with other medicines, Pregnancy and Breast-feeding are searchable
-tables with their own columns; Toxicity and Elderly/paediatric use stay heading + notes
+tables with their own columns; Toxicity and Elderly/paediatric use stay heading + notes, shown since decision record
+0003 (0003-context/pharmacovigilance.md) as bullet points, with "Severity or category" and "Evidence / reference"
 (ticket .scratch/drug-rules-e12-e14/issues/05).
 
 Runs inside Django (no servers) through the test client, on a throwaway Drug added inside a transaction that is
@@ -79,7 +80,7 @@ def table_after(text, heading):
     return head, rows
 
 
-ITEM = ['SLNO', 'Item', 'Phytochemical or whole drug', 'Severity']
+ITEM = ['SLNO', 'Item', 'Phytochemical or whole drug', 'Severity or category']
 
 
 @pytest.mark.parametrize('index_sort,heading', [(0, 'Side Effects'), (1, 'Other Adverse Drug Reaction(ADR)')])
@@ -87,7 +88,7 @@ def test_side_effects_and_other_adrs_are_tables(client, drug, index_sort, headin
     drug.add(index_sort, heading, 'Nausea', 'https://www.mskcc.org/x', 'MSKCC About Herbs', '<p>Two reports.</p>',
              phytochemical='Whole drug', severity='Mild')
     head, rows = table_after(page(client, drug), heading)
-    assert head == ITEM + ['Evidence', 'Notes']
+    assert head == ITEM + ['Evidence / reference', 'Notes']
     assert rows == [['1', 'Nausea', 'Whole drug', 'Mild', 'MSKCC About Herbs', '']]
 
 
@@ -97,7 +98,7 @@ def test_side_effects_and_other_adrs_are_tables(client, drug, index_sort, headin
 def test_contraindications_and_precautions_have_advice(client, drug, index_sort, heading):
     drug.add(index_sort, heading, 'Warfarin', phytochemical='Coumarin', severity='Severe', advice='Avoid')
     head, rows = table_after(page(client, drug), heading)
-    assert head == ITEM + ['Advice', 'Evidence', 'Notes']
+    assert head == ITEM + ['Advice', 'Evidence / reference', 'Notes']
     assert rows == [['1', 'Warfarin', 'Coumarin', 'Severe', 'Avoid', '', '']]
 
 
@@ -109,11 +110,12 @@ def test_pregnancy_and_breast_feeding_are_tables(client, drug):
     text = page(client, drug)
     head, rows = table_after(text, 'Pregnancy Category')
     assert head == ['SLNO', 'Classification system', 'Category', 'Trimester', 'Advice', 'Exposure / preparation',
-                    'Evidence', 'Notes']
+                    'Evidence / reference', 'Notes']
     assert rows == [['1', 'Therapeutic Goods Administration (Australia)', 'B2', 'All trimesters', 'Caution',
                      'Medicinal doses of the root', 'Prescribing medicines in pregnancy database', '']]
     head, rows = table_after(text, 'Breast Feeding Category')
-    assert head == ['SLNO', 'Classification system', 'Category', 'Advice', 'Exposure / preparation', 'Evidence', 'Notes']
+    assert head == ['SLNO', 'Classification system', 'Category', 'Advice', 'Exposure / preparation', 'Evidence / reference',
+                    'Notes']
     assert rows == [['1', 'LactMed', 'No data', 'Caution', 'Dietary amounts', '', '']]
 
 
@@ -131,6 +133,7 @@ def test_toxicity_and_elderly_use_stay_heading_and_notes(client, drug):
     text = page(client, drug)
     assert 'Whole drug: LD50 above 2 g/kg, oral, rats.' in text and 'Whole drug: no data in children.' in text
     assert '>Phytochemical or whole drug<' not in text and '>Classification system<' not in text
+    assert text.count('<li>') >= 2, 'decision record 0003, P10, P11: one bullet point per row'
 
 
 # ---- decision record 0002, E15.2: Advice has "Not stated" as a fourth value ---------------------------------------

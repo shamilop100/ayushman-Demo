@@ -183,6 +183,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     # written as findings, never as interactions
     for path, message in (research.medical_use_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)
+                          + research.pharmacokinetics_table_problems(doc)
                           + research.pharmacodynamics_table_problems(doc) + research.preclinical_finding_problems(doc)
                           + research.pharmacovigilance_table_problems(doc)
                           # decision record 0003, 0003-context/pharmacovigilance.md: "Category C" and "L3", human

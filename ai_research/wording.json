@@ -113,6 +113,12 @@
   },
   "word_limits": [
     {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 2, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P10: Toxicity / overdose"},
-    {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 9, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P11: Elderly / paediatric use"}
+    {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 9, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P11: Elderly / paediatric use"},
+    {
+      "where": "pharmacokinetics\\[\\d+\\]\\.notes\\[\\d+\\]\\.html",
+      "max": 100,
+      "per": "cell",
+      "rule": "0003-context/pharmacokinetics.md, the Finding column"
+    }
   ]
 }

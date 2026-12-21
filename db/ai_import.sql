@@ -115,6 +115,20 @@ PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;
 DEALLOCATE PREPARE ai_stmt;
 
+-- decision record 0003, section 13 (ai_research/decisions/0003-context/pharmacokinetics.md, replacing E14.15
+-- "Pharmacokinetics stays heading + notes"): the section is one table, each of the ten parameters a row of it:
+-- Parameter (main_heading / index_sort), Whole drug or phytochemical (subject), Finding (the note), Evidence
+-- (evidence_level) and Reference (the note's link). Nullable: the Admin's own rows keep NULL in both.
+--   subject         "Whole drug", or the phytochemical in full ("Glycyrrhizin (GZ)"), one per row
+--   evidence_level  the OCEBM label of the row's evidence, "(RCT, Level 1b)"
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___pharmacokinetics' AND column_name = 'subject') = 0,
+                 'ALTER TABLE drug___pharmacokinetics ADD COLUMN subject VARCHAR(255) NULL, ADD COLUMN evidence_level VARCHAR(40) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
 -- decision record 0002, E15.6 (ticket 19): a formulation is Main, Minor or Unclassified, and apart from that Named after
 -- the Drug or Contains it as an ingredient. Nullable: Admin rows keep NULL until the admins set them (they are listed on
 -- the Admin fixes report, E3); import_drugs.py --repair sets the AI rows imported before (undoable).

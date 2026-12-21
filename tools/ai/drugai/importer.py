@@ -293,9 +293,11 @@ def structured_sections():
             'index_sort': r['index_sort']}, None),
         'clinical_pharmacology': ('drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', lambda r, part_id: {
             'main_heading': r['heading']}, None),
-        'pharmacokinetics': ('drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r, part_id: {
+        # decision record 0003, section 13: every row is a table row and fills the section's own columns
+        'pharmacokinetics': ('drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r, part_id: dict({
             'main_heading': fixed_heading(r['heading'], PHARMACOKINETICS_HEADINGS, r['index_sort']),
-            'index_sort': r['index_sort']}, None),
+            'index_sort': r['index_sort']},
+            **{c: php.strval(r.get(c)) for c in table_columns('pharmacokinetics', r['index_sort'])}), None),
         # decision record 0002, E14.6: a table heading's row also fills its own columns (the others stay NULL)
         'pharmacodynamics': ('drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r, part_id: dict({
             'main_heading': fixed_heading(r['heading'], PHARMACODYNAMICS_HEADINGS, r['index_sort']),

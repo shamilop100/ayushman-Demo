@@ -267,7 +267,9 @@ def test_clinical_pharmacology(pharma_doc):
 
 
 def test_pharmacokinetics_null_index_sort_to_null(pharma_doc):
-    same([{'heading': 'Absorption', 'index_sort': None, 'evidence': '', 'sources': [], 'notes': [n('K', '<p>K</p>')]}],
+    """Decision record 0003, section 13: every row carries the section's own columns, empty on an admin row."""
+    same([{'heading': 'Absorption', 'index_sort': None, 'subject': '', 'evidence_level': '', 'evidence': '',
+           'sources': [], 'notes': [n('K', '<p>K</p>')]}],
          pharma_doc['pharmacokinetics'])
 
 

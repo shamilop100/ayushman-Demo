@@ -301,7 +301,9 @@ def abbreviation_problems(doc, lists):
 NAME_FIELDS = (('parts_used', 'part'), ('natural_content', 'phyto_chemical'), ('medical_uses', 'diseases'),
                ('dosage_forms', 'dosage_form'), ('food_forms', 'food_form_used'),
                ('important_formulations', 'formulation'), ('lab_values', 'test_name'),
-               ('pharmacodynamics', 'sub_heading'), ('pharmacovigilance', 'sub_heading'))
+               ('pharmacodynamics', 'sub_heading'), ('pharmacovigilance', 'sub_heading'),
+               # decision record 0003, section 13: one subject per pharmacokinetics row
+               ('pharmacokinetics', 'subject'))
 # "," (not between digits: "1,8-cineole" is one name), "+", "/", " and "
 CLUSTER = regex.compile(r'(?<!\d),|,(?!\d)|\+|/|\sand\s', regex.IGNORECASE)
 

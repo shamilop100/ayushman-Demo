@@ -165,6 +165,24 @@
             </div>
         </div>
     </div>
+<!-- decision record 0003, section 13: the columns of the one table this section is, saved for every heading.
+     Parameter is the Main Heading above, Finding the note, Reference the note's link. -->
+<div class="well" style="background-color: #f9fcf9;">
+<div class="row">
+    <div class="col-md-6">
+        <div><br>
+            <label>Whole drug or phytochemical ("Whole drug", or the phytochemical in full: "Glycyrrhizin (GZ)")</label>
+            <input type="text" name="pk_subject" class="form-control" value="{{ php.row_ep['subject'] }}">
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div><br>
+            <label>Evidence (the OCEBM label, e.g. "(RCT, Level 1b)")</label>
+            <input type="text" name="pk_evidence_level" class="form-control" value="{{ php.row_ep['evidence_level'] }}">
+        </div>
+    </div>
+</div>
+</div>
     {% include resolve('modal_edit_without_form.php', 'Admin/Drugs/front_end') %}    {{ generate_names_modal(php.row_ep['heading'], php.row_ep['notes'], php.row_ep['link'], php.row_ep['link_word'], php.row_ep['photo'], php.row_ep['photo_tag'], php.row_ep['ref_id'], php.row_ep['id']) }}
 
     <button type="submit" name="edit_Pharmacokinetics" class="btn btn-success pull-right"><i

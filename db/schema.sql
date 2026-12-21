@@ -232,6 +232,9 @@ CREATE TABLE drug___pharmacokinetics (
   single_drug_id INT UNSIGNED NOT NULL,                      -- inferred
   main_heading   TEXT DEFAULT NULL,                          -- inferred
   index_sort     INT DEFAULT NULL,                           -- inferred
+  -- decision record 0003, section 13 (also added by ai_import.sql): the columns of the one table this section is
+  subject        VARCHAR(255) DEFAULT NULL,                  -- Whole drug or phytochemical
+  evidence_level VARCHAR(40) DEFAULT NULL,                   -- the OCEBM label, "(RCT, Level 1b)"
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

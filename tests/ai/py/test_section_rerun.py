@@ -179,7 +179,8 @@ def neem_fill():
 def medical_use(disease, pmid):
     return {'medical_use_type': 1, 'type': 1, 'diseases': disease, 'disease_condition': '', 'part': '', 'roa': '',
             'dosage_form': '', 'dosage': '', 'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based',
-            'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % pmid, 'label': 'RCT · J Test 2020, PMID %d' % pmid}],
+            'evidence_level': '(RCT, Level 1b)',   # decision record 0003, Medical uses
+            'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % pmid, 'label': 'J Test 2020, PMID %d' % pmid}],
             'notes': [{'heading': '', 'html': '<p>%s trial.</p>' % disease, 'photo': '', 'photo_tag': '',
                        'evidence': 'evidence-based',
                        'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/%d/' % pmid, 'label': 'J Test 2020, PMID %d' % pmid},

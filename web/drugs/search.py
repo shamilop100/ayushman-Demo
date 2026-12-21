@@ -6,7 +6,7 @@ from legacy import db
 from legacy.php import php_eq
 from legacy.session import user_page
 
-from . import sql
+from . import medical_uses, sql
 
 # page -> its query (every page lists only Drugs that are not hidden)
 QUERIES = {
@@ -71,6 +71,8 @@ def search_page(request, page):
         rows = language_rows(db.rows(sql.LANGAUGE__QUERY_DRUG___LANGUAG))
     elif page in QUERIES:
         rows = db.rows(QUERIES[page])
+        if page == 'medical_uses':
+            rows = medical_uses.decorate(rows)   # decision record 0003, Medical uses: as on the Drug page
     else:
         raise Http404
     return render(request, 'drugs/search/%s.html' % page, {'rows': rows})

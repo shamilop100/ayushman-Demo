@@ -498,10 +498,10 @@ def test_section_rules(ctx, cleanup, ck):
          'sources': [{'url': 'https://pubchem.ncbi.nlm.nih.gov/a', 'label': 'PubChem'},
                      {'url': 'https://www.ncbi.nlm.nih.gov/pmc/b', 'label': 'PMC study'}]},
     ]
-    extra['medical_uses'] = [{'medical_use_type': 0, 'type': 1, 'diseases': 'Fever', 'disease_condition': '',
+    extra['medical_uses'] = [{'medical_use_type': 0, 'type': 1, 'diseases': 'Jwara-Fever', 'disease_condition': '',
                               'part': 'Rhizome', 'roa': 'Oral', 'dosage_form': '', 'dosage': '', 'efficacy': ['Traditional use', 'Traditional use'],
-                              'evidence': 'traditional-use', 'notes': [],
-                              'sources': [{'url': '', 'label': 'Classical · Ayurveda · Charaka Samhita'}, {'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}]}]
+                              'evidence': 'traditional-use', 'evidence_level': 'Classical', 'notes': [],
+                              'sources': [{'url': '', 'label': 'Ayu · Charaka Samhita'}, {'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}]}]
     no_level = manjista_as('Testnolevel', 'Testia nolevelii')      # evidence-based but no evidence level
     no_level['medical_uses'][0]['evidence'] = 'evidence-based'
     no_level['medical_uses'][0]['efficacy'] = []
@@ -560,12 +560,14 @@ def test_section_rules(ctx, cleanup, ck):
         [3, 'Dose-Response Relationship'], [4, 'Kept as written'], [3, 'Routes Of Administration'], [9, 'Plasma Half Life(t 1/2)'],
     ], [[r['index_sort'], r['heading']] for r in got['pharmacodynamics'] + got['basic_pharmacology'] + got['pharmacokinetics']])
     ck.same('first source -> referene, further sources -> the note\'s sources (ai_note_source)', [
-        [{'url': '', 'label': 'Classical · Ayurveda · Charaka Samhita'}],
+        [{'url': '', 'label': 'Ayu · Charaka Samhita'}],
         [{'url': 'https://pubmed.ncbi.nlm.nih.gov/1/', 'label': 'PMC'}], '',
     ], [mu['sources'], mu['notes'][0]['sources'], mu['notes'][0]['html']])
-    ck.same('ticket 20: the evidence level and system reach the admin Reference column as written',
-            ['Classical · Ayurveda · Charaka Samhita'],
-            [r['referene'] for r in ctx.rows('SELECT referene FROM drug___medical_uses WHERE single_drug_id = %s', [extra_id])])
+    ck.same('decision record 0003, Medical uses: the SOM-Reference reaches the admin Reference column as written, the '
+            'Evidence Level its own column', [['Ayu · Charaka Samhita', 'Classical']],
+            [[r['referene'], r['evidence_level']] for r in ctx.rows('SELECT referene, evidence_level FROM drug___medical_uses'
+                                                                     ' WHERE single_drug_id = %s', [extra_id])])
+    ck.same('and the export reads it back', 'Classical', mu['evidence_level'])
 
     # undo refuses while an admin note hangs off an imported row
     nc_id = int(ctx.rows('SELECT id FROM drug___natural_content WHERE single_drug_id = %s', [extra_id])[0]['id'])

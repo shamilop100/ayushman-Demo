@@ -214,6 +214,7 @@
                 "Traditional use"
             ],
             "evidence": "traditional-use",
+            "evidence_level": "",
             "sources": [
                 {
                     "url": "",
@@ -244,6 +245,7 @@
                 "Traditional use"
             ],
             "evidence": "traditional-use",
+            "evidence_level": "",
             "sources": [
                 {
                     "url": "",
@@ -274,6 +276,7 @@
                 "Preclinical evidence"
             ],
             "evidence": "evidence-based",
+            "evidence_level": "",
             "sources": [
                 {
                     "url": "",

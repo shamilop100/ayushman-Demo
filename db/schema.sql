@@ -185,14 +185,15 @@ CREATE TABLE drug___medical_uses (
   id               INT UNSIGNED NOT NULL AUTO_INCREMENT,     -- inferred
   single_drug_id   INT UNSIGNED NOT NULL,                    -- inferred
   medical_use_Type TINYINT DEFAULT NULL,                     -- inferred: 0 Classical Indications, 1 Pharmacological Study
-  type             TINYINT DEFAULT NULL,                     -- inferred: 0 Therapeutic Action, 1 In Disease, 2 In Signs & Symptoms
+  type             TINYINT DEFAULT NULL,                     -- inferred: 0 Therapeutic action, 1 In diseases, 2 In signs & symptoms
   diseases         VARCHAR(500) DEFAULT NULL,                -- inferred
   disease_condition VARCHAR(500) DEFAULT NULL,               -- inferred
   part_used_id     INT UNSIGNED DEFAULT NULL,                -- inferred (FK drug___part.id)
   ROA              VARCHAR(100) DEFAULT NULL,                -- inferred
   dosage_form      VARCHAR(255) DEFAULT NULL,                -- inferred
   dosage           VARCHAR(255) DEFAULT NULL,                -- inferred
-  referene         VARCHAR(500) DEFAULT NULL,                -- inferred (typo is original)
+  referene         VARCHAR(500) DEFAULT NULL,                -- inferred (typo is original); the SOM-Reference (0003)
+  evidence_level   VARCHAR(40) DEFAULT NULL,                 -- Evidence Level (0003, Medical uses): "(RCT, Level 1b)", "Classical"
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

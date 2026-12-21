@@ -1,25 +1,24 @@
 {% extends 'drugs/search_base.html' %}
-{#- Port of admin/User/Drugs/Search/medical_uses.php (query: drugs.search). #}
+{#- Port of admin/User/Drugs/Search/medical_uses.php (query: drugs.search). Decision record 0003, Medical uses: the
+    rows are decorated by drugs/medical_uses.py, as on the Drug page. #}
+{% from 'drugs/medical_uses_macros.html' import reference_cell %}
 {% block title %}MEDICAL USES SEARCH{% endblock %}
 {% block head %}
                                                 <th><b>Classical / Phrmacological</b></th>
                                                     <th><b>Type</b></th>
                                                     <th><b>Diseases/Action</b></th>
-                                                    <th><b>Diseases Condition</b></th>
+                                                    <th><b>Disease Condition</b></th>
                                                     <th><b>Drug Name</b></th>
-                                                    <th><b>Parts Used</b></th>
-                                                    <th><b>ROA</b></th>
+                                                    <th><b>Part Used</b></th>
+                                                    <th><b>Route of Administration</b></th>
                                                     <th><b>Dosage Form</b></th>
                                                     <th><b>Dosage</b></th>
-                                                    <th><b>Reference</b></th>
-                                                    <th><b>Reliability</b></th>
+                                                    <th><b>SOM-Reference</b></th>
+                                                    <th><b>Evidence Level</b></th>
                                                 {% endblock %}
 {% block cells %}
                                                 <td>{% if eq(row.DMU_USE_TYPE, 0) %}Classical Indications{% else %}Pharmacological Action{% endif %}</td>
-                                                    <td>{% if eq(row.DMU_TYPE, 0) %}Theraputic Action{% elif eq(row.DMU_TYPE, 1) %}In Disease{% else %}In Signs &
-                            Sypmtoms{% endif %}
-
-                                                    </td>
+                                                    <td>{{ row.TYPE_LABEL }}</td>
                                                     <td>{{ row.DMU_DISEASE }}</td>
                                                     <td>{{ row.DMU_CONDITION }}</td>
                                                     <td><a
@@ -30,6 +29,6 @@
                                                     <td>{{ row.DMU_ROA }}</td>
                                                     <td>{{ row.DMU_DOSAGE_FORM }}</td>
                                                     <td>{{ row.DMU_DOSAGE }}</td>
-                                                    <td>{{ row.DMU_REFRENCE }}</td>
-                                                    <td>{{ row.EFF_EFFICENCY }}</td>
+                                                    <td>{{ reference_cell(row.REFERENCE) }}</td>
+                                                    <td>{{ row.EVIDENCE_LEVEL }}</td>
                                                 {% endblock %}

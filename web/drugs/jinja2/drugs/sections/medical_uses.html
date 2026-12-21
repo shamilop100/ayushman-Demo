@@ -1,17 +1,20 @@
-{#- Port of User/Drugs/front_end/Medical_Users/section_medical_users.php. #}
+{#- Port of User/Drugs/front_end/Medical_Users/section_medical_users.php. Decision record 0003, Medical uses (M1, M2,
+    M5-M7): the context document's 11 headings; rows decorated by drugs/medical_uses.py (TYPE_LABEL, REFERENCE: the
+    label cut short, the whole on hover, linked in a new tab; EVIDENCE_LEVEL, an Admin row's Reliability without one). #}
+{% from 'drugs/medical_uses_macros.html' import reference_cell %}
 {% macro medical_table(found, title) %}
             <table class="table table-bordered data_table_">
                 <thead class="text-success" bgcolor="#e0ffe0">
                     <td width="5%" align="center"><b>SLNO</b></td>
                     <th><b>Type</b></th>
                     <th><b>Diseases/Action</b></th>
-                    <th><b>Diseases Condition</b></th>
-                    <th><b>Parts Used</b></th>
-                    <th><b>ROA</b></th>
+                    <th><b>Disease Condition</b></th>
+                    <th><b>Part Used</b></th>
+                    <th><b>Route of Administration</b></th>
                     <th><b>Dosage Form</b></th>
                     <th><b>Dosage</b></th>
-                    <th><b>Reference</b></th>
-                    <th><b>Reliability</b></th>
+                    <th><b>SOM-Reference</b></th>
+                    <th><b>Evidence Level</b></th>
                     <th><b>Notes</b></th>
                     <tr bgcolor="#e0ffe0">
                         <td colspan=12><b>
@@ -24,18 +27,15 @@
                     {% for row in found %}
                     <tr>
                         <td>{{ loop.index }}</td>
-                        <td>{% if eq(row.DMU_TYPE, 0) %}Theraputic Action{% elif eq(row.DMU_TYPE, 1) %}In Disease{% else %}In Signs &
-                            Sypmtoms{% endif %}
-
-                        </td>
+                        <td>{{ row.TYPE_LABEL }}</td>
                         <td><b>{{ row.DMU_DISEASE }}</b></td>
                         <td>{{ row.DMU_CONDITION }}</td>
                         <td>{{ row.part }}</td>
                         <td>{{ row.DMU_ROA }}</td>
                         <td>{{ row.DMU_DOSAGE_FORM }}</td>
                         <td>{{ row.DMU_DOSAGE }}</td>
-                        <td>{{ row.DMU_REFRENCE }}</td>
-                        <td>{{ row.EFF_EFFICENCY }}</td>
+                        <td>{{ reference_cell(row.REFERENCE) }}</td>
+                        <td>{{ row.EVIDENCE_LEVEL }}</td>
                         <td>
                           {% if eq(row.NOTE_EXIST, 1) %}
                         <a onclick="open_notes_modal({{ row.NOTES_ID }},'notes');"><i

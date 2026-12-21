@@ -91,8 +91,9 @@ def test_e6_1_human_study_needs_a_pharmacological_row():
     d['medical_uses'].append({'medical_use_type': 1, 'type': 1, 'diseases': 'Heavy menstrual bleeding',
                               'disease_condition': '', 'part': '', 'roa': '', 'dosage_form': '', 'dosage': '',
                               'efficacy': ['Clinical evidence'], 'evidence': 'evidence-based',
+                              'evidence_level': '(NRCT, Level 2b)',
                               'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13574237',
-                                           'label': 'Non-randomised trial · J Ayurveda 2025'}], 'notes': []})
+                                           'label': 'J Ayurveda 2025'}], 'notes': []})
     assert research.human_study_problems(d) == [], 'same article, url written slightly differently'
 
 
@@ -112,7 +113,7 @@ def test_e6_3_classical_rows_cite_a_classical_source():
     d = doc()
     assert research.classical_source_problems(d) == []
     row = next(r for r in d['medical_uses'] if r['medical_use_type'] == 0)
-    row['sources'][0] = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'Classical · Ayurveda · Toxicol Rep review'}
+    row['sources'][0] = {'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'Ayu · Toxicol Rep review'}
     assert len(research.classical_source_problems(d)) == 1
 
 
@@ -147,8 +148,12 @@ def test_e9_food_products_are_not_dosage_forms():
 
 
 def test_e10_non_randomised_trial_is_a_human_level():
-    assert research.evidence_level('Non-randomised trial · J Ayurveda 2025') == 'Non-randomised trial'
-    assert 'Non-randomised trial' in research.HUMAN_LEVELS
+    """E10's "Non-randomised trial" is the NRCT of decision record 0003 (Medical uses, M6): a human study."""
+    assert 'NRCT' in research.HUMAN_STUDY_TYPES
+    d = doc()
+    row = next(r for r in d['medical_uses'] if r['medical_use_type'] == 1)
+    row['evidence_level'] = '(NRCT, Level 2b)'
+    assert research.medical_use_problems(d) == []
 
 
 # ---- E8 leads ------------------------------------------------------------------------------
@@ -1057,18 +1062,18 @@ def test_e15_3_accepted_abbreviations_pass_and_others_fail_in_a_medical_uses_cel
     """"UPI" and "LDL" may stay in table cells (wording.json, abbreviations_allowed); any other abbreviation in a
     Medical uses cell still fails (E14.12)."""
     d = doc()
-    d['medical_uses'][0]['diseases'] = 'LDL cholesterol lowering'
+    d['medical_uses'][2]['diseases'] = 'LDL cholesterol lowering'      # a pharmacological action: the modern term
     d['medical_uses'][0]['dosage'] = '7-11 kernels (UPI)'
     library = api_library_fixture(tmp_path)
     path = write_json(tmp_path, 'testia-rulei.json', d)
     code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
     assert code == 0, out
-    d['medical_uses'][1]['diseases'] = 'BPH'
+    d['medical_uses'][2]['diseases'] = 'BPH'
     write_json(tmp_path, 'testia-rulei.json', d)
     code, out, _ = run_script('check_research.py', [path, '--library', library, '--reference-dir', str(tmp_path)])
     assert code == 1
     errors = [line for line in out.splitlines() if line.startswith('ERROR')]
-    assert len(errors) == 1 and 'medical_uses[1].diseases' in out and '"BPH"' in out and 'E14.12' in out, out
+    assert len(errors) == 1 and 'medical_uses[2].diseases' in out and '"BPH"' in out and 'E14.12' in out, out
 
 
 def test_e14_12_every_table_cell_is_checked_not_the_notes_or_names():

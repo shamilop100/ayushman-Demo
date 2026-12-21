@@ -128,7 +128,7 @@ def test_gate_counts_a_flora_in_the_description_and_the_part_used_only(tmp_path)
     doc['parts_used'][0]['sources'] = [flora_source()]
     code, out = gate(tmp_path, doc)
     assert code == 0, 'a flora cited for the description and the part used passes\n' + out
-    doc['medical_uses'][0]['sources'] = [dict(flora_source(), label='Classical · Ayurveda · ' + flora_source()['label'])]
+    doc['medical_uses'][0]['sources'] = [dict(flora_source(), label='Ayu · ' + flora_source()['label'])]
     doc['names']['2'][0]['sources'] = [flora_source()]
     code, out = gate(tmp_path, doc)
     assert code == 1, out

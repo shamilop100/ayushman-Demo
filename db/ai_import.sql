@@ -147,6 +147,18 @@ PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;
 DEALLOCATE PREPARE ai_stmt;
 
+-- decision record 0003, Medical uses (ai_research/decisions/0003-context/medical_uses.md, M6): the Evidence Level is a
+-- column of its own (it was the "RCT · " start of the reference, ticket 20). Nullable: Admin rows keep NULL, and the
+-- page then shows their Reliability (efficency_set_map).
+--   evidence_level  "(RCT, Level 1b)" (a human study type and its OCEBM level) or "Classical"
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___medical_uses' AND column_name = 'evidence_level') = 0,
+                 'ALTER TABLE drug___medical_uses ADD COLUMN evidence_level VARCHAR(40) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
 -- ticket 13: a note's further sources (the first stays the note's link / link_word, where the Admin keeps it). The
 -- importer writes one row per source after the first, in order (position 2, 3, ...), records each in ai_import_row,
 -- and undo removes them. The NOTES pop-up shows them under the note as "Sources (N)". Drug notes (table notes) only.

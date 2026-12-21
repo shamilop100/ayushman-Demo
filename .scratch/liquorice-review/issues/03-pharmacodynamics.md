@@ -49,5 +49,29 @@ No word limits in §14.
 - [x] Admin form: Severity options, heading 5 label; save keeps an older value on edit
 - [x] Public page: the docx columns, heading 5
 - [x] Tests that do not use the database green
-- [ ] Commit on `liq-pharmacodynamics`
-- [ ] `/rerun-section glycyrrhiza-glabra pharmacodynamics <worktree>` (dry run only)
+- [x] Commit on `liq-pharmacodynamics`
+- [x] `/rerun-section glycyrrhiza-glabra pharmacodynamics <worktree>` (dry run only)
+
+## Section rerun, 21 Dec 2026 (nothing imported)
+
+Run from the demo folder with this worktree as the code folder. `/rerun-section` cannot be driven from inside a
+worktree session: `drugai/paths.py` keeps `ai_research/out` in the main checkout, but an agent's Write tool reaches
+only the folder its session runs in, so the researcher's file lands in the worktree while the checker reads the main
+one ("not readable JSON"). The other section chats will hit the same thing.
+
+- Research: 32 rows, headings 0-12; heading 5 empty with a `searched` line (`pharmacodynamics.5`); no heading 13.
+  Two notes failed the shared "Whole drug (...)" rule (over 80 characters in the brackets) and were reworded by the
+  researcher; every dose, duration, number of volunteers and p-value kept.
+- Validation: 70 sources - 41 supported, 15 partly, 14 unsupported, 0 unreachable; no retry pass; one note had a
+  second look. Applied: 59 claims, 48 kept, 11 blanked. The validator wrote `Not stated` into four interaction
+  Severity cells (rows 10, 17, 20, 25): the sources were read and state no advice.
+- Merged: 26 validated rows (0: 2, 1: 1, 2: 1, 3: 2, 4: 2, 6: 11, 7: 1, 8: 1, 9: 1, 10: 1, 11: 2, 12: 1). Severity:
+  one `Caution`, four `Not stated`, seven empty. What the file held before is beside it as
+  `pharmacodynamics.previous-20261221-232719.json`.
+- Dry run: **47 AI rows of batch 81 of Drug 18 replaced** (`drug___pharmacodynamics` 12, `notes` 13,
+  `ai_note_source` 22). Admin rows untouched. Import by hand with
+  `tools/ai/import_drugs.py ai_research/out/validated --replace-section pharmacodynamics --drug 18`.
+- The whole-file check fails with 58 errors, none of them in this section: the medical_uses and pharmacokinetics
+  chats have merged into the same shared validated file with keys this worktree's schema does not know yet
+  (`evidence_level`, `subject`). The dry run above ran on a temporary copy with those keys stripped. **The import
+  must wait for the merge chat**, which brings the schemas together.

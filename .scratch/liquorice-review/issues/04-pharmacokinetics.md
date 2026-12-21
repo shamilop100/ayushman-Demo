@@ -70,4 +70,21 @@ So the section stops being heading + notes (E14.15) and becomes a table (which E
    `(Animal, Level 5)`.
 4. Word limit: each Finding under 100 words.
 
-**21 Dec 2026, done.** The dry run of the section rerun is in the report; nothing was imported.
+**21 Dec 2026, done.** Nothing was imported.
+
+- The rerun (`/rerun-section glycyrrhiza-glabra pharmacokinetics <this worktree>`) stopped at its gate step because the
+  researcher wrote `pharmacokinetics.json` into the worktree's `ai_research/out`, while the pipeline's `out` is always
+  the main demo folder's (`drugai/paths.py`); the validator later wrote its verdicts there too. Both files were moved
+  to the demo's `out/sections/glycyrrhiza-glabra/` and the remaining steps were run by hand. Worth a fix in the
+  workflow or the agents' prompts (the other section chats' files landed in the right place).
+- The section: 17 rows (was 3), subjects Whole drug, Glycyrrhizin (GZ) and Glabridin; gate OK; 35 claims, 34 kept,
+  1 blanked (33 sources supported, 0 unsupported, 0 unreachable; one phrase of pharmacokinetics[0].notes[0] was not
+  stated by PMC1566785 and was removed).
+- Merged into `ai_research/out/validated/glycyrrhiza-glabra.json`; what the section held before is kept in
+  `out/sections/glycyrrhiza-glabra/pharmacokinetics.previous-20261221-162306.json`.
+- The whole-file check fails on 24 `medical_uses[i]: unexpected key "evidence_level"`: the Medical uses chat merged its
+  own rerun into the same shared validated file, and its new column is in its branch's schema, not this one. No other
+  problem in any section. The merge chat brings the two schemas together.
+- Dry run: it would replace 9 AI rows of batch 81 (3 `drug___pharmacokinetics` rows, 3 notes, 3 `ai_note_source`) with
+  the 17 new rows. The insert itself fails until the demo database has the new columns
+  (`Unknown column 'subject' in 'field list'`): `db/ai_import.sql` was not run here, as this ticket runs no migration.

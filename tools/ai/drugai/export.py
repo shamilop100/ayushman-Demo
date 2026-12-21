@@ -64,6 +64,18 @@ TABLE_COLUMNS = {
     },
 }
 SEVERITIES = ('Mild', 'Moderate', 'Severe', 'Not stated')
+# Decision record 0003, §15 (0003-context/pharmacovigilance.md, P4): the pharmacovigilance tables' "Severity or
+# category", the owner's fixed list; pharmacodynamics keeps SEVERITIES. Each fits drug___pharmacovigilance.severity
+# (VARCHAR(20)).
+PV_SEVERITIES = ('Mild', 'Mild to moderate', 'Moderate', 'Moderate to severe', 'Severe', 'Contraindicated',
+                 'Not recommended', 'Precaution', 'Not stated')
+
+
+def severities(section):
+    """The fixed Severity values of a section's tables."""
+    return PV_SEVERITIES if section == 'pharmacovigilance' else SEVERITIES
+
+
 # decision record 0002, E15.2: Advice has "Not stated" as a fourth value (E14.6 listed three); the validation writes it
 # into an empty Severity or Advice cell only when the validator read the row's source and it states none
 ADVICE = ('Avoid', 'Caution', 'Monitor', 'Not stated')

@@ -371,8 +371,21 @@ def word_count(text):
     return len(WORD.findall(text))
 
 
+def _rows_at_heading(doc, heading):
+    """0003-context/pharmacovigilance.md: the row paths ("pharmacovigilance[3]") of the fixed-heading sections' rows at
+    this heading (index or index_sort), for a word_limits entry with "heading"."""
+    from .export import HEADING_SECTIONS
+    out = set()
+    for key, spec in HEADING_SECTIONS.items():
+        for i, row in enumerate(php.values(doc.get(key) or [])):
+            if php.intval(row.get(spec['field'])) == heading:
+                out.add('%s[%d]' % (key, i))
+    return out
+
+
 def word_limit_problems(doc, lists):
-    """Cells (or groups of cells) over a word limit registered in wording.json; a bad entry raises RuntimeError."""
+    """Cells (or groups of cells) over a word limit registered in wording.json; a bad entry raises RuntimeError. An
+    entry with "heading" counts only the rows at that fixed heading (0003-context/pharmacovigilance.md)."""
     problems = []
     cells = content_cells(doc)
     for limit in lists.get('word_limits') or []:
@@ -387,7 +400,15 @@ def word_limit_problems(doc, lists):
             raise RuntimeError('ai_research/wording.json, word_limits: %s needs "max" (a whole number) and "per" '
                                '("cell" or "all")' % json.dumps(limit, ensure_ascii=False))
         rule = php.strval(limit.get('rule')) or 'ai_research/wording.json, word_limits'
-        matched = [(path, word_count(text)) for path, text in cells if where.fullmatch(path)]
+        heading = limit.get('heading')
+        if heading is not None and (not isinstance(heading, int) or isinstance(heading, bool)):
+            raise RuntimeError('ai_research/wording.json, word_limits: %s: "heading" is the fixed heading\'s number '
+                               '(index or index_sort), e.g. 2' % json.dumps(limit, ensure_ascii=False))
+        rows = _rows_at_heading(doc, heading) if heading is not None else None
+        matched = [(path, word_count(text)) for path, text in cells if where.fullmatch(path)
+                   and (rows is None or path.split('.')[0] in rows)]
+        if not matched:
+            continue
         if per == 'all':
             total = sum(n for _, n in matched)
             if total > most:

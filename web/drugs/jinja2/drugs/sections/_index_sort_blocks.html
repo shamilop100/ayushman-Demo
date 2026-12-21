@@ -1,7 +1,9 @@
 {#- The *_table and *_discription functions of section_pharmacodynamics.php and section_pharmacovigilance.php.
     blocks: [(kind, rows, columns)] from drugs.views. A table always ends with </tbody></table>, as in PHP.
     columns (decision record 0002, E14.6): [(header, row key)] of a table with its own columns, the first one the
-    row's sub_heading; Evidence (the note's link) and Notes follow. None: the PHP table (the heading and Notes). #}
+    row's sub_heading; Evidence (the note's link) and Notes follow. None: the PHP table (the heading and Notes).
+    evidence_header: the Evidence column's header ("Evidence / reference" in Pharmacovigilance, decision record 0003).
+    kind 'bullets' (decision record 0003, §15: Toxicity and Elderly/paediatric use): one bullet point per row. #}
 {% for kind, rows, columns in blocks %}{% if kind == 'table' and columns %}{% for row_select_exp in rows %}{% if loop.first %}
                     <hr style="  border: 1px solid gray;">
  <h4><b>
@@ -11,7 +13,7 @@
      <thead class="text-success" bgcolor="#e0ffe0">
          <td width="5%" align="center"><b>SLNO</b></td>
 {% for header, key in columns %}         <th><b>{{ header }}</b></th>
-{% endfor %}         <th><b>Evidence</b></th>
+{% endfor %}         <th><b>{{ evidence_header or 'Evidence' }}</b></th>
          <th width="5%"><b> Notes</b></th>
 
      </thead>
@@ -73,7 +75,20 @@
      </tbody>
 
  </table>
-{% else %}{% for row_select_exp in rows %}{% if loop.first %}
+{% elif kind == 'bullets' %}{% for row_select_exp in rows %}{% if loop.first %}
+                    <hr style="  border: 1px solid gray;">
+ <h4><b>
+         <font color="green">{{ row_select_exp.main_heading }}</font>
+     </b></h4>
+ <ul>
+{% endif %}
+     <li>{% if ne(row_select_exp.sub_heading, "") %}<font color="black"><b>{{ row_select_exp.sub_heading }}</b></font>{% if ne(row_select_exp.heading, "") %} - <font color="green">{{ row_select_exp.heading }}</font>{% endif %}<br>{% endif %}
+         <div align="justify">{{ row_select_exp.notes }}</div>
+         {% if ne(row_select_exp.photo, "") and ne(row_select_exp.photo, "../images/No_Image.png") %}<img src="{{ ROOT_URI_IMG }}/{{ row_select_exp.photo }}" style="width:100px;"
+             onclick="image_view(this,'{{ row_select_exp.photo_tag }}');" />{% endif %}
+     </li>
+{% if loop.last %} </ul>
+{% endif %}{% endfor %}{% else %}{% for row_select_exp in rows %}{% if loop.first %}
                     <hr style="  border: 1px solid gray;">
  <h4><b>
          <font color="green">{{ row_select_exp.main_heading }}</font>

@@ -184,7 +184,12 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     for path, message in (research.medical_use_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)
                           + research.pharmacodynamics_table_problems(doc) + research.preclinical_finding_problems(doc)
-                          + research.pharmacovigilance_table_problems(doc)):
+                          + research.pharmacovigilance_table_problems(doc)
+                          # decision record 0003, 0003-context/pharmacovigilance.md: "Category C" and "L3", human
+                          # studies only at Pregnancy and Breast-feeding (P8, P9), evidence labels on journal articles
+                          # (P6), no row pointing at other rows (P12)
+                          + research.pharmacovigilance_category_problems(doc)
+                          + research.pharmacovigilance_evidence_problems(doc) + research.row_reference_problems(doc)):
         errors.append('%s: %s' % (path, message))
     # decision record 0002: classical sources (E6.3), isolated compounds (E7), food products (E9); the researcher's
     # follow-through (E6.1 human studies, E8 leads) only before validation, which may remove the rows they look for

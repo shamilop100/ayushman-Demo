@@ -6,7 +6,7 @@
 	                    <font color="green">Pharmacovigilance</font>
 	                </b></h3>
 					<br>
-{% with blocks=vigilance_blocks %}{% include 'drugs/sections/_index_sort_blocks.html' %}{% endwith %}
+{% with blocks=vigilance_blocks, evidence_header=vigilance_evidence_header %}{% include 'drugs/sections/_index_sort_blocks.html' %}{% endwith %}
 	        </div>
 
 	    </div>

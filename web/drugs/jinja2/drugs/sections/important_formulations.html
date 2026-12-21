@@ -1,5 +1,6 @@
-{#- Port of User/Drugs/front_end/Important_Formulations/section_Important_formulations.php. PHP also printed each
-    formulation name before its table row (echo $formul_name = ...); kept, so the page stays the same. #}
+{#- Port of User/Drugs/front_end/Important_Formulations/section_Important_formulations.php. The PHP also echoed each
+    formulation name before its table row (echo $formul_name = ...); dropped on purpose: the names showed as a
+    repeated line under the heading, above the table. Only the table is shown. #}
 {% set systems = [(0, '<font color="green">Ayurveda</font>'), (1, '<font color="#6e613c">Homeopathy</font>'),
                   (2, '<font color="black">Siddha</font>'), (3, '<font color="#39364d">Unani</font>'),
                   (4, '<font color="#919cbf">Allopathic</font>'), (5, '<font color="#7dd49b">Traditional Chinese Medicine</font>'),
@@ -30,7 +31,7 @@
 
                 </thead>
                 <tbody>
-{% for row in formulations %}{{ row.formulation }}
+{% for row in formulations %}
                     <tr>
                         <td>{{ loop.index }}</td>
                         <td>

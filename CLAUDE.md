@@ -8,6 +8,9 @@ port another area (Diseases, Formulas, Supplements, Modalities, Dictionary, Sett
 Tests: `.venv\Scripts\python -m pytest -p no:cacheprovider`. Some files are CRLF (`git` stores them byte for byte):
 keep each file's line endings when editing.
 
+Do not open or search `ai_research/library/`, `ai_research/reference/` or `ai_research/out/` (large PDFs and pipeline
+output) unless the task is about them.
+
 ## Agent skills
 
 ### Issue tracker

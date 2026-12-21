@@ -158,8 +158,9 @@ def clean_sources(sources, evidence, allowlist, role, path, log, section=None):
     return kept
 
 
-# Elements the editor produces. Anything else is unwrapped (its text kept).
-TAGS = ('p', 'strong', 'b', 'em', 'i', 'u', 'sup', 'sub', 'br', 'span', 'a')
+# Elements the editor produces, and lists (decision record 0003: the Natural contents general note is bullet points,
+# 0003-context/natural_content.md). Anything else is unwrapped (its text kept).
+TAGS = ('p', 'strong', 'b', 'em', 'i', 'u', 'sup', 'sub', 'br', 'span', 'a', 'ul', 'ol', 'li')
 
 _DROP_BLOCK = re.compile(r'<(script|style|iframe|object|embed|noscript|template)\b[^>]*>.*?</\1\s*>',
                          re.IGNORECASE | re.DOTALL | re.ASCII)

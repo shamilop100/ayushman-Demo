@@ -97,3 +97,9 @@ def test_a_compound_is_written_with_its_full_name_first():
     assert 'natural_content[0].phyto_chemical' in paths(wording.abbreviation_problems(d, wording.load()))
     d['natural_content'][0]['phyto_chemical'] = 'Glycyrrhizin (GZ)'
     assert 'natural_content[0].phyto_chemical' not in paths(wording.abbreviation_problems(d, wording.load()))
+
+
+def test_the_importer_keeps_the_general_note_bullets():
+    from drugai.clean import clean_html
+    html = '<ul><li>Glycyrrhizin (GZ) is the sweet principle.</li><li>Content varies with origin.</li></ul>'
+    assert clean_html(html) == html

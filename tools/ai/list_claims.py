@@ -12,6 +12,7 @@ A library volume source gets `local` (file, page, monograph pages): the validato
 import sys
 
 from drugai import cli
+from drugai import export
 from drugai import library as lib
 from drugai import schema
 from drugai import sections
@@ -53,7 +54,7 @@ def main(argv):
     if file is None:
         cli.err(usage)
         return 1
-    doc = cli.read_json(file)
+    doc = export.with_defaults(cli.read_json(file))
     if not isinstance(doc, (dict, list)) or schema.validate(doc, schema.load()):
         cli.err('list_claims: %s is not a valid Drug JSON file (run check_research.py)\n' % file)
         return 1

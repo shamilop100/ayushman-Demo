@@ -1,0 +1,22 @@
+{% extends 'drugs/search_base.html' %}
+{#- New search page (decision record 0003, section 7): the Adulterants table of every Drug that is not hidden. #}
+{% block title %}ADULTERANTS SEARCH{% endblock %}
+{% block head %}
+                                                    <th><b>Adulterant drug name</b></th>
+                                                    <th><b>Scientific name</b></th>
+                                                    <th><b>Common name</b></th>
+                                                    <th><b>Part used</b></th>
+                                                    <th><b>Description</b></th>
+
+                                                    <th><b>Drug name</b></th>
+
+                                                {% endblock %}
+{% block cells %}
+                                                    <td>{{ row.adulterant_name or '' }}</td>
+                                                    <td>{{ row.scientific_name or '' }}</td>
+                                                    <td>{{ row.common_name or '' }}</td>
+                                                    <td>{{ row.part_used or '' }}</td>
+                                                    <td>{{ row.adulterant_description or '' }}</td>
+
+                                                    <td><a href="../../drugs/front_end/drugs.php?id={{ row.single_drug_id }}">{{ row.DRUG_NAME }}</a></td>
+                                                {% endblock %}

@@ -165,6 +165,20 @@ CREATE TABLE drug___part_used (
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- decision record 0003, section 7: the Adulterants table under Parts Used (also created by db/ai_import.sql when missing)
+DROP TABLE IF EXISTS drug___adulterants;
+CREATE TABLE drug___adulterants (
+  id                     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  single_drug_id         INT UNSIGNED NOT NULL,                   -- FK drug___single_drug.id
+  adulterant_name        VARCHAR(255) DEFAULT NULL,
+  scientific_name        VARCHAR(255) DEFAULT NULL,
+  common_name            VARCHAR(255) DEFAULT NULL,
+  part_used              VARCHAR(255) DEFAULT NULL,
+  adulterant_description TEXT DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_single_drug_id (single_drug_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- -------------------------------------------------------- drug sections ----
 DROP TABLE IF EXISTS drug___natural_content;
 CREATE TABLE drug___natural_content (

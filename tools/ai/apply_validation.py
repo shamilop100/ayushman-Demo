@@ -15,6 +15,7 @@ import os
 import sys
 
 from drugai import cli
+from drugai import export
 from drugai import library as lib
 from drugai import schema
 from drugai import validation
@@ -60,7 +61,7 @@ def main(argv):
 
 
 def run(research_file, verdict_files, out_dir, library_path):
-    doc = cli.read_json(research_file)
+    doc = export.with_defaults(cli.read_json(research_file))
     if not isinstance(doc, (dict, list)) or schema.validate(doc, schema.load()):
         raise Fail('%s is not a valid Drug JSON file (run check_research.py)' % research_file)
     name = cli.basename(research_file)

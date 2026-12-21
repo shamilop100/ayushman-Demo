@@ -317,6 +317,35 @@ def parts_used(save):
         return back_to_drug(save, '#parts')
 
 
+@save_handler
+def adulterants(save):
+    """backend_adulterants.php (decision record 0003, section 7): the Adulterants table under Parts Used, one row and one
+    note per adulterant, written like legal_status."""
+    p = save.post
+    if save.posted('add_adulterant'):
+        row_id = execute('INSERT INTO drug___adulterants (single_drug_id,adulterant_name,scientific_name,common_name,'
+                         'part_used,adulterant_description) VALUES (?, ?, ?, ?, ?, ?)', 'isssss',
+                         save.drug_id, p('adulterant_name'), p('adulterant_scientific_name'), p('adulterant_common_name'),
+                         p('adulterant_part_used'), p('adulterant_description'))
+        logs(save, 'DRUGS', 'ADULTERANTS', 'ADD', 'drug___adulterants', row_id)
+        note_id = insert_note(save, row_id, 'drug___adulterants', 'ADULTERANTS', add_photo(save, 'Parts_used'))
+        logs(save, 'DRUGS', 'ADULTERANTS NOTES', 'ADD', 'notes', note_id)
+        return back_to_drug(save, '#adulterants')
+    if save.posted('edit_adulterant'):
+        photo = edit_photo(save, 'Parts_used')
+        execute('UPDATE drug___adulterants SET adulterant_name = ?,scientific_name = ?,common_name = ?,part_used = ?,'
+                'adulterant_description = ? WHERE id = ?', 'sssssi',
+                p('adulterant_name'), p('adulterant_scientific_name'), p('adulterant_common_name'),
+                p('adulterant_part_used'), p('adulterant_description'), p('adulterant_id'))
+        logs(save, 'DRUGS', 'ADULTERANTS', 'EDIT', 'drug___adulterants', p('adulterant_id'))
+        update_note(save, photo)
+        logs(save, 'DRUGS', 'ADULTERANTS NOTES', 'EDIT', 'notes', p('notes_id'))
+        return back_to_drug(save, '#adulterants')
+    if save.has_get('del_id_adulterant'):
+        return _delete_row_and_notes(save, 'drug___adulterants', 'ADULTERANTS', 'ADULTERANTS', 'ADULTERANTS NOTES',
+                                     save.get('del_id_adulterant'), '#adulterants')
+
+
 def _efficiency_sets(save, row_id, action):
     """The efficiency sets ticked on the Medical Uses form, one ``efficency_set_map`` row each."""
     chosen = save.post_list('eff_set_select')

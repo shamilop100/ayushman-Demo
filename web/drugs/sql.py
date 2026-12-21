@@ -148,3 +148,21 @@ SECTION_GENERAL_DRUGS__QRY_NAMES = "SELECT name FROM drug___single_drug_names WH
 
 # User/Drugs/front_end/Important_Formulations/section_Important_formulations.php: ... WHERE `name`= '$formul_name'
 SECTION_IMPORTANT_FORMULATIONS__FORMULA_ID = "SELECT id FROM `for___general` WHERE `name`= ?"
+
+# Decision record 0003, section 7 (ai_research/decisions/0003-context/parts_used.md): the Adulterants table under Parts
+# Used. One row per adulterant with its note's id (the icon opens the note's sources) and whether the note has anything to
+# show (a heading, text, a photo or a source).
+SECTION_ADULTERANTS__QUERY_SELECT = (
+    "SELECT a.id, a.single_drug_id, a.adulterant_name, a.scientific_name, a.common_name, a.part_used,"
+    " a.adulterant_description, n.id AS NOTE_ID,"
+    " IF(n.id IS NULL, 0, IF(IFNULL(n.heading, '') = '' AND IFNULL(n.notes, '') = ''"
+    " AND IFNULL(n.photo, '../images/No_Image.png') = '../images/No_Image.png' AND IFNULL(n.link, '') = '', 0, 1))"
+    " AS NOTE_EXIST"
+    " FROM drug___adulterants a LEFT JOIN notes n ON n.ref_id = a.id AND n.ref_tableName = 'drug___adulterants'"
+    " AND n.context = 'ADULTERANTS' WHERE a.single_drug_id = ? ORDER BY a.id, n.id")
+
+# User/Drugs/Search/adulterants.php (new): one row per adulterant of a Drug that is not hidden
+ADULTERANTS__QUERY_DRUG___ = (
+    "SELECT a.*, (SELECT drug_Name FROM drug___single_drug WHERE id = a.single_drug_id) AS DRUG_NAME"
+    " FROM drug___adulterants a"
+    " WHERE a.single_drug_id IN (SELECT id FROM drug___single_drug WHERE demo_hidden = 0) ORDER BY a.single_drug_id, a.id")

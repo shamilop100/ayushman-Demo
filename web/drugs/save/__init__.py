@@ -11,6 +11,7 @@ ADDRESSES = {
     'backend_lab_values.php': sections.lab_values,
     'backend_natural_content.php': sections.natural_content,
     'backend_parts_used.php': sections.parts_used,
+    'backend_adulterants.php': sections.adulterants,
     'backend_medical_users.php': sections.medical_uses,
     'backend_basic_pharmacology.php': pharmacology.basic,
     'backend_clinical_pharmacology.php': pharmacology.clinical,

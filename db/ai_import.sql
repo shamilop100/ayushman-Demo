@@ -198,3 +198,23 @@ CREATE TABLE IF NOT EXISTS ai_note_source (
   PRIMARY KEY (id),
   KEY idx_ai_note_source_note (note_id, position)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- decision record 0003, section 7 (ai_research/decisions/0003-context/parts_used.md): the Adulterants table under Parts
+-- Used, one adulterant per row (SL No is the page's row number). Admin rows: none exist; the Admin adds them
+-- (Adulterants section of the Drug page). Created only when missing.
+--   adulterant_name         Adulterant drug name
+--   scientific_name         Scientific name
+--   common_name             Common name
+--   part_used               Part used: the part of the adulterant that is mixed in
+--   adulterant_description  Description (under 200 words)
+CREATE TABLE IF NOT EXISTS drug___adulterants (
+  id                     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  single_drug_id         INT UNSIGNED NOT NULL,
+  adulterant_name        VARCHAR(255) DEFAULT NULL,
+  scientific_name        VARCHAR(255) DEFAULT NULL,
+  common_name            VARCHAR(255) DEFAULT NULL,
+  part_used              VARCHAR(255) DEFAULT NULL,
+  adulterant_description TEXT DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_single_drug_id (single_drug_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

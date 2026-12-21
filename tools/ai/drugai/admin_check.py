@@ -14,6 +14,7 @@ VERDICTS = ('supported', 'partly_supported', 'unsupported', 'unreachable', 'no_s
 # JSON section key -> its table and notes contexts (as export.assemble reads them)
 TABLES = {
     'parts_used': ('drug___part_used', 'PARTS USED NOTES'),
+    'adulterants': ('drug___adulterants', 'ADULTERANTS'),
     'natural_content': ('drug___natural_content', 'NATURAL CONTENT'),
     'medical_uses': ('drug___medical_uses', 'MEDICAL USERS'),
     'experimental_pharmacology': ('drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY'),
@@ -31,6 +32,8 @@ TABLES = {
 # a row's text fields outside its core that a partly supported verdict may blank: JSON field -> table column
 FIELD_COLUMNS = {
     'parts_used': {'name': 'name_of_partUsed', 'property_html': 'property_partUsed'},
+    'adulterants': {'scientific_name': 'scientific_name', 'common_name': 'common_name', 'part_used': 'part_used',
+                    'description_html': 'adulterant_description'},
     'natural_content': {'category': 'category', 'sub_category': 'sub_category', 'range_of_value': 'range_of_value'},
     'medical_uses': {'disease_condition': 'disease_condition', 'roa': 'ROA', 'dosage_form': 'dosage_form', 'dosage': 'dosage'},
     'dosage_forms': {'content_specification': 'content_specification', 'form_used_inside': 'form_used_inside',

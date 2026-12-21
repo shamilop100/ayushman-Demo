@@ -24,6 +24,7 @@ QUERIES = {
     'origin': sql.ORIGIN__QUERY_DRUG___LANGUAG,
     'other_advice': sql.OTHER_ADVICE__QUERY_DRUG___TERAPUTIC,
     'part_used': sql.PART_USED__QUERY_DRUG___PARTS,
+    'adulterants': sql.ADULTERANTS__QUERY_DRUG___,
     'pregnancy': sql.PREGNANCY__QUERY_DRUG___TERAPUTIC,
     'side_effect': sql.SIDE_EFFECT__QUERY_DRUG___TERAPUTIC,
     'site_of_theraputi_action': sql.SITE_OF_THERAPUTI_ACTION__QUERY_DRUG___TERAPUTIC,

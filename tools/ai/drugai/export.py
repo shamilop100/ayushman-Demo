@@ -11,7 +11,7 @@ FORMAT_VERSION = 1
 NAME_LANGUAGES = (0, 2, 3, 4, 5, 6)
 
 # Section keys of a Drug JSON document, in schema order.
-SECTIONS = ('description', 'parts_used', 'natural_content', 'natural_content_notes', 'medical_uses',
+SECTIONS = ('description', 'parts_used', 'adulterants', 'natural_content', 'natural_content_notes', 'medical_uses',
             'medical_uses_notes', 'experimental_pharmacology', 'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics',
             'pharmacodynamics', 'pharmacovigilance', 'dosage_forms', 'food_forms', 'important_formulations',
             'lab_values', 'legal_status')
@@ -264,6 +264,28 @@ def parts_used(raw):
     } for r in rows(raw, 'drug___part_used')]
 
 
+def adulterants(raw):
+    """Decision record 0003, section 7 (0003-context/parts_used.md): the Adulterants table, drug___adulterants. A database
+    without the table (not migrated yet) has no rows."""
+    return section(raw, 'drug___adulterants', 'ADULTERANTS', lambda r: {
+        'name': s(r['adulterant_name']), 'scientific_name': s(r['scientific_name']), 'common_name': s(r['common_name']),
+        'part_used': s(r['part_used']), 'description_html': s(r['adulterant_description'])})
+
+
+def with_defaults(doc):
+    """A Drug JSON document written before a section existed, with that section empty: `adulterants` (decision record
+    0003, section 7), placed after `parts_used` as the exporter puts it. A copy; anything but a document is returned as
+    it is."""
+    if not isinstance(doc, dict) or 'adulterants' in doc or 'parts_used' not in doc:
+        return doc
+    out = {}
+    for key, value in doc.items():
+        out[key] = value
+        if key == 'parts_used':
+            out['adulterants'] = []
+    return out
+
+
 def natural_content(raw):
     return [{
         'type': to_int(r['type']),
@@ -431,6 +453,7 @@ def assemble(raw):
         'names': names,
         'description': notes_for(raw['notes'], 'drug___single_drug', drug_id, 'SINGLE DRUG NOTES'),
         'parts_used': parts_used(raw),
+        'adulterants': adulterants(raw),
         'natural_content': natural_content(raw),
         'natural_content_notes': notes_for(raw['notes'], 'drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'),
         'medical_uses': medical_uses(raw),

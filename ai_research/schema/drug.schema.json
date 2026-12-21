@@ -42,12 +42,12 @@
     },
 
     "description": {
-      "description": "General narrative: notes with context SINGLE DRUG NOTES (ref drug___single_drug, ref_id = drug id), one per heading.",
+      "description": "General narrative: notes with context SINGLE DRUG NOTES (ref drug___single_drug, ref_id = drug id). A research file has one note headed \"Description\", under 400 words, with no part used in it (decision record 0003, section 6; an older file may have one note per element).",
       "$ref": "#/definitions/notes"
     },
 
     "parts_used": {
-      "description": "drug___part_used. Notes: PARTS USED NOTES; additional_notes: PARTS USED NOTES ADDITIONAL. Adulterants and substitutes go in additional_notes, one note headed \"Adulterants and substitutes\" (ticket 21).",
+      "description": "drug___part_used. Notes: PARTS USED NOTES; additional_notes: PARTS USED NOTES ADDITIONAL. A research file has one row per part: name = the part's colloquial name (Castor oil), property_html = its description under 300 words; adulterants are the `adulterants` table, not a note (decision record 0003, section 7; older files may still carry an \"Adulterants and substitutes\" additional note).",
       "type": "array",
       "items": {
         "type": "object",
@@ -61,6 +61,26 @@
           "sources": {"$ref": "#/definitions/sources"},
           "notes": {"$ref": "#/definitions/notes"},
           "additional_notes": {"$ref": "#/definitions/notes"}
+        }
+      }
+    },
+
+    "adulterants": {
+      "description": "drug___adulterants (decision record 0003, section 7): the Adulterants table under Parts Used, one adulterant per row, each from a source that states it is an adulterant. Not required: a file written before the table has none (it reads as []).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "scientific_name", "common_name", "part_used", "description_html", "evidence", "sources", "notes"],
+        "properties": {
+          "name": {"type": "string", "description": "adulterant_name: the adulterant drug's name"},
+          "scientific_name": {"type": "string", "description": "scientific_name"},
+          "common_name": {"type": "string", "description": "common_name"},
+          "part_used": {"type": "string", "description": "part_used: the part of the adulterant that is mixed in"},
+          "description_html": {"type": "string", "description": "adulterant_description: under 200 words, how it is told from the genuine Drug"},
+          "evidence": {"$ref": "#/definitions/evidence"},
+          "sources": {"$ref": "#/definitions/sources"},
+          "notes": {"$ref": "#/definitions/notes"}
         }
       }
     },
@@ -288,7 +308,7 @@
         "additionalProperties": false,
         "required": ["section", "note"],
         "properties": {
-          "section": {"enum": ["description", "description.habit", "description.stem", "description.leaves", "description.flowers", "description.fruit", "description.seed", "description.distribution", "description.part_used", "parts_used", "natural_content", "natural_content_notes", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status", "pregnancy_category", "breast_feeding_category", "basic_pharmacology.0", "basic_pharmacology.1", "basic_pharmacology.2", "basic_pharmacology.3", "pharmacokinetics.0", "pharmacokinetics.1", "pharmacokinetics.2", "pharmacokinetics.3", "pharmacokinetics.4", "pharmacokinetics.5", "pharmacokinetics.6", "pharmacokinetics.7", "pharmacokinetics.8", "pharmacokinetics.9", "pharmacodynamics.0", "pharmacodynamics.1", "pharmacodynamics.2", "pharmacodynamics.3", "pharmacodynamics.4", "pharmacodynamics.5", "pharmacodynamics.6", "pharmacodynamics.7", "pharmacodynamics.8", "pharmacodynamics.9", "pharmacodynamics.10", "pharmacodynamics.11", "pharmacodynamics.12", "pharmacodynamics.13", "pharmacovigilance.0", "pharmacovigilance.1", "pharmacovigilance.2", "pharmacovigilance.3", "pharmacovigilance.4", "pharmacovigilance.5", "pharmacovigilance.6", "pharmacovigilance.7", "pharmacovigilance.8", "pharmacovigilance.9"]},
+          "section": {"enum": ["description", "description.habit", "description.stem", "description.leaves", "description.flowers", "description.fruit", "description.seed", "description.distribution", "description.part_used", "parts_used", "adulterants", "natural_content", "natural_content_notes", "medical_uses", "medical_uses_notes", "experimental_pharmacology", "basic_pharmacology", "clinical_pharmacology", "pharmacokinetics", "pharmacodynamics", "pharmacovigilance", "dosage_forms", "food_forms", "important_formulations", "lab_values", "legal_status", "pregnancy_category", "breast_feeding_category", "basic_pharmacology.0", "basic_pharmacology.1", "basic_pharmacology.2", "basic_pharmacology.3", "pharmacokinetics.0", "pharmacokinetics.1", "pharmacokinetics.2", "pharmacokinetics.3", "pharmacokinetics.4", "pharmacokinetics.5", "pharmacokinetics.6", "pharmacokinetics.7", "pharmacokinetics.8", "pharmacokinetics.9", "pharmacodynamics.0", "pharmacodynamics.1", "pharmacodynamics.2", "pharmacodynamics.3", "pharmacodynamics.4", "pharmacodynamics.5", "pharmacodynamics.6", "pharmacodynamics.7", "pharmacodynamics.8", "pharmacodynamics.9", "pharmacodynamics.10", "pharmacodynamics.11", "pharmacodynamics.12", "pharmacodynamics.13", "pharmacovigilance.0", "pharmacovigilance.1", "pharmacovigilance.2", "pharmacovigilance.3", "pharmacovigilance.4", "pharmacovigilance.5", "pharmacovigilance.6", "pharmacovigilance.7", "pharmacovigilance.8", "pharmacovigilance.9"]},
           "note": {"type": "string"}
         }
       }

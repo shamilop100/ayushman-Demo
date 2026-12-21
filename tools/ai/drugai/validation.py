@@ -15,8 +15,7 @@ from . import php
 from .clean import NOTE_SECTIONS, PRODUCT_SECTIONS, clean_document, source_counts
 from .export import HEADING_SECTIONS, PHARMACOVIGILANCE_HEADINGS, SECTIONS, UNCLASSIFIED
 from .export import has_heading, stated_classification, table_columns
-from .research import (DESCRIPTION_ELEMENTS, HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE,
-                       description_elements_present, description_target, heading_target)
+from .research import HEADING_TARGETS, TARGETS, VALIDATION_EMPTIED_NOTE, heading_target
 
 VERDICTS = ('supported', 'partly_supported', 'unsupported', 'unreachable')
 
@@ -35,6 +34,8 @@ CORE = {
     # decision record 0003, Lab values: the Subheading and the phytochemical say what the row is
     'lab_values': ('type', 'sub_heading', 'phytochemical', 'test_for', 'test_name', 'reference_value'),
     'legal_status': ('authority', 'legal_status'),
+    # decision record 0003, section 7: what the adulterant is; its description may be trimmed
+    'adulterants': ('name', 'scientific_name', 'common_name', 'part_used'),
 }
 HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')
 # decision record 0002, E14.6: a table row's phytochemical says what it describes (as the "Whole drug:" start of a note
@@ -528,10 +529,6 @@ def apply(doc, verdicts, allowlist):
             target = heading_target(key, index)
             if has_heading(researched, key, index) and not has_heading(validated, key, index) and target not in emptied:
                 emptied.append(target)
-    # E14.1: a description element whose note it removed, in a description that keeps other notes
-    if validated['description']:
-        removed = description_elements_present(researched) - description_elements_present(validated)
-        emptied += [description_target(e) for e in DESCRIPTION_ELEMENTS if e in removed]
     for target in emptied:
         validated['searched'] = php.values(validated.get('searched') or [])
         validated['searched'].append({'section': target, 'note': VALIDATION_EMPTIED_NOTE})

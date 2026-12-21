@@ -802,14 +802,15 @@ def test_e14_2_natural_contents_general_note_at_the_gate(env):
 
 
 def test_e14_writing_rules_at_the_gate(env):
-    """E14.1 description elements, E14.3 the Medical uses general note, E14.4 AYUSH terms in cells, E14.8 invented
-    categories, E14.13 "Not retrieved" rows: each fails the gate with its rule named."""
+    """An empty Adulterants section with no searched line (decision record 0003, section 7), E14.3 the Medical uses
+    general note, E14.4 AYUSH terms in cells, E14.8 invented categories, E14.13 "Not retrieved" rows: each fails the
+    gate with its rule named."""
     doc = well_sourced(manjista_as('Testwrite', 'Testia writei'))
     code, out = env.check_cli(env.write('testia-writei.json', doc), env.state)
     assert code == 0, out
 
     bad = copy.deepcopy(doc)
-    bad['searched'] = [s for s in bad['searched'] if s['section'] != 'description.seed']
+    bad['searched'] = [s for s in bad['searched'] if s['section'] != 'adulterants']
     bad['medical_uses_notes'] = []
     bad['searched'].append({'section': 'medical_uses_notes', 'note': 'Nothing.'})
     bad['medical_uses'][0]['diseases'] = 'Kapha disorders'
@@ -817,7 +818,7 @@ def test_e14_writing_rules_at_the_gate(env):
     bad['lab_values'][0]['reference_value'] = 'Not retrieved'
     code, out = env.check_cli(env.write('testia-writei.json', bad), env.state)
     assert code == 1, out
-    assert 'description.seed is empty with no `searched` line' in out, 'E14.1\n' + out
+    assert 'adulterants is empty with no `searched` line' in out, 'adulterants\n' + out
     assert 'medical_uses_notes: ' in out and 'E14.3' in out, out
     assert 'medical_uses[0].diseases: "kapha"' in out and 'decision record 0003' in out, out
     assert 'pharmacovigilance[0].sub_heading: ' in out and 'E14.8' in out, out

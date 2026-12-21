@@ -18,7 +18,9 @@ fixed heading has a searched line (E6.4); a human study in clinical pharmacology
 every part a row or study names is in parts_used (E6.2); a Classical medical use cites a classical source (E6.3);
 isolated-compound data only in natural contents and experimental pharmacology (E7); with a reference page, every lead
 accounted for (E8); no food product among the dosage forms (E9); at most 10 Major Phyto Chemicals counting the admin's (E4);
-every description element (habit, stem, leaves, flowers, fruit, seed, distribution, part used) present or searched (E14.1);
+the Description one text block under 400 words with no part used in it, a Part used description under 300 words and
+an adulterant's under 200, adulterants in their own table and no "Adulterants and substitutes" note (decision record
+0003, sections 6 and 7, replacing E14.1 and E14.11);
 a Medical uses general note when there are medical uses (E14.3); no AYUSH term in a Medical uses or Dosage forms cell
 (E14.4), no invented category (E14.8), no "Not retrieved" row (E14.13), from the lists in ai_research/wording.json;
 the pharmacodynamics and pharmacovigilance table columns only on their headings, a phytochemical on every table row
@@ -55,6 +57,7 @@ import sys
 
 from drugai import admin_rows
 from drugai import cli
+from drugai import description_parts
 from drugai import export
 from drugai import general_rules
 from drugai import lab_values
@@ -149,7 +152,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     section: a section rerun's file, which may be named after its section."""
     errors = []
     warnings = []
-    doc = cli.read_json(file)
+    doc = export.with_defaults(cli.read_json(file))   # a file written before the Adulterants table has none
     if not isinstance(doc, (dict, list)):
         return ['not readable JSON'], warnings
     errors += ['schema: ' + e for e in schema.validate(doc, schema.load())]
@@ -227,6 +230,9 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
                      + wording.word_limit_problems(doc, lists))
         # decision record 0003, Lab values: Headings and Subheadings, their order, marker assays, sourced notes
         problems += lab_values.problems(doc, lists)
+        # decision record 0003, Description and Part used: one description block without the part used, no
+        # "Adulterants and substitutes" note on a part (the word limits are in wording.json)
+        problems += description_parts.problems(doc)
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:

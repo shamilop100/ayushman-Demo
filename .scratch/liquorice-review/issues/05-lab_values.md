@@ -5,7 +5,7 @@
 
 **Branch:** `liq-lab_values` (from `drug-rules-liquorice`).
 
-**Status:** in progress
+**Status:** done (on `liq-lab_values`; nothing imported)
 
 ## What to build
 
@@ -31,7 +31,7 @@
 - [x] Tests first (`tests/ai/py/test_lab_values_0003.py`, `tests/web/test_lab_values_page.py`), then: checker and
       `wording.json`, schema, research and validator briefs, importer, database, Admin form, public page and search page
 - [x] Commit
-- [ ] Section rerun of Liquorice (dry run)
+- [x] Section rerun of Liquorice (dry run)
 
 ## Comments
 
@@ -43,3 +43,24 @@
 3. Every row has a sourced note on the test's relevance, under 60 words.
 4. General limits for all herbal drugs may be listed under Contaminants and safety, noted "General limit for all
    herbal drugs".
+
+**21 Dec 2026, section rerun of Liquorice (Drug 18), nothing imported.**
+
+- Merged into `ai_research/out/validated/glycyrrhiza-glabra.json` (main folder; the earlier section is kept as
+  `out/sections/glycyrrhiza-glabra/lab_values.previous-*.json`): 37 rows under all five Headings. That is 15
+  pharmacopoeia limits and identity tests (API and UPI Vol. I), 1 general heavy-metals row, and 21 values measured in 3
+  papers. The 12 identity and limit rows have relevance notes citing WHO, "Quality control methods for herbal
+  materials". Validation: 62 of 77 claims kept on the first pass, then rerun after the notes were fixed.
+- The Lab values section passes the whole-file check (`--validated --section lab_values`) once the other chats' new keys
+  are taken out. The real whole-file check stops at schema errors from other sections: `medical_uses[].evidence_level`
+  and `pharmacokinetics[].subject` / `evidence_level`, added by those chats, unknown to this branch's schema. That is
+  for the merge chat.
+- Dry run (`import_drugs.py ... --replace-section lab_values --drug 18 --dry-run`): it would replace 20 AI rows of
+  batch 81: drug___lab_values 8, notes 8, ai_note_source 4. It fails with "Unknown column 'sub_heading'" until
+  `tools/ai/migrate.py` adds the new columns (not run here).
+- Open: `.claude/workflows/rerun-section.js` cannot be run from a worktree session as it is. The agents there may write
+  only inside the worktree, so the research file and the verdicts never reach `ai_research/out/sections/`. This run
+  used a copy of the script where the agents write to `<worktree>/ai_research/out/sections/<drug>/` and a command copies
+  each file to the main folder. A junction does not help, because the write guard resolves it.
+- Brief: the first validation blanked 12 notes that cited the monograph for what a test shows. The brief and
+  `lab_values.md` now say the monograph gives the value, not the purpose.

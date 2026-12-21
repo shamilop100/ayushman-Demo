@@ -6,7 +6,7 @@ Evidence Level).
 
 **Branch:** `liq-medical_uses` (from `drug-rules-liquorice`)
 
-**Status:** built on `liq-medical_uses`; section rerun next (nothing imported)
+**Status:** done on `liq-medical_uses`; rerun dry-run ready to import (nothing imported)
 
 Rules: `ai_research/decisions/0003-context/medical_uses.md` (M1-M8, the older rules replaced, no word limits).
 
@@ -46,7 +46,7 @@ Rules: `ai_research/decisions/0003-context/medical_uses.md` (M1-M8, the older ru
 - [x] Public page, search page, Admin form
 - [x] Non-database tests green (318 passed; the database tests were not run)
 - [x] Commit
-- [ ] Section rerun of Liquorice (dry run only)
+- [x] Section rerun of Liquorice (dry run only)
 
 ## Comments
 
@@ -60,3 +60,21 @@ Rules: `ai_research/decisions/0003-context/medical_uses.md` (M1-M8, the older ru
 
 Noted: the Type column (Therapeutic action / In disease / In signs & symptoms) already existed in the database, the
 Admin form ("Type 2") and the page; only its labels change.
+
+**21 Dec 2026, section rerun** (`/rerun-section glycyrrhiza-glabra medical_uses <this worktree>`):
+
+- Researched 24 rows: 9 Ayurveda (Ayurvedic Pharmacopoeia of India, "Kasa-Cough" ...), 11 Unani (Unani
+  Pharmacopoeia of India, "Sual-Cough" ...), 4 Pharmacological "(RCT, Level 1b)", and 1 general note. Gate passed.
+- Validation: 52 claims, 49 kept. The 3 blanked are outside the section (the drug block, 2 parts_used rows) and are
+  not merged. All 24 rows and the note were kept. One source was dropped: NCCIH, the second source of "Postoperative
+  sore throat", which stands on its trial.
+- Merged into `ai_research/out/validated/glycyrrhiza-glabra.json`. The earlier section is
+  `out/sections/glycyrrhiza-glabra/medical_uses.previous-20261221-162129.json`. Checked whole-file: no problems
+  listed in other sections.
+- Dry run (Drug 18): replaces 70 AI rows of batch 81 (drug___medical_uses 19, notes 20, efficency_set_map 19,
+  ai_note_source 12) and says the database has no `evidence_level` column yet. A real import refuses until
+  `tools\ai\migrate.py` has run.
+- Workflow problem: from a worktree, the researcher and validator agents may not write into the main folder's
+  `ai_research/out`. The first run stopped at the gate ("not readable JSON": the file was in the worktree). The
+  rerun went through after a run-only edit of the script: agents write under the worktree and a command copies the
+  file across. `.claude/workflows/rerun-section.js` itself is unchanged and needs the same fix.

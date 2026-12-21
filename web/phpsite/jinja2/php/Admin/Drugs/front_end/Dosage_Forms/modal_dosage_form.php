@@ -43,7 +43,7 @@
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div><br>
-                                                    <label>Brand Name</label>
+                                                    <label>Generic Name</label>
 
 
 
@@ -85,8 +85,10 @@
                                                     <input type="text" 
                                                         name="dosage_form_ccompany" class="form-control" list="company_df">
                                                     <datalist id="company_df">
-                                                        {% do php.assign('qry2_company', query('SELECT DISTINCT company	 FROM drug___dosage_form ', [])) %}{% for _ in forever() %}{% if not truthy(php.assign('rw2_company', fetch(php.qry2_company))) %}{% break %}{% endif %}{% do php.assign('company', php.rw2_company['company']) %}                                                        <option value="{{ php.company }}" />
-                                                        {% endfor %}                                                    </datalist>
+                                                        <option value="Generic" />
+                                                        <option value="OTC" />
+                                                        <option value="POM" />
+                                                    </datalist>
                                                 </div>
                                             </div>
 

@@ -265,14 +265,17 @@ def admin_fixes(doc, banned_words=()):
             if not sourced and not php.values(row.get('sources') or []):
                 fixes.append(('pharmacovigilance[%d]' % i, 'D2', 'a %s with no source: leave it empty unless a source states it'
                               % ('pregnancy category' if php.intval(row['index']) == 7 else 'breast-feeding category')))
-    # E14.5 (replacing D6's company and brand rule): company is Generic or Proprietary; the product name stays
+    # E14.5 as changed by decision record 0003 (Dosage forms, Food forms): company is one of COMPANY_VALUES or empty;
+    # the product name stays in its own column
     from .clean import COMPANY_FIELDS, COMPANY_VALUES
     for key, field in COMPANY_FIELDS.items():
+        allowed = ', '.join('"%s"' % v for v in COMPANY_VALUES[key][:-1])
+        allowed = (allowed + ' or ' if allowed else '') + '"%s"' % COMPANY_VALUES[key][-1]
         for i, row in enumerate(php.values(clean[key])):
             company = php.trim(php.strval(row.get(field)))
-            if company not in COMPANY_VALUES:
-                fixes.append(('%s[%d].%s' % (key, i, field), 'E14.5', 'company "%s": choose %s in the Admin; the '
-                              'product name stays in its own column' % (company, ' or '.join(COMPANY_VALUES))))
+            if company != '' and company not in COMPANY_VALUES[key]:
+                fixes.append(('%s[%d].%s' % (key, i, field), 'E14.5', 'company "%s": choose %s, or leave it empty, in the '
+                              'Admin; the product name stays in its own column' % (company, allowed)))
     words = [w.lower() for w in banned_words]
     for i, row in enumerate(php.values(clean['medical_uses'])):
         disease = php.strval(row.get('diseases'))

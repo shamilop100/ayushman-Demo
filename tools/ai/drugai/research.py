@@ -649,29 +649,47 @@ def interaction_label_problems(doc):
 
 
 def dosage_form_problems(doc):
-    """Company "Generic" or "Proprietary" in Dosage forms and Food forms, the product's name in its own column
-    (decision record 0002, E14.5, replacing D6's empty company and "Generic product"); one row per dosage form (0001,
-    D6): (path, message)."""
+    """Company of a dosage form "Generic", "OTC", "POM" or empty, of a food form "Generic" or empty, the product's
+    generic name in its own column (decision record 0003, Dosage forms and Food forms, replacing E14.5); one row per
+    dosage form, part used and company (replacing 0001, D6): (path, message)."""
     from .clean import COMPANY_FIELDS, COMPANY_VALUES, GENERIC_PRODUCT
-    allowed = ' or '.join('"%s"' % v for v in COMPANY_VALUES)
     problems = []
     for key, field in COMPANY_FIELDS.items():
+        allowed = ', '.join('"%s"' % v for v in COMPANY_VALUES[key][:-1])
+        allowed = (allowed + ' or ' if allowed else '') + '"%s"' % COMPANY_VALUES[key][-1]
         for i, row in enumerate(php.values(doc[key])):
-            if php.trim(row[field]) not in COMPANY_VALUES:
-                problems.append(('%s[%d].%s' % (key, i, field), 'write %s, never a company name (decision record 0002, '
-                                 'E14.5)' % allowed))
+            company = php.trim(row[field])
+            if company != '' and company not in COMPANY_VALUES[key]:
+                problems.append(('%s[%d].%s' % (key, i, field), 'write %s, or leave it empty, never a company name '
+                                 '(decision record 0003, %s)' % (allowed, 'Dosage forms' if key == 'dosage_forms'
+                                                                 else 'Food forms')))
+    not_a_name = (GENERIC_PRODUCT,) + tuple(v for values in COMPANY_VALUES.values() for v in values)
     seen = {}
     for i, row in enumerate(php.values(doc['dosage_forms'])):
         path = 'dosage_forms[%d]' % i
-        brand = php.trim(row['brand_name'])
-        if brand == '' or brand == GENERIC_PRODUCT or brand in COMPANY_VALUES:
-            problems.append((path + '.brand_name', 'write the product\'s name (e.g. "Almond oil"); %s goes in company '
-                             '(decision record 0002, E14.5)' % allowed))
+        name = php.trim(row['brand_name'])
+        if name == '' or name in not_a_name:
+            problems.append((path + '.brand_name', 'write the product\'s generic name (e.g. "Almond oil"), never a brand, '
+                             'a company or "%s" (decision record 0003, Dosage forms)' % '", "'.join(not_a_name[:4])))
         form = php.strtolower(php.trim(row['dosage_form']))
-        if form != '' and form in seen:
-            problems.append((path, 'a second "%s" row (first: dosage_forms[%d]): one row per dosage form (decision record 0001, D6)'
-                             % (php.trim(row['dosage_form']), seen[form])))
-        seen.setdefault(form, i)
+        key = (form, php.strtolower(php.trim(row['part_used'])), php.strtolower(php.trim(row['company'])))
+        if form != '' and key in seen:
+            problems.append((path, 'a second "%s" row of the same part used and company (first: dosage_forms[%d]): one row '
+                             'per dosage form, part used and company (decision record 0003, Dosage forms)'
+                             % (php.trim(row['dosage_form']), seen[key])))
+        seen.setdefault(key, i)
+    return problems
+
+
+def basic_pharmacology_problems(doc):
+    """Decision record 0003, Basic pharmacology (B1): the AI writes General Details (0) and Therapeutic Category (1);
+    the dosage and the route of administration are in Dosage forms: (path, message)."""
+    problems = []
+    for i, row in enumerate(php.values(doc['basic_pharmacology'])):
+        if php.intval(row['index_sort']) not in (0, 1):
+            problems.append(('basic_pharmacology[%d]' % i, 'write General Details (0) and Therapeutic Category (1) only: '
+                             'the dosage and the route of administration are given in Dosage forms (decision record 0003, '
+                             'Basic pharmacology)'))
     return problems
 
 

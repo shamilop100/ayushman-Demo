@@ -183,7 +183,7 @@ def unabbreviated(doc):
 
 
 def generic(doc):
-    """Decision record 0002, E14.5, on an admin-entered record: every dosage form and food form "Generic", the
+    """Decision records 0002, E14.5, and 0003, on an admin-entered record: every dosage form and food form "Generic", the
     dosage form's product named for its form, never a brand (Manjista's admin rows name brands and companies)."""
     doc = copy.deepcopy(doc)
     for row in doc['dosage_forms']:
@@ -191,6 +191,9 @@ def generic(doc):
         row['company'] = 'Generic'
     for row in doc['food_forms']:
         row['company_name'] = 'Generic'
+    # decision record 0003, Basic pharmacology: the AI writes General Details and Therapeutic Category only (the dosage
+    # and the route are in Dosage forms), so the copy drops Manjista's Dosage and Routes Of Administration rows
+    doc['basic_pharmacology'] = [row for row in doc['basic_pharmacology'] if row['index_sort'] in (0, 1)]
     return doc
 
 

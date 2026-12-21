@@ -24,8 +24,9 @@ a Medical uses general note when there are medical uses (E14.3); no AYUSH term i
 the pharmacodynamics and pharmacovigilance table columns only on their headings, a phytochemical on every table row
 (at Pregnancy and Breast-feeding a category, with a source, never Advice or Severity wording: E14.8), Severity and Advice
 fixed values (E14.6); no abbreviation in any table cell but the accepted ones in ai_research/wording.json (E14.12,
-E15.3); company "Generic" or "Proprietary" in dosage and food forms, with the dosage form's product name in its own
-column (E14.5); every formulation Main, Minor or Unclassified, Main or Minor only with the classification_source
+E15.3); company "Generic", "OTC", "POM" or empty in dosage forms and "Generic" or empty in food forms, with the dosage form's
+generic name in its own column, one row per dosage form, part used and company, and only General Details and
+Therapeutic Category in basic pharmacology (decision record 0003); every formulation Main, Minor or Unclassified, Main or Minor only with the classification_source
 that states it, with its relationship (Named after the Drug, Contains it as an ingredient), Main then Unclassified then
 Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source
 noted "Measured in one sample, <study>", never a limit, after its Heading and Subheading's pharmacopoeia limits
@@ -187,6 +188,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     # go to experimental_pharmacology)
     for path, message in (research.medical_use_problems(doc) + research.pharmacology_block_problems(doc)
                           + research.interaction_label_problems(doc) + research.dosage_form_problems(doc)
+                          + research.basic_pharmacology_problems(doc)
                           + research.pharmacokinetics_table_problems(doc)
                           + research.pharmacodynamics_table_problems(doc) + research.preclinical_finding_problems(doc)
                           + research.pharmacovigilance_table_problems(doc)

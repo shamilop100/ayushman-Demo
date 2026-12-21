@@ -88,8 +88,8 @@
                                                         name="food_form_used_company_name" class="form-control"
                                                         list="company_name_fu">
                                                     <datalist id="company_name_fu">
-                                                        {% do php.assign('qry2_company_name', query('SELECT DISTINCT company_name	 FROM drug___food_form_used ', [])) %}{% for _ in forever() %}{% if not truthy(php.assign('rw2_company_name', fetch(php.qry2_company_name))) %}{% break %}{% endif %}{% do php.assign('company_name', php.rw2_company_name['company_name']) %}                                                        <option value="{{ php.company_name }}" />
-                                                        {% endfor %}                                                    </datalist>
+                                                        <option value="Generic" />
+                                                    </datalist>
                                                 </div>
                                             </div>
 

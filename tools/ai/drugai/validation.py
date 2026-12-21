@@ -40,6 +40,9 @@ HEADING_CORE = ('heading', 'sub_heading', 'index', 'index_sort')
 CORE['pharmacodynamics'] = HEADING_CORE + ('phytochemical', 'model')
 # the same for pharmacovigilance (ticket 05); at Pregnancy and Breast-feeding the category is what the row says (D2)
 CORE['pharmacovigilance'] = HEADING_CORE + ('phytochemical', 'category')
+# decision record 0003, section 13: a pharmacokinetics row's subject says what it describes, so it is core too; its
+# evidence label is another field of the row claim (the validator judges the study behind it)
+CORE['pharmacokinetics'] = HEADING_CORE + ('subject',)
 # a dosage form keeps its dose or its route: with both blanked the row goes
 CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
 # D6: fixed values, never judged; E15.6: a formulation's relationship too (made from the Drug's names)

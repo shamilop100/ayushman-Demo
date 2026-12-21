@@ -123,16 +123,19 @@ def test_reference_problems_cover_every_source_of_the_file():
 # ---- whole drug or phytochemical ---------------------------------------------------------------
 
 def test_every_pharmacology_note_says_whole_drug_or_names_the_phytochemical_in_full():
+    """A heading + notes row of pharmacodynamics (0 Mechanism of Action); the rows of a table heading say it in their
+    own column instead, pharmacokinetics included (decision record 0003, section 13)."""
     d = doc()
-    d['pharmacokinetics'] = [{'index_sort': 0, 'heading': '', 'evidence': '', 'sources': [], 'notes': [note('', '')]}]
-    pk = d['pharmacokinetics'][0]['notes'][0]
+    d['pharmacodynamics'] = [{'index_sort': 0, 'heading': '', 'sub_heading': '', 'evidence': '', 'sources': [],
+                              'notes': [note('', '')]}]
+    pd = d['pharmacodynamics'][0]['notes'][0]
     for html in ('<p>Whole drug: absorbed.</p>', '<p>Glycyrrhizin (GZ): absorbed.</p>',
                  '<p>Whole drug (glycyrrhizin-containing): absorbed.</p>', '<p>18β-Glycyrrhetinic acid (GA): ...</p>'):
-        pk['html'] = html
-        assert 'pharmacokinetics[0].notes[0]' not in paths(research.pharmacology_block_problems(d)), html
+        pd['html'] = html
+        assert 'pharmacodynamics[0].notes[0]' not in paths(research.pharmacology_block_problems(d)), html
     for html in ('<p>GZ: absorbed.</p>', '<p>Absorbed well.</p>'):
-        pk['html'] = html
-        assert 'pharmacokinetics[0].notes[0]' in paths(research.pharmacology_block_problems(d)), html
+        pd['html'] = html
+        assert 'pharmacodynamics[0].notes[0]' in paths(research.pharmacology_block_problems(d)), html
 
 
 def test_pregnancy_and_breast_feeding_rows_say_whole_drug_or_the_phytochemical_in_their_note():

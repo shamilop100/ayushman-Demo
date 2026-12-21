@@ -181,6 +181,16 @@ def _vigilance_table_values(save, index):
     return [values[c] for c in VIGILANCE_COLUMNS]
 
 
+# Decision record 0003, section 13 (ai_research/decisions/0003-context/pharmacokinetics.md, replacing E14.15): the
+# whole section is one table, so every heading saves the same two columns from the form's pk_* fields.
+KINETICS_COLUMNS = ('subject', 'evidence_level')
+
+
+def _kinetics_table_values(save, index):
+    """The pharmacokinetics column values, in KINETICS_COLUMNS order (every heading has them)."""
+    return [save.post('pk_' + c) for c in KINETICS_COLUMNS]
+
+
 def _pharmaco(save, kind):
     """backend_Pharmacodynamics.php, backend_Pharmacokinetics.php and backend_Pharmacovigilance.php: the same file
     with other headings, table, a sub-heading field (not in Kinetics) and different missing audit rows."""
@@ -200,6 +210,10 @@ def _pharmaco(save, kind):
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading,phytochemical,severity,'
                              'advice,category,trimester,exposure) VALUES (?,?,?,?,?,?,?,?,?,?)' % table, 'siisssssss',
                              heading, save.drug_id, index, p(sub_field), *_vigilance_table_values(save, index))
+        elif k.get('table_columns') == 'kinetics':
+            row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,subject,evidence_level) '
+                             'VALUES (?,?,?,?,?)' % table, 'siiss', heading, save.drug_id, index,
+                             *_kinetics_table_values(save, index))
         elif sub_field:
             row_id = execute('INSERT INTO %s (main_heading,single_drug_id,index_sort,sub_heading) VALUES (?,?,?,?)'
                              % table, 'siis', heading, save.drug_id, index, p(sub_field))
@@ -223,6 +237,9 @@ def _pharmaco(save, kind):
             execute('UPDATE %s SET main_heading = ?,index_sort=?,sub_heading=?, phytochemical=?, severity=?, advice=?, '
                     'category=?, trimester=?, exposure=? WHERE id = ?' % table, 'sisssssssi',
                     heading, index, p(sub_field), *_vigilance_table_values(save, index), edit_id)
+        elif k.get('table_columns') == 'kinetics':
+            execute('UPDATE %s SET main_heading = ?,index_sort=?, subject=?, evidence_level=? WHERE id = ?' % table,
+                    'sissi', heading, index, *_kinetics_table_values(save, index), edit_id)
         elif sub_field:
             execute('UPDATE %s SET main_heading = ?,index_sort=? , sub_heading=? WHERE id = ?' % table, 'sisi',
                     heading, index, p(sub_field), edit_id)
@@ -255,7 +272,7 @@ PHARMACO = {
     'Pharmacokinetics': dict(table='drug___pharmacokinetics', context='PHARMACOKINETICS', folder='Pharmacokinetics',
                              section='PHARMACO KINETICS', anchor='#kinetics', headings=KINETICS_HEADINGS,
                              last='Plasma Half Life(t 1/2)', sub_heading=None,
-                             edit_row_log=True, edit_note_log=True, delete_row_log=True),
+                             edit_row_log=True, edit_note_log=True, delete_row_log=True, table_columns='kinetics'),
     'Pharmacovigilance': dict(table='drug___pharmacovigilance', context='PHARMACOVIGILANCE',
                               folder='Pharmacovigilance', section='PHARMACO VIGILANCE', anchor='#vigilance',
                               headings=VIGILANCE_HEADINGS, last='Elderly/Pediatric Use',

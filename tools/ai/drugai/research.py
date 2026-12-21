@@ -10,11 +10,11 @@ import re
 
 import regex
 
-from . import php
+from . import general_rules, php
 from .clean import source_counts, url_on
-from .export import (ADVICE, CLASSIFICATIONS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
-                     PRECLINICAL_FINDINGS, RELATIONSHIPS, SECTIONS, SEVERITIES, UNCLASSIFIED, all_table_columns,
-                     has_heading, stated_classification, table_columns)
+from .export import (ADVICE, CLASSIFICATIONS, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS, PHARMACOKINETICS_HEADINGS,
+                     PHARMACOVIGILANCE_HEADINGS, PRECLINICAL_FINDINGS, RELATIONSHIPS, SECTIONS, SEVERITIES,
+                     UNCLASSIFIED, all_table_columns, has_heading, stated_classification, table_columns)
 
 # Sections that must be researched; left empty, they need a `searched` line saying what was searched.
 # Decision record 0002, E6.4: every section (before: only the nine the admins most needed).
@@ -267,8 +267,10 @@ def pharmacology_block_problems(doc, allowed=None):
                         'classification system' if 'category' in table_columns(key, row['index']) else
                         'item (side effect, contraindication, ...)')
                 problems.append((path, 'give the %s in sub_heading, one per row' % what))
-            if 'phytochemical' in table_columns(key, row.get(HEADING_SECTIONS[key]['field'])):
-                continue  # pharmacodynamics_ / pharmacovigilance_table_problems ask for the columns
+            # a table row says it in its own column instead (decision record 0002, E14.6: phytochemical; 0003,
+            # section 13: the pharmacokinetics subject), and *_table_problems ask for it there
+            if {'phytochemical', 'subject'} & set(table_columns(key, row.get(HEADING_SECTIONS[key]['field']))):
+                continue
             said = False
             for j, note in enumerate(php.values(row['notes'])):
                 text = php.trim(php.html_entity_decode(php.strip_tags(note['html'])))
@@ -290,8 +292,11 @@ def pharmacology_block_problems(doc, allowed=None):
 
 TABLE_LABELS = {'phytochemical': 'Phytochemical (Compound)', 'effect': 'Effect', 'mechanism': 'Mechanism',
                 'severity': 'Severity', 'advice': 'Advice', 'category': 'Category', 'trimester': 'Trimester',
-                'exposure': 'Exposure / preparation', 'model': 'Model'}
-TABLE_HEADINGS = {'pharmacodynamics': PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance': PHARMACOVIGILANCE_HEADINGS}
+                'exposure': 'Exposure / preparation', 'model': 'Model',
+                # decision record 0003, section 13
+                'subject': 'Whole drug or phytochemical', 'evidence_level': 'Evidence'}
+TABLE_HEADINGS = {'pharmacodynamics': PHARMACODYNAMICS_HEADINGS, 'pharmacovigilance': PHARMACOVIGILANCE_HEADINGS,
+                  'pharmacokinetics': PHARMACOKINETICS_HEADINGS}
 # Advice and Severity wording is never a category (E14.8): the source's category, or no row (D2)
 NOT_A_CATEGORY = {php.strtolower(v) for v in ADVICE + SEVERITIES}
 # E15.2: the Severity and Advice value only the validation writes
@@ -329,6 +334,16 @@ def table_problems(doc, key):
             elif col == 'phytochemical' and value == '':
                 problems.append((cell, 'name what the row describes: "Whole drug" or the phytochemical '
                                        '(decision record 0002, E14.6)'))
+            # decision record 0003, section 13: the subject column says what the row describes, the Evidence column
+            # carries its OCEBM label
+            elif col == 'subject' and value == '':
+                problems.append((cell, 'name what the row describes: "Whole drug" or the phytochemical in full, '
+                                       '"Glycyrrhizin (GZ)" (decision record 0003, section 13)'))
+            elif col == 'evidence_level':
+                message = general_rules.evidence_label_problem(value) if value != '' else (
+                    'give the row\'s evidence label, %s (decision record 0003, section 13)' % general_rules.LABEL_EXAMPLE)
+                if message:
+                    problems.append((cell, message))
             elif col == 'model' and value == '':
                 problems.append((cell, 'name the model the study used: in vitro (the cells or tissue), or the animal '
                                        'and species (decision record 0002, E15.4)'))
@@ -354,6 +369,70 @@ def table_problems(doc, key):
 def pharmacodynamics_table_problems(doc):
     """Decision record 0002, E14.6: Site of therapeutic action (1), Drug (6) and Food interactions (7) are tables."""
     return table_problems(doc, 'pharmacodynamics')
+
+
+# Decision record 0003, section 13 (0003-context/pharmacokinetics.md): the whole drug, written exactly so, and the
+# study types that are human evidence (the rest - animal, in vitro, expert opinion - are not)
+WHOLE_DRUG = 'whole drug'
+HUMAN_STUDY_TYPES = ('SR/MA', 'SR', 'MA', 'RCT', 'NRCT', 'Coh', 'CC', 'CS', 'CR')
+EXPERIMENTAL_TYPES = ('Animal', 'In vitro')
+PHYTOCHEMICALS_PER_DRUG = 2
+
+
+def _is_whole_drug(subject):
+    """"Whole drug", also written "Whole drug (glycyrrhizin-containing)"."""
+    return php.strtolower(php.trim(subject)).startswith(WHOLE_DRUG)
+
+
+def _study_type(evidence_level):
+    found = general_rules.evidence_label(evidence_level)
+    return found[0] if found else ''
+
+
+def pharmacokinetics_table_problems(doc):
+    """Decision record 0003, section 13: Pharmacokinetics is one table (replacing E14.15, heading + notes). Each of
+    the ten parameters has the same columns, and over the rows:
+     - the whole-drug rows of a parameter come before its phytochemical rows (the docx: whole drug first, then one or
+       two important phytochemicals);
+     - at most two phytochemicals in the section, chosen for pharmacological importance, systemic exposure and safety
+       relevance, never abundance;
+     - animal data only where no human study stands at that parameter for that subject (E7, 3 Dec).
+    Returns (path, message)."""
+    problems = table_problems(doc, 'pharmacokinetics')
+    rows = php.values(doc['pharmacokinetics'])
+    phytochemicals = []
+    seen_phytochemical = set()
+    human = set()
+    for row in rows:
+        subject = php.trim(php.strval(row.get('subject')))
+        if _study_type(row.get('evidence_level')) in HUMAN_STUDY_TYPES:
+            human.add((php.intval(row['index_sort']), php.strtolower(subject)))
+    for i, row in enumerate(rows):
+        path = 'pharmacokinetics[%d]' % i
+        subject = php.trim(php.strval(row.get('subject')))
+        index = php.intval(row['index_sort'])
+        if subject == '':
+            continue           # table_problems has it
+        if _is_whole_drug(subject):
+            if index in seen_phytochemical:
+                problems.append((path, '"%s" comes after a phytochemical of the same parameter (%s): the whole drug '
+                                       'is shown first (decision record 0003, section 13)'
+                                 % (subject, PHARMACOKINETICS_HEADINGS[index] if index < len(PHARMACOKINETICS_HEADINGS) else index)))
+        else:
+            seen_phytochemical.add(index)
+            key = php.strtolower(subject)
+            if key not in phytochemicals:
+                phytochemicals.append(key)
+            rank = phytochemicals.index(key) + 1
+            if rank > PHYTOCHEMICALS_PER_DRUG:
+                problems.append(('%s.subject' % path, '"%s" is phytochemical %d: a Drug shows the whole drug and one '
+                                 'or two phytochemicals, chosen for pharmacological importance, systemic exposure and '
+                                 'safety relevance (decision record 0003, section 13)' % (subject, rank)))
+        if _study_type(row.get('evidence_level')) in EXPERIMENTAL_TYPES and (index, php.strtolower(subject)) in human:
+            problems.append((path, '"%s": a human study of the same subject stands at this parameter, so animal or '
+                                   'laboratory data are not used here (decision record 0002, E7; 0003, section 13)'
+                             % subject))
+    return problems
 
 
 # Decision record 0002, E15.4: a preclinical finding is what an animal or laboratory study found, never an interaction:
@@ -664,10 +743,15 @@ ISOLATED_LABEL = 'isolated compound, not the crude drug'
 
 
 def isolated_compound_problems(doc):
-    """E7: isolated-compound evidence is allowed only in natural contents and experimental pharmacology."""
+    """E7: isolated-compound evidence is allowed only in natural contents and experimental pharmacology.
+    Decision record 0003, section 13 (the owner, 21 Dec 2026): and on a pharmacokinetics row whose subject is a
+    phytochemical, which may rest on the compound given on its own; a "Whole drug" row never may, because a value
+    from an isolated compound is never transferred to the whole herbal drug."""
     problems = []
     for key in ('medical_uses', 'pharmacokinetics', 'pharmacodynamics', 'pharmacovigilance', 'clinical_pharmacology'):
         for i, row in enumerate(php.values(doc[key])):
+            if key == 'pharmacokinetics' and not _is_whole_drug(php.strval(row.get('subject'))):
+                continue
             for j, nt in enumerate(php.values(row.get('notes') or [])):
                 if ISOLATED_LABEL in php.strtolower(php.html_entity_decode(php.strip_tags(nt['html']))):
                     problems.append(('%s[%d].notes[%d]' % (key, i, j), 'an isolated compound\'s data belong only in natural_content '

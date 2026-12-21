@@ -42,6 +42,11 @@ PRECLINICAL_FINDINGS = 13
 # column, all nullable). The first column is sub_heading, Notes the note, Evidence the row's sources (never stored).
 # Every other heading stays heading + notes and has none of these columns.
 TABLE_COLUMNS = {
+    # Decision record 0003, section 13 (0003-context/pharmacokinetics.md, replacing E14.15 "stays heading + notes"):
+    # the whole section is one table, every one of the ten parameters a row of it: Parameter (the fixed heading),
+    # Whole drug or phytochemical (subject), Finding (the note), Evidence (evidence_level) and Reference (the note's
+    # source). Every heading has the same two columns.
+    'pharmacokinetics': {i: ('subject', 'evidence_level') for i in range(HEADING_SECTIONS['pharmacokinetics']['count'])},
     'pharmacodynamics': {
         1: ('phytochemical', 'effect'),                    # Site of therapeutic action: Site, Compound, Effect
         6: ('phytochemical', 'mechanism', 'severity'),     # Drug interactions: Interacting drug, Phytochemical, ...
@@ -291,6 +296,13 @@ def heading_rows(raw, table, context, heading_column, sorted_):
     return section(raw, table, context, fields)
 
 
+def pharmacokinetics(raw):
+    """Decision record 0003, section 13: every row carries the table's columns (subject, evidence_level)."""
+    return section(raw, 'drug___pharmacokinetics', 'PHARMACOKINETICS', lambda r: dict({
+        'heading': s(r['main_heading']), 'index_sort': to_int(r['index_sort'])},
+        **{c: s(r.get(c)) for c in table_columns('pharmacokinetics', r['index_sort'])}))
+
+
 def pharmacodynamics(raw):
     """A row at a table heading (decision record 0002, E14.6) also carries that table's columns."""
     return section(raw, 'drug___pharmacodynamics', 'PHARMACODYNAMICS', lambda r: dict({
@@ -386,7 +398,7 @@ def assemble(raw):
         'experimental_pharmacology': heading_rows(raw, 'drug___experimental_pharmacology', 'EXPERIMENTAL PHARMACOLOGY', 'main_heading', False),
         'basic_pharmacology': heading_rows(raw, 'drug___basic_pharmacology', 'BASIC PHARMACOLOGY', 'main__heading', True),
         'clinical_pharmacology': heading_rows(raw, 'drug___clinical_pharmacology', 'CLINICAL PHARMACOLOGY', 'main_heading', False),
-        'pharmacokinetics': heading_rows(raw, 'drug___pharmacokinetics', 'PHARMACOKINETICS', 'main_heading', True),
+        'pharmacokinetics': pharmacokinetics(raw),
         'pharmacodynamics': pharmacodynamics(raw),
         'pharmacovigilance': pharmacovigilance(raw),
         'dosage_forms': dosage_forms(raw),

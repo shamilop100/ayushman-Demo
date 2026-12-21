@@ -111,5 +111,12 @@
     "Si": "Siddhi sthana",
     "U": "Uttara sthana or Uttara tantra"
   },
-  "word_limits": []
+  "word_limits": [
+    {
+      "where": "pharmacokinetics\\[\\d+\\]\\.notes\\[\\d+\\]\\.html",
+      "max": 100,
+      "per": "cell",
+      "rule": "0003-context/pharmacokinetics.md, the Finding column"
+    }
+  ]
 }

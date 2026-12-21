@@ -519,7 +519,10 @@ def test_section_rules(ctx, cleanup, ck):
         {'heading': 'Kept as written', 'sub_heading': '', 'index_sort': 4, 'evidence': 'evidence-based', 'sources': copy.deepcopy(who), 'notes': []},
     ]
     extra['basic_pharmacology'] = [{'heading': '', 'index_sort': 3, 'evidence': '', 'sources': copy.deepcopy(who), 'notes': []}]
-    extra['pharmacokinetics'] = [{'heading': '', 'index_sort': 9, 'evidence': '', 'sources': copy.deepcopy(who), 'notes': []}]
+    # decision record 0003, section 13: every pharmacokinetics row carries the section's own columns
+    extra['pharmacokinetics'] = [{'heading': '', 'index_sort': 9, 'subject': 'Whole drug',
+                                  'evidence_level': '(RCT, Level 1b)', 'evidence': '',
+                                  'sources': copy.deepcopy(who), 'notes': []}]
     bad_pd = manjista_as('Testpd', 'Testia pdii')
     bad_pd['pharmacodynamics'][0]['index_sort'] = 14      # the page renders 0-13 only
     bad_basic = manjista_as('Testbasic', 'Testia basicii')

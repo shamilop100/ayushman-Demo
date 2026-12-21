@@ -60,7 +60,7 @@ def drug():
 
 
 def page(client, drug):
-    response = client.get('/Drugs/%d' % drug.id)
+    response = client.get('/User/Drugs/front_end/drugs.php?id=%d' % drug.id, HTTP_HOST='localhost')
     assert response.status_code == 200
     return response.content.decode('utf-8')
 

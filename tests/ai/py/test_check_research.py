@@ -688,7 +688,7 @@ def test_one_name_per_cell(env):
 
 
 def test_count_and_order_limits(env):
-    """ticket 21: natural content at most 6 nutrients (type 0) and 10 phytochemicals (type 1), distinct names;
+    """ticket 21: natural content at most 10 nutrients (type 0) and 12 phytochemicals (type 1), distinct names;
     formulations at most 8 per system, system one of Ayurveda, Siddha, Unani, Homeopathy, rows in that order."""
     doc = well_sourced(manjista_as('Testcount', 'Testia countii'))
     base = copy.deepcopy(doc['natural_content'][0])
@@ -702,19 +702,19 @@ def test_count_and_order_limits(env):
                 'evidence': 'traditional-use',
                 'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/92/', 'label': 'J Test 2020, PMID 92'}], 'notes': []}
 
-    doc['natural_content'] = ([chem(0, 'Nutrient %d' % n) for n in range(6)] + [chem(0, 'Nutrient 0')]
-                              + [chem(1, 'Chemical %d' % n) for n in range(10)])
+    doc['natural_content'] = ([chem(0, 'Nutrient %d' % n) for n in range(10)] + [chem(0, 'Nutrient 0')]
+                              + [chem(1, 'Chemical %d' % n) for n in range(12)])
     doc['important_formulations'] = ([form('Ayurveda', 'Ayur %d' % n) for n in range(8)] + [form('Siddha', 'Sid')]
                                      + [form('Unani', 'Una')] + [form('Homeopathy', 'Hom')])
     code, out = env.check_cli(env.write('testia-countii.json', doc), env.state)
-    assert code == 0, '6 nutrients (one named twice), 10 phytochemicals, 8 formulations per system in order pass\n' + out
+    assert code == 0, '10 nutrients (one named twice), 12 phytochemicals, 8 formulations per system in order pass\n' + out
 
     bad = copy.deepcopy(doc)
-    bad['natural_content'] += [chem(0, 'Nutrient 6'), chem(1, 'Chemical 10')]
+    bad['natural_content'] += [chem(0, 'Nutrient 10'), chem(1, 'Chemical 12')]
     bad['important_formulations'].insert(0, form('Ayurveda', 'Ayur 8'))
     code, out = env.check_cli(env.write('testia-countii.json', bad), env.state)
     assert code == 1, 'too many fail\n' + out
-    assert 'natural_content: 7 nutrients' in out and 'natural_content: 11 phytochemicals' in out, 'names both counts\n' + out
+    assert 'natural_content: 11 nutrients' in out and 'natural_content: 13 phytochemicals' in out, 'names both counts\n' + out
     assert 'important_formulations: 9 Ayurveda' in out, 'names the system over 8\n' + out
 
     order = copy.deepcopy(doc)
@@ -723,6 +723,22 @@ def test_count_and_order_limits(env):
     assert code == 1, 'wrong order or an unknown system fails\n' + out
     assert 'important_formulations[1]: out of order' in out, 'a row out of system order fails\n' + out
     assert 'important_formulations[2].system_of_medicine' in out, 'an unknown system fails\n' + out
+
+
+def test_natural_contents_rules_of_decision_0003(env):
+    """0003, Natural contents: Range/Value is empty or an amount with a unit, every row has a note, the general note
+    is bullet points each under 200 words."""
+    doc = well_sourced(manjista_as('Testnatc', 'Testia natcii'))
+    code, out = env.check_cli(env.write('testia-natcii.json', doc), env.state)
+    assert code == 0, out
+    bad = copy.deepcopy(doc)
+    bad['natural_content'][0]['range_of_value'] = 'high'
+    bad['natural_content'][1]['notes'] = []
+    bad['natural_content_notes'][0]['html'] = '<p>Not bullets.</p>'
+    code, out = env.check_cli(env.write('testia-natcii.json', bad), env.state)
+    assert code == 1, out
+    for path in ('natural_content[0].range_of_value', 'natural_content[1].notes', 'natural_content_notes[0].html'):
+        assert 'ERROR: ' + path + ': ' in out, path + '\n' + out
 
 
 # ---- ticket 22 round 2: mandatory searches, regional Wikipedias -----------------------------

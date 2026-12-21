@@ -66,7 +66,7 @@
     },
 
     "natural_content": {
-      "description": "drug___natural_content. Each row needs a NATURAL CONTENT note or the page hides it. One compound per row (ticket 21); at most 6 nutrients (type 0) and 10 phytochemicals (type 1), sorted by importance.",
+      "description": "drug___natural_content. Each row needs a NATURAL CONTENT note or the page hides it. One compound per row (ticket 21); at most 10 nutrients (type 0) and 12 phytochemicals (type 1), both sorted by importance to the Drug (decision record 0003, Natural contents). range_of_value is empty or an amount with its unit.",
       "type": "array",
       "items": {
         "type": "object",
@@ -87,7 +87,7 @@
     },
 
     "natural_content_notes": {
-      "description": "Decision record 0002, E14.2: the Natural contents general note, shown above the natural contents table (what the signature compounds are, how content varies with species, origin and processing): notes with context NATURAL CONTENT NOTES, ref drug___natural_content, ref_id = drug id. Required by the checker whenever the Drug has natural contents (an existing Drug's admin note counts). Abbreviations may stand here after the full name once (E14.12), never in the table's cells.",
+      "description": "Decision record 0002, E14.2: the Natural contents general note, shown above the natural contents table (what the signature compounds are, how content varies with species, origin and processing): notes with context NATURAL CONTENT NOTES, ref drug___natural_content, ref_id = drug id. Required by the checker whenever the Drug has natural contents (an existing Drug's admin note counts). Decision record 0003: bullet points only (<ul><li>), each under 200 words; an abbreviation may stand after its full name (\"Glycyrrhizin (GZ)\").",
       "$ref": "#/definitions/notes"
     },
 

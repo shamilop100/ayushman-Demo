@@ -17,7 +17,7 @@ searches (ticket 22 round 2); an animal/lab interaction without D1's label, or a
 fixed heading has a searched line (E6.4); a human study in clinical pharmacology has a Pharmacological medical use (E6.1);
 every part a row or study names is in parts_used (E6.2); a Classical medical use cites a classical source (E6.3);
 isolated-compound data only in natural contents and experimental pharmacology (E7); with a reference page, every lead
-accounted for (E8); no food product among the dosage forms (E9); at most 10 Major Phyto Chemicals counting the admin's (E4);
+accounted for (E8); no food product among the dosage forms (E9); at most 12 Major Phyto Chemicals counting the admin's (E4);
 every description element (habit, stem, leaves, flowers, fruit, seed, distribution, part used) present or searched (E14.1);
 a Medical uses general note when there are medical uses (E14.3); no AYUSH term in a Medical uses or Dosage forms cell
 (E14.4), no invented category (E14.8), no "Not retrieved" row (E14.13), from the lists in ai_research/wording.json;
@@ -57,7 +57,7 @@ from drugai import admin_rows
 from drugai import cli
 from drugai import export
 from drugai import general_rules
-from drugai import lab_values
+from drugai import lab_values, natural_content
 from drugai import library as lib
 from drugai import php
 from drugai import research
@@ -227,6 +227,8 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
                      + wording.word_limit_problems(doc, lists))
         # decision record 0003, Lab values: Headings and Subheadings, their order, marker assays, sourced notes
         problems += lab_values.problems(doc, lists)
+        # decision record 0003, Natural contents: amounts with units, a note on every row, a bulleted general note
+        problems += natural_content.problems(doc)
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:
@@ -276,12 +278,12 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         admin_parts = (existing.get('admin_keys') or {}).get('parts_used', []) if existing is not None else []
         for path, message in research.part_problems(doc, admin_parts):
             errors.append('%s: %s' % (path, message))
-    # E4: at most 10 Major Phyto Chemicals on the page, the admin's included
+    # E4, 0003: at most 12 Major Phyto Chemicals on the page, the admin's included
     admin_phyto = php.intval(existing.get('admin_phyto_count')) if existing is not None else 0
     ai_phyto = sum(1 for row in php.values(doc['natural_content']) if php.intval(row['type']) == 1)
-    if admin_phyto and ai_phyto + admin_phyto > 10:
-        errors.append('natural_content: %d Major Phyto Chemicals here and %d entered by the admins: at most 10 in all, keep '
-                      'the %d most linked to the main effects (decision record 0002, E4)' % (ai_phyto, admin_phyto, 10 - admin_phyto))
+    if admin_phyto and ai_phyto + admin_phyto > 12:
+        errors.append('natural_content: %d Major Phyto Chemicals here and %d entered by the admins: at most 12 in all, keep '
+                      'the %d most linked to the main effects (decision record 0002, E4)' % (ai_phyto, admin_phyto, 12 - admin_phyto))
 
     if existing is not None:
         who = 'Drug %s %s' % (php.strval(existing['id']), php.strval(existing['drug_name']))

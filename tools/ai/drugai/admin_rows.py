@@ -308,6 +308,6 @@ def admin_fixes(doc, banned_words=()):
         if message:
             fixes.append(('important_formulations[%d]' % i, 'E15.6', message))
     count = sum(1 for row in php.values(clean['natural_content']) if php.intval(row.get('type')) == 1)
-    if count > 10:
-        fixes.append(('natural_content', 'D5', '%d Major Phyto Chemicals: at most 10, ranked by main medicinal effect' % count))
+    if count > 12:
+        fixes.append(('natural_content', 'D5', '%d Major Phyto Chemicals: at most 12, ranked by main medicinal effect' % count))
     return fixes

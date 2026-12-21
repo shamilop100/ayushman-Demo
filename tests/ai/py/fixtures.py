@@ -100,9 +100,15 @@ def natural_noted(doc):
     if doc['natural_content'] and not doc['natural_content_notes']:
         doc['natural_content_notes'] = [{
             'heading': 'General note',
-            'html': '<p>The signature compounds are anthraquinones; their content varies with origin and processing.</p>',
+            'html': '<ul><li>The signature compounds are anthraquinones.</li><li>Their content varies with origin and processing.</li></ul>',
             'photo': '', 'photo_tag': '', 'evidence': '',
             'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/natural-note/', 'label': short_label(9001)}]}]
+    # decision record 0003, Natural contents (N5): every row's note gives the compound's indication, with its source
+    for row in doc['natural_content']:
+        if not any(n.get('html') for n in row['notes']):
+            row['notes'] = [{'heading': '', 'html': '<p>Anti-inflammatory: inhibited COX-2 in vitro.</p>', 'photo': '',
+                             'photo_tag': '', 'evidence': '',
+                             'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/natural-row/', 'label': short_label(9002)}]}]
     return doc
 
 

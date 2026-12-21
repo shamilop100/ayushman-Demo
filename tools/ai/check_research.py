@@ -26,8 +26,9 @@ the pharmacodynamics and pharmacovigilance table columns only on their headings,
 fixed values (E14.6); no abbreviation in any table cell but the accepted ones in ai_research/wording.json (E14.12,
 E15.3); company "Generic" or "Proprietary" in dosage and food forms, with the dosage form's product name in its own
 column (E14.5); every formulation Main, Minor or Unclassified, Main or Minor only with the classification_source
-that states it, with its relationship (Named after the Drug, Contains it as an ingredient), Main then Unclassified then
-Minor in each system, no "Minor ingredient" note (E15.6, replacing E14.9); a lab value with no pharmacopoeia source
+that states it, with its relationship (Named after the Drug, Contains it as an ingredient), no "Minor ingredient" note (E15.6,
+replacing E14.9), the systems in the order Ayurveda, Siddha, Unani, Homeopathy, Sowa-Rigpa and in each the Main ones
+first, then the larger quantity first (decision record 0003, Important formulations); a lab value with no pharmacopoeia source
 noted "Measured in one sample, <study>", never a limit, after its Heading and Subheading's pharmacopoeia limits
 (E14.10; decision record 0003, Lab values: five Headings, their Subheadings in order, a sourced note on every row,
 general limits only under Contaminants and safety); in a research

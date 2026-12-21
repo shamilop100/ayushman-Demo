@@ -333,7 +333,7 @@ def test_food_forms(product_doc):
 def test_important_formulations_refrence_to_source(product_doc):
     same([{'formulation': 'Manjishthadi Kwath', 'parts_used': 'Root',
            'system_of_medicine': 'Ayurveda', 'dosage_form_under': 'Kwath', 'dosage_form_som': 'Decoction',
-           'classification': '', 'classification_source': [], 'relationship': '',
+           'classification': '', 'classification_source': [], 'relationship': '', 'quantity': '',
            'evidence': '', 'sources': [{'url': '', 'label': 'AFI Part I'}], 'notes': [n('Note', '<p>IF</p>')]}],
          product_doc['important_formulations'])
 

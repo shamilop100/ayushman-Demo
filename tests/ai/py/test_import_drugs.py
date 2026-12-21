@@ -1004,7 +1004,8 @@ def test_system_of_medicine_stored_as_code(ctx, cleanup, ck):
     ck.same("system_of_medicine is the Admin's code", ['0', '2', '3', '1'],
             col(ctx.rows('SELECT system_of_medicine FROM drug___important_formulations WHERE single_drug_id = %s ORDER BY id', [drug_id]),
                 'system_of_medicine'))
-    ck.same('the public page shows each real system, sorted by code', ['Ayurveda', 'Homeopathy', 'Siddha', 'Unani'], page_systems(drug_id, ctx))
+    ck.same('the public page shows each real system, in the owner\'s order (decision record 0003)',
+            ['Ayurveda', 'Siddha', 'Unani', 'Homeopathy'], page_systems(drug_id, ctx))
     ck.same('the export gives the names back', ['Ayurveda', 'Siddha', 'Unani', 'Homeopathy'],
             col(export_drug(drug_id)['important_formulations'], 'system_of_medicine'))
     import_cli(['--undo', batch])
@@ -1098,6 +1099,31 @@ def test_formulation_classification(ctx, cleanup, ck):
         ['Minor', STATES_MAIN[0]['url'], INGREDIENT], ['Unclassified', None, '']],
         [[r['classification'], r['classification_source'][0]['url'] if r['classification_source'] else None,
           r['relationship']] for r in exported])
+    import_cli(['--undo', batch])
+    ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
+    ck.done()
+
+
+def test_formulation_quantity_and_sowa_rigpa(ctx, cleanup, ck):
+    """Decision record 0003, Important formulations: the AFI quantity is stored (not shown) and Sowa-Rigpa is system
+    code 8; a file without a quantity stores NULL. Needs db/ai_import.sql's quantity column (migrate.py)."""
+    doc = manjista_as('Testquant', 'Testia quantii')
+    big, small, sowa = (formulation('Test arishta', 'Ayurveda'), formulation('Test churna', 'Ayurveda'),
+                        formulation('Test pill', 'Sowa-Rigpa'))
+    big['quantity'], small['quantity'] = '4.800 kg', '2.400 kg'
+    doc['important_formulations'] = [big, small, sowa]
+    d = cleanup.fixture_dir({'testia-quantii.json': doc})
+    code, out, batch = cleanup.run([d])
+    ck.same('the file imports', 0, code)
+    drug_id = int(ctx.rows('SELECT id FROM drug___single_drug WHERE drug_Name = %s', ['Testquant (Testia quantii)'])[0]['id'])
+    ck.same('the quantity is stored in the order imported, a file without one gives NULL; Sowa-Rigpa is code 8', [
+        ('Test arishta', '0', '4.800 kg'), ('Test churna', '0', '2.400 kg'), ('Test pill', '8', None)],
+        [(r['formulation'], r['system_of_medicine'], r['quantity']) for r in ctx.rows(
+            'SELECT formulation, system_of_medicine, quantity FROM drug___important_formulations'
+            ' WHERE single_drug_id = %s ORDER BY id', [drug_id])])
+    exported = export_drug(drug_id)['important_formulations']
+    ck.same('the export gives them back', [('Ayurveda', '4.800 kg'), ('Ayurveda', '2.400 kg'), ('Sowa-Rigpa', '')],
+            [(r['system_of_medicine'], r['quantity']) for r in exported])
     import_cli(['--undo', batch])
     ck.same('undo restores every table', [], changed_tables(ctx.start, ctx.snapshot()))
     ck.done()
@@ -1501,4 +1527,4 @@ def test_zz_check_count(ctx):
     # plus 18 for formulation classification and its repair (ticket 19, 2026-12-13): 285,
         # plus 1 for the Evidence Level read back by the export (decision record 0003, Medical uses, 2026-12-21): 286.
     # A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 286, 'expected 286 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 290, 'expected 290 checks; this run made %d' % TOTAL['checks']

@@ -669,18 +669,18 @@ def test_e15_6_main_or_minor_only_with_a_source_that_states_it():
         'a source for an Unclassified formulation: Main or Minor as it states, or no source'
 
 
-def test_e15_6_order_main_then_unclassified_then_minor():
+def test_e15_6_order_main_first_then_the_rest():
+    """Decision record 0003, Important formulations, replaced E15.6's Main, Unclassified, Minor order: only a Main one
+    still goes first (the quantity order is in test_important_formulations_0003.py)."""
     d = doc()
     main = dict(classification='Main', classification_source=[STATES_MAIN])
     minor = dict(classification='Minor', classification_source=[STATES_MAIN])
-    d['important_formulations'] = [formulation('Manjishthadi kwatha', **main), formulation('Mahatiktaka ghrita'),
-                                   formulation('Chandanadi taila', **minor), formulation('Itrifal', 'Unani'),
+    d['important_formulations'] = [formulation('Manjishthadi kwatha', **main), formulation('Chandanadi taila', **minor),
+                                   formulation('Mahatiktaka ghrita'), formulation('Itrifal', 'Unani'),
                                    formulation('Majun ushba', 'Unani', **minor)]
-    assert research.formulation_problems(d) == [], 'Main, Unclassified, Minor in each system'
-    d['important_formulations'][1], d['important_formulations'][2] = d['important_formulations'][2], d['important_formulations'][1]
-    assert paths(research.formulation_problems(d)) == ['important_formulations[2]'], 'an Unclassified one after a Minor one'
+    assert research.formulation_problems(d) == [], 'Main first; Minor and Unclassified in any order'
     d['important_formulations'][0], d['important_formulations'][2] = d['important_formulations'][2], d['important_formulations'][0]
-    assert 'important_formulations[2]' in paths(research.formulation_problems(d)), 'a Main one after others'
+    assert paths(research.formulation_problems(d)) == ['important_formulations[2]'], 'a Main one after others'
 
 
 def test_e15_6_the_classification_is_never_a_note():

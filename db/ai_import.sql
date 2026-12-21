@@ -9,7 +9,7 @@
 --   drug___pharmacodynamics          phytochemical, effect, mechanism, severity: the table columns of Site Therapeutic
 --                                    Action (1) and Drug / Food Interactions (6, 7) (decision record 0002, E14.6);
 --                                    model: Preclinical Pharmacological Findings (13) (E15.4)
---   drug___important_formulations    classification, classification_source, relationship (E15.6)
+--   drug___important_formulations    classification, classification_source, relationship (E15.6); quantity (0003)
 --   drug___pharmacovigilance         phytochemical, severity, advice, category, trimester, exposure: the table columns of
 --                                    headings 0, 1, 3-6 and Pregnancy / Breast Feeding (7, 8) (decision record 0002, E14.6)
 --
@@ -138,6 +138,17 @@ DEALLOCATE PREPARE ai_stmt;
 SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
                   AND table_name = 'drug___important_formulations' AND column_name = 'classification') = 0,
                  'ALTER TABLE drug___important_formulations ADD COLUMN classification VARCHAR(20) NULL, ADD COLUMN classification_source VARCHAR(1000) NULL, ADD COLUMN relationship VARCHAR(40) NULL',
+                 'DO 0');
+PREPARE ai_stmt FROM @ai_sql;
+EXECUTE ai_stmt;
+DEALLOCATE PREPARE ai_stmt;
+
+-- decision record 0003, Important formulations (ai_research/decisions/0003-context/important_formulations.md): the Drug's
+-- quantity in the formulation, the AFI ingredient list's amount ("4.800 kg"), which the order of the rows follows. Not
+-- shown on the page. Nullable: Admin rows and the formulations of the other systems keep NULL.
+SET @ai_sql = IF((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                  AND table_name = 'drug___important_formulations' AND column_name = 'quantity') = 0,
+                 'ALTER TABLE drug___important_formulations ADD COLUMN quantity VARCHAR(100) NULL',
                  'DO 0');
 PREPARE ai_stmt FROM @ai_sql;
 EXECUTE ai_stmt;

@@ -1,7 +1,9 @@
 """Decision record 0002, E15.6: a formulation is Main, Minor or Unclassified (Main or Minor only with a source that
-states it) and, apart from that, Named after the Drug or Contains it as an ingredient. The public Drug page shows both
-and lists each system's formulations Main first, then Unclassified, then Minor; the Admin forms set them (ticket
-.scratch/drug-rules-e12-e14/issues/19).
+states it) and, apart from that, Named after the Drug or Contains it as an ingredient; the Admin forms set them (ticket
+.scratch/drug-rules-e12-e14/issues/19). Decision record 0003, Important formulations (docx section 18): the public
+Drug page shows the nine columns of the owner's table, not the classification or the relationship; it lists the
+systems as Ayurveda, Siddha, Unani, Homeopathy, Sowa-Rigpa, and in each the Main ones first, then the rest in the order
+imported (the quantity order).
 
 Runs inside Django (no servers) through the test client, on a throwaway Drug added inside a transaction that is
 rolled back afterwards (as test_drug_page_pharmacodynamics_tables.py).
@@ -45,12 +47,13 @@ class Drug:
         self.id = _insert('INSERT INTO drug___single_drug (drug_Name, icon_Image, origin, family_Name, image_tag,'
                           ' strength, demo_hidden) VALUES (?, ?, ?, ?, ?, ?, 0)', [NAME, NO_IMAGE, 'Plant', '', '', ''])
 
-    def add(self, formulation, system='0', classification=None, relationship=None, classification_source=None):
+    def add(self, formulation, system='0', classification=None, relationship=None, classification_source=None,
+            quantity=None):
         row = _insert('INSERT INTO drug___important_formulations (single_drug_id, formulation, parts_used,'
                       ' system_of_medicine, dosage_form_under, dosage_form_som, refrence, classification,'
-                      ' classification_source, relationship) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                      ' classification_source, relationship, quantity) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                       [self.id, formulation, 'Root', system, '', '', '', classification, classification_source,
-                       relationship])
+                       relationship, quantity])
         _insert('INSERT INTO notes (heading, notes, link, link_word, photo, photo_tag, ref_tableName, ref_id, context)'
                 ' VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 ['', '', '', '', NO_IMAGE, '', 'drug___important_formulations', row, 'IMPORTANT FORMULATION'])
@@ -84,39 +87,41 @@ def page(client, drug):
     return response.content.decode('utf-8')
 
 
-def test_main_then_unclassified_then_minor_in_each_system(client, drug):
-    drug.add('Chandanadi taila', classification='Minor', relationship=INGREDIENT, classification_source=SOURCE)
-    drug.add('Mahatiktaka ghrita', classification='Unclassified', relationship=INGREDIENT)
-    drug.add('Majun ushba', '3', classification='Main', relationship=INGREDIENT, classification_source=SOURCE)
-    drug.add('Admin arishta')   # an Admin row the admins have not classified yet: no source states Main or Minor
+HEAD9 = ['SLNO', 'Formulation Name', 'Common Name', 'Part Used', 'System of Medicine', 'Dosage Form Under',
+         'Dosage Form Described in System of Medicine', 'Reference', 'Notes']
+
+
+def test_the_nine_columns_of_the_owners_table(client, drug):
     drug.add('Manjishthadi kwatha', classification='Main', relationship=NAMED_AFTER, classification_source=SOURCE)
     head, rows = formulations_table(page(client, drug))
-    assert head[:7] == ['SLNO', 'Formulation Name', 'Common Name', 'Part Used', 'System of Medicine', 'Classification',
-                        'Relationship']
-    assert [(r[1], r[4], r[5], r[6]) for r in rows] == [
-        ('Manjishthadi kwatha', 'Ayurveda', 'Main Review of Manjishtha formulations', NAMED_AFTER),
-        ('Mahatiktaka ghrita', 'Ayurveda', 'Unclassified', INGREDIENT),
-        ('Admin arishta', 'Ayurveda', 'Unclassified', ''),
-        ('Chandanadi taila', 'Ayurveda', 'Minor Review of Manjishtha formulations', INGREDIENT),
-        ('Majun ushba', 'Unani', 'Main Review of Manjishtha formulations', INGREDIENT)], \
-        'never dropped for an unknown classification; the source that states Main or Minor is shown with it'
-    assert '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9/" target="_blank">Review of Manjishtha formulations</a>' \
-        in page(client, drug)
+    assert head == HEAD9, 'no Classification or Relationship column'
+    assert 'Review of Manjishtha formulations' not in ' '.join(rows[0]), 'the classification source is not shown'
 
 
-def test_an_admin_main_or_minor_without_a_source_shows_as_unclassified(client, drug):
-    drug.add('Chandanadi taila', classification='Minor', relationship=INGREDIENT)
-    drug.add('Mahatiktaka ghrita', classification='Unclassified', relationship=INGREDIENT)
-    drug.add('Admin churna', classification='Main', relationship=INGREDIENT, classification_source='  ')
-    drug.add('Manjishthadi kwatha', classification='Main', relationship=NAMED_AFTER, classification_source=SOURCE)
+def test_systems_in_the_owners_order_and_in_each_the_main_ones_first_then_by_import_order(client, drug):
+    # codes: 0 Ayurveda, 1 Homeopathy, 2 Siddha, 3 Unani, 8 Sowa-Rigpa; inserted in quantity order within a system
+    drug.add('Sowa pill', '8')
+    drug.add('Homeo drops', '1')
+    drug.add('Unani majun', '3', classification='Main', classification_source=SOURCE)
+    drug.add('Ayu big', quantity='4.800 kg')
+    drug.add('Ayu small', quantity='2.400 kg')
+    drug.add('Ayu minor', classification='Minor', classification_source=SOURCE, quantity='1 kg')
+    drug.add('Ayu main', classification='Main', classification_source=SOURCE, quantity='0.5 kg')
+    drug.add('Siddha one', '2')
+    drug.add('Admin main, no source', classification='Main', classification_source='  ')
     _, rows = formulations_table(page(client, drug))
-    assert [(r[1], r[5]) for r in rows] == [
-        ('Manjishthadi kwatha', 'Main Review of Manjishtha formulations'), ('Admin churna', 'Unclassified'),
-        ('Mahatiktaka ghrita', 'Unclassified'), ('Chandanadi taila', 'Unclassified')], \
-        'Main or Minor only with a stated source, else shown (and listed) as Unclassified'
-    stored = db.one('SELECT classification FROM drug___important_formulations WHERE formulation = ?'
-                    ' AND single_drug_id = ?', ['Admin churna', drug.id])
-    assert stored['classification'] == 'Main', 'display only: the Admin row is never changed'
+    assert [(r[1], r[4]) for r in rows] == [
+        ('Ayu main', 'Ayurveda'), ('Ayu big', 'Ayurveda'), ('Ayu small', 'Ayurveda'), ('Ayu minor', 'Ayurveda'),
+        ('Admin main, no source', 'Ayurveda'), ('Siddha one', 'Siddha'), ('Unani majun', 'Unani'),
+        ('Homeo drops', 'Homeopathy'), ('Sowa pill', 'Sowa-Rigpa')], \
+        'Main first (a Main with no source is not Main), then the order imported; Minor does not go last'
+
+
+def test_the_quantity_is_stored_but_not_shown(client, drug):
+    drug.add('Abhayarishta', quantity='4.800 kg')
+    assert '4.800 kg' not in page(client, drug)
+    assert db.one('SELECT quantity FROM drug___important_formulations WHERE single_drug_id = ?',
+                  [drug.id])['quantity'] == '4.800 kg'
 
 
 def formulation_row(drug):
@@ -166,7 +171,7 @@ def test_the_admin_forms_set_the_classification_and_relationship(client, drug):
     start = admin.index('<font color="green">Important Formulations</font>')
     table = admin[start:admin.index('</table>', start)]
     assert '<b>Classification</b>' in table and '<td>Unclassified</td>' in table and '<td>%s</td>' % INGREDIENT in table, \
-        'the Admin list shows the columns'
+        'the Admin list still shows the columns'
 
 
 def test_the_admin_form_refuses_main_or_minor_without_a_source(client, drug):
@@ -209,3 +214,21 @@ def test_an_unset_admin_choice_stores_null(client, drug):
     row = formulation_row(drug)
     assert (row['classification'], row['classification_source'], row['relationship']) == (None, None, None), \
         'only the fixed values are stored; anything else is not set'
+
+
+def test_the_admin_form_offers_sowa_rigpa_and_stores_code_8(client, drug):
+    log_in(client, roles=(1,), drug_id=str(drug.id))
+    html = client.get('/Admin/Drugs/front_end/add_drug.php?id=%d' % drug.id, HTTP_HOST='localhost').content.decode('utf-8')
+    assert '<option value="8">Sowa-Rigpa</option>' in html and 'Dosage Form Described in System of Medicine' in html
+    added = client.post('/Admin/Drugs/back_end/backen_important_formulations.php', {
+        'btn_Add_important_formulations': '', 'important_formulation_name': 'Sowa pill',
+        'important_formulation_part_used': 'Root', 'important_formulation_sy_medicine': '8',
+        'important_formulation_do_form_under': '', 'important_formulation_do_form_SOM': '',
+        'important_formulation_referenece': '', 'note_heading': '', 'note_link': '', 'note_link_word': '',
+        'note_photo_tag': ''}, HTTP_HOST='localhost')
+    assert added.status_code == 302, added.content[:300]
+    row = formulation_row(drug)
+    assert (row['system_of_medicine'], row['quantity']) == ('8', None), 'an Admin row keeps the quantity empty'
+    edit = client.post('/Admin/Drugs/front_end/Important_Formulations/ajax_for_modalEdit_important_formulations.php',
+                       {'id_of_table_edited': row['id']}, HTTP_HOST='localhost').content.decode('utf-8')
+    assert '<option value="8">' in edit and 'Sowa-Rigpa' in edit

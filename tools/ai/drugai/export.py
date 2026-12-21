@@ -129,8 +129,10 @@ LAB_HEADINGS = ('Identity and authentication', 'Physical constants', 'Chemical a
 LAB_HEADING_FIRST_INDEX = len(LAB_TEST_ORDER) + 1
 # Systems of medicine by the code the Admin form stores in drug___important_formulations.system_of_medicine (the page
 # names them in web/drugs/jinja2/drugs/sections/important_formulations.html).
+# Code 7 is the Admin form's "Other"; 8 is Sowa-Rigpa (decision record 0003, Important formulations), appended so no
+# older code changes.
 SYSTEMS_OF_MEDICINE = ('Ayurveda', 'Homeopathy', 'Siddha', 'Unani', 'Allopathic', 'Traditional Chinese Medicine',
-                       'Western Herbal Medicine')
+                       'Western Herbal Medicine', 'Other', 'Sowa-Rigpa')
 # Decision record 0002, E15.6 (ticket 19): a formulation's classification, in the page's order (Main, then
 # Unclassified, then Minor). Main or Minor only when a source states it, stored in classification_source ("Label (url)",
 # like refrence); otherwise Unclassified. Never from the name or popularity.
@@ -378,6 +380,8 @@ def important_formulations(raw):
         row['classification'] = s(r.get('classification'))
         row['classification_source'] = ref_sources(r.get('classification_source'))
         row['relationship'] = s(r.get('relationship'))
+        # decision record 0003, Important formulations: the Drug's quantity in the formulation (AFI amount), for the order
+        row['quantity'] = s(r.get('quantity'))
         return row
     return section(raw, 'drug___important_formulations', 'IMPORTANT FORMULATION', fields,
                    lambda r: ref_sources(r['refrence']))

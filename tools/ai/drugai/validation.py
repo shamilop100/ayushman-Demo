@@ -49,7 +49,7 @@ CORE['pharmacokinetics'] = HEADING_CORE + ('subject',)
 # a dosage form keeps its dose or its route: with both blanked the row goes
 CORE_ANY = {'dosage_forms': ('dosage', 'roa')}
 # D6: fixed values, never judged; E15.6: a formulation's relationship too (made from the Drug's names)
-NOT_JUDGED = ('brand_name', 'company', 'relationship')
+NOT_JUDGED = ('brand_name', 'company', 'relationship', 'quantity')
 # Decision record 0002, E15.2: the table columns an empty cell of which becomes "Not stated" when the validator read the
 # row's source and it states none (the verdict lists them in "not_stated")
 NOT_STATED_COLUMNS = ('severity', 'advice')

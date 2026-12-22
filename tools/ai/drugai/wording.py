@@ -58,10 +58,10 @@ def load(path=None):
 
 
 # Row fields that are not content: enums (a formulation's classification and relationship too: decision record 0002,
-# E15.6), file paths, and proper names (a formulation, product, brand or company). The drug block (taxonomy) and names
-# are not content either.
+# E15.6), file paths, and proper names (a formulation, product, brand or company), and a formulation's quantity as the
+# AFI prints it (decision record 0003). The drug block (taxonomy) and names are not content either.
 NOT_CONTENT = ('evidence', 'photo', 'formulation', 'name_of_product', 'company_name', 'brand_name', 'company',
-               'sources', 'notes', 'additional_notes', 'classification', 'relationship')
+               'sources', 'notes', 'additional_notes', 'classification', 'relationship', 'quantity')
 NOTES_ONLY_SECTIONS = ('description', 'natural_content_notes', 'medical_uses_notes')
 
 

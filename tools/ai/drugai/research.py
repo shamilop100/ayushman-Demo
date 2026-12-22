@@ -10,7 +10,7 @@ import re
 
 import regex
 
-from . import general_rules, php
+from . import formulations, general_rules, php
 from .clean import source_counts, url_on
 from .export import (ADVICE, CLASSIFICATIONS, PV_SEVERITIES, HEADING_SECTIONS, PHARMACODYNAMICS_HEADINGS,
                      PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS, PRECLINICAL_FINDINGS, RELATIONSHIPS,
@@ -193,8 +193,9 @@ def name_format_problems(names):
     return problems
 
 
-# Systems of medicine (a formulation's system_of_medicine; wording.formulation_order_problems)
-SYSTEMS = ('Ayurveda', 'Siddha', 'Unani', 'Homeopathy')
+# Systems of medicine, in the order of the rows (a formulation's system_of_medicine; wording.count_problems); decision
+# record 0003, Important formulations, added Sowa-Rigpa
+SYSTEMS = ('Ayurveda', 'Siddha', 'Unani', 'Homeopathy', 'Sowa-Rigpa')
 
 # Decision record 0003, Medical uses (ai_research/decisions/0003-context/medical_uses.md, replacing ticket 20's
 # "RCT · " / "Classical · Ayurveda · " reference prefix):
@@ -706,11 +707,11 @@ def _plain(html):
 
 def formulation_problems(doc):
     """Decision record 0002, E15.6: every formulation is Main, Minor or Unclassified, Main or Minor only with a source
-    that states it (classification_source), and separately Named after the Drug or Contains it as an ingredient; in
-    each system Main first, then Unclassified, then Minor; no "Minor ingredient" note (E14.9's, replaced): (path,
-    message)."""
+    that states it (classification_source), and separately Named after the Drug or Contains it as an ingredient; no
+    "Minor ingredient" note (E14.9's, replaced). Decision record 0003, Important formulations: the classification no
+    longer sets the order; in each system the Main ones first, then the larger quantity first (formulations.py):
+    (path, message)."""
     problems = []
-    last = {}   # system => (rank, index) of its last row
     for i, row in enumerate(php.values(doc['important_formulations'])):
         path = 'important_formulations[%d]' % i
         classification = php.trim(php.strval(row.get('classification')))
@@ -733,16 +734,7 @@ def formulation_problems(doc):
             if CLASSIFICATION_NOTE.match(_plain(nt['html'])):
                 problems.append(('%s.notes[%d]' % (path, n), 'the classification is the classification field, not a '
                                  'note (decision record 0002, E15.6, replacing E14.9\'s "Minor ingredient" note)'))
-        if classification in CLASSIFICATIONS:
-            system = php.trim(row['system_of_medicine'])
-            rank = CLASSIFICATIONS.index(classification)
-            if system in last and last[system][0] > rank:
-                problems.append((path, 'a %s formulation after a %s one (important_formulations[%d]): in each system '
-                                 '%s (decision record 0002, E15.6)' % (classification, CLASSIFICATIONS[last[system][0]],
-                                                                       last[system][1], ', then '.join(CLASSIFICATIONS))))
-            else:
-                last[system] = (rank, i)
-    return problems
+    return problems + formulations.order_problems(php.values(doc['important_formulations']))
 
 
 # Decision record 0002, E14.10: a lab value from a published analysis (no pharmacopoeia among its sources) carries the

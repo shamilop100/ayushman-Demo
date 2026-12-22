@@ -50,7 +50,7 @@
 
                 <select name="important_formulation_sy_medicine" class="form-control" required>
                     <option value="{{ php.row__important_formulation['system_of_medicine'] }}">
-                        {% if truthy(eq(php.row__important_formulation['system_of_medicine'], 0)) %}{{ 'Ayurveda' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 1)) %}{{ 'Homeopathy' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 2)) %}{{ 'Siddha' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 3)) %}{{ 'Unani' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 4)) %}{{ 'Allopathic' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 5)) %}{{ 'Traditional Chinese Medicine' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 6)) %}{{ 'Western Herbal Medicine' }}{% else %}{{ 'Other' }}{% endif %}</option>
+                        {% if truthy(eq(php.row__important_formulation['system_of_medicine'], 0)) %}{{ 'Ayurveda' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 1)) %}{{ 'Homeopathy' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 2)) %}{{ 'Siddha' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 3)) %}{{ 'Unani' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 4)) %}{{ 'Allopathic' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 5)) %}{{ 'Traditional Chinese Medicine' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 6)) %}{{ 'Western Herbal Medicine' }}{% elif truthy(eq(php.row__important_formulation['system_of_medicine'], 8)) %}{{ 'Sowa-Rigpa' }}{% else %}{{ 'Other' }}{% endif %}</option>
                     <option value="0">Ayurveda</option>
                     <option value="1">Homeopathy</option>
                     <option value="2">Siddha</option>
@@ -59,6 +59,7 @@
                     <option value="5">Traditional Chinese Medicine</option>
                     <option value="6">Western Herbal Medicine</option>
                     <option value="7">Other</option>
+                    <option value="8">Sowa-Rigpa</option>
                 </select>
 
 
@@ -93,7 +94,7 @@
     <div class="row">
         <div class="col-md-12">
             <div><br>
-                <label>Dosage Form SOM</label>
+                <label>Dosage Form Described in System of Medicine</label>
 
 
 

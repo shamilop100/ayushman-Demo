@@ -26,7 +26,7 @@
                     <th><b>Classification</b></th>
                     <th><b>Relationship</b></th>
                     <th><b>Dosage Form Under</b></th>
-                    <th><b> Dosage Form SOM</b></th>
+                    <th><b>Dosage Form Described in System of Medicine</b></th>
                     <th><b>Reference</b></th>
                    
 
@@ -40,7 +40,7 @@
                         <td><b><font color="green">{{ php.row_important_formulations['formulation'] }}</font></b> </td>
                         <td>{{ php.row_important_formulations['NAME_DRUG'] }}</td>
                         <td>{{ php.row_important_formulations['parts_used'] }}</td>
-                        <td>{% if truthy(eq(php.row_important_formulations['system_of_medicine'], 0)) %}{{ '<font color="green">Ayurveda</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 1)) %}{{ '<font color="#6e613c">Homeopathy</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 2)) %}{{ '<font color="black">Siddha</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 3)) %}{{ '<font color="#39364d">Unani</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 4)) %}{{ '<font color="#919cbf">Allopathic</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 5)) %}{{ '<font color="#7dd49b">Traditional Chinese Medicine</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 6)) %}{{ '<font color="#0af25a">Western Herbal Medicine</font>' }}{% else %}{{ '<font color="#e08dce">Other</font>' }}{% endif %}</td>
+                        <td>{% if truthy(eq(php.row_important_formulations['system_of_medicine'], 0)) %}{{ '<font color="green">Ayurveda</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 1)) %}{{ '<font color="#6e613c">Homeopathy</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 2)) %}{{ '<font color="black">Siddha</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 3)) %}{{ '<font color="#39364d">Unani</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 4)) %}{{ '<font color="#919cbf">Allopathic</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 5)) %}{{ '<font color="#7dd49b">Traditional Chinese Medicine</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 6)) %}{{ '<font color="#0af25a">Western Herbal Medicine</font>' }}{% elif truthy(eq(php.row_important_formulations['system_of_medicine'], 8)) %}{{ '<font color="#b5651d">Sowa-Rigpa</font>' }}{% else %}{{ '<font color="#e08dce">Other</font>' }}{% endif %}</td>
                         <td>{{ php.row_important_formulations['classification'] }}{% if php.row_important_formulations['classification_source'] %}<br><small>{{ php.row_important_formulations['classification_source'] }}</small>{% endif %}</td>
                         <td>{{ php.row_important_formulations['relationship'] }}</td>
                         <td>{{ php.row_important_formulations['dosage_form_under'] }}</td>

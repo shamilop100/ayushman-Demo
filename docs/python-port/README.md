@@ -66,10 +66,12 @@ A demo user's password is set with `.venv\Scripts\python web\manage.py set_passw
 - Important Formulations (decision record 0002, E15.6, ticket 19): `drug___important_formulations` gains
   `classification` (Main, Minor, Unclassified), `classification_source` ("Label (url)" of the source that states Main
   or Minor) and `relationship` (Named after the Drug, Contains it as an ingredient), all nullable (`ai_import.sql`,
-  `schema.sql`). The public page and the Admin list order each system Main, then Unclassified (NULL too), then Minor,
-  and show Classification (with its source) and Relationship after System of Medicine; the Admin add and edit forms
-  set them (only the fixed values are saved; the source only for Main or Minor). Tests in
-  `tests/web/test_drug_page_formulations.py`.
+  `schema.sql`). The Admin list shows Classification and Relationship; the Admin add and edit forms set them (only the
+  fixed values are saved; the source only for Main or Minor). Decision record 0003, Important formulations: a
+  nullable `quantity` column (the AFI amount, not shown, set by the importer only); the public page shows the nine
+  columns of the owner's table (no Classification or Relationship; "Dosage Form Described in System of Medicine"),
+  the systems Ayurveda, Siddha, Unani, Homeopathy, Sowa-Rigpa (Admin code 8), in each the Main ones first, then in
+  the order imported. Tests in `tests/web/test_drug_page_formulations.py`.
 - Natural contents has a general note above its table (decision record 0002, E14.2), stored like the Medical uses
   notes: a `notes` row with `ref_tableName` `drug___natural_content`, `ref_id` the Drug's id and context
   `NATURAL CONTENT NOTES`. The Admin adds it with the generic "Add Description" pop-up (`create_modal_code` in

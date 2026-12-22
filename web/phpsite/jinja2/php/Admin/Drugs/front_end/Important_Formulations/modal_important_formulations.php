@@ -77,6 +77,7 @@
                                                         <option value="5">Traditional Chinese Medicine</option>
                                                         <option value="6">Western Herbal Medicine</option>
                                                         <option value="7">Other</option>
+                                                        <option value="8">Sowa-Rigpa</option>
                                                     </select>
 
 
@@ -110,7 +111,7 @@
                                         <div class="row">
                                             <div class="col-md-12">
                                                 <div><br>
-                                                    <label>Dosage Form SOM</label>
+                                                    <label>Dosage Form Described in System of Medicine</label>
 
 
 

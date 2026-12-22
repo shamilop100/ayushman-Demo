@@ -280,7 +280,9 @@ def structured_sections():
             'formulation': r['formulation'], 'parts_used': r['parts_used'], 'system_of_medicine': system_code(r['system_of_medicine']),
             'dosage_form_under': r['dosage_form_under'], 'dosage_form_som': r['dosage_form_som'],
             **classification_columns(r),
-            'relationship': r.get('relationship') if r.get('relationship') in RELATIONSHIPS else None}, 'refrence'),
+            'relationship': r.get('relationship') if r.get('relationship') in RELATIONSHIPS else None,
+            # decision record 0003, Important formulations: NULL from older files and for Admin rows
+            'quantity': php.trim(php.strval(r.get('quantity'))) or None}, 'refrence'),
         # decision record 0003, Lab values: the Heading is the type; sub_heading and phytochemical NULL from older files
         'lab_values': ('drug___lab_values', 'LAB VALUES', lambda r, part_id: {
             'type': r['type'], 'sub_heading': r.get('sub_heading'), 'phytochemical': r.get('phytochemical'),

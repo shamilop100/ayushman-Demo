@@ -318,6 +318,8 @@ CREATE TABLE drug___important_formulations (
   classification    VARCHAR(20) DEFAULT NULL,                -- Main, Minor or Unclassified
   classification_source VARCHAR(1000) DEFAULT NULL,          -- "Label (url)" of the source that states Main or Minor
   relationship      VARCHAR(40) DEFAULT NULL,                -- Named after the Drug, or Contains it as an ingredient
+  -- decision record 0003, Important formulations (db/ai_import.sql adds it to an existing database); Admin rows keep NULL
+  quantity          VARCHAR(100) DEFAULT NULL,               -- the Drug's quantity in the formulation (AFI amount), orders the rows
   PRIMARY KEY (id),
   KEY idx_single_drug_id (single_drug_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

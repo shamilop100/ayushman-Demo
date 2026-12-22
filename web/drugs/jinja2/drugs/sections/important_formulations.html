@@ -4,7 +4,8 @@
 {% set systems = [(0, '<font color="green">Ayurveda</font>'), (1, '<font color="#6e613c">Homeopathy</font>'),
                   (2, '<font color="black">Siddha</font>'), (3, '<font color="#39364d">Unani</font>'),
                   (4, '<font color="#919cbf">Allopathic</font>'), (5, '<font color="#7dd49b">Traditional Chinese Medicine</font>'),
-                  (6, '<font color="#0af25a">Western Herbal Medicine</font>')] %}
+                  (6, '<font color="#0af25a">Western Herbal Medicine</font>'),
+                  (8, '<font color="#b5651d">Sowa-Rigpa</font>')] %}
 <div class="card" style="margin-top:-10px">
     <div class="row" style="padding-left:15px; padding-right:15px" id="important">
         <div class="card-content col-md-12">
@@ -19,11 +20,10 @@
                     <th><b>Common Name</b></th>
                     <th><b>Part Used</b></th>
                     <th><b>System of Medicine</b></th>
-                    {#- decision record 0002, E15.6 (ticket 19) #}
-                    <th><b>Classification</b></th>
-                    <th><b>Relationship</b></th>
+                    {#- decision record 0003, Important formulations: the nine columns of the owner's table; the
+                        classification and relationship (0002, E15.6) are stored, not shown #}
                     <th><b>Dosage Form Under</b></th>
-                    <th><b> Dosage Form SOM</b></th>
+                    <th><b>Dosage Form Described in System of Medicine</b></th>
                     <th><b>Reference</b></th>
 
 
@@ -45,8 +45,6 @@
                         <td>{{ row.NAME_DRUG }}</td>
                         <td>{{ row.parts_used }}</td>
                         <td>{% set ns = namespace(done=false) %}{% for value, html in systems %}{% if not ns.done and eq(row.system_of_medicine, value) %}{{ html }}{% set ns.done = true %}{% endif %}{% endfor %}{% if not ns.done %}<font color="#e08dce">Other</font>{% endif %}</td>
-                        <td>{{ row.CLASSIFICATION }}{% if row.CLASSIFICATION_SOURCE %}<br><small>{% if row.CLASSIFICATION_SOURCE[1] %}<a href="{{ row.CLASSIFICATION_SOURCE[1] }}" target="_blank">{{ row.CLASSIFICATION_SOURCE[0] }}</a>{% else %}{{ row.CLASSIFICATION_SOURCE[0] }}{% endif %}</small>{% endif %}</td>
-                        <td>{{ row.relationship }}</td>
                         <td>{{ row.dosage_form_under }}</td>
                         <td>{{ row.dosage_form_som }}</td>
                         <td>{{ row.refrence }}</td>

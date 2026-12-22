@@ -1526,5 +1526,7 @@ def test_zz_check_count(ctx):
     # plus 1 for ai_note_source (ticket 13, 2026-12-13): 261, plus 6 for preclinical findings (ticket 17, 2026-12-13): 267,
     # plus 18 for formulation classification and its repair (ticket 19, 2026-12-13): 285,
         # plus 1 for the Evidence Level read back by the export (decision record 0003, Medical uses, 2026-12-21): 286.
+    # plus 4 for formulation quantity and Sowa-Rigpa (decision record 0003, Important formulations, 2026-12-22): 290,
+    # plus 2 for the adulterants section in the per-section loops (decision record 0003, section 7, 2026-12-22): 292.
     # A change here means a check was added or skipped.
-    assert TOTAL['checks'] == 290, 'expected 290 checks; this run made %d' % TOTAL['checks']
+    assert TOTAL['checks'] == 292, 'expected 292 checks; this run made %d' % TOTAL['checks']

@@ -109,22 +109,7 @@
     "description": [
         {
             "heading": "Description",
-            "html": "<p>Yashti consists of the dried, unpeeled stolon and root of <em>Glycyrrhiza glabra</em> Linn. (Leguminosae), a tall perennial herb up to 2 m high.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 168",
-                    "page": 180,
-                    "library": "api-1-1"
-                }
-            ]
-        },
-        {
-            "heading": "Habit and size",
-            "html": "<p>Perennial herb; stem 50-150 cm tall, woody at the base.</p>",
+            "html": "<p>Glycyrrhiza glabra is a perennial herb of the family Fabaceae (tribe Galegeae). The stem is 50-150 cm tall, woody at the base, densely scaly glandular punctate and white hairy. The leaves are 5-14 cm long with 11-17 leaflets; the stipules are linear, 1-2 mm and caducous, and the petiole is densely yellow-brown glandular and villous. The leaflets are ovate-oblong, oblong-lanceolate or elliptic, 1.7-4 x 0.8-2 cm, densely yellow scaly glandular punctate and pubescent on the veins beneath, glabrescent or pilose above, with a rounded base and a rounded or retuse apex that ends in a small point.</p><p>The racemes are much and densely flowered. The rachis is densely brown scaly glandular punctate, white villous and tomentose, and the bracts are lanceolate, about 2 mm and membranous. The calyx is campanulate, 5-7 mm, sparsely yellow glandular punctate and pubescent, with the upper two teeth mostly joined. The corolla is purple or light purple, 9-12 mm: the standard is obovate or oblong, 1-1.1 cm, clawed at the base with a retuse apex, the wings are 8-9 mm and the keel is straight, 7-8 mm. The ovary is glabrous. The legume is oblong and flat, rarely constricted between the seeds, glabrous or sparsely hairy and rarely glandular hairy, and holds 2-8 dark green, smooth seeds about 2 mm in diameter. Flowering is in May-June and fruiting in July-September.</p><p>The plant grows on the margins of farms, roadsides and saline areas at 500-1300 m in Xinjiang (China). Its range also includes Afghanistan, India, Kazakhstan, Kyrgyzstan, Mongolia, Pakistan, Russia, Tajikistan, Turkmenistan, Uzbekistan, North Africa, south-western Asia and eastern and southern Europe; it is introduced in Australia, central Europe and North America.</p>",
             "photo": "",
             "photo_tag": "",
             "evidence": "evidence-based",
@@ -134,123 +119,6 @@
                     "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
                     "page": 526,
                     "library": "foc-10"
-                }
-            ]
-        },
-        {
-            "heading": "Stem or bark",
-            "html": "<p>Stem woody at the base, densely scaly glandular punctate and white hairy.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
-                    "page": 526,
-                    "library": "foc-10"
-                }
-            ]
-        },
-        {
-            "heading": "Leaves",
-            "html": "<p>Leaves 5-14 cm, with 11-17 leaflets; stipules caducous, linear, 1-2 mm; petiole densely yellow-brown glandular hairy and villous; leaflets ovate-oblong, oblong-lanceolate or elliptic, 1.7-4 x 0.8-2 cm, densely yellow scaly glandular punctate beneath, base rounded, apex rounded or retuse with a mucro.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
-                    "page": 526,
-                    "library": "foc-10"
-                }
-            ]
-        },
-        {
-            "heading": "Flowers",
-            "html": "<p>Racemes many- and densely flowered; calyx campanulate, 5-7 mm, 5-toothed; corolla purple or light purple, 9-12 mm; standard ovate or oblong; wings 8-9 mm; keel straight, 7-8 mm; ovary glabrous. Flowering May-June.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
-                    "page": 526,
-                    "library": "foc-10"
-                }
-            ]
-        },
-        {
-            "heading": "Fruit",
-            "html": "<p>Legume oblong, flat, 17-35 x 4.5-7 mm, rarely constricted between the seeds, glabrous or sparsely hairy, rarely glandular hairy. Fruiting July-September.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
-                    "page": 526,
-                    "library": "foc-10"
-                }
-            ]
-        },
-        {
-            "heading": "Seed",
-            "html": "<p>Seeds 2-8 per legume, dark green, about 2 mm in diameter, smooth.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
-                    "page": 526,
-                    "library": "foc-10"
-                }
-            ]
-        },
-        {
-            "heading": "Distribution and cultivation",
-            "html": "<p>Margins of farms, roadsides and saline areas at 500-1300 m in Xinjiang (China); also Afghanistan, India, Kazakhstan, Kyrgyzstan, Mongolia, Pakistan, Russia, Tajikistan, Turkmenistan, Uzbekistan, North Africa, South-west Asia, eastern and southern Europe and the Maldives; introduced in Australia, central Europe and North America. The Ayurvedic Pharmacopoeia of India describes it as cultivated in Europe, Persia, Afghanistan and to a little extent in some parts of India.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Wu, Raven & Hong (eds.), Flora of China, Vol. 10, Fabaceae (2010), p. 510",
-                    "page": 526,
-                    "library": "foc-10"
-                },
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 168",
-                    "page": 180,
-                    "library": "api-1-1"
-                }
-            ]
-        },
-        {
-            "heading": "Part used",
-            "html": "<p>The dried, unpeeled stolon and root.</p>",
-            "photo": "",
-            "photo_tag": "",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 168",
-                    "page": 180,
-                    "library": "api-1-1"
-                },
-                {
-                    "url": "",
-                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 9",
-                    "page": 38,
-                    "library": "upi-1-1"
                 }
             ]
         }
@@ -301,6 +169,7 @@
             "additional_notes": []
         }
     ],
+    "adulterants": [],
     "natural_content": [
         {
             "type": 0,

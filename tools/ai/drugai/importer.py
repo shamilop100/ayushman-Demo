@@ -23,7 +23,7 @@ from .export import (BASIC_PHARMACOLOGY_HEADINGS, HEADING_SECTIONS, INGREDIENT, 
                      PHARMACODYNAMICS_HEADINGS, PHARMACOKINETICS_HEADINGS, PHARMACOVIGILANCE_HEADINGS,
                      RELATIONSHIPS, RELIABILITY_EVIDENCE, RELIABILITY_TRADITIONAL, SECTIONS, SYSTEMS_OF_MEDICINE,
                      UNCLASSIFIED, heading_taken, lab_index, row_heading, stated_classification, system_code,
-                     table_columns)
+                     table_columns, with_defaults)
 from .importer_names import normalise_name, normalise_scientific
 
 PLACEHOLDER = '../images/No_Image.png'
@@ -33,7 +33,7 @@ WRITTEN_OUTCOMES = "'imported', 'filled', 'repaired'"  # SQL list, constants onl
 
 # Tables the importer may insert into, and so the only tables undo may delete from.
 TABLES = ('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'drug___part',
-          'efficency_set_map', 'drug___part_used', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
+          'efficency_set_map', 'drug___part_used', 'drug___adulterants', 'drug___natural_content', 'drug___medical_uses', 'drug___dosage_form',
           'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status',
           'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
           'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance', 'ai_note_source')
@@ -42,7 +42,7 @@ TABLES = ('drug___single_drug', 'drug___single_drug_names', 'notes', 'logs', 'dr
 COUNTED_TABLES = TABLES + ('ai_import_row', 'ai_import_replaced')
 
 # Section tables that hang off a Drug by single_drug_id (undo checks nobody else added rows to them).
-DRUG_SECTION_TABLES = ('drug___part_used', 'drug___natural_content', 'drug___medical_uses',
+DRUG_SECTION_TABLES = ('drug___part_used', 'drug___adulterants', 'drug___natural_content', 'drug___medical_uses',
                        'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
                        'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance', 'drug___dosage_form',
                        'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status')
@@ -258,6 +258,10 @@ def structured_sections():
     return {
         'parts_used': ('drug___part_used', 'PARTS USED NOTES', lambda r, part_id: {
             'part_used_id': part_id(r['part']), 'name_of_partUsed': r['name'], 'property_partUsed': r['property_html']}, None),
+        # decision record 0003, section 7: the Adulterants table under Parts Used (db/ai_import.sql creates it)
+        'adulterants': ('drug___adulterants', 'ADULTERANTS', lambda r, part_id: {
+            'adulterant_name': r['name'], 'scientific_name': r['scientific_name'], 'common_name': r['common_name'],
+            'part_used': r['part_used'], 'adulterant_description': r['description_html']}, None),
         'natural_content': ('drug___natural_content', 'NATURAL CONTENT', lambda r, part_id: {
             'type': r['type'], 'category': r['category'], 'sub_category': r['sub_category'],
             'phyto_chemical': r['phyto_chemical'], 'parts_used': r['parts_used'], 'range_of_value': r['range_of_value']}, None),
@@ -516,6 +520,7 @@ def existing_headings(con, drug_id, key):
 
 # Decision record 0002, E2: an admin row's columns that hold the fields admin_rows.row_keys() matches on.
 KEY_COLUMNS = {
+    'adulterants': {'name': 'adulterant_name'},
     'natural_content': {'phyto_chemical': 'phyto_chemical'},
     'medical_uses': {'diseases': 'diseases', 'medical_use_type': 'medical_use_Type'},
     'dosage_forms': {'dosage_form': 'dosage_form'},
@@ -615,7 +620,8 @@ def fill_plan(con, drug_id, doc):
 
 # The columns that say what a row is (admin_rows.MAIN_CELL, as the tables name them).
 PLACEHOLDER_MAIN = {
-    'drug___part_used': ('name_of_partUsed',), 'drug___natural_content': ('phyto_chemical',),
+    'drug___part_used': ('name_of_partUsed',), 'drug___adulterants': ('adulterant_name',),
+    'drug___natural_content': ('phyto_chemical',),
     'drug___medical_uses': ('diseases',), 'drug___dosage_form': ('dosage_form', 'brand_name'),
     'drug___food_form_used': ('food_form_used', 'name_of_product'), 'drug___important_formulations': ('formulation',),
     'drug___lab_values': ('test_for', 'test_name'), 'drug___legal_status': ('legal_status', 'refrence'),
@@ -789,7 +795,7 @@ def _read_json(path):
     try:
         with open(path, 'rb') as f:
             import json
-            return json.loads(f.read().decode('utf-8'))
+            return with_defaults(json.loads(f.read().decode('utf-8')))   # a file written before the Adulterants table
     except (OSError, ValueError):
         return None
 

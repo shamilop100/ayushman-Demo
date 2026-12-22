@@ -1,4 +1,8 @@
-{#- Port of User/Drugs/front_end/Part_used/section_part_used.php. #}
+{#- Port of User/Drugs/front_end/Part_used/section_part_used.php. Decision record 0003, section 7
+    (ai_research/decisions/0003-context/parts_used.md): Parts Used is the table SL No | Part used | Description, the part's
+    name joined to it ("Oil (seed) – Castor oil") and its notes after the description (drugs.views.part_used_rows); under it
+    the Adulterants table SL No | Adulterant drug name | Scientific name | Common name | Part used | Description. #}
+{% if part_rows %}
  <div class="card" style="margin-top:-10px">
      <div class="row" style="padding-left:15px; padding-right:15px" id="parts">
          <div class="card-content col-md-12">
@@ -6,54 +10,72 @@
                      <font color="green">Parts Used</font>
                  </b></h3>
 
-             {% set state = namespace(ref_ref_id=0) %}{% for row_part_used in parts_used %}
-             <div id="part_used_detailes">
-
-                 {% if ne(row_part_used.ref_id, state.ref_ref_id) %}{% set state.ref_ref_id = row_part_used.ref_id %}
-                 <h4><b>
-                         <font color="green">{{ row_part_used.part }}</font>
-                     </b>
-
-
-                     {% if ne(row_part_used.part, " ") and ne(row_part_used.name_of_partUsed, " ") %}
-                     -
-                     {% endif %}
-
-                     {{ row_part_used.name_of_partUsed }}</h4>
-
-
-                 <b>
-                     <font color="green">{{ row_part_used.property_partUsed }}</font>
-                 </b>
-
-                 {% endif %}
-                 <font color="black"><b>{{ row_part_used.heading }}</b></font>
-                 <table class="table" id="dataTable" width="100%" cellspacing="0">
-                     <tbody>
-                         <tr>
-                             <td width="80%">
-                                 <p align="justify">{{ row_part_used.notes }}</p>
-                             </td>
-                             {% if ne(row_part_used.photo, "") and ne(row_part_used.photo, "../images/No_Image.png") %}
-
-                             <td width="10%">
-                                 <img src="{{ ROOT_URI_IMG }}/{{ row_part_used.photo }}"
-                                     style="width:100px;"
-                                     onclick="image_view(this,'{{ row_part_used.photo_tag }}');" />
-                             </td>
-
-                             {% endif %}
-
-                         </tr>
-
-                     </tbody>
-                 </table>
-
-
-
-             </div>
-             {% endfor %}
+             <table class="table table-bordered data_table_" style="width:100%">
+                 <thead class="text-success" bgcolor="#e0ffe0">
+                     <tr>
+                         <th width="10%" align="center"><b>SL No</b></th>
+                         <th><b>Part used</b></th>
+                         <th><b>Description</b></th>
+                     </tr>
+                 </thead>
+                 <tbody>
+{% for row in part_rows %}
+                     <tr>
+                         <td>{{ row.sl }}</td>
+                         <td><b><font color="green">{{ row.part }}</font></b>{% if row.name %} – {{ row.name }}{% endif %}</td>
+                         <td>
+{% if row.description %}
+                             <p align="justify">{{ row.description }}</p>
+{% endif %}
+{% for note in row.notes %}
+                             <p align="justify">{% if note.heading %}<b>{{ note.heading }}</b> {% endif %}{{ note.notes }}
+                                 {% with note_row=note %}{% include 'drugs/sections/_note_icon.html' %}{% endwith %}</p>
+{% endfor %}
+                         </td>
+                     </tr>
+{% endfor %}
+                 </tbody>
+             </table>
          </div>
 
      </div>
  </div>
+{% endif %}
+{% if adulterants %}
+ <div class="card" style="margin-top:-10px">
+     <div class="row" style="padding-left:15px; padding-right:15px" id="adulterants">
+         <div class="card-content col-md-12">
+             <h3 class="title"><b>
+                     <font color="green">Adulterants</font>
+                 </b></h3>
+
+             <table class="table table-bordered data_table_" style="width:100%">
+                 <thead class="text-success" bgcolor="#e0ffe0">
+                     <tr>
+                         <th width="10%" align="center"><b>SL No</b></th>
+                         <th><b>Adulterant drug name</b></th>
+                         <th><b>Scientific name</b></th>
+                         <th><b>Common name</b></th>
+                         <th><b>Part used</b></th>
+                         <th><b>Description</b></th>
+                     </tr>
+                 </thead>
+                 <tbody>
+{% for row in adulterants %}
+                     <tr>
+                         <td>{{ loop.index }}</td>
+                         <td><b>{{ row.adulterant_name or '' }}</b></td>
+                         <td>{{ row.scientific_name or '' }}</td>
+                         <td>{{ row.common_name or '' }}</td>
+                         <td>{{ row.part_used or '' }}</td>
+                         <td>{{ row.adulterant_description or '' }}
+                             {% with note_row={'id': row.NOTE_ID, 'NOTE_EXIST': row.NOTE_EXIST} %}{% include 'drugs/sections/_note_icon.html' %}{% endwith %}</td>
+                     </tr>
+{% endfor %}
+                 </tbody>
+             </table>
+         </div>
+
+     </div>
+ </div>
+{% endif %}

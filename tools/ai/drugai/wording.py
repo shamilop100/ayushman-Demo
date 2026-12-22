@@ -259,7 +259,7 @@ def undefined_abbreviations(text, allowed=()):
 
 
 # The sections shown as tables on the public page, one row per table row (names and notes are not cells)
-LIST_TABLES = ('parts_used', 'natural_content', 'medical_uses', 'dosage_forms', 'food_forms', 'important_formulations',
+LIST_TABLES = ('parts_used', 'adulterants', 'natural_content', 'medical_uses', 'dosage_forms', 'food_forms', 'important_formulations',
                'lab_values', 'legal_status')
 
 
@@ -302,7 +302,7 @@ def abbreviation_problems(doc, lists):
 
 # Name-type cells: one name each (section => the field; pharmacodynamics only on its table rows). Decision record 0003,
 # one item per row: the first column of every table (legal status's authority is an official body's own name).
-NAME_FIELDS = (('parts_used', 'part'), ('natural_content', 'phyto_chemical'), ('medical_uses', 'diseases'),
+NAME_FIELDS = (('parts_used', 'part'), ('adulterants', 'name'), ('natural_content', 'phyto_chemical'), ('medical_uses', 'diseases'),
                ('dosage_forms', 'dosage_form'), ('food_forms', 'food_form_used'),
                ('important_formulations', 'formulation'), ('lab_values', 'test_name'), ('lab_values', 'phytochemical'),
                ('pharmacodynamics', 'sub_heading'), ('pharmacovigilance', 'sub_heading'),

@@ -157,6 +157,9 @@
     ]
   },
   "word_limits": [
+    {"where": "description\\[\\d+\\]\\.html", "max": 400, "per": "all", "rule": "0003-context/description.md, D2"},
+    {"where": "parts_used\\[\\d+\\]\\.property_html", "max": 300, "per": "cell", "rule": "0003-context/parts_used.md, P3"},
+    {"where": "adulterants\\[\\d+\\]\\.description_html", "max": 200, "per": "cell", "rule": "0003-context/parts_used.md, A3"},
     {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 2, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P10: Toxicity / overdose"},
     {"where": "pharmacovigilance\\[\\d+\\]\\.(?:sub_heading|notes\\[\\d+\\]\\.html)", "heading": 9, "max": 250, "per": "all", "rule": "0003-context/pharmacovigilance.md, P11: Elderly / paediatric use"},
     {

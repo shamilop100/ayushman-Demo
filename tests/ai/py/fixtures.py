@@ -8,7 +8,7 @@ import os
 import subprocess
 import sys
 
-from drugai.export import SECTIONS as DRUG_SECTIONS
+from drugai.export import SECTIONS as DRUG_SECTIONS, with_defaults
 from drugai.php import trim
 from drugai.export import has_heading, lab_index
 from drugai.research import HEADING_TARGETS, TARGETS as DRUG_RESEARCH_TARGETS
@@ -71,7 +71,20 @@ def manjista_as(common, scientific):
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
     return searched_for_empty(tabled(natural_noted(followed_through(lab_headed(measured(generic(unabbreviated(worded(
-        labelled(allowlisted(undemo(doc))))))))))))
+        labelled(described(allowlisted(undemo(with_defaults(doc))))))))))))))
+
+
+def described(doc):
+    """Decision record 0003, section 6, on an admin-entered record: the Description is one note headed "Description"
+    (Manjista's admin entered three: a link, a sentence and a long text), with the sources of the text notes."""
+    import re as _re
+    doc = copy.deepcopy(doc)
+    texts = [n for n in doc['description'] if len(_re.sub(r'<[^>]+>', ' ', n['html']).split()) > 5 or '<a ' not in n['html']]
+    texts = [n for n in texts if trim(_re.sub(r'<[^>]+>', ' ', n['html'])) != ''] or doc['description'][:1]
+    one = dict(texts[0], heading='Description', html=''.join(n['html'] for n in texts),
+               sources=[dict(src) for src in texts[0]['sources']])
+    doc['description'] = [one]
+    return doc
 
 
 def undemo(doc):

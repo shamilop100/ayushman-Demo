@@ -425,7 +425,8 @@ def test_names_language_filled_when_it_has_a_name():
 def test_sections_filled_when_they_have_a_row_or_note_in_schema_order():
     status = export.section_status(export.assemble(full_raw()))
     same({
-        'description': 'filled', 'parts_used': 'empty', 'natural_content': 'empty', 'natural_content_notes': 'empty',
+        'description': 'filled', 'parts_used': 'empty', 'adulterants': 'empty', 'natural_content': 'empty',
+        'natural_content_notes': 'empty',
         'medical_uses': 'filled', 'medical_uses_notes': 'empty', 'experimental_pharmacology': 'empty', 'basic_pharmacology': 'empty',
         'clinical_pharmacology': 'empty', 'pharmacokinetics': 'empty', 'pharmacodynamics': 'empty',
         'pharmacovigilance': 'filled', 'dosage_forms': 'filled', 'food_forms': 'filled',
@@ -438,7 +439,7 @@ def test_state_entry_names_object_empty_sections_listed():
     entry = {k: v for k, v in entry.items() if k != 'sections'}
     same({'id': 1, 'drug_name': 'Manjista', 'scientific_name': 'Rubia cordifolia',
           'names': {'0': 'filled', '1': 'filled', '2': 'filled', '3': 'empty', '4': 'empty', '5': 'empty', '6': 'filled'},
-          'empty_sections': ['parts_used', 'natural_content', 'natural_content_notes', 'medical_uses_notes',
+          'empty_sections': ['parts_used', 'adulterants', 'natural_content', 'natural_content_notes', 'medical_uses_notes',
                              'experimental_pharmacology',
                              'basic_pharmacology', 'clinical_pharmacology', 'pharmacokinetics', 'pharmacodynamics'],
           'filled_headings': {'pharmacovigilance': [0]},   # only Side Effects (index 0) has a row

@@ -142,7 +142,7 @@ body  {
 
                 <a href="#general"><i class="fa fa-folder-open"></i><span class="nav-text">General Details</span></a>
             </li>
-            {% if n_parts_used != 0 %}
+            {% if n_parts_used != 0 or n_adulterants != 0 %}
             <li>
 
                 <a href="#parts"><i class="fa fa-puzzle-piece"></i><span class="nav-text">Parts Used</span></a>
@@ -239,7 +239,7 @@ body  {
 
                 <!---------------------	section 	General Drugs  end---------------------------->
                 <!---------------------	section 	General Drugs ---------------------------->
-                {% if n_parts_used != 0 %}{% include 'drugs/sections/part_used.html' %}{% endif %}
+                {% if n_parts_used != 0 or n_adulterants != 0 %}{% include 'drugs/sections/part_used.html' %}{% endif %}
 
                 <!---------------------	section 	General Drugs  end---------------------------->
                 <!---------------------	section 	Natural Content ---------------------------->

@@ -83,6 +83,29 @@ def lab_value_tables(found):
     return tables
 
 
+def part_used_rows(found):
+    """Decision record 0003, section 7: the rows of the Parts Used query (one per part and note) as the table's rows,
+    ``{'sl', 'part', 'name', 'description', 'notes'}``, one per part in the order they come. A part's notes are the ones
+    with a heading, text, photo or source; a note with a source or photo gets its icon (NOTE_EXIST), the heading and
+    text show in the Description cell after the part's own description."""
+    rows, by_part = [], {}
+    for row in found:
+        key = row['ref_id']
+        entry = by_part.get(key)
+        if entry is None:
+            entry = by_part[key] = {'sl': len(rows) + 1, 'part': php_str(row['part']).strip(),
+                                    'name': php_str(row['name_of_partUsed']).strip(),
+                                    'description': php_str(row['property_partUsed']).strip(), 'notes': []}
+            rows.append(entry)
+        heading, text = php_str(row.get('heading')).strip(), php_str(row.get('notes')).strip()
+        photo = php_str(row.get('photo')).strip()
+        sourced = (php_str(row.get('link')).strip() != '' or php_str(row.get('link_word')).strip() != ''
+                   or photo not in ('', '../images/No_Image.png'))
+        if heading or text or sourced:
+            entry['notes'].append({'id': row['id'], 'heading': heading, 'notes': text, 'NOTE_EXIST': 1 if sourced else 0})
+    return rows
+
+
 def _index_sort_rows(found, index_sort):
     """``pharmacodynamics_table`` / ``pharmacovigilance_table``: the rows with this ``index_sort``, up to the first row
     with another one after them."""
@@ -178,6 +201,8 @@ def drug_page(request):
         return len(found)
 
     parts_used = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_SELECT_PARTS_USED, [drug_id])
+    part_rows = part_used_rows(parts_used)
+    adulterants = db.rows(sql.SECTION_ADULTERANTS__QUERY_SELECT, [drug_id])
     natural_content = db.rows(sql.SQL_QUERYS_DRUGS__QUERY_DRUG___NATURAL_CONTENT, [drug_id])
     natural_notes = db.rows(sql.SECTION_NATURAL_CONTENT__STMT_SELCT_GENERAL_NOTES,
                             ['drug___natural_content', drug_id, 'NATURAL CONTENT NOTES'])
@@ -196,9 +221,9 @@ def drug_page(request):
 
     context.update(
         row_single_drug=db.one(sql.DRUGS__ROW_SINGLE_DRUG, [text_id]) or {},
-        parts_used=parts_used, experimental=experimental, clinical=clinical, basic=basic, kinetics=kinetics,
+        parts_used=parts_used, part_rows=part_rows, adulterants=adulterants, experimental=experimental, clinical=clinical, basic=basic, kinetics=kinetics,
         dosage_form=dosage_form, food_form=food_form, legal_status=legal_status,
-        n_parts_used=count(parts_used), n_natural_content=count(natural_content) + count(natural_notes),
+        n_parts_used=count(part_rows), n_adulterants=count(adulterants), n_natural_content=count(natural_content) + count(natural_notes),
         n_medical_uses=count(medical_uses), n_experimental=count(experimental), n_clinical=count(clinical),
         n_basic=count(basic), n_kinetics=count(kinetics), n_dynamics=count(dynamics),
         n_vigilance=count(vigilance_count), n_dosage_form=count(dosage_form), n_food_form=count(food_form),

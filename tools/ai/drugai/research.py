@@ -2,7 +2,7 @@
  - research targets: sections every Drug's research must attempt (ticket 13);
  - names: the sites a name may come from and how it is written (tickets 14, 21);
  - legal status: only a status an official, readable source states (decision record 0002, E12);
- - the description's elements and the Medical uses general note (decision record 0002, E14.1 and E14.3);
+ - the Medical uses general note (decision record 0002, E14.3; the Description is decision record 0003, section 6);
  - list sections: company values (E14.5), formulation classification, relationship and order (E15.6, replacing
    E14.9), measured lab values (E14.10).
 """
@@ -36,37 +36,9 @@ HEADING_TARGETS = {
 }
 
 
-# Decision record 0002, E14.1: the description covers the whole plant. Each element is a description note with one of
-# its headings (any case) and some text, or a `searched` line "description.<element>". A description with no notes at
-# all is one target, "description", like any empty section.
-DESCRIPTION_ELEMENTS = {
-    'habit': ('Habit and size', 'Habit'),
-    'stem': ('Stem or bark', 'Stem', 'Bark'),
-    'leaves': ('Leaves', 'Leaf'),
-    'flowers': ('Flowers', 'Flower'),
-    'fruit': ('Fruit', 'Fruits'),
-    'seed': ('Seed', 'Seeds'),
-    'distribution': ('Distribution and cultivation', 'Distribution', 'Cultivation'),
-    'part_used': ('Part used', 'Parts used'),
-}
-_ELEMENT_BY_HEADING = {php.strtolower(h): e for e, headings in DESCRIPTION_ELEMENTS.items() for h in headings}
-
-
-def description_target(element):
-    """The `searched` name of one description element (decision record 0002, E14.1): "description.leaves"."""
-    return 'description.' + element
-
-
 def has_text(notes):
     """Does a list of notes hold one with some text?"""
     return any(php.trim(php.strip_tags(php.strval(nt['html']))) != '' for nt in php.values(notes))
-
-
-def description_elements_present(doc):
-    """The E14.1 elements the description has a note for (a note headed with the element, with some text)."""
-    return {_ELEMENT_BY_HEADING[php.strtolower(php.trim(php.strval(nt['heading'])))]
-            for nt in php.values(doc['description'])
-            if php.strtolower(php.trim(php.strval(nt['heading']))) in _ELEMENT_BY_HEADING and has_text([nt])}
 
 
 # Ticket 22 round 2: what an empty target's searched note must name (searched in full, every time).
@@ -150,16 +122,12 @@ def unexplained_targets(doc, only_these=None, filled_headings=None):
         if target_empty(doc, key):
             if key not in explained:
                 missing.append(key)
-        elif key == 'description':
-            present = description_elements_present(doc)
-            missing += [description_target(e) for e in DESCRIPTION_ELEMENTS
-                        if e not in present and description_target(e) not in explained]
     return missing
 
 
 def all_target_names():
     """Every name a `searched` line may give: a section, a fixed heading ("pharmacokinetics.1") or a heading target."""
-    names = list(SECTIONS) + list(HEADING_TARGETS) + [description_target(e) for e in DESCRIPTION_ELEMENTS]
+    names = list(SECTIONS) + list(HEADING_TARGETS)
     for key, spec in HEADING_SECTIONS.items():
         names += ['%s.%d' % (key, i) for i in range(spec['count'])]
     return names

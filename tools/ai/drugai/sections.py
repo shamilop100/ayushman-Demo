@@ -4,7 +4,7 @@ only that section's AI rows (README, "Section rerun").
 
 A section (a group) is the Drug JSON keys one docx section covers: Medical uses is the table and its general notes,
 Natural contents the table and its general note; names is the name languages. What a group owns (its keys, the
-`searched` targets of its headings and description elements, paths and messages that start with them) is what a rerun
+`searched` targets of its headings, paths and messages that start with them) is what a rerun
 replaces, validates and must pass.
 """
 import copy
@@ -13,13 +13,13 @@ import regex
 
 from . import php
 from .export import HEADING_SECTIONS, SECTIONS
-from .research import DESCRIPTION_ELEMENTS, HEADING_TARGETS, description_target
+from .research import HEADING_TARGETS
 
 NAMES = 'names'
 GROUPS = {
     NAMES: (NAMES,),
     'description': ('description',),
-    'parts_used': ('parts_used',),
+    'parts_used': ('parts_used', 'adulterants'),
     'natural_content': ('natural_content', 'natural_content_notes'),
     'medical_uses': ('medical_uses', 'medical_uses_notes'),
     'experimental_pharmacology': ('experimental_pharmacology',),
@@ -45,14 +45,12 @@ def keys(group):
 
 def targets(group):
     """The `searched` names a group owns: its keys, its fixed headings ("pharmacokinetics.3"), its heading targets
-    (pregnancy_category) and description elements ("description.leaves")."""
+    (pregnancy_category)."""
     out = [k for k in keys(group) if k != NAMES]
     for key in list(out):
         if key in HEADING_SECTIONS:
             out += ['%s.%d' % (key, i) for i in range(HEADING_SECTIONS[key]['count'])]
             out += [t for t, (section, _) in HEADING_TARGETS.items() if section == key]
-        if key == 'description':
-            out += [description_target(e) for e in DESCRIPTION_ELEMENTS]
     return out
 
 

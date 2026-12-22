@@ -36,6 +36,7 @@ def is_placeholder(text):
 # The cell that says what a row is: a placeholder there makes the whole row a placeholder.
 MAIN_CELL = {
     'parts_used': ('part', 'name'),
+    'adulterants': ('name',),
     'natural_content': ('phyto_chemical',),
     'medical_uses': ('diseases',),
     'dosage_forms': ('dosage_form', 'brand_name'),
@@ -138,7 +139,8 @@ def without_placeholders(doc):
 
 # Sections an AI row may be added to when the admins already filled them (names are handled per language).
 LIST_SECTIONS = ('natural_content', 'medical_uses', 'dosage_forms', 'food_forms', 'lab_values', 'legal_status',
-                 'important_formulations', 'parts_used')   # parts_used: added 3 Dec 2026
+                 'important_formulations', 'parts_used',   # parts_used: added 3 Dec 2026
+                 'adulterants')   # decision record 0003, section 7
 
 
 def normalise_key(text):
@@ -164,6 +166,8 @@ def row_keys(key, row):
         return k('phyto_chemical')
     if key == 'parts_used':
         return k('part')
+    if key == 'adulterants':
+        return k('name')
     if key == 'medical_uses':
         level = php.intval(row.get('medical_use_type'))
         return ['%d|%s' % (level, x) for x in k('diseases')]

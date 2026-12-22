@@ -5,10 +5,19 @@ from . import db
 from . import php
 
 # Section tables of a Drug, each read with SELECT * WHERE single_drug_id = ? ORDER BY id.
-SECTION_TABLES = ('drug___part_used', 'drug___natural_content', 'drug___medical_uses',
+SECTION_TABLES = ('drug___part_used', 'drug___adulterants', 'drug___natural_content', 'drug___medical_uses',
                   'drug___experimental_pharmacology', 'drug___basic_pharmacology', 'drug___clinical_pharmacology',
                   'drug___pharmacokinetics', 'drug___pharmacodynamics', 'drug___pharmacovigilance', 'drug___dosage_form',
                   'drug___food_form_used', 'drug___important_formulations', 'drug___lab_values', 'drug___legal_status')
+
+
+# Tables a database may not have yet (db/ai_import.sql creates them): read as no rows until it does
+OPTIONAL_TABLES = ('drug___adulterants',)
+
+
+def has_table(con, table):
+    return bool(db.select(con, 'SELECT table_name FROM information_schema.tables'
+                               ' WHERE table_schema = DATABASE() AND table_name = %s', [table]))
 
 
 def marks(ids):
@@ -37,6 +46,9 @@ def load_raw(con, drug_id, parts):
                            " OR (ref_tableName = 'drug___medical_uses' AND context = 'MEDICAL USES NOTES')) ORDER BY id", [drug_id]),
     }
     for table in SECTION_TABLES:
+        if table in OPTIONAL_TABLES and not has_table(con, table):
+            raw['rows'][table] = []
+            continue
         rows = db.select(con, 'SELECT * FROM `%s` WHERE single_drug_id = %%s ORDER BY id' % table, [drug_id])
         raw['rows'][table] = rows
         if not rows:

@@ -374,36 +374,26 @@ def note(heading, html):
             'sources': [{'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1/', 'label': 'J Test 2020, PMID 1'}]}
 
 
-def test_e14_1_every_description_element_is_present_or_searched():
+def test_e14_1_is_replaced_by_one_description_block():
+    """Decision record 0003, section 6 replaces E14.1: no element notes or `description.<element>` lines are asked for;
+    an empty description is one target, "description" (tests/ai/py/test_description_parts_0003.py has the rules)."""
     d = doc()
     assert research.unexplained_targets(d) == []
-    assert {'description.' + e for e in research.DESCRIPTION_ELEMENTS} <= {s['section'] for s in d['searched']}, \
-        'the fixture searched every element its description lacks'
-    d['searched'] = [s for s in d['searched'] if s['section'] != 'description.leaves']
-    assert research.unexplained_targets(d) == ['description.leaves']
-    d['description'].append(note('Leaves', ''))
-    assert research.unexplained_targets(d) == ['description.leaves'], 'a blank note is not the element'
-    d['description'][-1] = note('leaves ', '<p>Leaves in whorls of four to six.</p>')
-    assert research.unexplained_targets(d) == [], 'a note headed with the element (any case) is the element'
-    # a description with no notes at all is one target, as a section
+    assert not [s for s in d['searched'] if s['section'].startswith('description.')]
     d['description'] = []
-    d['searched'] = [s for s in d['searched'] if not s['section'].startswith('description')]
     assert research.unexplained_targets(d) == ['description']
     # an existing Drug whose description is filled in the demo: not researched, nothing asked
     assert research.unexplained_targets(d, only_these=['lab_values']) == []
-    assert 'description.leaves' in research.all_target_names()
+    assert 'description' in research.all_target_names() and 'description.leaves' not in research.all_target_names()
 
 
-def test_e14_1_validation_explains_a_description_element_it_removed():
+def test_validation_explains_a_description_it_removed():
     allowlist = allowlist_load(None, {'volumes': {'api-1-3': {}}})
     d = doc()
-    d['description'].append(note('Leaves', '<p>Leaves in whorls of four to six.</p>'))
-    d['searched'] = [s for s in d['searched'] if s['section'] != 'description.leaves']
-    assert research.unexplained_targets(d) == []
-    leaves = 'description[%d]' % (len(d['description']) - 1)
-    validated, _ = apply(d, verdicts(d, {leaves: {'verdict': 'unsupported'}}), allowlist)
-    assert validated['description'], 'the description keeps its other notes'
-    assert 'description.leaves' in [s['section'] for s in validated['searched']]
+    assert len(d['description']) == 1
+    validated, _ = apply(d, verdicts(d, {'description[0]': {'verdict': 'unsupported'}}), allowlist)
+    assert validated['description'] == []
+    assert 'description' in [s['section'] for s in validated['searched']]
     assert research.unexplained_targets(validated) == []
 
 

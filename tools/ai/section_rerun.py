@@ -24,6 +24,7 @@ import sys
 
 from drugai import cli
 from drugai import db
+from drugai import export
 from drugai import importer
 from drugai import php
 from drugai import sections
@@ -61,7 +62,7 @@ def files(root, drug, section):
 
 
 def _validated(paths, drug):
-    doc = cli.read_json(paths['validated'])
+    doc = export.with_defaults(cli.read_json(paths['validated']))
     if not isinstance(doc, dict) or not isinstance(doc.get('drug'), dict):
         raise Fail('no validated file for %s at %s: a section rerun starts from a Drug researched in full' % (drug, paths['validated']))
     return doc
@@ -119,7 +120,7 @@ def plan(drug, section, root, state_path):
 def merge(drug, section, root):
     paths = files(root, drug, section)
     base = _validated(paths, drug)
-    part = cli.read_json(paths['validated_section'])
+    part = export.with_defaults(cli.read_json(paths['validated_section']))
     if not isinstance(part, dict) or not isinstance(part.get('drug'), dict):
         raise Fail('no validated section at %s: run apply_validation.py on the section first' % paths['validated_section'])
     if normalise_scientific(part['drug']['scientific_name']) != normalise_scientific(base['drug']['scientific_name']):

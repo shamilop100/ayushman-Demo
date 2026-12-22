@@ -70,8 +70,9 @@ def manjista_as(common, scientific):
     doc['drug']['scientific_name'] = scientific
     doc['drug']['synonyms'] = []
     doc['names']['0'] = []   # Manjista's common names would make every copy a Maybe-duplicate
-    return searched_for_empty(tabled(natural_noted(followed_through(lab_headed(measured(generic(unabbreviated(worded(
-        labelled(described(allowlisted(undemo(with_defaults(doc))))))))))))))
+    return searched_for_empty(columned(tabled(natural_noted(followed_through(lab_headed(measured(generic(unabbreviated(
+        worded(labelled(described(allowlisted(undemo(with_defaults(doc)))))))))))))))
+
 
 
 def described(doc):
@@ -225,6 +226,28 @@ def measured(doc):
         study = sources[0]['label'] if sources else 'the cited study'
         row['notes'].append({'heading': '', 'html': '<p>Measured in one sample, %s.</p>' % study, 'photo': '',
                              'photo_tag': '', 'evidence': '', 'sources': [dict(s) for s in sources]})
+    return doc
+
+
+# Decision record 0003, sections 10, 11 and 20: the columns of an admin-entered record's rows, filled as a researcher would
+# (the keys in the export's order: heading first, then the section's columns; legal status: classification_name first)
+EXPERIMENTAL_COLUMNS = {'model': 'Mice, in vivo', 'preparation': 'Aqueous extract', 'dose': '150 mg/kg orally',
+                        'evidence_level': '(Animal, Level 5)', 'conclusion': 'Activity seen in mice.'}
+CLINICAL_COLUMNS = {'subject': 'Adults with the condition', 'preparation': 'Standardised extract', 'route': 'Oral',
+                    'evidence_base': 'Randomised, double-blind trial', 'evidence_level': '(RCT, Level 1b)',
+                    'grade_basis': 'Blinded and placebo-controlled.', 'conclusion': 'Symptoms improved.'}
+
+
+def columned(doc):
+    """Decision record 0003, sections 10, 11 and 20, on an admin-entered record: every experimental and clinical
+    pharmacology row with its columns, and every legal status row with its Classification Name."""
+    doc = copy.deepcopy(doc)
+    for key, columns in (('experimental_pharmacology', EXPERIMENTAL_COLUMNS), ('clinical_pharmacology', CLINICAL_COLUMNS)):
+        for i, row in enumerate(doc[key]):
+            rest = {k: v for k, v in row.items() if k != 'heading'}
+            doc[key][i] = dict({'heading': row['heading']}, **columns, **rest)
+    for i, row in enumerate(doc['legal_status']):
+        doc['legal_status'][i] = dict({'classification_name': 'Conservation Assessment Workshop'}, **row)
     return doc
 
 

@@ -63,6 +63,7 @@ from drugai import description_parts
 from drugai import export
 from drugai import general_rules
 from drugai import lab_values, natural_content
+from drugai import pharmacology_tables
 from drugai import library as lib
 from drugai import php
 from drugai import research
@@ -238,6 +239,8 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         # decision record 0003, Description and Part used: one description block without the part used, no
         # "Adulterants and substitutes" note on a part (the word limits are in wording.json)
         problems += description_parts.problems(doc)
+        # decision record 0003, Experimental and Clinical pharmacology: their columns, evidence levels and sourced notes
+        problems += pharmacology_tables.problems(doc)
     except RuntimeError as e:
         errors.append(str(e))
     for path, message in problems:

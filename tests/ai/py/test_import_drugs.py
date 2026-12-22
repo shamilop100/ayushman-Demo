@@ -598,7 +598,7 @@ def neem_clinical_fill():
         fill['names'][lang] = []
     for key in DRUG_SECTIONS:
         fill[key] = []
-    fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'evidence': '', 'sources': [],
+    fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'subject': '', 'preparation': '', 'route': '', 'evidence_base': '', 'evidence_level': '', 'grade_basis': '', 'conclusion': '', 'evidence': '', 'sources': [],
                                       'notes': [{'heading': 'Trial', 'html': '<p>Test trial.</p>', 'photo': '', 'photo_tag': '', 'evidence': '',
                                                  'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label': 'PubMed'}]}]}]
     return fill
@@ -765,7 +765,7 @@ def test_fill_missing_section(ctx, cleanup, ck):
     for key in DRUG_SECTIONS:
         if key != 'natural_content':        # Neem already has natural content: only rows it lacks are added (0002, E2)
             fill[key] = []
-    fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'evidence': '', 'sources': [],   # export carries evidence for medical uses only
+    fill['clinical_pharmacology'] = [{'heading': 'Randomised trial', 'subject': '', 'preparation': '', 'route': '', 'evidence_base': '', 'evidence_level': '', 'grade_basis': '', 'conclusion': '', 'evidence': '', 'sources': [],   # export carries evidence for medical uses only
                                       'notes': [{'heading': 'Trial', 'html': '<p>Test trial.</p>', 'photo': '', 'photo_tag': '', 'evidence': '',
                                                  'sources': [{'url': 'https://pubmed.ncbi.nlm.nih.gov/999/', 'label': 'PubMed'}]}]}]
     neem_before = export_drug(4)

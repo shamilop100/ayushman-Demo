@@ -134,7 +134,8 @@ def test_one_source_is_enough_for_dosage_pharmacovigilance_and_legal_status(env)
 
 
 def legal_row(status, authority, urls, note_urls=()):
-    return {'legal_status': status, 'authority': authority, 'parts_used': '', 'evidence': 'evidence-based',
+    return {'classification_name': 'Classification', 'legal_status': status, 'authority': authority, 'parts_used': '',
+            'evidence': 'evidence-based',
             'sources': [{'url': u, 'label': short_label(u)} for u in urls],
             'notes': [{'heading': '', 'html': '<p>Checked.</p>', 'photo': '', 'photo_tag': '', 'evidence': 'evidence-based',
                        'sources': [{'url': u, 'label': short_label(u)} for u in note_urls]}] if note_urls else []}
@@ -184,9 +185,9 @@ def test_legal_status_classifications_cite_their_official_readable_source(env):
     legal['legal_status'] = [
         legal_row('Near Threatened', IUCN + ' (category via the Global Biodiversity Information Facility)', [GBIF_IUCN]),
         legal_row('Near Threatened', IUCN, ['https://pubmed.ncbi.nlm.nih.gov/8/']),
-        legal_row('Generally recognised as safe (Code of Federal Regulations, Title 21, 182.20)', FDA,
+        legal_row('Generally recognised safe', FDA,
                   ['https://www.ecfr.gov/current/title-21/section-182.20']),
-        legal_row('Generally recognised as safe', FDA, ['https://pubmed.ncbi.nlm.nih.gov/9/']),
+        legal_row('Generally recognised safe', FDA, ['https://pubmed.ncbi.nlm.nih.gov/9/']),
         legal_row('Community herbal monograph', 'European Medicines Agency, Committee on Herbal Medicinal Products', [],
                   ['https://www.ema.europa.eu/en/medicines/herbal/x']),
         legal_row('Schedule E(1)', 'Drugs and Cosmetics Rules, 1945', ['https://pubmed.ncbi.nlm.nih.gov/10/']),

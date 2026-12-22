@@ -1,4 +1,6 @@
-{#- Port of User/Drugs/front_end/Legal_Status/section_legal_status.php. #}
+{#- Port of User/Drugs/front_end/Legal_Status/section_legal_status.php, with the columns of decision record 0003, section 20
+    (0003-context/legal_status.md): SLNO | Classification Name | Classification Status (Reference) | Common Name | Part Used |
+    Notes. An Admin row has no Classification Name: its cell stays empty. #}
 <div class="card" style="margin-top:-10px">
     <div class="row" style="padding-left:15px; padding-right:15px" id="schedule">
         <div class="card-content col-md-12">
@@ -9,8 +11,8 @@
             <table class="table table-bordered data_table_" style="width:100%">
                 <thead class="text-success" bgcolor="#e0ffe0">
                     <td width="10%" align="center"><b>SLNO</b></td>
-                    <th><b>Legal Status</b></th>
-                    <th><b>Reference</b></th>
+                    <th><b>Classification Name</b></th>
+                    <th><b>Classification Status (Reference)</b></th>
                     <th><b>Common Name</b></th>
                     <th><b>Part Used</b></th>
 
@@ -22,8 +24,8 @@
 {% for row in legal_status %}
                     <tr>
                         <td>{{ loop.index }}</td>
-                        <td><b>{{ row.legal_status }} </b></td>
-                        <td>{{ row.refrence }}</td>
+                        <td>{{ row.classification_name or '' }}</td>
+                        <td><b>{{ row.legal_status }}</b>{% if row.refrence %} ({{ row.refrence }}){% endif %}</td>
                         <td>{{ row.NAME_DRUG }}</td>
                         <td>{{ row.parts_used }}</td>
 

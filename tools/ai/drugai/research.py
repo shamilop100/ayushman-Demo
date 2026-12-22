@@ -946,12 +946,17 @@ def legal_status_problems(doc):
     problems = []
     for i, row in enumerate(php.values(doc['legal_status'])):
         path = 'legal_status[%d]' % i
+        # decision record 0003, section 20 (0003-context/legal_status.md, S1): every row names its classification
+        if php.trim(php.strval(row.get('classification_name'))) == '':
+            problems.append((path + '.classification_name', 'give the classification\'s name: IUCN Conservation Status, '
+                             'CITES Trade Regulation, CAMP, Drugs and Cosmetics Rules Schedule E(1) ... (decision record '
+                             '0003, Legal status)'))
         if ABSENCE.search(row['legal_status']) or php.trim(row['legal_status']) == '':
             problems.append((path, '"%s" (%s) is not a status a source states: leave the row out and write a searched '
                                    'line saying what was searched (E12)' % (row['legal_status'], row['authority'])))
             continue
         urls = [s['url'] for s in legal_status_sources(row)]
-        text = row['authority'] + ' ' + row['legal_status']
+        text = ' '.join([php.strval(row.get('classification_name')), row['authority'], row['legal_status']])
         official = [(sites, name) for pattern, sites, name in OFFICIAL_SOURCES if pattern.search(text)]
         for sites, name in official:
             if not any(url_on(u, site) for u in urls for site in sites):

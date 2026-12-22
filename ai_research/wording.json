@@ -168,6 +168,9 @@
       "per": "cell",
       "rule": "0003-context/pharmacokinetics.md, the Finding column"
     },
-    {"where": "lab_values\\[\\d+\\]\\.notes\\[\\d+\\]\\.html", "max": 60, "per": "cell", "rule": "0003-context/lab_values.md, L7"}
+    {"where": "lab_values\\[\\d+\\]\\.notes\\[\\d+\\]\\.html", "max": 60, "per": "cell", "rule": "0003-context/lab_values.md, L7"},
+    {"where": "experimental_pharmacology\\[\\d+\\]\\.(?:heading|model|preparation|dose|conclusion|notes\\[\\d+\\]\\.html)", "max": 250, "per": "all", "rule": "0003-context/experimental_pharmacology.md, X6: under 250 words in the whole section"},
+    {"where": "clinical_pharmacology\\[\\d+\\]\\.(?:heading|subject|preparation|route|evidence_base|grade_basis|conclusion|notes\\[\\d+\\]\\.html)", "max": 250, "per": "all", "rule": "0003-context/clinical_pharmacology.md, C6: under 250 words in the whole section"},
+    {"where": "legal_status\\[\\d+\\]\\.legal_status", "max": 3, "per": "cell", "rule": "0003-context/legal_status.md, S2: the Classification Status is two or three words"}
   ]
 }

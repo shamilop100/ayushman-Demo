@@ -238,6 +238,9 @@ CLINICAL_COLUMNS = {'subject': 'Adults with the condition', 'preparation': 'Stan
                     'grade_basis': 'Blinded and placebo-controlled.', 'conclusion': 'Symptoms improved.'}
 
 
+ONE_ACTIVITY = {'CNS depressant and skeletal muscle relaxant activity': 'Central nervous system depressant activity'}
+
+
 def columned(doc):
     """Decision record 0003, sections 10, 11 and 20, on an admin-entered record: every experimental and clinical
     pharmacology row with its columns, and every legal status row with its Classification Name."""
@@ -245,7 +248,9 @@ def columned(doc):
     for key, columns in (('experimental_pharmacology', EXPERIMENTAL_COLUMNS), ('clinical_pharmacology', CLINICAL_COLUMNS)):
         for i, row in enumerate(doc[key]):
             rest = {k: v for k, v in row.items() if k != 'heading'}
-            doc[key][i] = dict({'heading': row['heading']}, **columns, **rest)
+            # X1 and G4: one activity per row, its full name (the admin wrote two, the first as "CNS")
+            heading = ONE_ACTIVITY.get(row['heading'], row['heading'])
+            doc[key][i] = dict({'heading': heading}, **columns, **rest)
     for i, row in enumerate(doc['legal_status']):
         doc['legal_status'][i] = dict({'classification_name': 'Conservation Assessment Workshop'}, **row)
     return doc

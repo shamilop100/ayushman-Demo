@@ -260,7 +260,9 @@ def undefined_abbreviations(text, allowed=()):
 
 # The sections shown as tables on the public page, one row per table row (names and notes are not cells)
 LIST_TABLES = ('parts_used', 'adulterants', 'natural_content', 'medical_uses', 'dosage_forms', 'food_forms', 'important_formulations',
-               'lab_values', 'legal_status')
+               'lab_values', 'legal_status',
+               # decision record 0003, sections 10 and 11: tables with their own columns (E14.12 / G10 on the new cells)
+               'experimental_pharmacology', 'clinical_pharmacology')
 
 
 def table_cells(doc):
@@ -309,7 +311,9 @@ NAME_FIELDS = (('parts_used', 'part'), ('adulterants', 'name'), ('natural_conten
                # decision record 0003, section 13: one subject per pharmacokinetics row
                ('pharmacokinetics', 'subject'),
                # decision record 0003, section 20: one classification per legal status row
-               ('legal_status', 'classification_name'))
+               ('legal_status', 'classification_name'),
+               # decision record 0003, X1 and G4: one activity, one condition per row
+               ('experimental_pharmacology', 'heading'), ('clinical_pharmacology', 'heading'))
 # "," (not between digits: "1,8-cineole" is one name), "+", "/", " and "
 CLUSTER = regex.compile(r'(?<!\d),|,(?!\d)|\+|/|\sand\s', regex.IGNORECASE)
 

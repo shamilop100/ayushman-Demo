@@ -253,3 +253,22 @@ def test_the_admin_forms_have_a_field_for_each_column():
         assert field in edit, field
     assert 'legal_status_classification_name' in read(folder + 'Legal_Status/modal_legal_status.php')
     assert 'legal_status_classification_name' in read(folder + 'Legal_Status/ajax_for_modalEdit_legal_status.php')
+
+
+def test_the_first_column_of_experimental_and_clinical_is_one_name():
+    """X1 and G4: one activity or one condition per row."""
+    found = wording.one_name_problems(doc(experimental_rows=[experimental(heading='Anti-ulcer and antioxidant activity')],
+                                          clinical_rows=[clinical(heading='Dyspepsia, gastritis')]), lists())
+    assert 'experimental_pharmacology[0].heading' in paths(found) and 'clinical_pharmacology[0].heading' in paths(found)
+    assert wording.one_name_problems(doc(experimental_rows=[experimental()], clinical_rows=[clinical()]), lists()) == []
+
+
+def test_the_new_cells_write_the_full_name_first():
+    """E14.12 / G10 on the new Experimental and Clinical cells: "Glycyrrhizin (GZ)", never "GZ" alone."""
+    found = wording.abbreviation_problems(doc(experimental_rows=[experimental(preparation='GZ given orally')],
+                                              clinical_rows=[clinical(subject='Adults with GERD')]), lists())
+    assert 'experimental_pharmacology[0].preparation' in paths(found), found
+    assert 'clinical_pharmacology[0].subject' in paths(found), found
+    ok = wording.abbreviation_problems(doc(experimental_rows=[experimental(preparation='Glycyrrhizin (GZ) given orally')],
+                                           clinical_rows=[clinical()]), lists())
+    assert [p for p in paths(ok) if p.startswith(('experimental', 'clinical'))] == [], ok

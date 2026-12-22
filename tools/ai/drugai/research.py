@@ -463,7 +463,7 @@ NOT_RESEARCHED_HEADINGS = {'pharmacodynamics': (PRECLINICAL_FINDINGS,), 'basic_p
 def preclinical_finding_problems(doc):
     """Decision record 0003, pharmacodynamics P2: a research row at Preclinical Pharmacological Findings
     (pharmacodynamics 13) is refused; an animal or laboratory finding is an experimental_pharmacology row (the activity
-    as its heading; model, preparation, dose and result in the note), and an interaction still needs a source that
+    as its heading; model, preparation and dose in their own columns, the result in the note), and an interaction still needs a source that
     states it (0002, E15.4): (path, message)."""
     return [('pharmacodynamics[%d]' % i, 'Preclinical Pharmacological Findings (heading 13) is not researched: write '
              'the finding as an experimental_pharmacology row (decision record 0003, pharmacodynamics P2)')

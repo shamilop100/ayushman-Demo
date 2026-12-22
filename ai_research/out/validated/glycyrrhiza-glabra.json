@@ -1762,7 +1762,14 @@
     ],
     "clinical_pharmacology": [
         {
-            "heading": "Functional dyspepsia: standardised root extract",
+            "heading": "Functional dyspepsia",
+            "subject": "Adults aged 18 to 65 years with functional dyspepsia, 50 randomised",
+            "preparation": "Glycyrrhiza glabra root extract (GutGard), 75 mg twice daily for 30 days",
+            "route": "Oral",
+            "evidence_base": "Randomised, double-blind, placebo-controlled trial, 25 per group",
+            "evidence_level": "(RCT, Level 1b)",
+            "grade_basis": "Randomised placebo-controlled design; small sample.",
+            "conclusion": "The extract reduced the total symptom score more than placebo over 30 days.",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -1772,8 +1779,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Randomised, double-blind, placebo-controlled trial: a <em>Glycyrrhiza glabra</em> extract 75 mg twice daily for 30 days significantly reduced total symptom scores at days 15 and 30 and Nepean Dyspepsia Index scores compared with placebo, and was safe and well tolerated.</p>",
+                    "heading": "Summary of findings",
+                    "html": "<p>At day 30 the total symptom score fell by 15.20 points with the extract and 8.24 with placebo (P ≤ .05). No treatment-related adverse effects were reported.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
@@ -1787,75 +1794,32 @@
             ]
         },
         {
-            "heading": "Helicobacter pylori infection: deglycyrrhizinated root extract",
+            "heading": "Gastroesophageal reflux symptoms",
+            "subject": "Adults aged 18 to 60 years with reflux symptoms, 200 randomised",
+            "preparation": "Deglycyrrhizinated liquorice root extract (GutGard), 75 mg twice daily for 28 days",
+            "route": "Oral",
+            "evidence_base": "Randomised, double-blind, placebo-controlled trial, 100 per group",
+            "evidence_level": "(RCT, Level 1b)",
+            "grade_basis": "Randomised double-blind placebo-controlled design; 165 of 200 analysed.",
+            "conclusion": "The extract improved reflux-related quality of life and resolved heartburn earlier than placebo.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3623263/",
-                    "label": "Evid Based Complement Alternat Med 2013, PMID 23606875"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11892464/",
+                    "label": "Complement Med Res 2025, PMID 39929150"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Randomised, double-blind, placebo-controlled trial in adults aged 18-45: 150 mg once daily for 60 days; at day 60 the stool antigen test was negative in 28 of 50 subjects versus 2 of 50 with placebo and the urea breath test in 24 of 50 versus 1 of 50. Adverse events (mostly mild diarrhoea, vomiting or fever) did not differ between groups.</p>",
+                    "heading": "Summary of findings",
+                    "html": "<p>The reflux quality-of-life score favoured the extract at day 28 (P = 0.014); heartburn resolved earlier (P = 0.005 at day 28). No serious adverse events were reported.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3623263/",
-                            "label": "Evid Based Complement Alternat Med 2013, PMID 23606875"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "heading": "Non-alcoholic fatty liver disease: aqueous root extract",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/22308054/",
-                    "label": "Phytother Res 2012, PMID 22308054"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Double-blind randomised trial in 66 patients: one capsule of 2 g aqueous licorice root extract daily for 2 months lowered alanine and aspartate aminotransferases, with no significant change on placebo and no change in body mass index.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/22308054/",
-                            "label": "Phytother Res 2012, PMID 22308054"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "heading": "Postoperative sore throat: licorice gargle",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pubmed.ncbi.nlm.nih.gov/19535697/",
-                    "label": "Anesth Analg 2009, PMID 19535697"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Prospective randomised single-blind trial in 40 adults: gargling 0.5 g licorice in water 5 minutes before anaesthesia reduced the incidence and severity of postoperative sore throat and postextubation cough compared with water, with no difference in side effects.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pubmed.ncbi.nlm.nih.gov/19535697/",
-                            "label": "Anesth Analg 2009, PMID 19535697"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11892464/",
+                            "label": "Complement Med Res 2025, PMID 39929150"
                         }
                     ]
                 }
@@ -4153,14 +4117,14 @@
     "dosage_forms": [
         {
             "part_used": "Stolon and root",
-            "brand_name": "Root powder",
-            "content_specification": "Dried, unpeeled stolon and root, powdered",
+            "brand_name": "Liquorice root powder",
+            "content_specification": "Total ash not more than 10 per cent; acid-insoluble ash not more than 2.5 per cent; alcohol-soluble extractive not less than 10 per cent; water-soluble extractive not less than 20 per cent",
             "company": "Generic",
             "dosage_form": "Powder",
             "form_used_inside": "Powder",
-            "roa": "Oral",
-            "dosage": "2-4 g (Ayurvedic Pharmacopoeia of India)",
-            "uses_html": "<p>Cough, hoarseness of voice, emaciation, gout and wounds (traditional indications).</p>",
+            "roa": "",
+            "dosage": "2 to 4 g of the drug in powder form (Ayurvedic Pharmacopoeia of India); 3 to 7 g of the drug (Unani Pharmacopoeia of India)",
+            "uses_html": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4172,8 +4136,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": " The Ayurvedic Pharmacopoeia of India gives the dose of 2-4 g of the drug in powder form.",
+                    "heading": "Note",
+                    "html": "<p>Both pharmacopoeias describe the drug as the dried, unpeeled stolon and root of <em>Glycyrrhiza glabra</em>. The Ayurvedic Pharmacopoeia of India gives the dose as 2 to 4 g of the drug in powder form; the Unani Pharmacopoeia of India gives 3 to 7 g of the drug and does not name the form. The limits in the content specification are the identity, purity and strength limits of the Ayurvedic Pharmacopoeia of India.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4183,6 +4147,12 @@
                             "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
                             "page": 181,
                             "library": "api-1-1"
+                        },
+                        {
+                            "url": "",
+                            "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                            "page": 39,
+                            "library": "upi-1-1"
                         }
                     ]
                 }
@@ -4190,34 +4160,32 @@
         },
         {
             "part_used": "Root",
-            "brand_name": "Liquorice root herbal tea",
-            "content_specification": "Comminuted liquorice root",
+            "brand_name": "Liquorice root, comminuted",
+            "content_specification": "Comminuted herbal substance of Glycyrrhiza glabra, Glycyrrhiza inflata or Glycyrrhiza uralensis root; the material complies with the European Pharmacopoeia monograph",
             "company": "Generic",
-            "dosage_form": "Herbal tea",
-            "form_used_inside": "Comminuted root",
+            "dosage_form": "Comminuted herbal substance",
+            "form_used_inside": "Herbal infusion or decoction",
             "roa": "Oral",
-            "dosage": "1.5-2 g in 150 ml boiling water, 2 to 4 times daily (European Union herbal monograph)",
-            "uses_html": "<p>Relief of digestive symptoms including burning sensation and dyspepsia; expectorant in cough associated with cold (1.5-4.5 g, 2-3 times daily).</p>",
+            "dosage": "Digestive symptoms: 1.5 to 2 g in 150 ml of boiling water, 2 to 4 times daily after meals (daily dose 3 to 8 g). Cough associated with cold: 1.5 to 4.5 g in 150 ml of boiling water, 2 to 3 times daily (daily dose 3 to 13.5 g). Adults and elderly",
+            "uses_html": "<p>Relief of digestive symptoms including burning sensation and dyspepsia; expectorant in cough associated with cold</p>",
             "evidence": "traditional-use",
             "sources": [
                 {
                     "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf",
-                    "label": "European Union herbal monograph on Glycyrrhiza glabra, G. inflata, G. uralensis radix, EMA/HMPC/108399/2024 (2026), pp. 3-4",
-                    "page": 4
+                    "label": "European Medicines Agency, Committee on Herbal Medicinal Products, EU herbal monograph EMA/HMPC/108399/2024, pp. 3-5"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Taken as an infusion or decoction, one cup after meals; not for more than 4 weeks for digestive symptoms.</p>",
+                    "heading": "Note",
+                    "html": "<p>The European Union herbal monograph (final, revision 1, adopted 4 March 2026) covers the root of <em>Glycyrrhiza glabra</em>, <em>Glycyrrhiza inflata</em> and <em>Glycyrrhiza uralensis</em> and is a traditional herbal medicinal product based on long-standing use. Duration of use for digestive symptoms: not more than 4 weeks. Use in children and adolescents under 18 years is not recommended.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
                     "sources": [
                         {
                             "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf",
-                            "label": "European Union herbal monograph on Glycyrrhiza glabra, G. inflata, G. uralensis radix, EMA/HMPC/108399/2024 (2026), pp. 4-5",
-                            "page": 4
+                            "label": "European Medicines Agency, Committee on Herbal Medicinal Products, EU herbal monograph EMA/HMPC/108399/2024, pp. 4-5"
                         }
                     ]
                 }
@@ -4226,33 +4194,64 @@
         {
             "part_used": "Root",
             "brand_name": "Liquorice root soft extract",
-            "content_specification": "Soft extract, drug-extract ratio 3:1, extraction solvent water",
+            "content_specification": "Soft extract, drug-extract ratio (DER) 1:0.4-0.5 or 3:1, extraction solvent water",
             "company": "Generic",
             "dosage_form": "Soft extract",
-            "form_used_inside": "Aqueous soft extract",
+            "form_used_inside": "Liquid dosage form",
             "roa": "Oral",
-            "dosage": "1.2-1.5 g, 3-4 times daily (European Union herbal monograph)",
-            "uses_html": "<p>Expectorant in cough associated with cold (traditional use).</p>",
+            "dosage": "Digestive symptoms (drug-extract ratio 1:0.4-0.5): 32 mg, 2 to 3 times daily (daily dose 64 to 96 mg, maximum 160 mg). Cough associated with cold (drug-extract ratio 3:1): 1.2 to 1.5 g, 3 to 4 times daily (daily dose 3.6 to 6 g). Adults and elderly",
+            "uses_html": "<p>Relief of digestive symptoms including burning sensation and dyspepsia; expectorant in cough associated with cold</p>",
             "evidence": "traditional-use",
             "sources": [
                 {
                     "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf",
-                    "label": "European Union herbal monograph on Glycyrrhiza glabra, G. inflata, G. uralensis radix, EMA/HMPC/108399/2024 (2026), pp. 3-5",
-                    "page": 5
+                    "label": "European Medicines Agency, Committee on Herbal Medicinal Products, EU herbal monograph EMA/HMPC/108399/2024, pp. 3-5"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Given in liquid dosage forms for oral use; daily dose 3.6-6 g. A second soft extract (drug-extract ratio 1:0.4-0.5) is used for digestive symptoms at 32 mg 2-3 times daily.</p>",
+                    "heading": "Note",
+                    "html": "each dose belongs to its own drug-extract ratio and indication. The monograph covers the root of <em>Glycyrrhiza glabra</em>, <em>Glycyrrhiza inflata</em> and <em>Glycyrrhiza uralensis</em>, and gives oral use only.",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
                     "sources": [
                         {
                             "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf",
-                            "label": "European Union herbal monograph on Glycyrrhiza glabra, G. inflata, G. uralensis radix, EMA/HMPC/108399/2024 (2026), pp. 3-5",
-                            "page": 4
+                            "label": "European Medicines Agency, Committee on Herbal Medicinal Products, EU herbal monograph EMA/HMPC/108399/2024, pp. 3-5"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "part_used": "Root",
+            "brand_name": "Liquorice root extract capsule",
+            "content_specification": "Flavonoid-rich root extract of Glycyrrhiza glabra: glabridin not less than 3.5 per cent, glabrol not less than 0.5 per cent, total flavonoids not less than 10 per cent, glycyrrhizin not more than 0.5 per cent (weight/weight); 75 mg per capsule",
+            "company": "",
+            "dosage_form": "Capsule",
+            "form_used_inside": "Capsule",
+            "roa": "Oral",
+            "dosage": "75 mg twice daily after food with water for 30 days (adults 18 to 65 years)",
+            "uses_html": "<p>Functional dyspepsia</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3123991/",
+                    "label": "Evid Based Complement Alternat Med 2012, PMID 21747893"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Note",
+                    "html": "<p>Dose from a randomised, double-blind, placebo-controlled trial of 50 adults with functional dyspepsia (Rome III criteria), 25 per group (RCT, Level 1b). The capsule held a standardised root extract of <em>Glycyrrhiza glabra</em> with a low glycyrrhizin content; it is not a powder of the whole root.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3123991/",
+                            "label": "Evid Based Complement Alternat Med 2012, PMID 21747893"
                         }
                     ]
                 }
@@ -4261,56 +4260,112 @@
     ],
     "food_forms": [
         {
-            "food_form_used": "Flavouring agent",
-            "name_of_product": "Licorice extract",
+            "food_form_used": "Cold beverage",
+            "name_of_product": "Liquorice root syrup drink",
             "parts_used": "Root",
             "company_name": "Generic",
-            "evidence": "evidence-based",
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-184/subpart-B/section-184.1408",
-                    "label": "eCFR, 21 CFR 184.1408 Licorice and licorice derivatives"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6833206/",
+                    "label": "J Ethnobiol Ethnomed 2019, PMID 31690334"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Licorice root (the dried and ground rhizome and root of <em>Glycyrrhiza glabra</em>), licorice extract and ammoniated glycyrrhizin are used in food as flavour enhancer and flavouring agent, within limits from 0.05 per cent glycyrrhizin in baked foods to 16 per cent in hard candy, and not as a non-nutritive sweetener.</p>",
+                    "html": "<p>In Yeşilli (Mardin, Turkey) the roots of Glycyrrhiza glabra are washed, cut to a length of 20 cm, sprinkled with a small amount of water and kneaded with repeated additions of water to give liquorice syrup, which is poured between containers to remove the bitter taste and the foam. The cold drink is called 'ava susê', is drunk in summer and is sold by itinerant vendors.</p>",
                     "photo": "",
                     "photo_tag": "",
-                    "evidence": "evidence-based",
+                    "evidence": "traditional-use",
                     "sources": [
                         {
-                            "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-184/subpart-B/section-184.1408",
-                            "label": "eCFR, 21 CFR 184.1408 Licorice and licorice derivatives"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6833206/",
+                            "label": "J Ethnobiol Ethnomed 2019, PMID 31690334"
                         }
                     ]
                 }
             ]
         },
         {
-            "food_form_used": "Confectionery",
-            "name_of_product": "Licorice candy",
+            "food_form_used": "Chewed root",
+            "name_of_product": "Dried liquorice root",
             "parts_used": "Root",
             "company_name": "Generic",
-            "evidence": "evidence-based",
+            "evidence": "traditional-use",
             "sources": [
                 {
-                    "url": "https://www.nccih.nih.gov/health/licorice-root",
-                    "label": "NCCIH, Licorice Root"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7122586/",
+                    "label": "Edible Medicinal and Non-Medicinal Plants 2015, DOI 10.1007/978-94-017-7276-1_18"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Licorice is used to flavour candy and other foods; many \"licorice\" products sold in the United States contain no actual licorice and use anise oil for the taste.</p>",
+                    "html": "<p>The washed root is chewed fresh or dried as a mouth freshener, and dried liquorice root can be chewed as a sweet.</p>",
                     "photo": "",
                     "photo_tag": "",
-                    "evidence": "evidence-based",
+                    "evidence": "traditional-use",
                     "sources": [
                         {
-                            "url": "https://www.nccih.nih.gov/health/licorice-root",
-                            "label": "NCCIH, Licorice Root"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7122586/",
+                            "label": "Edible Medicinal and Non-Medicinal Plants 2015, DOI 10.1007/978-94-017-7276-1_18"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "food_form_used": "Herbal tea sweetener",
+            "name_of_product": "Powdered liquorice root",
+            "parts_used": "Root",
+            "company_name": "Generic",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7122586/",
+                    "label": "Edible Medicinal and Non-Medicinal Plants 2015, DOI 10.1007/978-94-017-7276-1_18"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>The powdered root is used as a sweetener in other herbal teas. Its sweetness comes from glycyrrhizin, stated to be 50 times sweeter than sucrose.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7122586/",
+                            "label": "Edible Medicinal and Non-Medicinal Plants 2015, DOI 10.1007/978-94-017-7276-1_18"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "food_form_used": "Confectionery flavouring",
+            "name_of_product": "Candy",
+            "parts_used": "Root",
+            "company_name": "Generic",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7122586/",
+                    "label": "Edible Medicinal and Non-Medicinal Plants 2015, DOI 10.1007/978-94-017-7276-1_18"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>The root is used as a flavouring and sweetening agent for candies and chewing gums (and for tobacco, which is not a food).</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7122586/",
+                            "label": "Edible Medicinal and Non-Medicinal Plants 2015, DOI 10.1007/978-94-017-7276-1_18"
                         }
                     ]
                 }
@@ -4327,6 +4382,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Named after the Drug",
+            "quantity": "4.800 kg",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4338,8 +4394,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Madhuyaṣṭī root (4.800 kg) is the first ingredient and gives the formulation its name; the Ayurvedic Pharmacopoeia of India lists it among the important formulations of Yaṣṭī.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is the named ingredient of this formulation and is listed in its ingredient list at 4.800 kg. The Formulary gives its classical source as Ashtanga Hridaya, Chikitsa sthana, chapter 22, verses 41-44. </p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4349,54 +4405,6 @@
                             "label": "Ayurvedic Formulary of India, Part I, p. 434",
                             "page": 434,
                             "library": "afi-1-a"
-                        },
-                        {
-                            "url": "",
-                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
-                            "page": 181,
-                            "library": "api-1-1"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "formulation": "Yashtimadhuka Taila",
-            "parts_used": "Root",
-            "system_of_medicine": "Ayurveda",
-            "dosage_form_under": "Medicated oil",
-            "dosage_form_som": "Taila",
-            "classification": "Unclassified",
-            "classification_source": [],
-            "relationship": "Named after the Drug",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Ayurvedic Formulary of India, Part I, p. 443",
-                    "page": 443,
-                    "library": "afi-1-a"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Yaṣṭī root (96 g) gives the formulation its name; the Ayurvedic Pharmacopoeia of India lists it among the important formulations of Yaṣṭī.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "traditional-use",
-                    "sources": [
-                        {
-                            "url": "",
-                            "label": "Ayurvedic Formulary of India, Part I, p. 443",
-                            "page": 443,
-                            "library": "afi-1-a"
-                        },
-                        {
-                            "url": "",
-                            "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
-                            "page": 181,
-                            "library": "api-1-1"
                         }
                     ]
                 }
@@ -4411,6 +4419,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "768 g",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4422,8 +4431,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Madhuka root (768 g) is the first ingredient.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is an ingredient of this formulation, listed at 768 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Bhaishajyaratnavali, Kshudraroga adhikara, verses 59-60.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4447,6 +4456,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "480 g",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4458,8 +4468,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Contains Madhuka root (480 g) as the seventh ingredient.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is an ingredient of this formulation, listed at 480 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Bhaishajyaratnavali, Murchha adhikara, verses 13-19.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4478,11 +4488,12 @@
             "formulation": "Brahma Rasayana",
             "parts_used": "Root",
             "system_of_medicine": "Ayurveda",
-            "dosage_form_under": "Linctus",
-            "dosage_form_som": "Avaleha",
+            "dosage_form_under": "Confection",
+            "dosage_form_som": "Lehya",
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "192 g",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4494,8 +4505,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Contains Yaṣṭyāhvaya root (192 g).</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is an ingredient of this formulation, listed at 192 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Ashtanga Hridaya, Uttara sthana, chapter 39, verses 15-23.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4519,6 +4530,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "192 g",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4530,8 +4542,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Contains Yaṣṭī root (192 g).</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is an ingredient of this formulation, listed at 192 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Sahasrayoga, the chapter on pills, verse 53.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4555,6 +4567,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "144 g",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4566,8 +4579,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Contains Yaṣṭī root (144 g).</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is an ingredient of this formulation, listed at 144 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Sahasrayoga, the chapter on medicated ghee, verse 21.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4587,10 +4600,11 @@
             "parts_used": "Root",
             "system_of_medicine": "Ayurveda",
             "dosage_form_under": "Eye preparation",
-            "dosage_form_som": "Kuzambu",
+            "dosage_form_som": "Anjana",
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "144 g",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4602,8 +4616,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Contains Madhuka root (144 g); listed in the Formulary among preparations from the eye-disease chapter of the Sahasrayoga.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is an ingredient of this formulation, listed at 144 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Sahasrayoga, Urdhvanga roga chikitsa (Netraroga), item 52, and describes it as applied to the inner eyelids.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4619,6 +4633,43 @@
             ]
         },
         {
+            "formulation": "Yashtimadhuka Taila",
+            "parts_used": "Root",
+            "system_of_medicine": "Ayurveda",
+            "dosage_form_under": "Medicated oil",
+            "dosage_form_som": "Taila",
+            "classification": "Unclassified",
+            "classification_source": [],
+            "relationship": "Named after the Drug",
+            "quantity": "96 g",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Ayurvedic Formulary of India, Part I, p. 443",
+                    "page": 443,
+                    "library": "afi-1-a"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Role of the Drug",
+                    "html": "<p>Liquorice root (Glycyrrhiza glabra) is the named ingredient of this formulation and is listed at 96 g in its ingredient list in the Ayurvedic Formulary of India. The Formulary gives its classical source as Sharngadhara Samhita, Madhyama khanda, chapter 9, verse 155 1/2. </p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Ayurvedic Formulary of India, Part I, p. 443",
+                            "page": 443,
+                            "library": "afi-1-a"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "formulation": "Habb-e-Ghariqoon",
             "parts_used": "Stolon and root",
             "system_of_medicine": "Unani",
@@ -4627,6 +4678,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4638,8 +4690,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4663,6 +4715,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4674,8 +4727,45 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                            "page": 39,
+                            "library": "upi-1-1"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "formulation": "Habb-e-Surfa Qawi",
+            "parts_used": "Stolon and root",
+            "system_of_medicine": "Unani",
+            "dosage_form_under": "Pill",
+            "dosage_form_som": "Habb",
+            "classification": "Unclassified",
+            "classification_source": [],
+            "relationship": "Contains it as an ingredient",
+            "quantity": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                    "page": 39,
+                    "library": "upi-1-1"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4699,6 +4789,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4710,80 +4801,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "traditional-use",
-                    "sources": [
-                        {
-                            "url": "",
-                            "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
-                            "page": 39,
-                            "library": "upi-1-1"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "formulation": "Lauq-e-Sapistan",
-            "parts_used": "Stolon and root",
-            "system_of_medicine": "Unani",
-            "dosage_form_under": "Linctus",
-            "dosage_form_som": "Lauq",
-            "classification": "Unclassified",
-            "classification_source": [],
-            "relationship": "Contains it as an ingredient",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
-                    "page": 39,
-                    "library": "upi-1-1"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "traditional-use",
-                    "sources": [
-                        {
-                            "url": "",
-                            "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
-                            "page": 39,
-                            "library": "upi-1-1"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "formulation": "Lauq-e-Zeequn Nafas",
-            "parts_used": "Stolon and root",
-            "system_of_medicine": "Unani",
-            "dosage_form_under": "Linctus",
-            "dosage_form_som": "Lauq",
-            "classification": "Unclassified",
-            "classification_source": [],
-            "relationship": "Contains it as an ingredient",
-            "evidence": "traditional-use",
-            "sources": [
-                {
-                    "url": "",
-                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
-                    "page": 39,
-                    "library": "upi-1-1"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4807,6 +4826,7 @@
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4818,8 +4838,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4835,14 +4855,15 @@
             ]
         },
         {
-            "formulation": "Majoon-e-Mundi",
+            "formulation": "Lauq-e-Khiyar Shmabar",
             "parts_used": "Stolon and root",
             "system_of_medicine": "Unani",
-            "dosage_form_under": "Electuary",
-            "dosage_form_som": "Majoon",
+            "dosage_form_under": "Linctus",
+            "dosage_form_som": "Lauq",
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4854,8 +4875,8 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -4871,14 +4892,15 @@
             ]
         },
         {
-            "formulation": "Sharbat-e-Sadar",
+            "formulation": "Lauq-e-Nazli",
             "parts_used": "Stolon and root",
             "system_of_medicine": "Unani",
-            "dosage_form_under": "Syrup",
-            "dosage_form_som": "Sharbat",
+            "dosage_form_under": "Linctus",
+            "dosage_form_som": "Lauq",
             "classification": "Unclassified",
             "classification_source": [],
             "relationship": "Contains it as an ingredient",
+            "quantity": "",
             "evidence": "traditional-use",
             "sources": [
                 {
@@ -4890,8 +4912,45 @@
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Listed among the important formulations of Asl-us-Soos.</p>",
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "traditional-use",
+                    "sources": [
+                        {
+                            "url": "",
+                            "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                            "page": 39,
+                            "library": "upi-1-1"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "formulation": "Lauq-e-Sapistan",
+            "parts_used": "Stolon and root",
+            "system_of_medicine": "Unani",
+            "dosage_form_under": "Linctus",
+            "dosage_form_som": "Lauq",
+            "classification": "Unclassified",
+            "classification_source": [],
+            "relationship": "Contains it as an ingredient",
+            "quantity": "",
+            "evidence": "traditional-use",
+            "sources": [
+                {
+                    "url": "",
+                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                    "page": 39,
+                    "library": "upi-1-1"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "Role of the Drug",
+                    "html": "<p>The Unani Pharmacopoeia of India lists this formulation among the important formulations in its monograph of Asl-us-Soos (dried unpeeled stolon and root of Glycyrrhiza glabra). The monograph does not state the quantity of the Drug in it.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "traditional-use",
@@ -6341,6 +6400,14 @@
         {
             "section": "legal_status",
             "note": "Global Biodiversity Information Facility: Glycyrrhiza glabra L. (key 2965732, accepted, exact match) gives Least Concern: row written. European Medicines Agency: Final Revision 1 monograph (adopted 4 March 2026), traditional use only: row written. eCFR 21 CFR 184.1408: row written (food use only). Convention on International Trade in Endangered Species of Wild Fauna and Flora: no listing for Glycyrrhiza glabra found (web search and the FRLHT list of Indian medicinal plants in the appendices), no row. Drugs and Cosmetics Rules Schedule E(1) and Community-based Conservation Assessment and Management Plan (CAMP) status: no source found that names Glycyrrhiza glabra, no row. Food Safety and Standards Authority of India: no page or list found that names Glycyrrhiza glabra, no row."
+        },
+        {
+            "section": "important_formulations",
+            "note": "No source states a formulation to be a principal (main) formulation of this Drug: the Ayurvedic Formulary of India (82 formulations name the Drug) and the API and UPI monographs list formulations without ranking them, so every row is Unclassified. Ayurveda: the 8 kept are the largest Drug quantities in the Formulary; Balahathadi Taila (128 g) was set aside because its figure is shared by three drugs in equal proportion. Unani: the 8 kept are the first monograph entries whose form the name shows (Dayaqooza omitted, form unclear). Siddha, Homeopathy and Sowa-Rigpa: no library volume covers them for this Drug and no search was run."
+        },
+        {
+            "section": "dosage_forms",
+            "note": "Library: Ayurvedic Pharmacopoeia of India Vol. I (monograph 79, powder dose) and Unani Pharmacopoeia of India Vol. I (monograph 4, dose without a form). EMA/HMPC monograph (comminuted herbal substance and soft extracts). PubMed/PMC: a capsule dose from a randomised trial of a root extract. No allowlisted source with a dose for a tablet, syrup, liquid extract, tincture, oil, resin, gum or granule form was found (market pages confirm products only, and a deglycyrrhizinated tablet is a different material); an 8:1 water extract capsule and other market capsules were not added as separate rows because a second capsule from another company is not allowed."
         }
     ]
 }

@@ -1618,100 +1618,90 @@
     ],
     "experimental_pharmacology": [
         {
-            "heading": "Memory-enhancing activity",
+            "heading": "Antiulcer activity",
+            "model": "Mice, restraint stress-induced gastric ulcer",
+            "preparation": "Hydroalcoholic (70 per cent ethanol) root and rhizome extract",
+            "dose": "50 to 200 mg/kg orally",
+            "evidence_level": "(Animal, Level 5)",
+            "conclusion": "The extract protected the gastric mucosa dose-dependently against stress ulcer.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4673944/",
+                    "label": "Iran J Pharm Res 2015, PMID 26664383"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>An aqueous extract of liquorice at 150 mg/kg for 7 days improved learning and memory in mice. Animal study.</p>",
+                    "heading": "Result",
+                    "html": "<p>The ulcer index fell by 17.9, 51.5, 73.9 and 87.1 per cent at 50, 100, 150 and 200 mg/kg, against 43.2 per cent for cimetidine (100 mg/kg). Animal data</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
+                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4673944/",
+                            "label": "Iran J Pharm Res 2015, PMID 26664383"
                         }
                     ]
                 }
             ]
         },
         {
-            "heading": "Anti-inflammatory activity",
+            "heading": "Antitussive activity",
+            "model": "Awake guinea pigs, citric acid-induced cough",
+            "preparation": "Arabinogalactan extract",
+            "dose": "50 mg/kg orally",
+            "evidence_level": "(Animal, Level 5)",
+            "conclusion": "The arabinogalactan extract suppressed cough more strongly than codeine.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23597834/",
+                    "label": "Respir Physiol Neurobiol 2013, PMID 23597834"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Glabridin 75 mg/kg orally decreased macrophage inflammatory protein 1-alpha expression in mice. Animal study; isolated compound, not the crude drug.</p>",
+                    "heading": "Result",
+                    "html": "<p>Cough was suppressed by 81 per cent, against 62 per cent for codeine. Arabinogalactan: isolated compound, not the crude drug. Animal data</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/23597834/",
+                            "label": "Respir Physiol Neurobiol 2013, PMID 23597834"
                         }
                     ]
                 }
             ]
         },
         {
-            "heading": "Antibacterial activity",
+            "heading": "Anticonvulsant activity",
+            "model": "Rats, pentylenetetrazole-induced seizures",
+            "preparation": "Ethanol root extract",
+            "dose": "100, 200 and 400 mg/kg intraperitoneally",
+            "evidence_level": "(Animal, Level 5)",
+            "conclusion": "The ethanol extract delayed seizure onset and reduced oxidative stress in the brain.",
             "evidence": "evidence-based",
             "sources": [
                 {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
+                    "url": "https://pubmed.ncbi.nlm.nih.gov/23543836/",
+                    "label": "Indian J Pharmacol 2013, PMID 23543836"
                 }
             ],
             "notes": [
                 {
-                    "heading": "",
-                    "html": "<p>Glabridin at 3.12-25 µg/ml inhibited multidrug-resistant isolates of <em>Staphylococcus aureus</em>. In vitro; isolated compound, not the crude drug.</p>",
+                    "heading": "Result",
+                    "html": "<p>Seizure onset was delayed at all doses and convulsions shortened at 200 and 400 mg/kg. At 400 mg/kg the extract reversed the changes in brain malondialdehyde, superoxide dismutase and catalase. The aqueous extract had no significant effect. Animal data</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "heading": "Antioxidant activity",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                    "label": "Phytother Res 2018, PMID 30117204"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Glabridin at 3.12-25 µg/ml protected low-density lipoprotein from oxidation. In vitro; isolated compound, not the crude drug.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7167772/",
-                            "label": "Phytother Res 2018, PMID 30117204"
+                            "url": "https://pubmed.ncbi.nlm.nih.gov/23543836/",
+                            "label": "Indian J Pharmacol 2013, PMID 23543836"
                         }
                     ]
                 }
@@ -6235,6 +6225,7 @@
     ],
     "legal_status": [
         {
+            "classification_name": "International Union for Conservation of Nature Conservation Status",
             "legal_status": "Least Concern",
             "authority": "International Union for Conservation of Nature Red List (category via the Global Biodiversity Information Facility)",
             "parts_used": "Whole plant",
@@ -6242,76 +6233,76 @@
             "sources": [
                 {
                     "url": "https://api.gbif.org/v1/species/2965732/iucnRedListCategory",
-                    "label": "GBIF, IUCN Red List category, Glycyrrhiza glabra L."
+                    "label": "Global Biodiversity Information Facility, Glycyrrhiza glabra L., IUCN Red List category"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>GBIF returns the category Least Concern for <em>Glycyrrhiza glabra</em> L. (accepted name).</p>",
+                    "html": "<p>The Global Biodiversity Information Facility returns the category Least Concern (code LC) for Glycyrrhiza glabra L. (accepted name). The category applies to the species as a wild plant, not to a plant part.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
                             "url": "https://api.gbif.org/v1/species/2965732/iucnRedListCategory",
-                            "label": "GBIF, IUCN Red List category, Glycyrrhiza glabra L."
+                            "label": "Global Biodiversity Information Facility, Glycyrrhiza glabra L., IUCN Red List category"
                         }
                     ]
                 }
             ]
         },
         {
-            "legal_status": "Generally recognized as safe (affirmed direct food substance)",
-            "authority": "Food and Drug Administration (United States), 21 CFR 184.1408",
-            "parts_used": "Root",
-            "evidence": "evidence-based",
-            "sources": [
-                {
-                    "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-184/subpart-B/section-184.1408",
-                    "label": "eCFR, 21 CFR 184.1408 Licorice and licorice derivatives"
-                }
-            ],
-            "notes": [
-                {
-                    "heading": "",
-                    "html": "<p>Covers licorice root (the dried and ground rhizome and root of <em>Glycyrrhiza glabra</em>), licorice extract and ammoniated glycyrrhizin as food ingredients (flavour enhancer, flavouring agent), within maximum levels of glycyrrhizin per food category; not as a non-nutritive sweetener and not as a medicine.</p>",
-                    "photo": "",
-                    "photo_tag": "",
-                    "evidence": "evidence-based",
-                    "sources": [
-                        {
-                            "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-184/subpart-B/section-184.1408",
-                            "label": "eCFR, 21 CFR 184.1408 Licorice and licorice derivatives"
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "legal_status": "European Union herbal monograph: traditional use",
-            "authority": "European Medicines Agency, Committee on Herbal Medicinal Products",
+            "classification_name": "European Union Herbal Monograph",
+            "legal_status": "Traditional Use",
+            "authority": "European Medicines Agency, Committee on Herbal Medicinal Products, European Union herbal monograph on Glycyrrhiza glabra, Glycyrrhiza inflata and Glycyrrhiza uralensis, radix, Final, Revision 1 (adopted 4 March 2026)",
             "parts_used": "Root",
             "evidence": "evidence-based",
             "sources": [
                 {
                     "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf",
-                    "label": "European Union herbal monograph on Glycyrrhiza glabra, G. inflata, G. uralensis radix, EMA/HMPC/108399/2024 (2026), p. 4",
-                    "page": 4
+                    "label": "European Medicines Agency 2026, European Union herbal monograph, Liquiritiae radix, p. 3-4"
                 }
             ],
             "notes": [
                 {
                     "heading": "",
-                    "html": "<p>Revision 1 adopted on 4 March 2026; covers the root of <em>Glycyrrhiza glabra</em>, <em>G. inflata</em> and <em>G. uralensis</em> as a traditional herbal medicinal product (no well-established use).</p>",
+                    "html": "<p>The monograph covers liquorice root (Liquiritiae radix) from Glycyrrhiza glabra L., Glycyrrhiza inflata Bat. or Glycyrrhiza uralensis Fisch. It lists traditional use only, with no well-established use: a traditional herbal medicinal product for the relief of digestive symptoms including burning sensation and dyspepsia, and a traditional herbal medicinal product used as an expectorant in cough associated with cold, both exclusively based upon long-standing use. The preparations are the comminuted herbal substance as herbal tea and soft water extracts, for oral use.</p>",
                     "photo": "",
                     "photo_tag": "",
                     "evidence": "evidence-based",
                     "sources": [
                         {
                             "url": "https://www.ema.europa.eu/en/documents/herbal-monograph/final-european-union-herbal-monograph-glycyrrhiza-glabra-l-glycyrrhiza-inflata-bat-glycyrrhiza-uralensis-fisch-radix-revision-1_en.pdf",
-                            "label": "European Union herbal monograph on Glycyrrhiza glabra, G. inflata, G. uralensis radix, EMA/HMPC/108399/2024 (2026), p. 1",
-                            "page": 1
+                            "label": "European Medicines Agency 2026, European Union herbal monograph, Liquiritiae radix, p. 3-4"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "classification_name": "Generally Recognized as Safe (GRAS) Food Substance",
+            "legal_status": "Generally Recognized Safe",
+            "authority": "Food and Drug Administration (United States), Code of Federal Regulations, Title 21, Section 184.1408 (Licorice and licorice derivatives)",
+            "parts_used": "Root",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-07-10/title-21.xml?part=184&section=184.1408",
+                    "label": "Electronic Code of Federal Regulations, 21 CFR 184.1408, Licorice and licorice derivatives"
+                }
+            ],
+            "notes": [
+                {
+                    "heading": "",
+                    "html": "<p>Section 184.1408 sits in Part 184, Direct food substances affirmed as generally recognized as safe. Licorice (glycyrrhiza) root is defined as the dried and ground rhizome and root portions of Glycyrrhiza glabra; the section also covers licorice extract, ammoniated glycyrrhizin and monoammonium glycyrrhizinate. Use is limited to food, mainly as a flavour enhancer and flavouring agent, within maximum glycyrrhizin levels by food category (for example 0.05 per cent in baked foods, 16.0 per cent in hard candy). The section sets specifications for ash, acid-insoluble ash, heavy metals and arsenic. It covers food use, not medicinal use.</p>",
+                    "photo": "",
+                    "photo_tag": "",
+                    "evidence": "evidence-based",
+                    "sources": [
+                        {
+                            "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-07-10/title-21.xml?part=184&section=184.1408",
+                            "label": "Electronic Code of Federal Regulations, 21 CFR 184.1408, Licorice and licorice derivatives"
                         }
                     ]
                 }
@@ -6322,10 +6313,6 @@
         {
             "section": "basic_pharmacology.1",
             "note": "No source states a therapeutic category for Glycyrrhiza glabra: the API and UPI monographs give actions only; the European Union herbal monograph gives indications and the EMA page therapeutic areas (cough and cold; gastrointestinal disorders), not a category."
-        },
-        {
-            "section": "legal_status",
-            "note": "CITES appendices: Glycyrrhiza glabra not listed; FSSAI (fssai.gov.in search for Glycyrrhiza or licorice in the health supplements schedules): no page naming the plant found; Drugs and Cosmetics Rules Schedule E(1) on cdsco.gov.in: Glycyrrhiza glabra is not among its poisonous substances."
         },
         {
             "section": "medical_uses",
@@ -6350,6 +6337,10 @@
         {
             "section": "natural_content",
             "note": "No opened source gives a specific indication or an amount for asparagine, sugars, starch, resin, pectin, amino acids or minerals (the Ayurvedic Pharmacopoeia of India lists them without either; the two reviews list them without amounts), so no row for them; PubMed and PMC reviews searched for liquiritin, isoliquiritigenin and liquiritigenin content in the root gave no readable amount; licochalcone A left out because the opened reviews do not tie it to this species' root; no proximate analysis of the root (protein, fat, carbohydrate, minerals) found, so no nutrient row with an amount."
+        },
+        {
+            "section": "legal_status",
+            "note": "Global Biodiversity Information Facility: Glycyrrhiza glabra L. (key 2965732, accepted, exact match) gives Least Concern: row written. European Medicines Agency: Final Revision 1 monograph (adopted 4 March 2026), traditional use only: row written. eCFR 21 CFR 184.1408: row written (food use only). Convention on International Trade in Endangered Species of Wild Fauna and Flora: no listing for Glycyrrhiza glabra found (web search and the FRLHT list of Indian medicinal plants in the appendices), no row. Drugs and Cosmetics Rules Schedule E(1) and Community-based Conservation Assessment and Management Plan (CAMP) status: no source found that names Glycyrrhiza glabra, no row. Food Safety and Standards Authority of India: no page or list found that names Glycyrrhiza glabra, no row."
         }
     ]
 }

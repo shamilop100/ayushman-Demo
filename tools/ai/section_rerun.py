@@ -5,7 +5,10 @@ and the validator in between.
   plan  <drug> <section>   what the rerun needs, as JSON: the researcher's task line ("Common | Scientific", from the
                            Drug's validated file), the Drug's id in the demo, its demo state entry (an existing Drug:
                            the admin's sections and keys), the files, and the AI rows of the section now in the demo
-                           (the batches a --replace-section import takes the place of). Reads the database, writes nothing.
+                           (the batches a --replace-section import takes the place of). Reads the database, and writes
+                           the section pack (drugai/section_pack.py): <section>.brief.md, .schema.json, .example.json and
+                           .library.json, what the researcher reads in place of the whole brief, schema, example and
+                           library indexes.
   merge <drug> <section>   put the validated section into the Drug's validated file (out/validated/<drug>.json); what
                            the section held there before is kept beside the rerun's files as
                            <section>.previous-<date-time>.json.
@@ -26,7 +29,9 @@ from drugai import cli
 from drugai import db
 from drugai import export
 from drugai import importer
+from drugai import library as lib
 from drugai import php
+from drugai import section_pack
 from drugai import sections
 from drugai.importer_names import normalise_scientific
 from drugai.paths import DEMO_DIR, OUT_DIR
@@ -58,7 +63,32 @@ def files(root, drug, section):
         'validated_folder': '%s/validated' % root,
         'afi': '%s/afi/%s.json' % (root, drug),
         'flora': '%s/flora/%s.json' % (root, drug),
+        'brief': '%s/%s.brief.md' % (folder, section),
+        'schema': '%s/%s.schema.json' % (folder, section),
+        'example': '%s/%s.example.json' % (folder, section),
+        'library': '%s/%s.library.json' % (folder, section),
     }
+
+
+def write_pack(paths, section, scientific_name):
+    """The section pack (token saving): the brief, schema and example cut to the section, the library to the Drug."""
+    keys = sections.keys(section)
+    os.makedirs(paths['folder'], exist_ok=True)
+    with open(os.path.join(DEMO_DIR, 'ai_research', 'briefs', 'research.md'), encoding='utf-8', newline='') as f:
+        text = f.read()
+    with open(paths['brief'], 'w', encoding='utf-8', newline='') as f:
+        f.write(section_pack.brief(text, keys))
+    full = cli.read_json(os.path.join(DEMO_DIR, 'ai_research', 'schema', 'drug.schema.json'))
+    example = cli.read_json(os.path.join(DEMO_DIR, 'ai_research', 'examples', 'manjista.json'))
+    entries = []
+    for index_path in (lib.default_path(), lib.upi_path()):
+        if os.path.isfile(index_path):
+            folder = os.path.relpath(os.path.dirname(index_path), DEMO_DIR).replace('\\', '/')
+            entries.append(section_pack.library_entries(cli.read_json(index_path), folder, scientific_name))
+    for key, value in (('schema', section_pack.schema(full, keys)), ('example', section_pack.example(example, keys)),
+                       ('library', entries)):
+        with open(paths[key], 'w', encoding='utf-8', newline='\n') as f:
+            f.write(cli.pretty(value) + '\n')
 
 
 def _validated(paths, drug):
@@ -109,6 +139,7 @@ def plan(drug, section, root, state_path):
     for r in rows:
         batches.setdefault(str(r['batch_id']), {}).setdefault(r['table_name'], 0)
         batches[str(r['batch_id'])][r['table_name']] += 1
+    write_pack(paths, section, d['scientific_name'])
     return {
         'drug': drug, 'section': section, 'keys': list(sections.keys(section)),
         'task': '%s | %s' % (common, d['scientific_name']), 'scientific_name': d['scientific_name'],

@@ -3,7 +3,7 @@ export const meta = {
   description: 'Research one section of one Drug again with the current rules, validate it, merge it into the validated file and dry-run its import',
   whenToUse: 'Run with args = "<drug slug> <section>" (e.g. "glycyrrhiza-glabra medical_uses"), optionally a third word: the code folder (a worktree; default the demo folder). Then import with tools/ai/import_drugs.py --replace-section (README, "Section rerun").',
   phases: [
-    { title: 'Plan', detail: 'section_rerun.py plan: the task, the Drug id, the files, the AI rows the import will replace' },
+    { title: 'Plan', detail: 'section_rerun.py plan: the task, the Drug id, the files, the AI rows the import will replace, the section pack' },
     { title: 'Research', detail: 'drug-researcher agent (Sonnet) on the one section, then check_research.py --section (one fix attempt)' },
     { title: 'Validate', detail: 'list_claims.py --section, drug-validator agent, the retry pass and the second look' },
     { title: 'Apply', detail: 'apply_validation.py, section_rerun.py merge, check_research.py on the whole file, import dry run' },
@@ -49,9 +49,11 @@ const PLAN_SCHEMA = {
         claims_retry: { type: 'string' }, verdicts_retry: { type: 'string' }, claims_recheck: { type: 'string' },
         verdicts_recheck: { type: 'string' }, validated_dir: { type: 'string' }, validated_section: { type: 'string' },
         validated: { type: 'string' }, validated_folder: { type: 'string' }, afi: { type: 'string' }, flora: { type: 'string' },
+        brief: { type: 'string' }, schema: { type: 'string' }, example: { type: 'string' }, library: { type: 'string' },
       },
       required: ['folder', 'research', 'claims', 'verdicts', 'claims_retry', 'verdicts_retry', 'claims_recheck',
-                 'verdicts_recheck', 'validated_dir', 'validated_section', 'validated', 'validated_folder', 'afi', 'flora'],
+                 'verdicts_recheck', 'validated_dir', 'validated_section', 'validated', 'validated_folder', 'afi', 'flora',
+                 'brief', 'schema', 'example', 'library'],
     },
   },
   required: ['drug', 'section', 'keys', 'task', 'scientific_name', 'drug_id', 'existing', 'ai_rows', 'paths'],
@@ -59,6 +61,10 @@ const PLAN_SCHEMA = {
 
 const q = (path) => `"${path}"`
 const script = (name) => `${PY} tools/ai/${name}`
+
+// Token saving (2026-12-22): the steps that only run a command use Haiku. Without a model they inherited the
+// session's model (Opus), and their set-up was about 57% of a rerun's cost.
+const SHELL_MODEL = 'haiku'
 
 /** Run commands in the code folder; nothing else. */
 function run(commands, label, phase) {
@@ -68,8 +74,19 @@ function run(commands, label, phase) {
       `Run these commands in order, from that folder, each one even if an earlier one failed:\n` +
       commands.map((c) => `  ${c}`).join('\n') +
       `\nReturn ok = true only if every command exited with code 0, and output = everything they printed.`,
-    { label, phase, schema: RUN_SCHEMA, effort: 'low' },
+    { label, phase, schema: RUN_SCHEMA, effort: 'low', model: SHELL_MODEL },
   )
+}
+
+/** The section pack (token saving, 2026-12-22): section_rerun.py plan cut the brief, schema and example to this
+ *  section and the library indexes to this Drug; the researcher reads them in place of the whole files. */
+function packNote(p) {
+  return `SECTION PACK: for this rerun, read these in place of the whole files your instructions name (they hold everything ` +
+    `this section needs; do not open the whole files): the brief ${p.paths.brief} (in place of ai_research/briefs/research.md), ` +
+    `the schema ${p.paths.schema} (in place of ai_research/schema/drug.schema.json), the example ${p.paths.example} ` +
+    `(in place of ai_research/examples/manjista.json), and this Drug's library monographs ${p.paths.library} (in place of ` +
+    `ai_research/library/api/index.json and ai_research/library/upi/index.json; an empty "monographs" list means the book has ` +
+    `none for this Drug; a volume's PDF is its "file" in its entry's "folder"). Read ai_research/sources.json as usual.`
 }
 
 function researchTask(p) {
@@ -97,11 +114,11 @@ function researchTask(p) {
         (Object.entries(e.empty_headings || {}).map(([k, v]) => `${k}: ${v.join(', ')}`).join('; ') || '(none)') + '.',
     )
     if (p.keys.includes('natural_content')) {
-      lines.push(`The admins entered ${e.admin_phyto_count || 0} Major Phyto Chemical(s): write at most ${10 - (e.admin_phyto_count || 0)} (E4).`)
+      lines.push(`The admins entered ${e.admin_phyto_count || 0} Major Phyto Chemical(s): write at most ${12 - (e.admin_phyto_count || 0)} (E4; decision record 0003, Natural contents).`)
     }
   }
-  lines.push(
-    `Read ai_research/briefs/research.md first and follow it exactly, and ai_research/decisions/0003-context/${p.section}.md if it exists ` +
+  lines.push(packNote(p),
+    `Read ${p.paths.brief} first and follow it exactly, and ai_research/decisions/0003-context/${p.section}.md if it exists ` +
       `(this section's own rules; they win over the brief). Reply with one short line: the output path and how many rows you wrote.`,
   )
   return lines.join('\n')
@@ -126,7 +143,7 @@ const plan = await agent(
   `Working folder: ${CODE}\nRun this command from that folder and return its JSON output exactly as printed (do not edit any file). ` +
     `If it exits with an error, return drug = "ERROR" and put the error in task, with empty values elsewhere:\n` +
     `  ${script('section_rerun.py')} plan ${DRUG} ${SECTION}`,
-  { label: 'section plan', phase: 'Plan', schema: PLAN_SCHEMA, effort: 'low' },
+  { label: 'section plan', phase: 'Plan', schema: PLAN_SCHEMA, effort: 'low', model: SHELL_MODEL },
 )
 if (!plan || plan.drug === 'ERROR') {
   return { error: 'could not plan the rerun: ' + (plan ? plan.task : 'no answer') }
@@ -148,7 +165,8 @@ let g = await run([gateCmd], 'section gate', 'Research')
 if (g && !g.ok) {
   await agent(
     `Working directory: ${CODE}\nYour section rerun file ${P.research} (section "${SECTION}") failed the pipeline's checker:\n\n${g.output}\n\n` +
-      `Fix exactly the problems marked ERROR, following ai_research/briefs/research.md (and ai_research/decisions/0003-context/${SECTION}.md if it exists). ` +
+      `Fix exactly the problems marked ERROR, following ${P.brief} (the brief cut to this section; read it in place of ai_research/briefs/research.md) ` +
+      `and ai_research/decisions/0003-context/${SECTION}.md if it exists. Do not open the whole brief, schema or library indexes. ` +
       `Ignore the lines marked "OTHER SECTION (not blocking)": those sections are not yours. Remove a claim you cannot cite rather than invent one; ` +
       `for an empty research target add a searched line saying what you searched and why nothing qualified. Write the whole file back and reply with one line.`,
     { label: `section fix ${DRUG}`, phase: 'Research', agentType: 'drug-researcher', model: 'sonnet' },

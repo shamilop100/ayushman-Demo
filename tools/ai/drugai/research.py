@@ -486,7 +486,9 @@ def pharmacokinetics_table_problems(doc):
 # Decision record 0003, pharmacodynamics P2: the context document gives Pharmacodynamics thirteen headings (0-12);
 # Preclinical Pharmacological Findings (13, 0002 E15.4) is no longer researched, and its findings go to
 # experimental_pharmacology. Rows already imported or entered by the admins stay (the importer and the page keep 13).
-NOT_RESEARCHED_HEADINGS = {'pharmacodynamics': (PRECLINICAL_FINDINGS,)}
+# Basic pharmacology B1: the AI writes General Details (0) and Therapeutic Category (1) only; Dosage (2) and Route (3)
+# are no research targets (dosage_food_basic.md).
+NOT_RESEARCHED_HEADINGS = {'pharmacodynamics': (PRECLINICAL_FINDINGS,), 'basic_pharmacology': (2, 3)}
 
 
 def preclinical_finding_problems(doc):

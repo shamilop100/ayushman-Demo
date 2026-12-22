@@ -133,6 +133,13 @@ def test_b1_the_ai_writes_general_details_and_therapeutic_category_only():
     assert 'Dosage forms' in found[0][1], found
 
 
+def test_b1_dosage_and_route_are_no_research_targets():
+    d = doc()
+    d['basic_pharmacology'] = [basic(0), basic(1)]
+    d['searched'] = []
+    assert [t for t in research.unexplained_targets(d) if t.startswith('basic_pharmacology')] == []
+
+
 def test_b1_the_gate_runs_it():
     assert 'research.basic_pharmacology_problems(doc)' in read('tools', 'ai', 'check_research.py')
 

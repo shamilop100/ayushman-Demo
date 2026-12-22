@@ -51,6 +51,9 @@ without its level, a classical one starting with its system of medicine ("Ayu ·
 since validation may have removed the rows they look for, and so is E15.2 (the validator writes "Not stated").
 --section <section>: a section rerun (decision record 0003; drugai/sections.py names the sections): only problems in
 that section (and schema errors) fail; the others are printed as "not blocking". The file may be named after the section.
+--context <file>: in a section rerun, the Drug's validated file (default ai_research/out/validated/<slug>.json, when it
+exists): the checks that look across sections (E6.1 a human study's medical use, E6.2 a part's parts_used row) read the
+other sections there, since the rerun's file holds only its own.
 
   .venv\\Scripts\\python tools\\ai\\check_research.py ai_research\\out\\research\\vitex-negundo.json [--state <file>] [--library <index.json>] [--reject] [--validated] [--section <section>]
 """
@@ -72,7 +75,7 @@ from drugai import sections
 from drugai import wording
 from drugai.clean import allowlist_load, clean_document, has_section
 from drugai.importer_names import normalise_scientific
-from drugai.paths import DEMO_DIR
+from drugai.paths import DEMO_DIR, OUT_DIR
 
 # Decision record 0002, E8: the reference pages the owner supplies (ai_research/reference/<slug>.pdf, not in git).
 REFERENCE_DIR = DEMO_DIR + '/ai_research/reference'
@@ -81,7 +84,7 @@ REFERENCE_DIR = DEMO_DIR + '/ai_research/reference'
 def main(argv):
     cli.setup()
     usage = ('Usage: .venv\\Scripts\\python tools\\ai\\check_research.py <file.json> [--state <demo_drugs_state.json>] '
-             '[--library <index.json>] [--reject] [--validated] [--reference-dir <folder>] [--section <section>]\n')
+             '[--library <index.json>] [--reject] [--validated] [--reference-dir <folder>] [--section <section>] [--context <validated file>]\n')
     args = argv[1:]
     file = None
     reject = False
@@ -90,6 +93,7 @@ def main(argv):
     state_path = DEMO_DIR + '/ai_research/examples/demo_drugs_state.json'
     library_path = None
     section = None
+    context = None
     i = 0
     while i < len(args):
         a = args[i]
@@ -105,6 +109,9 @@ def main(argv):
             i += 1
         elif a == '--section' and nxt is not None and nxt[:2] != '--':
             section = nxt
+            i += 1
+        elif a == '--context' and nxt is not None and nxt[:2] != '--':
+            context = nxt
             i += 1
         elif a == '--reject':
             reject = True
@@ -122,7 +129,7 @@ def main(argv):
     if section is not None and section not in sections.GROUPS:
         cli.err('check_research: "%s" is not a section (%s)\n' % (section, ', '.join(sections.GROUPS)))
         return 1
-    errors, warnings = check(file, state_path, library_path, validated, reference_dir, section)
+    errors, warnings = check(file, state_path, library_path, validated, reference_dir, section, context)
     others = []
     if section is not None:
         # a section rerun: the section's own problems (and a file that is no Drug JSON) fail; the rest is reported
@@ -150,9 +157,10 @@ def main(argv):
     return 0
 
 
-def check(file, state_path, library_path, validated=False, reference_dir=REFERENCE_DIR, section=None):
+def check(file, state_path, library_path, validated=False, reference_dir=REFERENCE_DIR, section=None, context=None):
     """(errors, warnings) for one file. validated: the validator's output (skip the researcher's follow-through checks).
-    section: a section rerun's file, which may be named after its section."""
+    section: a section rerun's file, which may be named after its section; context: then the Drug's validated file,
+    where the checks across sections find the other sections (default out/validated/<slug>.json)."""
     errors = []
     warnings = []
     doc = export.with_defaults(cli.read_json(file))   # a file written before the Adulterants table has none
@@ -169,6 +177,16 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
         expected = key.replace(' ', '-') + '.json'
         if cli.basename(file) != expected and (section is None or cli.basename(file) != section + '.json'):
             errors.append('file name should be %s (the scientific-name slug)' % expected)
+
+    # a section rerun: the other sections, for the checks across sections (E6.1, E6.2), are in the validated file
+    across = doc
+    if section is not None:
+        if context is None and key != '':
+            context = os.path.join(OUT_DIR, 'validated', key.replace(' ', '-') + '.json')
+        base = export.with_defaults(cli.read_json(context)) if context is not None and os.path.isfile(context) else None
+        if isinstance(base, dict) and isinstance(base.get('drug'), dict) \
+                and normalise_scientific(base['drug']['scientific_name']) == key:
+            across = sections.merge(base, doc, section)[0]
 
     try:
         library = lib.load(library_path)
@@ -211,7 +229,13 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
                 + research.lab_value_problems(doc))
     if not validated:
         # E15.2: "Not stated" only from the validator, after it read the source
-        problems += research.human_study_problems(doc) + research.not_stated_problems(doc)
+        problems += research.not_stated_problems(doc)
+        for path, message in research.human_study_problems(across):
+            if section is not None and section != 'medical_uses':
+                # a rerun of another section cannot add the medical use: reported, not blocking (decision record 0003)
+                warnings.append('%s: %s (add it in a medical_uses rerun)' % (path, message))
+            else:
+                problems.append((path, message))
         slug = key.replace(' ', '-')
         problems += research.lead_problems(doc, slug != '' and os.path.isfile(os.path.join(reference_dir, slug + '.pdf')))
     for path, message in problems:
@@ -288,7 +312,7 @@ def check(file, state_path, library_path, validated=False, reference_dir=REFEREN
     # E2 list section since 3 Dec 2026)
     if not validated:
         admin_parts = (existing.get('admin_keys') or {}).get('parts_used', []) if existing is not None else []
-        for path, message in research.part_problems(doc, admin_parts):
+        for path, message in research.part_problems(across, admin_parts):
             errors.append('%s: %s' % (path, message))
     # E4, 0003: at most 12 Major Phyto Chemicals on the page, the admin's included
     admin_phyto = php.intval(existing.get('admin_phyto_count')) if existing is not None else 0

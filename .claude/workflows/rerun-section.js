@@ -1,7 +1,7 @@
 export const meta = {
   name: 'rerun-section',
   description: 'Research one section of one Drug again with the current rules, validate it, merge it into the validated file and dry-run its import',
-  whenToUse: 'Run with args = "<drug slug> <section>" (e.g. "glycyrrhiza-glabra medical_uses"), optionally a third word: the code folder (a worktree; default the demo folder). Then import with tools/ai/import_drugs.py --replace-section (README, "Section rerun").',
+  whenToUse: 'Run with args = "<drug slug> <section>" (e.g. "glycyrrhiza-glabra medical_uses"), optionally a third word: the code folder (a worktree; default the demo folder), and --keep to reuse the research file already written (skip the researcher; continue at the checker). Then import with tools/ai/import_drugs.py --replace-section (README, "Section rerun").',
   phases: [
     { title: 'Plan', detail: 'section_rerun.py plan: the task, the Drug id, the files, the AI rows the import will replace, the section pack' },
     { title: 'Research', detail: 'drug-researcher agent (Sonnet) on the one section, then check_research.py --section (one fix attempt)' },
@@ -22,7 +22,10 @@ export const meta = {
 
 const DEMO = 'C:/Users/shami/OneDrive/Desktop/PROJECTS/ayushman project/demo'
 const PY = `"${DEMO}/.venv/Scripts/python"`   // the demo's Python, also for a worktree's code
-const words = typeof args === 'string' ? args.trim().split(/\s+/) : [args && args.drug, args && args.section, args && args.code]
+// --keep: reuse the section's research file from an earlier run (it stopped at the checker): no new research, which
+// is the costly step; the run starts at the checker and its one fix attempt
+const KEEP = typeof args === 'string' && /(^|\s)--keep(\s|$)/.test(args)
+const words = typeof args === 'string' ? args.replace(/(^|\s)--keep(?=\s|$)/, ' ').trim().split(/\s+/) : [args && args.drug, args && args.section, args && args.code]
 const DRUG = words[0]
 const SECTION = words[1]
 const CODE = (typeof args === 'string' ? words.slice(2).join(' ') : words[2]) || DEMO   // where the code and the briefs are
@@ -154,10 +157,11 @@ log(`${plan.task}, Drug ${plan.drug_id}: rerun of ${SECTION} (${plan.keys.join('
 const stop = (status, detail) => ({ drug: DRUG, section: SECTION, status: 'stopped: ' + status, detail: detail || '' })
 
 phase('Research')
-const lookups = await run([`${script('afi_formulations.py')} ${q(plan.task)} --out ${q(P.afi)}`,
+if (KEEP) log(`--keep: reusing ${P.research}; no new research`)
+const lookups = KEEP ? { ok: true, output: '' } : await run([`${script('afi_formulations.py')} ${q(plan.task)} --out ${q(P.afi)}`,
   `${script('flora_pages.py')} ${q(plan.task)} --out ${q(P.flora)}`], 'section lookups', 'Research')
 if (!lookups || !lookups.ok) return stop('could not list the AFI formulations or the flora pages', lookups ? lookups.output : '')
-const done = await agent(researchTask(plan), { label: `section research ${DRUG}`, phase: 'Research', agentType: 'drug-researcher', model: 'sonnet' })
+const done = KEEP ? 'kept' : await agent(researchTask(plan), { label: `section research ${DRUG}`, phase: 'Research', agentType: 'drug-researcher', model: 'sonnet' })
 if (done === null) return stop('research agent returned nothing')
 
 const gateCmd = `${script('check_research.py')} ${q(P.research)} --section ${SECTION}`

@@ -103,6 +103,30 @@ def test_checker_on_one_section_blocks_only_that_section(tmp_path):
     assert code == 1
 
 
+def test_a_section_rerun_finds_parts_and_medical_uses_in_the_drugs_validated_file(tmp_path):
+    """E6.1 and E6.2 look across sections: in a section rerun the other sections are in the Drug's validated file
+    (--context, by default ai_research/out/validated/<slug>.json), not in the one-section research file."""
+    library = api_library_fixture(tmp_path)
+    full = doc()
+    part = sections.restrict(full, 'dosage_forms')
+    assert part['dosage_forms'] and not part['parts_used']
+    path = write_json(tmp_path, 'dosage_forms.json', part)
+    context = write_json(tmp_path, 'testia-sectionii.json', full)
+    args = [path, '--library', library, '--section', 'dosage_forms']
+    code, out, _ = run_script('check_research.py', args + ['--context', os.path.join(tmp_path, 'nothing.json')])
+    assert code == 1 and 'which has no parts_used row' in out, out
+    code, out, _ = run_script('check_research.py', args + ['--context', context])
+    assert 'which has no parts_used row' not in out, out
+    # a human study with no medical use: a clinical rerun cannot add one, so it is a warning there
+    clinical = sections.restrict(full, 'clinical_pharmacology')
+    clinical['clinical_pharmacology'] = copy.deepcopy(neem_clinical_fill()['clinical_pharmacology'])
+    path = write_json(tmp_path, 'clinical_pharmacology.json', clinical)
+    code, out, _ = run_script('check_research.py', [path, '--library', library, '--section', 'clinical_pharmacology',
+                                                    '--context', context])
+    assert 'WARNING: clinical_pharmacology[0]' in out and 'medical_uses rerun' in out, out
+    assert 'ERROR: clinical_pharmacology[0]: the human study' not in out, out
+
+
 def test_claims_of_one_section(tmp_path):
     path = write_json(tmp_path, 'medical_uses.json', doc())
     out_file = os.path.join(str(tmp_path), 'claims.json')

@@ -126,8 +126,8 @@
     "parts_used": [
         {
             "part": "Root",
-            "name": "Liquorice root",
-            "property_html": "<p>Root similar to the stolon but without a pith; externally yellowish brown or dark brown and longitudinally wrinkled; fracture coarsely fibrous in the bark and splintery in the wood; odour faint and characteristic; taste sweetish. In transverse section the xylem is tetrarch, with usually four principal medullary rays at right angles, and the parenchyma contains abundant simple, oval or rounded starch grains 2-20 µ long.</p>",
+            "name": "Mulethi",
+            "property_html": "<p>Dried, unpeeled root, supplied together with the stolon as the drug. Macroscopic: the root is similar to the stolon but without a pith; the fracture is coarsely fibrous in the bark and splintery in the wood; the odour is faint and characteristic and the taste sweetish.</p><p>Microscopic: a transverse section of the root closely resembles that of the stolon, except that no medulla is present. The xylem is tetrarch, usually with four principal medullary rays at right angles to each other. In the peeled drug the cork shows phelloderm and sometimes lacks secondary phloem. All parenchymatous tissues contain abundant simple, oval or rounded starch grains, 2 to 20 micrometres long.</p>",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -141,15 +141,27 @@
                     "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
                     "page": 181,
                     "library": "api-1-1"
+                },
+                {
+                    "url": "",
+                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 9",
+                    "page": 38,
+                    "library": "upi-1-1"
+                },
+                {
+                    "url": "",
+                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                    "page": 39,
+                    "library": "upi-1-1"
                 }
             ],
             "notes": [],
             "additional_notes": []
         },
         {
-            "part": "Stolon",
-            "name": "Liquorice root",
-            "property_html": "<p>Stolon with a yellowish brown or dark brown outer layer, externally longitudinally wrinkled, with occasional small buds and encircling scale leaves; the smoothed transverse surface shows a cambium ring about one-third of the radius from the outer surface and a small central pith; taste sweetish.</p>",
+            "part": "Stem",
+            "name": "",
+            "property_html": "<p>Dried, unpeeled stolon (a horizontal underground stem), supplied together with the root as the drug. Macroscopic: a yellowish-brown or dark brown outer layer, longitudinally wrinkled, with occasional small buds and encircling scale leaves. The smoothed transverse cut surface shows a cambium ring about one-third of the radius from the outer surface and a small central pith. The fracture is coarsely fibrous in the bark and splintery in the wood; the odour is faint and characteristic and the taste sweetish.</p><p>Microscopic: a transverse section shows a cork of 10 to 20 or more layers of tabular cells, the outer layers with reddish-brown amorphous contents and the inner 3 or 4 rows with thicker, colourless walls. The secondary cortex is usually 1 to 3 layers of radially arranged parenchymatous cells containing isolated prisms of calcium oxalate. The secondary phloem is a broad band with radially arranged groups of about 10 to 50 fibres, each group surrounded by a sheath of parenchyma cells that usually contain a prism of calcium oxalate about 10 to 35 micrometres long. The cambium is of 3 or more layers of cells. The secondary xylem radiates with medullary rays 3 to 5 cells wide and has vessels about 80 to 200 micrometres in diameter with thick, yellow, pitted, reticulately thickened walls, and groups of lignified fibres with crystal sheaths. The pith is of parenchymatous cells in longitudinal rows with intercellular spaces.</p>",
             "evidence": "evidence-based",
             "sources": [
                 {
@@ -160,8 +172,20 @@
                 },
                 {
                     "url": "",
+                    "label": "Ayurvedic Pharmacopoeia of India, Part I, Vol. I, p. 169",
+                    "page": 181,
+                    "library": "api-1-1"
+                },
+                {
+                    "url": "",
                     "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 9",
                     "page": 38,
+                    "library": "upi-1-1"
+                },
+                {
+                    "url": "",
+                    "label": "Unani Pharmacopoeia of India, Part I, Vol. I, p. 10",
+                    "page": 39,
                     "library": "upi-1-1"
                 }
             ],
@@ -169,7 +193,38 @@
             "additional_notes": []
         }
     ],
-    "adulterants": [],
+    "adulterants": [
+        {
+            "name": "Abrus precatorius root",
+            "scientific_name": "Abrus precatorius",
+            "common_name": "Indian licorice",
+            "part_used": "Root",
+            "description_html": "",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13516829/",
+                    "label": "Molecules 2026, PMID 42654018"
+                }
+            ],
+            "notes": []
+        },
+        {
+            "name": "Malus toringo bark",
+            "scientific_name": "Malus toringo",
+            "common_name": "",
+            "part_used": "Bark",
+            "description_html": "<p>The bark of Malus toringo (Rosaceae) was reported (Kraemer, 1916, cited in the article) to be adulterated to licorice in the powdered form. The source gives no characters that separate it from the genuine powder.</p>",
+            "evidence": "evidence-based",
+            "sources": [
+                {
+                    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12083745/",
+                    "label": "Microsc Microanal 2022, PMID 36073168"
+                }
+            ],
+            "notes": []
+        }
+    ],
     "natural_content": [
         {
             "type": 0,
@@ -6264,10 +6319,6 @@
         }
     ],
     "searched": [
-        {
-            "section": "parts_used",
-            "note": "No source gives substitutes or adulterants for the root or stolon: the API (Vol. I) and UPI (Vol. I) monographs give none, the Flora of China treatment gives none, and the Phytotherapy Research 2018 review does not discuss them."
-        },
         {
             "section": "basic_pharmacology.1",
             "note": "No source states a therapeutic category for Glycyrrhiza glabra: the API and UPI monographs give actions only; the European Union herbal monograph gives indications and the EMA page therapeutic areas (cough and cold; gastrointestinal disorders), not a category."

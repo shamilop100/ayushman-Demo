@@ -48,9 +48,28 @@ def find(path):
     for folder in settings.SITE_FILE_DIRS:
         root = os.path.normcase(os.path.abspath(folder))
         target = os.path.normcase(os.path.abspath(os.path.join(root, path.lstrip('/'))))
-        if target.startswith(root + os.sep) and os.path.isfile(target):
+        if not target.startswith(root + os.sep):
+            continue
+        if not os.path.isfile(target) and os.name != 'nt':   # Linux names are case-sensitive; Windows' are not
+            target = _any_case(root, path)
+        if target and os.path.isfile(target):
             return Path(target)
     return None
+
+
+def _any_case(root, path):
+    """The file under ``root`` whose path equals ``path`` when letter case is ignored, or None."""
+    found = root
+    for part in path.strip('/').split('/'):
+        try:
+            names = os.listdir(found)
+        except OSError:
+            return None
+        match = part if part in names else next((n for n in names if n.lower() == part.lower()), None)
+        if match is None:
+            return None
+        found = os.path.join(found, match)
+    return found
 
 
 def asset(request, path):

@@ -13,6 +13,7 @@ stay PHP arrays (``legacy.php.php_serialize_session``).
 On a role, IP or browser mismatch PHP destroyed the session; so does this. Unlike PHP, a failed check always stops the
 page (decision Q18): the view returns the redirect instead of rendering.
 """
+from django.conf import settings
 from django.http import HttpResponseRedirect
 
 from .php import php_array_values, php_serialize_session, php_unserialize_session
@@ -46,6 +47,10 @@ def destroy_session(request):
 
 
 def client_ip(request):
+    if settings.SERVER:   # REMOTE_ADDR is Render's proxy, which can differ from one request to the next
+        forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '').split(',')[0].strip()
+        if forwarded:
+            return forwarded
     return request.META.get('REMOTE_ADDR', '')
 
 

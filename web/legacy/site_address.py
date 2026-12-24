@@ -25,6 +25,8 @@ CLOSED = re.compile(r'(?i)^/+(admin(/|$)|demo[-_]status)')
 
 def from_tunnel(request):
     """Came through the tunnel: the shared Host, or Cloudflare's visitor header (which only cloudflared adds)."""
+    if settings.SERVER:
+        return True   # online: every visitor is outside
     host = request.META.get('HTTP_HOST', '').lower()
     return (bool(settings.REVIEW_HOST) and host == settings.REVIEW_HOST) or 'HTTP_CF_CONNECTING_IP' in request.META
 

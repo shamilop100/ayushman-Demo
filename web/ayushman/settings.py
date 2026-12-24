@@ -15,9 +15,17 @@ from django.core.exceptions import ImproperlyConfigured
 WEB_DIR = Path(__file__).resolve().parent.parent
 DEMO_DIR = WEB_DIR.parent
 DEMO_DB = 'ayushman_demo'
+# The online copy (Render, see docs/deploy-render.md): settings come from environment variables instead of .env,
+# and every visitor is an outside visitor (no Admin panel, no status page).
+SERVER = os.environ.get('AYUSHMAN_SERVER') == '1'
 
 
 def _env():
+    if SERVER:
+        values = dict(os.environ)
+        if values.get('DB_NAME') != DEMO_DB:
+            raise ImproperlyConfigured('DEMO: refusing to run - DB_NAME must be exactly ayushman_demo.')
+        return values
     path = DEMO_DIR / '.env'
     if not path.is_file():
         raise ImproperlyConfigured('DEMO: .env not found. Run setup.ps1 first.')
@@ -38,15 +46,22 @@ def _env():
 ENV = _env()
 
 SECRET_KEY = ENV.get('DJANGO_SECRET_KEY') or 'demo-only-not-a-secret-' + ENV.get('DB_NAME', '')
-DEBUG = os.environ.get('AYUSHMAN_DEBUG') == '1'
+DEBUG = os.environ.get('AYUSHMAN_DEBUG') == '1' and not SERVER
+if SERVER and not ENV.get('DJANGO_SECRET_KEY'):
+    raise ImproperlyConfigured('DEMO: set DJANGO_SECRET_KEY on the server.')
 # The shared address of the Cloudflare tunnel (hosting Q11), e.g. review.example.com; empty when not sharing.
 # share.ps1 -Quick passes the random trycloudflare.com address in AYUSHMAN_REVIEW_HOST instead.
-REVIEW_HOST = (os.environ.get('AYUSHMAN_REVIEW_HOST') or ENV.get('REVIEW_HOST', '')).strip().lower()
+REVIEW_HOST = (os.environ.get('AYUSHMAN_REVIEW_HOST') or ENV.get('REVIEW_HOST', '')
+               or (os.environ.get('RENDER_EXTERNAL_HOSTNAME', '') if SERVER else '')).strip().lower()
 ALLOWED_HOSTS = ['localhost', '127.0.0.1', '[::1]'] + [h for h in ENV.get('ALLOWED_HOSTS', '').split(',') if h] + ([REVIEW_HOST] if REVIEW_HOST else [])
 CSRF_TRUSTED_ORIGINS = ['https://' + REVIEW_HOST] if REVIEW_HOST else []
 
 # What PHP's constant-values.php calls $ROOT_URI (it ends with "/" and pages add "/assets/...", as in PHP).
-ROOT_URI = ENV.get('APP_URL', 'http://localhost:8081/')
+ROOT_URI = ENV.get('APP_URL') or ('https://%s/' % REVIEW_HOST if SERVER else 'http://localhost:8081/')
+if SERVER:   # Render ends HTTPS in front of the site
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 # The site's files, at the same addresses as in PHP (legacy/static_files.py): uploaded photos
 # (web/media/Admin/Drugs/images/..., not in git) are looked up first, then styles, scripts, fonts and icons (web/static).
 SITE_MEDIA_DIR = WEB_DIR / 'media'
@@ -108,6 +123,10 @@ DATABASES = {
         'OPTIONS': {'charset': 'utf8mb4'},
     }
 }
+
+if SERVER and ENV.get('DB_SSL', '1') == '1':   # the online database accepts only verified, encrypted connections
+    DATABASES['default']['OPTIONS'].update(
+        ssl_mode='VERIFY_IDENTITY', ssl={'ca': '/etc/ssl/certs/ca-certificates.crt'})
 
 USE_TZ = False
 TIME_ZONE = 'Asia/Kolkata'

@@ -44,8 +44,9 @@ function image_view(image, image_tag) {
 
 // function for show notes modal
 
-function open_notes_modal(note_id, tableName) {
+function open_notes_modal(note_id, tableName, attempt) {
     // alert(note_id);
+    attempt = attempt || 1;
 
     document.getElementById("spin_image").setAttribute("class", "lds-facebook");
     $.ajax({
@@ -53,14 +54,27 @@ function open_notes_modal(note_id, tableName) {
         url: "../../../modal_notes_view.php",
         data: "note_id_user=" + note_id + "&tableName=" + tableName,
         cache: false,
+        timeout: 90000, // the free server can need a minute to wake up
 
         success: function(response) {
             // alert(response);
+            document.getElementById("spin_image").setAttribute("class", "");
             if (response) {
-                document.getElementById("spin_image").setAttribute("class", "");
                 $("#modal_view_notesMain").modal("show");
                 $("#note_view_description").html(response);
             }
+        },
+
+        error: function() {
+            // a server that is starting answers with an error: try again before giving up
+            if (attempt < 4) {
+                setTimeout(function() {
+                    open_notes_modal(note_id, tableName, attempt + 1);
+                }, 3000);
+                return;
+            }
+            document.getElementById("spin_image").setAttribute("class", "");
+            alert("The note did not load. Please click the icon again.");
         }
 
     });
